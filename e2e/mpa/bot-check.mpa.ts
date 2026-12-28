@@ -82,17 +82,7 @@ function subscribePosts(page: Page): string[] {
 
 const email = () => `mpa-bot-check-${uuidV7().slice(-8)}@example.com`
 
-/** Types `address` into the home page's own form and presses its button, once. */
-async function pressHome(page: Page, address: string): Promise<void> {
-  await page.goto("/")
-  await page.locator("[data-e2e=home-subscribe-email]").fill(address)
-  await page.locator("[data-e2e=home-subscribe-submit]").click()
-}
-
-/**
- * Types `address` into the footer's form on `path` and presses its button, once. Every page has
- * that form but the home page, which has its own.
- */
+/** Types `address` into the footer's form on `path` and presses its button, once. */
 async function pressFooter(page: Page, address: string, path = "/privacy"): Promise<void> {
   await page.goto(path)
   await page.locator("[data-e2e=footer-subscribe-email]").fill(address)
@@ -168,7 +158,7 @@ test("one press on the home page's form ends at Check your inbox and mails the l
   const address = email()
 
   // At once, as with autofill: the API mails only for a form opened two seconds before its post.
-  await pressHome(page, address)
+  await pressFooter(page, address, "/")
 
   await expect(page.locator("[data-e2e=subscribe-sent]")).toBeVisible()
   await expect(page).toHaveURL(`${SITE}/subscribe?state=sent`)
@@ -182,7 +172,7 @@ test("one press on the home page's form ends at Check your inbox and mails the l
   expect(violations).toEqual([])
 })
 
-test("one press on the footer's form of another page ends at Check your inbox, counted once", async ({ context, page }) => {
+test("one press on the form of another page ends at Check your inbox, counted once", async ({ context, page }) => {
   const violations = await watchCspViolations(context)
   await keepEvents(context)
   await standIn(page)

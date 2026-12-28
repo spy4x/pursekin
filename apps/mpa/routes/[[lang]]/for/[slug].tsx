@@ -5,6 +5,7 @@ import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
+import { IconArrowRight } from "@spy4x/preact-icons"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
@@ -20,6 +21,7 @@ import {
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { LINK, Section } from "../../../components/page-section.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
 import { localePath, siteTranslator } from "../../../languages.ts"
@@ -33,7 +35,7 @@ import {
   softwareJsonLd,
 } from "../../../site.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
 
 /**
@@ -46,7 +48,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = audiencePageIn(t, keys)
+    const page = audiencePageIn(t, keys, ctx.state.lifetime)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -62,6 +64,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={`${ctx.state.spaOrigin}/sign-up`}
+          live={ctx.state.livePosts}
         />
       </SiteFrame>,
     )
@@ -132,7 +135,12 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
  * the demo. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AudienceBody(
-  { page, demo, signUp }: { page: AudiencePage; demo: string; signUp: string },
+  { page, demo, signUp, live }: {
+    page: AudiencePage
+    demo: string
+    signUp: string
+    live: State[`livePosts`]
+  },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
@@ -179,6 +187,7 @@ function AudienceBody(
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="how" label={t.t(`FeaturePage.how`)}>
             {page.how.map((paragraph) => <p key={paragraph} class="text-pretty">{paragraph}</p>)}
+            <PostLine path={audiencePath(page.slug)} live={live} />
           </Section>
           <Section id={page.block.id} label={page.block.title}>
             <Block block={page.block} />
@@ -197,23 +206,31 @@ function AudienceBody(
               }))}
             />
           </Section>
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <Button
-              href={signUp}
-              size="lg"
-              class="w-full sm:w-auto"
-              data-e2e="audience-sign-up-end"
-              data-umami-event="signup"
-              data-umami-event-from={`for-${page.slug}`}
-            >
-              {t.t(`PricingHousehold.action`)}
-            </Button>
-            <DemoButton
-              demo={demo}
-              from={`for-${page.slug}`}
-              e2e="audience-demo-end"
-              variant="outline"
-            />
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <Button
+                href={signUp}
+                size="lg"
+                class="w-full sm:w-auto"
+                data-e2e="audience-sign-up-end"
+                data-umami-event="sign-up"
+                data-umami-event-from={`for-${page.slug}`}
+              >
+                {t.t(`PricingHousehold.action`)}
+              </Button>
+              <DemoButton
+                demo={demo}
+                from={`for-${page.slug}`}
+                e2e="audience-demo-end"
+                variant="outline"
+              />
+            </div>
+            {page.once && (
+              <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
+                {t.t(`PricingHousehold.payOnce`)}{" "}
+                <IconArrowRight class="size-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </article>

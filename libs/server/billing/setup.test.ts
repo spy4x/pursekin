@@ -47,6 +47,7 @@ describe("billing configuration", () => {
       promotionCodes: false,
       tax: false,
       referrals: false,
+      products: [],
     })
   })
 
@@ -355,6 +356,60 @@ describe("billing configuration", () => {
       expect(sold.purchase?.get("line_items[0][price]")).toBe("price_credits")
       expect(sold.purchase?.get("mode")).toBe("payment")
       expect(unset.purchase).toBeNull()
+    })
+
+    it("puts each lifetime price on sale only while its Stripe price is set, and starts without them", () => {
+      const onSale = (env: Record<string, string>, appEnv: "dev" | "prod" = "prod") =>
+        readBillingSetup(createEnvReader(env), appEnv, API).products.map(({ id }) => id)
+      const stripe = { BILLING_PROVIDER: "stripe", ...STRIPE_KEYS }
+      const launch = { STRIPE_PRICE_PRO_LIFETIME_LAUNCH: "price_99" }
+      const regular = { STRIPE_PRICE_PRO_LIFETIME: "price_149" }
+
+      expect(onSale({ ...stripe, ...launch, ...regular })).toEqual([
+        "pro-lifetime-launch",
+        "pro-lifetime",
+      ])
+      expect(onSale({ ...stripe, ...launch })).toEqual(["pro-lifetime-launch"])
+      expect(onSale({ ...stripe, ...regular })).toEqual(["pro-lifetime"])
+      expect(onSale({ ...stripe, STRIPE_PRICE_CREDITS: "price_credits" })).toEqual([])
+      // As Compose passes a variable the env file does not name.
+      expect(onSale({ ...stripe, STRIPE_PRICE_PRO_LIFETIME_LAUNCH: "" })).toEqual([])
+      expect(onSale({ BILLING_PROVIDER: "off", ...launch, ...regular })).toEqual([])
+      expect(onSale({}, "dev")).toEqual(["pro-lifetime-launch", "pro-lifetime"])
+    })
+
+    it("charges each lifetime product on its own Stripe price, in one payment", async () => {
+      const forms: URLSearchParams[] = []
+      const { provider } = readBillingSetup(
+        createEnvReader({
+          BILLING_PROVIDER: "stripe",
+          ...STRIPE_KEYS,
+          STRIPE_PRICE_PRO_LIFETIME_LAUNCH: "price_99",
+          STRIPE_PRICE_PRO_LIFETIME: "price_149",
+        }),
+        "prod",
+        {
+          ...API,
+          fetch: (_url, init) => {
+            forms.push(new URLSearchParams(String(init?.body)))
+            return Promise.resolve(
+              Response.json({ id: "cs_1", url: "https://checkout.stripe.com/c/1" }),
+            )
+          },
+        },
+      )
+      for (const productId of ["pro-lifetime-launch", "pro-lifetime"]) {
+        await provider!.createPurchaseCheckout({
+          productId,
+          successUrl: "https://app.example.com/done",
+          cancelUrl: "https://app.example.com/",
+        })
+      }
+
+      expect(forms.map((form) => [form.get("mode"), form.get("line_items[0][price]")])).toEqual([
+        ["payment", "price_99"],
+        ["payment", "price_149"],
+      ])
     })
 
     it("sells as merchant of record with BILLING_MANAGED_PAYMENTS=true, never with Stripe Tax", async () => {

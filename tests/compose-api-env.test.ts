@@ -26,6 +26,8 @@ const SHARED = [
   "BILLING_TAX",
   "BILLING_REFERRALS",
   "STRIPE_PRICE_CREDITS",
+  "STRIPE_PRICE_PRO_LIFETIME_LAUNCH",
+  "STRIPE_PRICE_PRO_LIFETIME",
   "BILLING_MANAGED_PAYMENTS",
 ]
 
@@ -111,6 +113,15 @@ for (const service of ["worker", "mpa"]) {
     expect(await environmentOf(service)).toContain("INDEXNOW_KEY")
   })
 }
+
+// Without it a product that keeps its posts as files would publish none (docs/blog.md).
+Deno.test("the worker container receives the post files switch, and the worker reads it", async () => {
+  expect(await environmentOf("worker")).toContain("BLOG_POST_FILES")
+  const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
+  expect(worker).toMatch(
+    /loadsBlogPostFiles\(readEnvRecord\(\[`DEMO_MODE`, `BLOG_POST_FILES`\]\)\)/,
+  )
+})
 
 // Without them the worker would tell IndexNow about other addresses than the ones the website and
 // the tracking links use (docs/catalog.md#indexnow).
@@ -313,13 +324,17 @@ Deno.test("in development, docker stop sends SIGINT to the api and the worker, w
   expect(worker.stop_signal).toBe("SIGINT")
 })
 
-// Without the two switches the website would never name the referral reward (docs/billing.md). It
-// takes no Stripe setting: it charges nothing.
-Deno.test("the mpa container receives the billing switches and no Stripe setting", async () => {
+// Without the two switches the website would never name the referral reward (docs/billing.md), and
+// without the two prices it would never offer the lifetime plan the checkout sells. It takes no
+// other Stripe setting: it charges nothing.
+Deno.test("the mpa container receives the billing switches and the lifetime prices, and no other Stripe setting", async () => {
   const names = await environmentOf("mpa")
 
   expect(names).toEqual(expect.arrayContaining(["BILLING_PROVIDER", "BILLING_REFERRALS"]))
-  expect(names.filter((name) => name.startsWith("STRIPE_"))).toEqual([])
+  expect(names.filter((name) => name.startsWith("STRIPE_")).sort()).toEqual([
+    "STRIPE_PRICE_PRO_LIFETIME",
+    "STRIPE_PRICE_PRO_LIFETIME_LAUNCH",
+  ])
 })
 
 // Without it the API would keep sign-up open while Compose keeps the SPA off.

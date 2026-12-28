@@ -93,9 +93,12 @@ export interface PhoneShot {
 
 /**
  * A phone-sized screenshot in the house frame with its caption under it, at most 390 px wide and
- * centred. Loaded at once, because on a phone it can be the largest element of the first screen.
+ * centred. Loaded at once, because on a phone it can be the largest element of the first screen;
+ * `lazy` is for one further down a page.
  */
-export function ShotFigure({ shot }: { shot: PhoneShot }): JSX.Element {
+export function ShotFigure(
+  { shot, lazy = false }: { shot: PhoneShot; lazy?: boolean },
+): JSX.Element {
   return (
     <WindowFrame
       variant="plain"
@@ -109,7 +112,7 @@ export function ShotFigure({ shot }: { shot: PhoneShot }): JSX.Element {
           height={shot.height}
           alt={shot.alt}
           sizes="(min-width: 430px) 390px, calc(100vw - 2rem)"
-          priority
+          priority={!lazy}
         />
       </div>
     </WindowFrame>

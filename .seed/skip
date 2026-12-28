@@ -11,7 +11,6 @@ apps/mpa/admin-modules.ts
 apps/mpa/admin-video.ts
 apps/mpa/components/admin-video.tsx
 apps/mpa/components/compare-alternatives.tsx
-apps/mpa/components/cta-band.tsx
 apps/mpa/components/founders-handoff.tsx
 apps/mpa/hire.ts
 apps/mpa/routes/[[lang]]/admin.tsx
@@ -39,6 +38,7 @@ libs/server/blog/seed-posts/covers/README.md
 libs/server/blog/seed-posts/og/*
 apps/mpa/screenshots/blog-og.ts
 apps/mpa/screenshots/blog-og.html
+apps/mpa/screenshots/og-cards.ts
 apps/mpa/feature-posts.test.ts
 libs/domain/groups/product-activity.ts
 libs/server/db/migrations/2026_12_16_0004_audit_file_access_once.sql
@@ -79,7 +79,9 @@ apps/mpa/features-data.tsx
 apps/mpa/components/proof-strip.tsx
 apps/mpa/site.test.ts
 apps/mpa/routes/[[lang]]/for-founders.tsx
-apps/mpa/static/anton/
+apps/mpa/static/anton/photo-320.webp
+apps/mpa/static/anton/photo-big.webp
+apps/mpa/static/anton/photo-mobile.webp
 e2e/mpa/founders.mpa.ts
 apps/mpa/components/built-on-seed.tsx
 apps/mpa/components/two-paths.tsx

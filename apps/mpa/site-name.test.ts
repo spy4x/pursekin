@@ -113,7 +113,7 @@ describe("the newsletter under another product's name", () => {
   it("fills the product's name into the footer's newsletter line on the home page", async () => {
     const page = await html("/")
 
-    const title = page.match(/<h2\b[^>]*id="newsletter-title"[^>]*>([\s\S]*?)<\/h2>/)?.[1]
-    expect(text(title ?? "")).toBe(`Hear what ships next in ${SITE_NAME}`)
+    const lead = page.match(/id="footer-news"[^>]*>[\s\S]*?<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1]
+    expect(text(lead ?? "")).toContain(`A short email when ${SITE_NAME} changes.`)
   })
 })

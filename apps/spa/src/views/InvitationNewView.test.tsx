@@ -127,11 +127,15 @@ describe("InvitationNewView", () => {
       hasCustomer: false,
       trialEnd: null,
       notice: null,
+      owned: false,
       seatPrice: null,
       period: null,
       gift: null,
       referralCode: null,
+      products: [],
+      purchases: [],
       notesUsed: null,
+      membersUsed: null,
     })
     const hint = appEn["GroupInvitations.viewersOnly"]
 
@@ -159,11 +163,15 @@ describe("InvitationNewView", () => {
         hasCustomer: true,
         trialEnd: null,
         notice: null,
+        owned: false,
         seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
         period: BillingPeriod.Monthly,
         gift: null,
         referralCode: null,
+        products: [],
+        purchases: [],
         notesUsed: null,
+        membersUsed: null,
       },
     }
     const box = (html: string) => html.match(/<input[^>]*name="acceptSeatPrice"[^>]*>/)?.[0] ?? ""
@@ -277,11 +285,15 @@ describe("InvitationNewView", () => {
           hasCustomer: true,
           trialEnd: null,
           notice: null,
+          owned: false,
           seatPrice: { seats: 2, amount: 900, currency: "EUR", period: BillingPeriod.Monthly },
           period: BillingPeriod.Monthly,
           gift: null,
           referralCode: null,
+          products: [],
+          purchases: [],
           notesUsed: null,
+          membersUsed: null,
         },
       }
     }
@@ -449,11 +461,15 @@ describe("InvitationNewView in the browser", () => {
         hasCustomer: false,
         trialEnd: null,
         notice: null,
+        owned: false,
         seatPrice: null,
         period: null,
         gift: null,
         referralCode: null,
+        products: [],
+        purchases: [],
         notesUsed: null,
+        membersUsed: null,
       },
     }
     await mount()

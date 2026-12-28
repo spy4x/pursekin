@@ -184,6 +184,10 @@ export default {
   "Reason.LINK_NOT_FOUND": "Este link não existe mais.",
   "Reason.MEMBER_NOT_FOUND": "Esta pessoa não é membro do grupo.",
   "Reason.MFA_REQUIRED": "Primeiro, digite seu código de uso único.",
+  "Reason.PLAN_OWNED": "Este grupo já é dono do plano, então não há mais nada a pagar.",
+  "Reason.PRODUCT_NOT_ON_SALE":
+    "Esse preço não está à venda agora. Recarregue a página para ver o atual.",
+  "Reason.SINGLE_PURCHASE": "Um plano é comprado uma única vez, um de cada vez.",
   "Reason.VIEW_ONLY":
     "Você está vendo esta conta de usuário como o titular, então não pode alterá-la.",
   "Reason.HAS_SHARES": "Este canal já tem divulgações, então só dá para arquivá-lo.",
@@ -273,7 +277,8 @@ export default {
     "Os arquivos não estão configurados neste servidor, então não dá para enviar nem baixar nada.",
   "Reason.TRACKING_OFF": "Links de rastreamento precisam do endereço do site.",
   "Reason.UNKNOWN_PLAN": "Este plano não existe.",
-  "Reason.UNKNOWN_PRODUCT": "Este produto não existe.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Este produto não está mais à venda. Recarregue a página para ver o que você pode comprar.",
   "Reason.UPLOADS_PENDING": "Espere os envios em andamento terminarem.",
   "Reason.UPLOAD_BUDGET": "Você chegou ao limite de envios por hora. Tente de novo mais tarde.",
   "Reason.UPLOAD_NOT_FOUND": "Este envio não existe mais.",

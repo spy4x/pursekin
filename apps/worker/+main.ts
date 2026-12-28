@@ -28,7 +28,7 @@ import { readMastodonPoster } from "@server/blog/blog-post-mastodon-job.ts"
 import { readBlueskyPoster } from "@server/blog/blog-post-bluesky-job.ts"
 import { readHashnodePoster } from "@server/blog/blog-post-hashnode-job.ts"
 import { readLinkedinPoster } from "@server/blog/blog-post-linkedin-job.ts"
-import { loadDemoBlogPosts } from "@server/blog/seed-posts.ts"
+import { loadBlogPostFiles, loadsBlogPostFiles } from "@server/blog/seed-posts.ts"
 import { PostgresIdempotencyStore } from "@spy4x/server/idempotency"
 import { startIdempotencySweep } from "./idempotency-sweep.ts"
 import { shutdownSignal, ShutdownSignalError } from "@spy4x/platform/server/shutdown-signal"
@@ -170,11 +170,11 @@ if (!crosspost && processEnv.get("DEVTO_API_KEY")?.trim()) {
   log.warn("The Dev.to cross-post is off: DEVTO_API_KEY is set, but MPA_DOMAIN is not")
 }
 
-// Exchange rates (docs/pursekin/exchange-rates.md): the ECB's through Frankfurter in every
-// environment, the paid fallback only with `RATES_FALLBACK_KEY`, under its monthly cap, coin
-// prices only with `RATES_COINGECKO_KEY` and security prices only with `RATES_TWELVEDATA_KEY`. A
-// fallback key without a cap, or a malformed CoinGecko or Twelve Data key or CoinGecko plan, stops
-// the worker here; the message names the variable, never the key.
+// Exchange rates (docs/pursekin/exchange-rates.md): the ECB's and the blend of official sources
+// through Frankfurter in every environment, the paid fallback only with `RATES_FALLBACK_KEY`, under
+// its monthly cap, coin prices only with `RATES_COINGECKO_KEY` and security prices only with
+// `RATES_TWELVEDATA_KEY`. A fallback key without a cap, or a malformed CoinGecko or Twelve Data key
+// or CoinGecko plan, stops the worker here; the message names the variable, never the key.
 let rates: RatesSetup
 try {
   rates = readRatesSetup(processEnv)
@@ -308,13 +308,17 @@ const lanes = OUTBOX_LANES.map(outboxLane)
 // Starts the nightly chain the first time; a restart finds the waiting row and adds nothing. A run
 // that is given up is closed by the processor, which writes the next night's run itself.
 await startRepeatingJobs(sql)
-// The public demo shows Seed's own blog posts, kept as files (libs/server/blog/seed-posts/), so a
-// deploy brings their latest version. A broken file is logged and leaves the blog as it was:
-// `deno task check` refuses one before it ships.
+// The public demo, and a product with `BLOG_POST_FILES=true`, show the blog posts kept as files
+// (libs/server/blog/seed-posts/), so a deploy brings their latest version. A broken file is logged
+// and leaves the blog as it was: `deno task check` refuses one before it ships.
 try {
-  await loadDemoBlogPosts(sql, { demo, fs: runtimeFileSystem, log })
+  await loadBlogPostFiles(sql, {
+    enabled: loadsBlogPostFiles(readEnvRecord([`DEMO_MODE`, `BLOG_POST_FILES`])),
+    fs: runtimeFileSystem,
+    log,
+  })
 } catch (error) {
-  log.error("Seed's blog posts were not loaded", { error })
+  log.error("The blog's post files were not loaded", { error })
 }
 // A scheduled post whose job was lost (a restored backup, the demo's wipe) gets it back.
 await queueDueBlogJobs(sql)
@@ -364,8 +368,8 @@ try {
     onError: reportSweepFailure,
     intervalMs: SWEEP_INTERVAL_MS,
   })
-  // A lane that fails stops the other one, and the connection closes only once both have finished
-  // their row, so no row is cut off mid-run.
+  // On shutdown or a lane failure, wait for each lane to finish its current job and release
+  // unstarted claims before closing the connection. Compose can still kill longer jobs after 60s.
   const stopLanes = new AbortController()
   const lanesSignal = AbortSignal.any([signal, stopLanes.signal])
   const ends = await Promise.allSettled(

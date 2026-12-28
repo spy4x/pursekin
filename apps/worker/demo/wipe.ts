@@ -3,6 +3,8 @@ import { RATE_SOURCES } from "@domain/money"
 import recordedEcbRates from "../../../libs/server/money/fixtures/frankfurter-saturday-ecb.json" with {
   type: "json",
 }
+import { JOB_AGGREGATE } from "@server/jobs/jobs.ts"
+import { SUBSCRIBER_SEND_ISSUE_JOB } from "@server/jobs/subscriber-mail.ts"
 
 /**
  * The tables the nightly wipe keeps: what is real survives, the rest goes. Every other table in the
@@ -41,6 +43,8 @@ export const KEPT_TABLES: readonly string[] = [
   `subscriber_unsubscribes`,
   `subscriber_sends`,
   `subscriber_send_recipients`,
+  `subscriber_issue_content`,
+  `subscriber_send_failures`,
   // The stored files to delete, those the wipe itself queues included: emptying it would leave
   // their files on the storage for good.
   `file_deletions`,
@@ -69,13 +73,14 @@ const LOCK_TIMEOUT = `2s`
  * sample rates from the kept rate history, in one transaction, and answers the tables it emptied.
  * Identities are not restarted: a new row never gets an id an old row had, so nothing cached
  * under an old id (the API caches users by id) can describe a new one.
- * Running it twice leaves the same empty tables.
+ * Restores pending website jobs after truncation, including their claims and retry times.
+ * Running it twice leaves the same rows.
  */
 export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
   return await sql.begin(async (tx) => {
     await tx.unsafe(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`)
-    const rows = await tx<{ name: string }[]>`
-      SELECT tablename AS name FROM pg_tables
+    const rows = await tx<{ name: string; target: string }[]>`
+      SELECT tablename AS name, format('%I.%I', schemaname, tablename) AS target FROM pg_tables
       WHERE schemaname = current_schema() AND tablename NOT IN ${tx(KEPT_TABLES)}
       ORDER BY tablename
     `
@@ -134,8 +139,18 @@ export async function wipeDatabase(sql: postgres.Sql): Promise<string[]> {
         AND stored.rate_date < ${LEGACY_SAMPLE_DAYS.until}::date
     `
     if (names.length > 0) {
-      const quoted = names.map((name) => `"${name.replaceAll(`"`, `""`)}"`)
-      await tx.unsafe(`TRUNCATE ${quoted.join(`, `)} CASCADE`)
+      // CASCADE reaches the outbox through users and groups. Take TRUNCATE's lock before
+      // copying so no enqueue, claim or completion can slip between the copy and the wipe.
+      await tx`LOCK TABLE outbox_events IN ACCESS EXCLUSIVE MODE`
+      await tx`
+        CREATE TEMP TABLE demo_website_jobs ON COMMIT DROP AS
+        SELECT * FROM outbox_events
+        WHERE aggregate_type = ${JOB_AGGREGATE} AND group_id IS NULL
+          AND processed_at IS NULL AND cancelled_at IS NULL
+          AND (event_kind LIKE 'blog.%' OR event_kind = ${SUBSCRIBER_SEND_ISSUE_JOB})
+      `
+      await tx.unsafe(`TRUNCATE ${rows.map((row) => row.target).join(`, `)} CASCADE`)
+      await tx`INSERT INTO outbox_events SELECT * FROM pg_temp.demo_website_jobs`
     }
     // Every image but the blog's (profile pictures, catalog photos) goes row by row, so the
     // deletion triggers of `images` and `image_variants` queue its original and its widths.

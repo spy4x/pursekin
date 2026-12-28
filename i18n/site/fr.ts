@@ -2,13 +2,12 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "Fonctionnalités",
-  "SiteNav.docs": "Docs",
   "SiteNav.blog": "Blog",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "Auto-héberger",
-  "HeaderAction.signUp": "S’inscrire",
+  "HeaderAction.signUp": "Créer un compte",
   "SiteFrame.skip": "Aller au contenu",
-  "SiteFooter.pitch": "Le suivi de vos finances, seul ou en famille, dans toutes vos devises.",
+  "SiteFooter.pitch":
+    "Une application de budget multidevise et open source, pour les couples, les familles et les personnes seules.",
   "SiteFooter.builtBy": "Construit en public par <author>{name}</author>. Licence AGPL‑3.0.",
   "SiteFooter.contact": "Contact",
   "SiteFooter.product": "Produit",
@@ -19,7 +18,8 @@ export default {
   "SiteFooter.changelog": "Journal des modifications",
   "SiteFooter.status": "Ce qui fonctionne aujourd’hui",
   "SiteFooter.company": "Entreprise",
-  "SiteFooter.about": "À propos d’Anton",
+  "SiteFooter.about": "À propos de Pursekin",
+  "SiteFooter.security": "Sécurité",
   "SiteFooter.privacy": "Confidentialité",
   "SiteFooter.terms": "Conditions",
   "FooterNewsletter.title": "Newsletter",
@@ -115,48 +115,139 @@ export default {
   "NewsletterOff.lead":
     "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
   "NewsletterOff.releases": "Versions sur GitHub",
-  "Home.title": "Pursekin : finances personnelles multidevises, auto-hébergé",
+  "CtaBand.title": "Voyez-le fonctionner en une minute",
+  "CtaBand.lead":
+    "Ouvrez la démo sans inscription : votre compte invité démarre avec des données d’exemple.",
+  "CtaBand.signUp": "Créer un compte",
+  "SiteNav.logIn": "Se connecter",
+  "Home.title": "Pursekin : budget multidevise pour toute la famille",
   "Home.description":
-    "Suivez vos finances gratuitement, seul ou en famille, dans toutes vos devises. Open source (AGPL‑3.0) et auto-hébergeable , ou en cloud payant.",
-  "HomeProof.tests":
-    "fichiers de tests dans les applications et les bibliothèques, tous exécutés en CI",
-  "HomeProof.licence": "licence : gratuit en auto-hébergement",
-  "HomeStatus.signIn": "Connexion par e‑mail, clés d’accès et double authentification",
-  "HomeStatus.groups":
-    "Des foyers partagés : invitez des personnes et donnez à chacune un rôle, de lecteur à propriétaire",
-  "HomeStatus.export": "Exporter un foyer dans un fichier, et l’importer sur votre propre serveur",
-  "HomeStatus.realtime":
-    "Mises à jour instantanées sur chaque appareil, et une app qui s’ouvre hors ligne",
-  "HomeStatus.languages": "L’app et ce site en neuf langues",
-  "HomeFaq.freeQuestion": "Pursekin est-il gratuit ?",
-  "HomeFaq.freeAnswer":
-    "L’auto-hébergement est gratuit sous AGPL‑3.0 ; vous ne payez que votre serveur. Le cloud est une offre payante.",
-  "HomeHero.title":
-    "Pursekin est un outil gratuit et open source (AGPL‑3.0) pour suivre vos finances, seul ou en famille, dans toutes vos devises : auto-hébergez-le, ou prenez le cloud payant.",
+    "Chaque compte dans sa devise et un seul total avec votre partenaire ou votre famille. {monthly} par mois jusqu’à {members} personnes, ou gratuit en auto-hébergement.",
+  "HomeHero.title": "Tout votre argent en un seul total, dans toutes les devises",
+  "HomeHero.definition":
+    "Pursekin est une application de budget multidevise et open source, pour les couples, les familles et les personnes seules.",
+  "HomeHero.lead":
+    "{definition} Chaque compte garde sa devise, et toutes les personnes que vous invitez voient les mêmes chiffres en direct.",
+  "HomeHero.price":
+    "{monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
+  "HomeHero.selfHost": "Ou hébergez-le gratuitement",
+  "HomeHero.alt":
+    "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
+  "HomeHero.caption":
+    "Données d’exemple. Chaque compte garde sa devise, et le total s’affiche en euros.",
+  "HomeRows.title": "Tout le foyer voit le même argent",
+  "HomeRows.currencyTitle": "Toutes les devises en un seul total",
+  "HomeRows.currencyText":
+    "Chaque compte reste dans sa devise et le total s’affiche dans votre devise principale. Un paiement dans une autre devise garde les deux montants.",
+  "HomeRows.householdTitle": "Un seul budget, un identifiant par personne",
+  "HomeRows.householdText":
+    "Invitez votre partenaire ou votre famille, chacun avec son identifiant et son rôle. Une modification apparaît aussitôt sur tous les appareils ouverts.",
+  "HomeRows.budgetTitle": "Ce qu’il reste ce mois-ci",
+  "HomeRows.budgetText":
+    "Choisissez des plafonds mensuels ou des enveloppes. Tout le monde voit ce qu’il reste dans chaque catégorie.",
+  "HomeRows.all": "Voir toutes les fonctionnalités",
+  "HomeMaker.eyebrow": "Qui est derrière",
+  "HomeMaker.title": "Développé au grand jour par Anton Shubin",
+  "HomeMaker.text":
+    "Je m’appelle Anton. Je crée des logiciels depuis 2010 et je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent. Écrivez à <mail>{email}</mail>, je réponds.",
+  "HomeMaker.about": "À propos de moi",
+  "HomeMaker.code": "Lire le code sur GitHub",
+  "HomeClosing.title": "Faites le tour avant de décider",
+  "HomeClosing.lead":
+    "Essayez la vraie application avec des données d’exemple, sans compte utilisateur. Il en faut un seulement pour importer des fichiers, inviter des proches ou utiliser Telegram.",
+  "HomeEntries.title": "Comment vos opérations arrivent dans Pursekin",
+  "HomeEntries.lead":
+    "Pursekin ne se connecte pas à votre banque et ne demande jamais vos identifiants bancaires. Vous choisissez ce qui y entre.",
+  "HomeEntries.fileTitle": "Importez le fichier de votre banque",
+  "HomeEntries.fileText":
+    "Importez le fichier que votre banque exporte et vérifiez chaque ligne avant d’enregistrer. Vous pouvez annuler tout l’import.",
+  "HomeEntries.fileLink": "Comment fonctionne l’import",
+  "HomeEntries.handTitle": "Ajoutez-les à la main",
+  "HomeEntries.handText":
+    "Tapez un montant, choisissez un compte et enregistrez. Cela marche hors ligne et se synchronise au retour de la connexion.",
+  "HomeEntries.handLink": "Comment ça marche hors ligne",
+  "HomeEntries.telegramTitle": "Envoyez-les sur Telegram",
+  "HomeEntries.telegramText":
+    "Ajoutez une dépense ou consultez vos soldes depuis une discussion privée sur Telegram.",
+  "HomeEntries.telegramLink": "Comment fonctionne le bot",
+  "HomeCost.title": "Ce que ça coûte",
+  "HomeCost.lead": "Le cloud et votre propre serveur font tourner le même code.",
+  "HomeCost.payment":
+    "Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Il n’y a pas d’essai : commencez par la démo. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+  "HomeCost.guide": "Lire le guide d’auto-hébergement",
+  "HomeCost.compare": "Comparer avec {name}",
+  "HomeTrust.title": "Avant de lui confier votre argent",
+  "HomeTrust.bankTitle": "Votre banque reste à part",
+  "HomeTrust.bankText":
+    "Pursekin n’a jamais vos identifiants bancaires et ne peut pas déplacer votre argent.",
+  "HomeTrust.seeTitle": "Qui peut voir vos données",
+  "HomeTrust.seeText":
+    "Les personnes que vous invitez. Pas de publicité, et vos données ne sont jamais vendues. Elles ne sont pas chiffrées de bout en bout : le serveur les lit pour calculer vos totaux.",
+  "HomeTrust.leaveTitle": "Vous pouvez partir",
+  "HomeTrust.leaveText":
+    "La personne propriétaire du foyer peut l’exporter dans un fichier à tout moment et l’importer sur son propre serveur.",
+  "HomeTrust.stopTitle": "Si Pursekin s’arrête",
+  "HomeTrust.stopText": "Le code est public : vous pouvez continuer à le faire tourner vous-même.",
+  "HomeBlog.title": "Sur le blog",
+  "HomeFaq.bankAnswer":
+    "Non. Vous importez le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Vous pouvez aussi ajouter des opérations à la main ou sur Telegram.",
+  "HomeFaq.otherQuestion": "Puis-je apporter mes données d’une autre application ?",
+  "HomeFaq.otherAnswer":
+    "Oui. Pursekin importe les exports de YNAB, Actual Budget, Firefly III et de plusieurs autres applications, avec leurs comptes, catégories et virements.",
+  "HomeFaq.ratesQuestion": "Quelles devises ont un taux de change ?",
+  "HomeFaq.ratesAnswer":
+    "Les taux du jour couvrent plus de 150 devises. Pour les autres, tapez les deux montants et Pursekin garde votre propre taux. Si une devise n’a pas de taux, le total la laisse de côté et l’indique.",
+  "HomeFaq.hideQuestion": "Puis-je cacher un compte à mon partenaire ?",
+  "HomeFaq.hideAnswer":
+    "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant.",
+  "HomeFaq.hideAnswerPlan":
+    "Non. Tout le foyer voit tous ses comptes. Pour votre argent personnel, créez un autre foyer et passez de l’un à l’autre avec le même identifiant. Chaque foyer a besoin de son propre forfait payant.",
+  "HomeFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
+  "HomeFaq.trialAnswer":
+    "Non, mais vous pouvez essayer la démo sans compte utilisateur. Si vous payez et que Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+  "HomeFaq.phoneQuestion": "Y a-t-il une application pour téléphone ?",
+  "HomeFaq.phoneAnswer":
+    "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
+  "HomeFaq.stopQuestion": "Que deviennent mes données si j’arrête de payer ?",
+  "HomeFaq.stopAnswer":
+    "Elles restent. Vous pouvez toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter quoi que ce soit, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeStatus.title": "Où en est Pursekin",
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
-  "HomeWho.eyebrow": "Pour qui",
-  "HomeWho.title": "De l’argent dans plus d’une devise",
-  "HomeNewsletter.title": "Suivez les nouveautés de {site}",
-  "HomeNewsletter.lead":
-    "Je vous écrirai de temps en temps, en quelques lignes, ce qui est sorti. Rien d’autre ; un clic pour vous désabonner.",
-  "HomeNewsletter.hint": "Vous confirmerez d’abord par e-mail.",
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Avant de commencer",
   "Pricing.crumb": "Tarifs",
   "PricingHero.eyebrow": "Tarifs",
   "PricingFaq.title": "À propos du prix",
+  "PricingFaq.onceQuestion": "Faut-il m’abonner ou payer une seule fois ?",
+  "PricingFaq.onceAnswer": {
+    "one":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} an à {yearly} par an.",
+    "many":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} d’années à {yearly} par an.",
+    "other":
+      "Abonnez-vous si vous voulez essayer Pursekin un moment : un mois coûte {monthly}. Payez une seule fois si vous comptez rester : {once}, c’est moins que {count} ans à {yearly} par an.",
+  },
+  "PricingFaq.lifetimeQuestion": "Que veut dire « à vie » ?",
+  "PricingFaq.lifetimeAnswer":
+    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, vous recevez un e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même.",
+  "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
+  "PricingFaq.switchAnswer":
+    "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
+  "Pricing.titleOnce": "Tarifs Pursekin : {monthly} par mois ou un paiement unique",
   "Pricing.description":
     "Le cloud Pursekin coûte {monthly} par mois ou {yearly} par an par foyer, jusqu’à {members} personnes, avec une garantie satisfait ou remboursé de {days} jours. L’auto-hébergement est gratuit (AGPL‑3.0).",
+  "Pricing.descriptionOnce":
+    "Le cloud Pursekin : {monthly} par mois, {yearly} par an ou un seul paiement à vie, jusqu’à {members} personnes. Remboursement sous {days} jours. Auto-hébergement gratuit.",
   "PricingHero.title": "{monthly} par mois pour tout votre foyer",
   "PricingHero.lead":
     "Ou {yearly} par an, jusqu’à {members} personnes, et inviter votre conjoint ne coûte jamais plus cher. L’auto-hébergement est gratuit sous AGPL‑3.0.",
+  "PricingHero.leadOnce":
+    "Ou {yearly} par an, ou {once} une seule fois, jusqu’à {members} personnes. L’auto-hébergement est gratuit sous AGPL‑3.0.",
   "PricingHousehold.description": "Le cloud, on s’occupe de tout",
   "PricingHousehold.price": "{monthly} par mois",
   "PricingHousehold.yearly": {
@@ -164,14 +255,20 @@ export default {
     "many": "ou {yearly} par an, soit {count} de mois offerts",
     "other": "ou {yearly} par an, soit {count} mois offerts",
   },
+  "PricingHousehold.once": "ou {once} une seule fois",
+  "PricingHousehold.onceNote": "Sans renouvellement, tant que le cloud Pursekin existe.",
+  "PricingHousehold.onceEnds": "{once} jusqu’au {date} inclus (UTC), puis {later}.",
   "PricingHousehold.members": "Jusqu’à {members} personnes, chacune avec son compte utilisateur",
   "PricingHousehold.partner": "Inviter votre conjoint ne coûte jamais plus cher",
   "PricingHousehold.devices": "À jour sur tous vos appareils, et lisible hors ligne",
   "PricingHousehold.export": "Exportez votre foyer dans un fichier à tout moment",
   "PricingHousehold.noServer": "Aucun serveur à entretenir",
   "PricingHousehold.action": "Créer un compte",
+  "PricingHousehold.payOnce": "Ou payer une seule fois",
   "PricingHousehold.payment":
     "Créez un compte, choisissez le paiement mensuel ou annuel, puis payez via Link, une société de Stripe. Satisfait ou remboursé pendant {days} jours.",
+  "PricingHousehold.paymentOnce":
+    "Créez un compte, puis choisissez le paiement mensuel, annuel ou unique dans l’onglet « Facturation » de votre foyer. Vous payez via Link, une société de Stripe. Satisfait ou remboursé pendant {days} jours.",
   "PricingHousehold.currency":
     "Prix en dollars américains, taxes comprises. Au paiement, on peut vous proposer de payer dans votre devise.",
   "PricingSelfHost.name": "Auto-hébergé",
@@ -188,6 +285,8 @@ export default {
   "PricingPromise.refundTitle": "Satisfait ou remboursé {days} jours",
   "PricingPromise.refundText":
     "Écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité.",
+  "PricingPromise.refundTextOnce":
+    "Écrivez à {email} dans les {days} jours suivant le premier paiement de votre abonnement, ou votre paiement unique, pour être remboursé en totalité.",
   "PricingPromise.keepTitle": "Vous arrêtez de payer, vous gardez vos données",
   "PricingPromise.keepText":
     "Vous pouvez tout lire, modifier, supprimer et exporter. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget redevient possible dès que vous payez à nouveau.",
@@ -195,13 +294,15 @@ export default {
   "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "PricingFaq.trialAnswer":
-    "Non. Vous payez en créant votre compte. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant ce premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
+    "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
   "PricingFaq.partnerQuestion": "Inviter mon conjoint coûte-t-il plus cher ?",
   "PricingFaq.partnerAnswer":
     "Non. Le prix est par foyer, pas par personne. Jusqu’à {members} personnes partagent un forfait, chacune avec son compte utilisateur.",
   "PricingFaq.stopQuestion": "Que se passe-t-il si j’arrête de payer ?",
   "PricingFaq.stopAnswer":
     "Vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait.",
+  "PricingFaq.stopAnswerOnce":
+    "Si vous avez un abonnement et arrêtez de payer, vos données restent. Tout le foyer peut toujours les ouvrir, les modifier, les supprimer et les exporter. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres et fixer des limites de budget, il faut reprendre le forfait. Si vous avez payé une seule fois, il n’y a plus rien à payer.",
   "PricingFaq.moveQuestion": "Puis-je passer du cloud à mon propre serveur ?",
   "PricingFaq.moveAnswer":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",
@@ -211,9 +312,11 @@ export default {
   "PricingFaq.cancelQuestion": "Puis-je résilier à tout moment ?",
   "PricingFaq.cancelAnswer":
     "Oui, dans l’onglet « Facturation » de votre foyer. Le forfait reste actif jusqu’à la fin de la période payée.",
+  "PricingFaq.cancelAnswerOnce":
+    "Oui, vous pouvez résilier un abonnement dans l’onglet « Facturation » de votre foyer. Le forfait reste actif jusqu’à la fin de la période payée. Le forfait à vie ne se renouvelle jamais : il n’y a rien à résilier.",
   "PricingFaq.taxQuestion": "Dans quelle devise je paie, et qu’en est-il des taxes ?",
   "PricingFaq.taxAnswer":
-    "Le prix est en dollars américains et comprend la TVA ou la taxe sur les ventes. Au paiement, on peut vous proposer de le régler dans votre devise, au taux de change de Link.",
+    "Tous les prix sont en dollars américains et comprennent la TVA ou la taxe sur les ventes. Au paiement, on peut vous proposer de les régler dans votre devise, au taux de change de Link.",
   "FeatureTierSettled.eyebrow": "Fonctionne aujourd’hui",
   "FeatureTierSettled.title": "Le socle sur lequel reposera l’argent de votre foyer",
   "FeatureTierSettled.status":
@@ -296,13 +399,22 @@ export default {
   "FeatureImport.title": "Importez votre relevé bancaire",
   "FeatureImport.lead":
     "Envoyez le fichier que votre banque exporte pour un compte, vérifiez chaque ligne et enregistrez le tout comme un seul import, que vous pouvez annuler.",
-  "FeatureImport.fact1": "Lit le CSV des banques qu’il connaît, OFX, QFX, QIF, CAMT.053 et MT940",
+  "FeatureImport.fact1": "Lit les fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940",
   "FeatureImport.fact2": "Les lignes déjà présentes dans le compte sont ignorées : rien en double",
   "FeatureImport.fact3":
     "Chaque ligne reçoit une catégorie selon son bénéficiaire, et une correspondance dans un autre compte devient un virement",
   "FeatureImport.fact4": "Une seule annulation retire tout l’import",
-  "FeatureImport.notYetPdf": "Les relevés PDF et les formats de banque que Pursekin ne connaît pas",
+  "FeatureImport.notYetPdf": "Les relevés PDF",
   "FeatureImport.code": "Lire le code de l’import de relevés",
+  "FeatureNoBankLogin.nav": "Sans connexion bancaire",
+  "FeatureNoBankLogin.title": "Suivez votre argent sans connecter votre banque",
+  "FeatureNoBankLogin.lead":
+    "Saisissez une opération au moment de payer, ou envoyez le fichier que votre banque vous laisse télécharger. Rien n’arrive tout seul : vos soldes sont aussi à jour que votre dernier import.",
+  "FeatureNoBankLogin.fact1": "Ne demande jamais vos identifiants bancaires",
+  "FeatureNoBankLogin.fact2":
+    "Lit le fichier CSV, OFX, QFX, QIF, CAMT.053 ou MT940 que vous téléchargez",
+  "FeatureNoBankLogin.fact3": "Vous vérifiez chaque ligne avant qu’elle soit enregistrée",
+  "FeatureNoBankLogin.code": "Lire quels fichiers il accepte",
   "FeatureDeploy.nav": "Auto-hébergement",
   "FeatureDeploy.title": "Tourne sur votre propre serveur",
   "FeatureDeploy.lead":
@@ -411,6 +523,32 @@ export default {
   "PostFigure.CostCalculator.caption": "Prix des offres de la démo, hors taxes.",
   "PostFigure.CostCalculator.fallback":
     "Membres de l’équipe : {members}. Avec l’offre Pro de la démo, ils paient {total} par mois, soit {price} par membre.",
+  "PostFigure.CurrencySwing.title": "L’effet d’un nouveau taux de change sur votre total",
+  "PostFigure.CurrencySwing.lead": "Saisissez vos propres soldes et deux taux de change.",
+  "PostFigure.CurrencySwing.dollars": "Solde en dollars",
+  "PostFigure.CurrencySwing.euros": "Solde en euros",
+  "PostFigure.CurrencySwing.rateBefore": "Dollars pour un euro, avant",
+  "PostFigure.CurrencySwing.rateAfter": "Dollars pour un euro, après",
+  "PostFigure.CurrencySwing.totalBefore": "Total avant",
+  "PostFigure.CurrencySwing.totalAfter": "Total après",
+  "PostFigure.CurrencySwing.change": "Différence",
+  "PostFigure.CurrencySwing.up":
+    "Votre total a augmenté de {amount}. Vous n’avez rien gagné ni rien dépensé : seul le taux a changé.",
+  "PostFigure.CurrencySwing.down":
+    "Votre total a baissé de {amount}. Vous n’avez rien dépensé : seul le taux a changé.",
+  "PostFigure.CurrencySwing.sameRate": "Votre total n’a pas bougé, car le taux n’a pas changé.",
+  "PostFigure.CurrencySwing.noEuros": "Votre total n’a pas bougé, car vous n’avez pas d’euros.",
+  "PostFigure.CurrencySwing.underCent":
+    "Votre total n’a pas bougé, car l’écart est de moins d’un cent.",
+  "PostFigure.CurrencySwing.invalid": "Saisissez un solde de 0 ou plus et un taux supérieur à 0.",
+  "PostFigure.CurrencySwing.rate": "Dollars pour un euro",
+  "PostFigure.CurrencySwing.converted": "Euros en dollars",
+  "PostFigure.CurrencySwing.total": "Total",
+  "PostFigure.CurrencySwing.changeFrom": "Écart avec {rate}",
+  "PostFigure.CurrencySwing.caption":
+    "Totaux en dollars, arrondis au cent. Rien de ce que vous saisissez ne quitte cette page.",
+  "PostFigure.CurrencySwing.fallback":
+    "Avec {dollars} et {euros}, quand l’euro passe de {rateBefore} à {rateAfter}, votre total passe de {before} à {after}.",
   "PostFigure.HostingCost.title": "Seed sur un serveur face à une stack managée",
   "PostFigure.HostingCost.lead":
     "Choisissez un serveur Hetzner et le nombre de développeurs qui ont besoin d’un siège Vercel.",
@@ -453,7 +591,7 @@ export default {
   "FeaturePageMultiCurrency.summary":
     "Chaque compte dans sa devise, chaque total dans votre devise principale.",
   "FeaturePageMultiCurrency.how1":
-    "Votre foyer choisit une devise principale. Chaque jour, Pursekin récupère les taux de change de la Banque centrale européenne. Quand vous ajoutez une opération dans une autre devise que celle de son compte, Pursekin la convertit au taux de la date de l’opération et enregistre les deux montants. Si vous saisissez vous-même les deux montants, c’est votre taux qui est gardé.",
+    "Votre foyer choisit une devise principale. Chaque jour, Pursekin récupère les taux de change : ceux de la Banque centrale européenne et, pour les devises qu’elle ne publie pas, ceux d’autres sources officielles. Quand vous ajoutez une opération dans une autre devise que celle de son compte, Pursekin la convertit au taux de la date de l’opération et enregistre les deux montants. Si vous saisissez vous-même les deux montants, c’est votre taux qui est gardé.",
   "FeaturePageMultiCurrency.how2":
     "L’écran d’accueil montre vos revenus, vos dépenses et le total du foyer dans la devise principale. Quand une devise n’a pas de taux, un total la laisse de côté et le signale, au lieu de la compter pour zéro.",
   "FeaturePageMultiCurrency.historyQuestion":
@@ -471,9 +609,9 @@ export default {
   "FeaturePageMultiCurrency.everyCurrencyQuestion":
     "Pursekin a-t-il un taux quotidien pour chaque devise ?",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "Non. Les taux quotidiens gratuits de la Banque centrale européenne couvrent une trentaine de devises. Les autres, comme le dong vietnamien, demandent une source de taux payante que le propriétaire du serveur active ; sans elle, les totaux laissent ces montants de côté et le signalent.",
+    "Non. Plus de 150 devises ont un taux quotidien gratuit : celui de la Banque centrale européenne pour celles qu’elle publie, et une combinaison de sources officielles pour les autres, comme le dong vietnamien. Une devise sans taux est laissée hors des totaux, qui le signalent.",
   "FeaturePageMultiCurrency.alt":
-    "L’écran des comptes de Pursekin avec un total en euros au-dessus de quatre comptes d’exemple : Bangkok account THB 104,750.00, London account £1,840.00, Salary account €5,965.80 et Dollar savings US$12,500.00.",
+    "L’écran des comptes de Pursekin avec un total en euros au-dessus de quatre comptes d’exemple : Thai bank THB 104,750.00, London account £1,840.00, Salary account €5,965.80 et Dollar savings US$12,500.00.",
   "FeaturePageMultiCurrency.caption":
     "Données d’exemple. Chaque compte garde sa devise, et le total s’affiche en euros.",
   "FeaturePageHouseholds.name": "Foyers",
@@ -604,7 +742,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "Oui. Lors de l’import d’un relevé, une ligne dont le montant opposé figure dans un autre de vos comptes, dans la même devise et à 3 jours près, est proposée comme virement entre les deux. Vous pouvez la garder ou enregistrer la ligne comme opération.",
   "FeaturePageTransfers.alt":
-    "L’écran de virement de Pursekin : 500.00 EUR envoyés depuis Salary account et 18250.00 THB reçus sur Bangkok account, à votre propre taux de 1 EUR = 36.5 THB.",
+    "L’écran de virement de Pursekin : 500.00 EUR envoyés et 18250.00 THB reçus, à votre propre taux de 1 EUR = 36.5 THB.",
   "FeaturePageTransfers.caption":
     "Données d’exemple. Un virement garde les deux montants, chacun dans la devise de son compte.",
   "FeaturePageBudgets.name": "Budgets",
@@ -631,7 +769,7 @@ export default {
     "Oui. Pursekin les convertit dans la devise du plafond. Une devise qui n’a pas encore de taux de change est nommée à l’écran, au lieu d’être écartée en silence.",
   "FeaturePageBudgets.warningQuestion": "Pursekin me prévient-il quand je dépasse un plafond ?",
   "FeaturePageBudgets.warningAnswer":
-    "Non. Pursekin n’envoie aucun message au sujet des budgets. L’écran Budgets montre de combien une catégorie a dépassé son plafond.",
+    "Non. Pursekin n’envoie rien au moment où vous le dépassez, mais vous pouvez activer un message quotidien qui indique ce qu’il vous reste à dépenser ce mois-ci, et l’écran Budgets montre de combien une catégorie a dépassé son plafond.",
   "FeaturePageBudgets.envelopesQuestion":
     "Puis-je gérer mon budget avec la méthode des enveloppes ?",
   "FeaturePageBudgets.envelopesAnswer":
@@ -742,6 +880,40 @@ export default {
     "L’écran des opérations de Pursekin avec des dépenses d’exemple, dont un paiement dans une autre devise avec les deux montants.",
   "FeaturePageImport.caption":
     "Données d’exemple. Les lignes importées arrivent dans vos opérations, comme celles que vous saisissez.",
+  "FeaturePageNoBankLogin.name": "Sans connexion bancaire",
+  "FeaturePageNoBankLogin.title": "Application budget sans banque connectée",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin ne demande jamais vos identifiants bancaires. Saisissez vos opérations ou importez le fichier de votre banque, et vérifiez chaque ligne.",
+  "FeaturePageNoBankLogin.h1": "Existe-t-il une application de budget sans connecter sa banque ?",
+  "FeaturePageNoBankLogin.answer":
+    "Oui. Pursekin ne demande jamais vos identifiants bancaires et n’a aucune connexion à votre banque. Vous saisissez vos opérations, ou vous importez le fichier que votre banque vous laisse télécharger, et vous vérifiez chaque ligne avant qu’elle soit enregistrée.",
+  "FeaturePageNoBankLogin.summary":
+    "Votre mot de passe bancaire reste chez vous : saisissez vos opérations ou importez le fichier de votre banque.",
+  "FeaturePageNoBankLogin.how1":
+    "Téléchargez un relevé sur le site de votre banque, puis importez-le. Pursekin lit les fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940. Ou saisissez une opération au moment de payer. Le loyer et le salaire peuvent être des opérations récurrentes, que Pursekin ajoute à leur date.",
+  "FeaturePageNoBankLogin.how2":
+    "Cela vous demande un peu de temps. Rien n’arrive tout seul : vous téléchargez un fichier et vous vérifiez ses lignes, par exemple une fois par mois. Vos soldes ne sont à jour que jusqu’à votre dernier import ou votre dernière saisie.",
+  "FeaturePageNoBankLogin.accessQuestion":
+    "Pursekin peut-il voir mon compte bancaire ou déplacer mon argent ?",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "Non. Il n’a aucune connexion à votre banque : il contient seulement ce que vous saisissez ou importez, et il ne peut pas faire de paiement.",
+  "FeaturePageNoBankLogin.banksQuestion": "Est-ce que cela marche avec ma banque ?",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "Oui. Cela marche avec toute banque qui vous laisse télécharger un relevé en CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Si Pursekin ne connaît pas les colonnes d’un CSV, vous indiquez celles de la date, du montant et du bénéficiaire, et il s’en souvient. Un PDF seul ne suffit pas.",
+  "FeaturePageNoBankLogin.typingQuestion": "Devrai-je tout saisir à la main ?",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "Non. Un import reprend un relevé entier, et Pursekin propose la catégorie que vous avez déjà donnée au même bénéficiaire. Les opérations récurrentes ajoutent le loyer et le salaire à leur date. Les espèces restent à saisir.",
+  "FeaturePageNoBankLogin.connectedQuestion":
+    "Une application connectée à la banque convient-elle mieux à certaines personnes ?",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "Oui. Choisissez-en une si vous voulez que les opérations apparaissent toutes seules, ou si vous savez que vous ne téléchargerez pas de fichier. YNAB se connecte à certaines banques aux États-Unis, au Canada, au Royaume-Uni et dans l’UE. Sure, que vous pouvez héberger vous-même, passe par des fournisseurs comme Plaid et SimpleFIN.",
+  "FeaturePageNoBankLogin.saferQuestion": "Est-ce plus sûr que de connecter ma banque ?",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "Oui. Aucun service de connexion entre votre banque et Pursekin ne détient aussi vos données. Pursekin conserve tout de même ce que vous importez, et le fichier du relevé contient vos paiements, alors gardez-le aussi soigneusement qu’un relevé papier.",
+  "FeaturePageNoBankLogin.alt":
+    "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
+  "FeaturePageNoBankLogin.caption":
+    "Données d’exemple. Les soldes viennent des opérations que vous saisissez ou importez.",
   "FeaturePageMissing.title": "Cette page de fonctionnalité est introuvable",
   "FeaturePageMissing.description":
     "Elle a peut-être changé d’adresse. Toutes les fonctionnalités sont sur la page des fonctionnalités.",
@@ -793,9 +965,10 @@ export default {
     "Si votre budget tient dans une seule devise et que vous utilisez la synchronisation bancaire automatique, restez sur <ynab>YNAB</ynab>. Pour un autre budget gratuit que vous hébergez vous-même, regardez <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeYnab.moving":
     "Vous pouvez emporter votre historique YNAB. Dans YNAB, exportez votre budget en fichier zip, ou un registre en fichier CSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. Un export YNAB n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
-  "AlternativeYnab.currenciesQuestion": "YNAB gère-t-il plusieurs devises ?",
+  "AlternativeYnab.currenciesQuestion":
+    "Puis-je voir un total unique toutes devises confondues, contrairement à YNAB ?",
   "AlternativeYnab.currenciesAnswer":
-    "Pas dans un même plan. La page des tarifs de YNAB indique qu’on ne peut pas utiliser plusieurs devises ensemble dans un seul plan de dépenses, et son aide recommande un budget distinct pour chaque devise. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
+    "Oui. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change. Dans YNAB, chaque plan n’a qu’une seule devise.",
   "AlternativeYnab.householdQuestion":
     "Mon foyer peut-il partager Pursekin comme avec YNAB Together ?",
   "AlternativeYnab.householdAnswer":
@@ -1035,7 +1208,7 @@ export default {
     "Sure est le fork communautaire de Maybe Finance, dont le dépôt est archivé. Pursekin est une application distincte.",
   "AlternativeMaybe.rowMaintained": "Maintenu activement",
   "AlternativeMaybe.rowMaintainedNote":
-    "La dernière version de Sure, v2026.11.30, est sortie le 1er décembre 2026.",
+    "La dernière version stable de Sure, v2026.12.9, est sortie le 10 décembre 2026.",
   "AlternativeMaybe.rowOpenSource": "Open source et gratuit en auto-hébergement",
   "AlternativeMaybe.rowOpenSourceNote":
     "Égalité : les deux sont sous AGPL-3.0. Sure tourne avec Docker, Pursekin avec Docker Compose.",
@@ -1060,7 +1233,7 @@ export default {
     "Pursekin ne sait pas encore importer un export de Maybe Finance ou de Sure : votre historique Maybe ne peut donc pas encore rejoindre l’application. Si votre historique compte pour vous, Sure est le choix le plus sûr pour l’instant.",
   "AlternativeMaybe.maintainedQuestion": "Maybe Finance est-il encore maintenu ?",
   "AlternativeMaybe.maintainedAnswer":
-    "Non. Le README de Maybe Finance indique que son dépôt n’est plus maintenu activement, et sa dernière version, v0.6.0, est sortie en juillet 2025. Sure, un fork communautaire, fait vivre le code : sa dernière version, v2026.11.30, est sortie le 1er décembre 2026.",
+    "Non. Le README de Maybe Finance indique que son dépôt n’est plus maintenu activement, et sa dernière version, v0.6.0, est sortie en juillet 2025. Sure, un fork communautaire, fait vivre le code : sa dernière version stable, v2026.12.9, est sortie le 10 décembre 2026.",
   "AlternativeMaybe.sureQuestion": "Qu’est-ce que Sure, et en quoi diffère-t-il de Pursekin ?",
   "AlternativeMaybe.sureAnswer":
     "Sure est le fork communautaire de Maybe Finance, sous la même licence AGPL-3.0. Il se connecte aux banques via des fournisseurs comme Plaid et SimpleFIN, suit les comptes d’investissement et propose un assistant IA. Pursekin lit plutôt les relevés de votre banque en fichier au lieu de se connecter aux banques, et n’a pas d’assistant IA. Ses comptes d’investissement listent les positions et leur valeur du jour, sans les gains. Les deux gèrent des comptes dans plusieurs devises et donnent à chaque membre du foyer son propre identifiant.",
@@ -1219,51 +1392,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "Combien coûte chacun ?",
   "AlternativeFireflyActualSure.costAnswer":
     "Les quatre sont gratuits en auto-hébergement. Firefly III, Sure et Pursekin sont sous AGPL-3.0, et Actual Budget sous MIT. Le cloud de Pursekin coûte $40 par an et par foyer, taxes comprises.",
-  "ErrorPage.status": "Voir ce qui marche aujourd’hui",
-  "HomeHero.notify": "Me prévenir",
-  "HomeHero.selfHost": "Héberger Pursekin soi-même",
-  "HomeProof.languages": "langues dans l’app et sur ce site",
-  "HomeStatus.selfHost": "Fonctionne sur votre propre serveur avec Docker Compose",
-  "HomeStatus.accounts": "Des comptes dans n’importe quelle devise",
-  "HomeStatus.transactions": "Revenus et dépenses, avec le montant d’origine conservé",
-  "HomeStatus.transfers":
-    "Virements entre vos propres comptes, y compris entre devises, avec les deux montants conservés",
-  "HomeStatus.month":
-    "L’argent du mois et le solde de chaque compte en un coup d’œil, avec le total du foyer dans une seule devise",
-  "HomeStatus.later":
-    "Les applis sur Google Play et l’App Store viendront plus tard : <plan>voir tout le plan</plan>.",
-  "HomeWho.keeperTitle": "Celui ou celle qui tient les comptes",
-  "HomeWho.keeperText":
-    "Le salaire dans une devise, le loyer dans une autre, l’épargne dans une troisième : un seul total aux taux de la BCE, avec leur date.",
-  "HomeWho.partnerTitle": "Le conjoint ou la conjointe",
-  "HomeWho.partnerText":
-    "Partage l’argent du foyer avec son propre identifiant, et note ses dépenses en quelques secondes.",
-  "HomeWho.selfHostTitle": "L’adepte de l’auto-hébergement",
-  "HomeWho.selfHostText":
-    "Fait tourner Pursekin sur son propre serveur, lit le code et garde ses données chez soi.",
-  "HomeWays.title": "Auto-hébergez-le, ou prenez le cloud",
-  "HomeWays.selfHostTitle": "Auto-hébergement",
-  "HomeWays.selfHostText":
-    "Gratuit sous licence AGPL‑3.0. Il tourne sur votre serveur avec Docker Compose, et vos données y restent.",
-  "HomeWays.selfHostLink": "Lire le guide d'auto-hébergement",
-  "HomeWays.cloudTitle": "Le cloud",
-  "HomeWays.cloudText":
-    "Le même code, sans serveur à gérer, en offre payante, satisfait ou remboursé pendant 30 jours.",
-  "HomeWays.price": "{monthly} par mois ou {yearly} par an.",
-  "HomeFaq.useQuestion": "Puis-je utiliser Pursekin aujourd’hui ?",
-  "HomeFaq.currencyQuestion": "Quelles devises gère-t-il ?",
-  "HomeFaq.currencyAnswer":
-    "N’importe quel mélange de devises, plus le Bitcoin et l’Ethereum sur un compte crypto. Chaque opération garde son montant d’origine à côté du montant converti, et les totaux s’affichent dans la devise principale du foyer. Les cryptomonnaies arrivent par un virement depuis un autre compte, qui garde les deux montants : ce qui a été payé et ce qui est arrivé. Les totaux les valorisent au prix du jour de CoinGecko, avec sa date.",
-  "HomeFaq.ratesQuestion": "D’où viennent les taux de change ?",
-  "HomeFaq.ratesAnswer":
-    "De la Banque centrale européenne, récupérés chaque jour ouvré via Frankfurter, un service public et gratuit. Chaque total converti affiche la date des taux utilisés. Une devise sans taux est signalée et laissée hors du total, jamais comptée à 1.",
   "HomeFaq.bankQuestion": "Pursekin se connecte-t-il à ma banque ?",
-  "HomeFaq.bankAnswer":
-    "Non, mais elle importe le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
-  "HomeFaq.stopsQuestion": "Que se passe-t-il si Pursekin est abandonné ?",
-  "HomeFaq.stopsAnswer":
-    "Le code est sous AGPL‑3.0 sur GitHub, donc n’importe qui peut continuer à le faire tourner, et vous pouvez exporter vos données à tout moment.",
-  "SiteFooter.aboutHint": "(ouvre antonshubin.com)",
   "FeatureAccounts.code": "Lire le code source des comptes",
   "FeatureAccounts.fact1":
     "Le serveur calcule chaque solde à la lecture et ne le stocke jamais, donc il ne peut pas dériver",
@@ -1280,8 +1409,6 @@ export default {
   "Features.title": "Fonctions de Pursekin : comptes, foyers, synchro",
   "FeaturesHero.lead":
     "Pursekin est en ligne, dans le cloud et en auto-hébergement. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
-  "HomeFaq.useAnswer":
-    "Oui, dans le cloud ou sur votre propre serveur. Des comptes dans n’importe quelle devise, revenus et dépenses, virements, catégories, budgets, objectifs, import de relevés et opérations récurrentes fonctionnent aujourd’hui, synchronisés en direct pour tout le foyer. Le cloud est une offre payante, satisfait ou remboursé pendant 30 jours ; l’auto-hébergement est gratuit.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
@@ -1309,18 +1436,6 @@ export default {
   "FeatureCategories.code": "Lire le code source des catégories",
   "FeatureTierSettled.lead":
     "Ces parties fonctionnent et sont testées en CI. Les comptes dans toutes les devises, leurs catégories, les opérations, les virements entre comptes et les budgets mensuels sont là.",
-  "HomeStatus.categories": "Des catégories avec un niveau de sous‑catégories",
-  "HomeStatus.budgets": "Un plafond mensuel pour chaque catégorie",
-  "HomeStatus.goals": "Des objectifs d’épargne avec une cible, le montant épargné et une date",
-  "HomeStatus.import":
-    "Import de relevés bancaires depuis des fichiers CSV, OFX, QFX, QIF, CAMT.053 et MT940",
-  "HomeStatus.splits": "Une transaction répartie entre plusieurs catégories",
-  "HomeStatus.tags":
-    "Des étiquettes sur les transactions, pour les retrouver quelle que soit la catégorie",
-  "HomeStatus.telegram": "Un bot Telegram pour ajouter une transaction ou lire votre solde",
-  "HomeStatus.apiTokens": "Des jetons d’API personnels pour vos propres scripts",
-  "HomeStatus.positions":
-    "Des comptes d’investissement avec leurs positions, leurs prix et leurs valeurs",
   "FeatureBudgets.nav": "Budgets",
   "FeatureBudgets.title": "Un plafond mensuel pour chaque catégorie",
   "FeatureBudgets.lead":
@@ -1346,7 +1461,6 @@ export default {
     "Dans tous les forfaits, le gratuit compris ; la liste s’affiche sans réseau, les changements demandent une connexion",
   "FeatureGoals.notYetBalance": "Une somme épargnée qui suit le solde d’un compte",
   "FeatureGoals.code": "Lire le code source des objectifs",
-  "HomeStatus.recurring": "Des opérations récurrentes pour le loyer, le salaire et les abonnements",
   "FeatureRecurring.nav": "Opérations récurrentes",
   "FeatureRecurring.title": "Loyer, salaire et abonnements qui s’ajoutent tout seuls",
   "FeatureRecurring.lead":
@@ -1377,7 +1491,7 @@ export default {
   "FeatureMultiCurrency.lead":
     "Choisissez la devise principale de votre foyer, et chaque total y est converti au taux du jour où l’argent a bougé. Une opération dans une autre devise garde son propre montant à côté du montant converti.",
   "FeatureMultiCurrency.fact1":
-    "Les taux de référence quotidiens de la Banque centrale européenne, via Frankfurter, sans clé à fournir",
+    "Les taux de référence quotidiens de la Banque centrale européenne et d’autres sources officielles, via Frankfurter, sans clé à fournir",
   "FeatureMultiCurrency.fact2":
     "Un montant converti est enregistré une seule fois, au taux de sa propre date, et jamais réécrit",
   "FeatureMultiCurrency.fact3":
@@ -1462,7 +1576,7 @@ export default {
     "Les totaux convertis utilisent un taux quotidien publié : ils peuvent donc différer légèrement de ce que votre banque a débité.",
   "AudienceExpats.blockTitle": "Les devises converties automatiquement",
   "AudienceExpats.blockBody":
-    "Les taux quotidiens de la Banque centrale européenne couvrent ces devises : {codes}.",
+    "Les taux quotidiens de la Banque centrale européenne couvrent ces devises : {codes}. Les autres utilisent une combinaison de sources officielles : plus de 150 devises ont ainsi un taux quotidien.",
   "AudienceExpats.limit1":
     "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceExpats.limit3": "Donner des conseils financiers ou fiscaux.",
@@ -1474,7 +1588,7 @@ export default {
     "Non. Une opération dans une autre devise garde les deux montants, et un taux plus récent ne la réécrit jamais.",
   "AudienceExpats.q3": "Pursekin convertit-il toutes les devises ?",
   "AudienceExpats.a3":
-    "Non. Les taux quotidiens de la Banque centrale européenne couvrent une trentaine de devises.",
+    "Non. Plus de 150 devises ont un taux quotidien gratuit. Un montant dans une devise sans taux est laissé hors du total, et Pursekin le signale.",
   "AudienceExpats.q4": "Puis-je importer mes relevés bancaires dans Pursekin ?",
   "AudienceExpats.a4":
     "Oui. Importez le fichier que votre banque exporte : CSV, OFX, QFX, QIF, CAMT.053 ou MT940. Vous vérifiez chaque ligne avant l’enregistrement.",
@@ -1502,10 +1616,12 @@ export default {
   "AudienceCouples.yoursDetail": "Un foyer à votre conjoint.",
   "AudienceCouples.blockNote":
     "Sur le cloud Pursekin, chaque foyer a son propre forfait, à {monthly} par mois ou {yearly} par an. L’auto-hébergement est gratuit.",
+  "AudienceCouples.blockNoteOnce":
+    "Sur le cloud Pursekin, chaque foyer a son propre forfait, à {monthly} par mois, {yearly} par an ou {once} une seule fois. L’auto-hébergement est gratuit.",
   "AudienceCouples.limit1": "Cacher un compte dans un foyer partagé.",
   "AudienceCouples.limit2": "Répartir les dépenses ou calculer qui doit combien à qui.",
   "AudienceCouples.limit3":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceCouples.q1": "Puis-je cacher un compte à mon conjoint dans un foyer partagé ?",
   "AudienceCouples.a1":
     "Non. Chaque membre d’un foyer voit tous les comptes et toutes les opérations de ce foyer. Gardez l’argent séparé dans un second foyer, et passez-y avec le même identifiant.",
@@ -1515,6 +1631,8 @@ export default {
   "AudienceCouples.q3": "Un second foyer coûte-t-il plus cher sur le cloud Pursekin ?",
   "AudienceCouples.a3":
     "Oui. Chaque foyer a son propre forfait, à {monthly} par mois ou {yearly} par an. Inviter votre conjoint dans un foyer ne coûte rien de plus.",
+  "AudienceCouples.a3Once":
+    "Oui. Chaque foyer a son propre forfait, à {monthly} par mois, {yearly} par an ou {once} une seule fois. Inviter votre conjoint dans un foyer ne coûte rien de plus.",
   "AudienceCouples.q4": "Pursekin répartit-il les dépenses entre nous ?",
   "AudienceCouples.a4":
     "Non. Pursekin ne propose pas de partage des dépenses. Il montre à chaque membre d’un foyer les mêmes comptes et les mêmes opérations.",
@@ -1542,7 +1660,7 @@ export default {
   "AudienceFamilies.limit1": "Proposer des comptes enfants ou de l’argent de poche.",
   "AudienceFamilies.limit2": "Cacher des comptes aux autres membres.",
   "AudienceFamilies.limit3":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceFamilies.q1": "Manque-t-il des fonctionnalités à Pursekin en auto-hébergement ?",
   "AudienceFamilies.a1":
     "Non. C’est le même code, avec toutes les fonctionnalités et sans limite de membres.",
@@ -1586,7 +1704,7 @@ export default {
   "AudienceSmallBusiness.limit2": "Envoyer des factures.",
   "AudienceSmallBusiness.limit3": "Préparer des rapports fiscaux.",
   "AudienceSmallBusiness.limit4":
-    "Se connecter à votre banque : vous saisissez vous-même vos opérations.",
+    "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceSmallBusiness.q1": "Pursekin peut-il remplacer mon logiciel de comptabilité ?",
   "AudienceSmallBusiness.a1":
     "Non. Pursekin n’est pas un logiciel de comptabilité : il n’a ni grand livre en partie double, ni factures, ni rapports fiscaux. Pour cela, gardez l’outil de votre comptable.",
@@ -1598,9 +1716,179 @@ export default {
     "Oui. Mettez chacun dans son propre groupe, et un seul identifiant permet de passer de l’un à l’autre. Chaque membre d’un groupe voit tous les comptes et toutes les opérations de ce groupe.",
   "AudienceSmallBusiness.q4": "Pursekin se connecte-t-il à notre banque ?",
   "AudienceSmallBusiness.a4":
-    "Non. Pursekin n’a pas de synchronisation bancaire : vous saisissez vous-même vos opérations. Les opérations récurrentes couvrent celles qui reviennent régulièrement.",
+    "Non. Pursekin n’a pas de synchronisation bancaire : vous saisissez vous-même vos opérations ou vous importez le fichier de votre banque. Les opérations récurrentes couvrent celles qui reviennent régulièrement.",
   "AudienceSmallBusiness.alt":
     "L’écran des opérations de Pursekin avec des dépenses d’exemple, dont un paiement dans une autre devise avec ses deux montants.",
   "AudienceSmallBusiness.caption":
     "Données d’exemple. Un paiement dans une autre devise garde les deux montants.",
+  "AboutPage.title": "À propos de Pursekin : qui le fait et de quoi il vit",
+  "AboutPage.description":
+    "Qui fait Pursekin, comment il gagne de l’argent et ce que deviennent les données de votre foyer si le cloud ferme un jour.",
+  "AboutHero.eyebrow": "À propos",
+  "AboutHero.title": "Qui fait Pursekin",
+  "AboutHero.lead":
+    "Je m’appelle Anton et je fais Pursekin. Avant de saisir vos économies dans l’appli d’un inconnu, autant savoir qui est cet inconnu.",
+  "AboutSummary.company": "Je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour.",
+  "AboutSummary.income":
+    "Il ne gagne de l’argent qu’avec le forfait payant. Il n’y a pas de publicité et vos données ne sont pas vendues.",
+  "AboutSummary.leave": "Vous pouvez exporter votre foyer à tout moment, et le code est public.",
+  "AboutMaker.title": "La personne derrière Pursekin",
+  "AboutMaker.since": "Je m’appelle Anton Shubin. Je crée des logiciels depuis 2010.",
+  "AboutMaker.company":
+    "Je gère le cloud de Pursekin avec ma société, NeatSoft PTE LTD, à Singapour. La loi rend NeatSoft responsable des données que vous conservez dans le cloud.",
+  "AboutMaker.code":
+    "Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent.",
+  "AboutMaker.more": "En savoir plus sur moi",
+  "AboutFirst.title": "La première version se trompait dans les calculs",
+  "AboutFirst.yen":
+    "Un jour, elle a transformé 100 000 yens en 10 millions. C’est une merveilleuse façon de devenir riche, mais seulement à l’écran.",
+  "AboutFirst.rules":
+    "J’ai gardé les règles qu’elle m’a apprises, jeté le code et refait l’appli. Puis j’ai écrit ce qui n’avait pas marché.",
+  "AboutFirst.link": "Lire l’histoire des cinq erreurs",
+  "AboutEarns.title": "Comment Pursekin gagne de l’argent",
+  "AboutEarns.plan":
+    "Les gens paient pour le cloud : {monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus. C’est son seul revenu.",
+  "AboutEarns.once":
+    "Vous pouvez aussi payer une seule fois et utiliser le cloud tant qu’il fonctionne.",
+  "AboutEarns.noAds": "Il n’y a pas de publicité et vos données ne sont pas vendues.",
+  "AboutEarns.refund":
+    "Si vous payez et que Pursekin ne vous convient pas, écrivez à <mail>{email}</mail> dans les {days} jours qui suivent votre premier paiement et je vous rembourse tout.",
+  "AboutEarns.self":
+    "Vous pouvez aussi faire tourner Pursekin sur votre propre serveur, gratuitement. Dans ce cas, vous ne me payez rien.",
+  "AboutEarns.pricing": "Voir les tarifs",
+  "AboutCloses.title": "Ce que deviennent vos données si le cloud ferme",
+  "AboutCloses.intro": "Vous n’avez pas besoin d’attendre ce jour pour avoir une sortie :",
+  "AboutCloses.export":
+    "La personne propriétaire du foyer peut l’exporter dans un fichier à tout moment.",
+  "AboutCloses.import": "Vous pouvez importer ce fichier dans Pursekin sur votre propre serveur.",
+  "AboutCloses.code":
+    "Le code est public sous la licence AGPL‑3.0 : vous pouvez continuer à utiliser Pursekin sans moi.",
+  "AboutCloses.notice":
+    "Si je décide de fermer le cloud, je vous préviens par e-mail au moins {days} jours avant.",
+  "AboutNext.title": "Vous hésitez encore ?",
+  "AboutNext.text": "Voyez comment vos données sont protégées, ou posez-moi une question.",
+  "AboutNext.contact": "Me contacter",
+  "SecurityPage.title": "Pursekin est-il sûr ? Comment vos données sont protégées",
+  "SecurityPage.description":
+    "Où Pursekin conserve vos données, comment elles sont protégées, qui peut les voir et ce qui manque. Il ne demande jamais vos identifiants bancaires.",
+  "SecurityHero.title": "Comment vos données sont protégées",
+  "SecurityHero.lead":
+    "Cette page dit où vos données sont conservées, qui peut les voir et ce qui les protège. Elle dit aussi ce qui manque.",
+  "SecuritySummary.bank":
+    "Pursekin ne demande jamais vos identifiants bancaires et ne voit jamais votre numéro de carte.",
+  "SecuritySummary.where":
+    "Vos données sont conservées sur un serveur qui appartient à NeatSoft, au Vietnam, avec des sauvegardes chiffrées chaque nuit.",
+  "SecuritySummary.limits":
+    "Il n’y a pas de chiffrement de bout en bout, et le disque du serveur n’est pas encore chiffré. <limits>Voir toutes les limites</limits>",
+  "SecurityBank.title": "Vos identifiants bancaires restent chez vous",
+  "SecurityBank.files":
+    "Pursekin ne se connecte pas à votre banque. Vous importez un fichier que votre banque exporte, ou vous saisissez vos opérations vous-même.",
+  "SecurityBank.how": "Comment Pursekin fonctionne sans connecter votre banque",
+  "SecurityBank.card":
+    "Vous payez avec Stripe et son service, Link. Votre numéro de carte leur est transmis, et Pursekin ne le voit jamais.",
+  "SecurityWhere.title": "Où vos données sont conservées",
+  "SecurityWhere.server":
+    "Vos données sont conservées au Vietnam, sur un serveur qui appartient à NeatSoft, ma société. Ce n’est pas le serveur d’un hébergeur.",
+  "SecurityWhere.entry":
+    "Vos requêtes arrivent d’abord sur un serveur à Singapour que NeatSoft loue à Hetzner. Il les transmet au serveur de Pursekin. Pour cela, il ouvre le chiffrement un instant, puis chiffre de nouveau les requêtes.",
+  "SecurityWhere.backup":
+    "Chaque nuit, Pursekin fait une sauvegarde chiffrée. Deux copies sont conservées sur des machines qui appartiennent à NeatSoft.",
+  "SecurityWhere.privacy": "Lire la page de confidentialité",
+  "SecurityProtection.title": "Ce qui les protège",
+  "SecurityProtection.wayTitle": "En chemin",
+  "SecurityProtection.wayText":
+    "La connexion depuis votre navigateur est chiffrée (HTTPS, avec TLS 1.3 dans les navigateurs actuels). La connexion entre les deux serveurs l’est aussi.",
+  "SecurityProtection.passwordTitle": "Votre mot de passe",
+  "SecurityProtection.passwordText":
+    "Pursekin ne conserve pas votre mot de passe. Il conserve un hachage salé, une forme brouillée et conçue pour être lente à deviner (PBKDF2, 600 000 tours, plus un secret gardé sur le serveur). Après plusieurs essais ratés, la connexion est bloquée pendant un moment.",
+  "SecurityProtection.signInTitle": "Connexion",
+  "SecurityProtection.signInText":
+    "Vous pouvez utiliser une clé d’accès, un code envoyé par e-mail ou un code d’une application d’authentification. Vous pouvez aussi voir la liste des appareils où vous êtes connecté.",
+  "SecurityProtection.filesTitle": "Les fichiers que vous importez",
+  "SecurityProtection.filesText":
+    "Pursekin vérifie le type, la taille et les premiers octets des pièces jointes et des images, et n’y accepte ni SVG ni HTML. Un relevé bancaire doit être dans un format que Pursekin sait lire, sinon il est refusé.",
+  "SecurityProtection.codeTitle": "Le code",
+  "SecurityProtection.codeText":
+    "Chaque modification est testée. Le code tiers qu’utilise Pursekin est contrôlé pour repérer les failles connues, et le code de Pursekin lui-même, pour repérer des mots de passe ou des clés oubliés.",
+  "SecurityWho.title": "Qui peut voir vos données",
+  "SecurityWho.householdTitle": "Votre foyer",
+  "SecurityWho.householdText":
+    "Toutes les personnes que vous invitez voient les comptes et les opérations du foyer. Le rôle de chacune décide de ce qu’elle peut modifier. L’appli garde les données de chaque foyer séparées de celles des autres.",
+  "SecurityWho.operatorTitle": "Les personnes qui gèrent le cloud",
+  "SecurityWho.operatorText":
+    "Pour vous aider à régler un problème, un opérateur peut ouvrir l’appli telle que vous la voyez. Un opérateur est une personne qui gère le cloud de Pursekin. Cette vue est en lecture seule et dure 30 minutes au plus. Pursekin enregistre quand elle commence et quand elle se termine.",
+  "SecurityWho.operatorFiles":
+    "Un opérateur peut aussi ouvrir les fichiers que vous avez importés. Chaque ouverture dans le panneau d’administration est enregistrée. Les petits aperçus de ce panneau ne le sont pas, ni un fichier ouvert dans la vue en lecture seule.",
+  "SecurityWho.aiTitle": "IA",
+  "SecurityWho.aiText":
+    "L’IA ne lit un relevé bancaire que si vous le lui demandez. L’analyse par IA envoie des montants de revenus et de dépenses, ainsi que des noms de catégories, à un fournisseur d’IA. Elle est désactivée tant qu’un administrateur ou le propriétaire ne l’a pas activée pour le foyer.",
+  "SecurityWho.companies": "Voir quelles entreprises traitent vos données",
+  "SecurityLimits.title": "Ce que Pursekin n’a pas",
+  "SecurityLimits.intro": "Mieux vaut le lire ici que le découvrir plus tard.",
+  "SecurityLimits.endToEndTitle": "Pas de chiffrement de bout en bout",
+  "SecurityLimits.endToEndText":
+    "Le serveur doit lire vos données pour calculer vos totaux. Les personnes qui gèrent le serveur pourraient donc les lire aussi.",
+  "SecurityLimits.diskTitle": "Le disque du serveur n’est pas encore chiffré",
+  "SecurityLimits.diskText":
+    "Une personne qui volerait le disque pourrait lire ce qu’il contient. Les sauvegardes, elles, sont chiffrées.",
+  "SecurityLimits.placeTitle": "Pas de sauvegarde dans un deuxième lieu",
+  "SecurityLimits.placeText":
+    "Les deux copies sont au même endroit : un seul sinistre là-bas pourrait détruire les deux.",
+  "SecurityLimits.deletedTitle":
+    "Pas de date exacte pour les données supprimées dans les sauvegardes",
+  "SecurityLimits.deletedText":
+    "Les données que vous supprimez restent un certain temps dans les anciennes sauvegardes. Je ne peux pas encore vous donner un nombre exact de jours.",
+  "SecurityLimits.virusTitle": "Pas d’analyse antivirus",
+  "SecurityLimits.virusText":
+    "Pursekin vérifie les fichiers importés, mais n’y cherche pas de virus.",
+  "SecurityLimits.auditTitle": "Pas d’audit externe",
+  "SecurityLimits.auditText":
+    "Aucune entreprise indépendante n’a contrôlé la sécurité de Pursekin, et il n’a pas de rapport SOC 2.",
+  "SecurityLimits.uptimeTitle": "Pas de promesse de disponibilité",
+  "SecurityLimits.uptimeText": "Le cloud peut parfois être indisponible.",
+  "SecurityLimits.rewardTitle": "Pas de prime pour les failles signalées",
+  "SecurityLimits.rewardText": "Vous recevez mes remerciements, qu’aucun magasin n’accepte.",
+  "SecurityLimits.self":
+    "Si l’un de ces points compte trop pour vous, vous pouvez faire tourner Pursekin sur votre propre serveur. C’est alors vous qui choisissez le disque, les sauvegardes et qui y a accès.",
+  "SecurityReport.title": "Vous avez trouvé un problème de sécurité ?",
+  "SecurityReport.mail":
+    "Écrivez à <mail>{email}</mail> et commencez l’objet par « Security ». N’ouvrez pas de ticket GitHub pour cela, s’il vous plaît, car tout le monde peut le lire.",
+  "SecurityReport.tell": "Dites-moi :",
+  "SecurityReport.what": "ce que vous avez trouvé, et où",
+  "SecurityReport.steps": "les étapes pour le revoir",
+  "SecurityReport.harm": "ce que quelqu’un pourrait en faire",
+  "SecurityReport.own":
+    "Faites vos essais uniquement avec votre propre foyer ou votre propre serveur, jamais avec les données d’autres personnes, s’il vous plaît.",
+  "SecurityReport.button": "Signaler un problème de sécurité",
+  "ContactPage.title": "Contacter Pursekin : questions, remboursements et bugs",
+  "ContactPage.description":
+    "Écrivez à Anton, qui fait Pursekin, pour une question ou un remboursement. Et où envoyer vos demandes de données, les bugs et les problèmes de sécurité.",
+  "ContactHero.title": "Écrivez à une vraie personne",
+  "ContactHero.lead":
+    "Je m’appelle Anton et je fais Pursekin. Écrivez-moi à {email}, je vous réponds.",
+  "ContactHero.button": "Écrire à {email}",
+  "ContactPlaces.title": "Où écrire",
+  "ContactPlaces.anyTitle": "Questions, remboursements et tout le reste",
+  "ContactPlaces.anyText": "Vous ne savez pas où envoyer votre message ? C’est ici.",
+  "ContactPlaces.dataTitle": "Vos données",
+  "ContactPlaces.dataText":
+    "Demandez une copie de vos données, ou leur suppression. Écrivez depuis l’adresse e-mail de votre compte, s’il vous plaît.",
+  "ContactPlaces.bugTitle": "Bugs et idées",
+  "ContactPlaces.bugText":
+    "Ouvrez un ticket sur GitHub. Tout le monde peut le lire : n’y mettez ni votre nom, ni vos soldes, ni rien de privé. Pas de compte GitHub ? Écrivez à {email}.",
+  "ContactPlaces.bugLink": "Signaler un bug ou proposer une idée",
+  "ContactPlaces.securityTitle": "Problèmes de sécurité",
+  "ContactPlaces.securityText":
+    "Envoyez-les par e-mail, s’il vous plaît, pour que personne ne profite du problème avant qu’il soit corrigé.",
+  "ContactPlaces.securityLink": "Comment signaler un problème de sécurité",
+  "ContactHelp.title": "Si quelque chose ne marche pas",
+  "ContactHelp.did": "ce que vous avez fait",
+  "ContactHelp.expected": "ce que vous attendiez",
+  "ContactHelp.happened": "ce qui s’est passé à la place",
+  "ContactHelp.device": "l’appareil et le navigateur que vous utilisez",
+  "ContactHelp.privacy":
+    "Une capture d’écran aide. Masquez d’abord vos soldes. N’envoyez jamais votre mot de passe ni un relevé bancaire, s’il vous plaît.",
+  "ContactCompany.title": "La société",
+  "ContactCompany.text":
+    "Le cloud de Pursekin est géré par NeatSoft PTE LTD, une société à Singapour. Le serveur qui conserve vos données est au Vietnam.",
 } satisfies Catalog

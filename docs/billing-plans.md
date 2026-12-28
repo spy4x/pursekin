@@ -17,6 +17,8 @@ Pursekin is paid from sign-up: the free plan allows nothing, so a new owner is s
 a household whose subscription ended can read, edit and export what it has but add nothing.
 Household refunds the first payment within 30 days (`refundDays`).
 
+Household is also sold for one payment, as [the lifetime plan](billing.md#the-lifetime-plan).
+
 A plan with a `yearlyAmount` is sold a year at a time too
 ([yearly price](billing.md#sell-a-yearly-price)).
 
@@ -93,10 +95,14 @@ passing. They do not read `PLANS`:
     so a new account has no welcome note, every run the same;
   - a paid group bills per seat, so a spec that invites through the API sends
     `acceptSeatPrice: true`;
-  - an imported group starts on the free plan, so the import is refused.
+  - an imported group starts on the free plan: it opens and reads, and a spec pays for it before
+    adding to it.
 
 Keep the ids `free` and `pro` (`FREE_PLAN_ID` and `PRO_PLAN_ID`): the code names the free plan and
 the development provider maps its prices to `pro`. To rename the paid plan, change its `name`.
+
+A plan can also be sold for one payment, through a product:
+[A plan for one payment](billing.md#a-plan-for-one-payment).
 
 ## Per-member pricing
 
@@ -177,6 +183,14 @@ that group. Anyone else who signs up still gets one. On an open server so does a
 invitation is refused; with `SIGN_UP=invite` a refused invitation makes no account
 ([who may sign up](deploy.md#who-may-sign-up)).
 
+An import from a file always makes a new group on Free, so there the caps would refuse every file,
+a paying owner's own export included. Instead the import skips the plan's caps on the file's rows
+(`importLimitsOf` in `libs/domain/billing/plans.ts`), and the group arrives like one that stopped
+paying: it can be read, edited and exported, and adding anything asks for the plan. The caps on
+uploaded files (`maxAttachments`, `storageBytes`) still hold, as do the file's size limit
+(`GROUP_IMPORT_MAX_BYTES`) and the free groups per person. A free plan with any cap above 0 refuses
+a file over its caps, and the import page names the cap.
+
 **Billing off.** With `BILLING_PROVIDER=off` nobody can pay to lift a cap, so every group gets every
 feature with no cap (`UNLIMITED`). The settings page still shows the group as Free.
 
@@ -215,6 +229,9 @@ who alone can change the plan. The socket answers the same ([api-errors.md](api-
 SPA, `PlanRefusalNotice` gives the owner a link to the Billing tab and tells anyone else to ask the
 owner. At a cap of 0 it says the group's plan does not include the thing, never that the group has
 no paid plan, since a paid plan may set that cap too.
+
+The billing read includes `membersUsed` for every member when the effective plan caps members.
+It counts the owner and excludes pending invitations. With no cap or billing off it is `null`.
 
 **A full note cap shows before typing.** The New note dialog and `/notes/new` show the same notice
 as they open, once the group holds as many notes as its plan allows. The billing read of a group on

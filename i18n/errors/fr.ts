@@ -194,6 +194,10 @@ export default {
   "Reason.LINK_NOT_FOUND": "Ce lien n’existe plus.",
   "Reason.MEMBER_NOT_FOUND": "Cette personne n’est pas membre du groupe.",
   "Reason.MFA_REQUIRED": "Saisissez d’abord votre code à usage unique.",
+  "Reason.PLAN_OWNED": "Ce groupe possède déjà son forfait, il n’y a donc plus rien à payer.",
+  "Reason.PRODUCT_NOT_ON_SALE":
+    "Ce tarif n’est pas en vente en ce moment. Rechargez la page pour voir le tarif actuel.",
+  "Reason.SINGLE_PURCHASE": "Un forfait s’achète une seule fois, à l’unité.",
   "Reason.VIEW_ONLY":
     "Vous voyez ce compte utilisateur comme son titulaire, vous ne pouvez donc pas le modifier.",
   "Reason.HAS_SHARES": "Ce canal a des partages, vous pouvez seulement l’archiver.",
@@ -290,7 +294,8 @@ export default {
     "Les fichiers ne sont pas configurés sur ce serveur : impossible d’envoyer ou de télécharger quoi que ce soit.",
   "Reason.TRACKING_OFF": "Les liens de suivi nécessitent l’adresse du site web.",
   "Reason.UNKNOWN_PLAN": "Ce forfait n’existe pas.",
-  "Reason.UNKNOWN_PRODUCT": "Ce produit n’existe pas.",
+  "Reason.UNKNOWN_PRODUCT":
+    "Ce produit n’est plus en vente. Rechargez la page pour voir ce que vous pouvez acheter.",
   "Reason.UPLOADS_PENDING": "Attendez d’abord la fin des imports en cours.",
   "Reason.UPLOAD_BUDGET": "Vous avez atteint la limite d’imports par heure. Réessayez plus tard.",
   "Reason.UPLOAD_NOT_FOUND": "Cet import n’existe plus.",

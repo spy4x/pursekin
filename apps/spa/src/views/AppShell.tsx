@@ -78,7 +78,7 @@ import {
   isGuestSession,
   nextPacificMidnight,
 } from "../state/guest.ts"
-import { benchmarkOpen, benchmarkPageActions, demoMode } from "../state/demo.ts"
+import { benchmarkOpen, benchmarkPageActions, demoMode, demoSignUpUrl } from "../state/demo.ts"
 import { guestRefusal } from "../state/guest-refusal.ts"
 import { GuestRefusalDialog } from "@ui/profile/guest-profile.tsx"
 import { overviewPageActions } from "./OverviewView.tsx"
@@ -471,6 +471,7 @@ export function AppShell(
         ? location.startsWith(GUEST_PATHS.keep) || bannerHidden.value ? undefined : (
           <GuestBanner
             wipeAt={demoMode.value ? nextPacificMidnight(new Date()) : null}
+            signUpUrl={demoSignUpUrl.value}
             navigate={navigate}
             onDismiss={() => {
               hideGuestBanner(user.id)

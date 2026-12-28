@@ -17,6 +17,7 @@ import { Band } from "../../../components/band.tsx"
 import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { shortcutKeys } from "../../../components/shortcut-keys.tsx"
 import {
   FEATURE_PAGES,
@@ -71,7 +72,7 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <FeaturePageBody page={page} demo={demoHref(ctx.state)} />
+        <FeaturePageBody page={page} demo={demoHref(ctx.state)} live={ctx.state.livePosts} />
       </SiteFrame>,
     )
   },
@@ -146,7 +147,7 @@ function CodePath({ path }: { path: string }) {
  * demo's address, linked under the answer.
  */
 function FeaturePageBody(
-  { page, demo }: { page: FeaturePage; demo: string },
+  { page, demo, live }: { page: FeaturePage; demo: string; live: State[`livePosts`] },
 ): JSX.Element {
   const { t, href, rich } = useSite()
   const feature = useFeature(page.feature ?? page.slug)
@@ -242,6 +243,7 @@ function FeaturePageBody(
                   })}
                 </a>
               </div>
+              <PostLine path={featurePath(page.slug)} live={live} />
             </Section>
           )}
           {drawn.has(`limits`) && (
@@ -268,14 +270,15 @@ function FeaturePageBody(
 }
 
 /**
- * The three feature pages after this one as cards, wrapping round at the end so every page is
- * offered on three others, then the way to every feature.
+ * Three other feature pages as cards: the page's `related` one, if it names one, then the pages
+ * after it, wrapping round at the end so no page is left out. Then the way to every feature.
  */
 function OtherFeatures({ current }: { current: string }): JSX.Element {
   const { t, language, href } = useSite()
   const at = FEATURE_PAGES.findIndex(({ slug }) => slug === current)
-  const others = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
-    .map((other) => featurePageIn(t, other))
+  const next = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
+  const others = FEATURE_PAGES.filter(({ slug }) => slug === FEATURE_PAGES[at].related)
+    .concat(next).slice(0, 3).map((other) => featurePageIn(t, other))
   return (
     <Band id="other-features" labelledBy="other-features-title">
       <div class="flex flex-col gap-8">

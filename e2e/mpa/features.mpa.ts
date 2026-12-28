@@ -21,6 +21,7 @@ const SECTIONS = [
   `live-sync`,
   `telegram-bot`,
   `import`,
+  `no-bank-login`,
   `export`,
   `languages`,
   `deploy`,
@@ -132,6 +133,8 @@ test(`the video route answers a byte range of every loop and of the demo video`,
     ...[`realtime`, `offline`, `shortcuts`].flatMap((loop) =>
       [`webm`, `mp4`].map((ext) => `${loop}-loop-light.${ext}`)
     ),
+    `realtime-loop-dark.webm`,
+    `realtime-loop-dark.mp4`,
     `demo.webm`,
     `demo.mp4`,
   ]
@@ -141,6 +144,18 @@ test(`the video route answers a byte range of every loop and of the demo video`,
     expect((await response.body()).byteLength, name).toBe(100)
   }
 })
+
+for (const theme of [`light`, `dark`] as const) {
+  test(`a ${theme} page plays the home page's clip recorded in ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme })
+    await page.goto(`/`)
+    const clip = page.locator(`[data-e2e=loop-realtime] video`)
+    await clip.scrollIntoViewIfNeeded()
+
+    await expect.poll(() => clip.evaluate((video: HTMLVideoElement) => video.currentSrc))
+      .toContain(`/video/realtime-loop-${theme}.`)
+  })
+}
 
 // axe-core runs as a script in the page, so these checks keep JavaScript on: /theme.js then picks
 // the theme the device asks for, as it does for most visitors.

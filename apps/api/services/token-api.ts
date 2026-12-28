@@ -4,11 +4,14 @@ import type { TokenRateLimits } from "../middlewares/token-rate-limits.ts"
 import type { TokenApiDependencies } from "../routes/token-api.ts"
 import { config } from "./config.ts"
 import { groupFileRateLimits } from "./group-file-rate-limits.ts"
-import { activityCursor, noteListCursor } from "./list-cursors.ts"
+import {
+  activityCursor,
+  noteListCursor,
+  transactionListCursor,
+  transferListCursor,
+} from "./list-cursors.ts"
 import { log } from "./log.ts"
 import { fillTokenMessages } from "./session-gate.ts"
-import { transactionListCursor } from "./transaction-list-cursor.ts"
-import { transferListCursor } from "./transfer-list-cursor.ts"
 
 /** The token API's resources for this server's settings: `index.ts` mounts their routes. */
 export const tokenApiResources = createTokenApiResources({

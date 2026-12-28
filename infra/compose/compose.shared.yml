@@ -1034,6 +1034,7 @@ services:
       - AUTH_PEPPER=${AUTH_PEPPER}
       # The public demo (docs/demo.md): its public admin account signs in on the admin host only.
       - DEMO_MODE=${DEMO_MODE:-}
+      - DEMO_SIGN_UP_URL=${DEMO_SIGN_UP_URL:-}
       - DEV_EMAIL=${DEV_EMAIL}
       - DOMAIN=${DOMAIN}
       - KV_HOSTNAME=${PROJECT}-kv
@@ -1062,6 +1063,8 @@ services:
       - BILLING_TAX=${BILLING_TAX:-}
       - BILLING_REFERRALS=${BILLING_REFERRALS:-}
       - STRIPE_PRICE_CREDITS=${STRIPE_PRICE_CREDITS:-}
+      - STRIPE_PRICE_PRO_LIFETIME_LAUNCH=${STRIPE_PRICE_PRO_LIFETIME_LAUNCH:-}
+      - STRIPE_PRICE_PRO_LIFETIME=${STRIPE_PRICE_PRO_LIFETIME:-}
       - BILLING_MANAGED_PAYMENTS=${BILLING_MANAGED_PAYMENTS:-}
       # Catalog. Unset → off; see docs/catalog.md.
       - CATALOG=${CATALOG:-}
@@ -1185,6 +1188,7 @@ services:
   # with the API's (docs/stack.md, "Database connections").
   worker:
     container_name: ${PROJECT}-worker
+    stop_grace_period: 60s
     restart: unless-stopped
     build:
       context: ../..
@@ -1240,6 +1244,8 @@ services:
       - BILLING_TAX=${BILLING_TAX:-}
       - BILLING_REFERRALS=${BILLING_REFERRALS:-}
       - STRIPE_PRICE_CREDITS=${STRIPE_PRICE_CREDITS:-}
+      - STRIPE_PRICE_PRO_LIFETIME_LAUNCH=${STRIPE_PRICE_PRO_LIFETIME_LAUNCH:-}
+      - STRIPE_PRICE_PRO_LIFETIME=${STRIPE_PRICE_PRO_LIFETIME:-}
       - BILLING_MANAGED_PAYMENTS=${BILLING_MANAGED_PAYMENTS:-}
       # Mail subscriptions: the API checks the links the worker signs. Unset → off in production.
       - SUBSCRIBERS_SECRET=${SUBSCRIBERS_SECRET:-}
@@ -1266,6 +1272,8 @@ services:
       - LINKEDIN_ACCESS_TOKEN=${LINKEDIN_ACCESS_TOKEN:-}
       - LINKEDIN_MEMBER_ID=${LINKEDIN_MEMBER_ID:-}
       - LINKEDIN_TOKEN_EXPIRES_AT=${LINKEDIN_TOKEN_EXPIRES_AT:-}
+      # The blog's post files (docs/blog.md): `true` loads them at every start. Unset → off.
+      - BLOG_POST_FILES=${BLOG_POST_FILES:-}
       # The public demo (docs/demo.md): `true` wipes and seeds the database every night and gives
       # every new account sample groups. Unset → off.
       - DEMO_MODE=${DEMO_MODE:-}
@@ -1348,6 +1356,7 @@ services:
       - SPA_FILES=${FILES:-}
       # The public demo (docs/demo.md) shows its line on the sign-in and sign-up pages.
       - SPA_DEMO=${DEMO_MODE:-}
+      - SPA_DEMO_SIGN_UP_URL=${DEMO_SIGN_UP_URL:-}
       - SPA_GUEST=${GUEST_MODE:-}
       # The API's own switch, so `SIGN_UP=invite` also hides the sign-up form without an invitation.
       - SPA_SIGN_UP=${SIGN_UP:-}
@@ -1428,6 +1437,9 @@ services:
       # Referrals (docs/billing.md): with both on, the pages and the search name the reward.
       - BILLING_PROVIDER=${BILLING_PROVIDER:-}
       - BILLING_REFERRALS=${BILLING_REFERRALS:-}
+      # The lifetime plan (docs/billing.md): the pages offer it only while its price is set here too.
+      - STRIPE_PRICE_PRO_LIFETIME_LAUNCH=${STRIPE_PRICE_PRO_LIFETIME_LAUNCH:-}
+      - STRIPE_PRICE_PRO_LIFETIME=${STRIPE_PRICE_PRO_LIFETIME:-}
       # Not `http://api`: on the shared `proxy` network that name is any project's API.
       - API_URL=http://${PROJECT}-api:${API_PORT:-8000}
       - DENO_LOG=${DENO_LOG}

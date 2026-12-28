@@ -404,6 +404,26 @@ export default {
   "GroupImport.plan": {
     "other": "新群组默认使用免费版，最多容纳 {count} 条笔记，而这个文件包含 {notes}。",
   },
+  "GroupImport.planMembers": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 位成员，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planFiles": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 个文件，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planAccounts": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 个账户，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planCategories": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 个分类，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planTransactions": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 笔交易和转账，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planRecurringRules": {
+    "other": "新群组默认使用免费版，最多容纳 {count} 笔定期交易，而这个文件超出了这一限制。",
+  },
+  "GroupImport.planStorage":
+    "新群组默认使用免费版，最多容纳 {size} MB 的文件，而这个文件超出了这一限制。",
   "GroupImport.failed": "导入已中止，没有保存任何内容。请重试。",
   "GroupImport.name": "名称",
   "GroupImport.importing": "正在导入…",
@@ -643,7 +663,6 @@ export default {
     "仅用于不注明货币的 YNAB 或 Actual Budget 导出文件。留空则使用家庭的主要货币。Firefly III、Wallet by BudgetBakers、Toshl、Spendee、Cashew 和 Zenmoney 会注明每一行的货币。",
   "ImportHistory.newRecord": "新建：{name}",
   "ImportHistory.fieldKind": "类型",
-  "ImportHistory.fieldWholeAmount": "完整金额",
   "ImportHistory.fieldAccount": "账户",
   "ImportHistory.fieldAccountIban": "账户 IBAN",
   "ImportHistory.fieldAccountType": "账户类型",
@@ -680,6 +699,9 @@ export default {
   "Accounts.importHistory": "从其他应用导入…",
   "Accounts.importHistoryEmpty": "或者从其他应用导入你的历史记录",
   "Search.importHistory": "从其他应用导入",
+  "HelpLink.accounts": "账户的使用方法",
+  "HelpLink.budgets": "预算的使用方法",
+  "HelpLink.importStatement": "如何导入对账单",
   "GroupInvitations.viewersOnly":
     "在这个群组的套餐下，邀请只能添加查看者。升级到付费套餐后，还可以邀请编辑者和管理员。",
   "GroupInvitations.copyNow": "请立即复制这个链接，之后将无法再次查看。",
@@ -910,7 +932,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "Stripe 为此套餐扣款的银行卡。",
   "GroupBillingPanel.changeCard": "更换银行卡",
   "GroupBillingPanel.invoices": "发票",
-  "GroupBillingPanel.invoicesText": "所有发票和收据，可在线查看或下载。",
+  "GroupBillingPanel.invoicesText": "套餐的发票和收据，可在线查看或下载。",
   "GroupBillingPanel.viewInvoices": "查看发票",
   "GroupBillingPanel.cancelTitle": "取消 {plan}",
   "GroupBillingPanel.cancelFree": "在{date}之前取消不会产生费用。",
@@ -965,6 +987,44 @@ export default {
   "ReferralLink.label": "你的推荐链接",
   "ReferralLink.copy": "复制链接",
   "ReferralLink.copied": "链接已复制",
+  "GroupPurchases.title": "一次性购买",
+  "GroupPurchases.description": "每次购买只付款一次，之后不会再扣款。",
+  "GroupPurchases.bought": "<group>{group}</group>购买过的商品。",
+  "GroupPurchases.boughtMember": "<group>{group}</group>购买过的商品。只有群组所有者可以购买。",
+  "GroupPurchases.buy": "购买",
+  "GroupPurchases.buyLabel": "购买{product}（将打开 Stripe）",
+  "GroupPurchases.total": "付款前，Stripe 会显示总金额。",
+  "GroupPurchases.history": "购买记录",
+  "GroupPurchases.confirming":
+    "如果你已付款，Stripe 确认付款后，购买记录就会显示在这里。确认可能需要几天时间。再次付款前，请先查看购买记录。",
+  "GroupPurchases.checkHistory": "请查看“{group}”的最新购买记录。",
+  "PurchaseList.credits": "点数包",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "已于{date}退款",
+  "PlanOffer.heading": "{name}（一次性付款）",
+  "PlanOffer.covers": {
+    "other": "包含订阅中的全部内容，适用于整个群组，最多 {count} 位成员。付款一次，无需续订。",
+  },
+  "PlanOffer.coversNoCap": "包含订阅中的全部内容，适用于整个群组。付款一次，无需续订。",
+  "PlanOffer.until": "{date}（UTC）前为 {now}，之后为 {price}。",
+  "PlanOffer.onSaleUntil": "{date}（UTC）前为 {now}。",
+  "PlanOffer.subscribed": "购买后，你的订阅将在当期结束时终止，之后不再扣款。",
+  "PlanOffer.subscribedUntil": "购买后，你的订阅将于{date}终止，之后不再扣款。",
+  "PlanOffer.alreadyCancelled": "你的订阅已取消，将于{date}终止。之后不会再为它扣款。",
+  "PlanOffer.pastDue":
+    "购买后，你的订阅将于{date}终止，不再续订。在此之前，Stripe 仍可能尝试收取失败的那笔款项。",
+  "PlanOffer.confirming":
+    "如果你已付款，Stripe 确认后本页面会自动更新。这可能需要几天，请不要重复付款。",
+  "PlanOffer.done": "付款已确认",
+  "PlanOffer.doneText": "“{group}”现在使用 {plan} 套餐。",
+  "PlanOffer.buy": "购买 {product}",
+  "OwnedPlan.text": "一次付款，无需续订。",
+  "OwnedPlan.ending": "你的订阅将于{date}终止，之后不再扣款。",
+  "OwnedPlan.cancel": "你已购买 {plan}，取消订阅不会失去任何权益。",
+  "PurchaseList.quantity": "数量：{count}",
+  "PurchaseList.limit": {
+    "other": "仅显示最近 {count} 笔购买。",
+  },
   "HomeView.opening": "正在打开应用…",
   "GroupBillingView.trialStarted": {
     "other": "你的 {count} 天 {plan} 试用已开始",
@@ -1054,6 +1114,7 @@ export default {
   "OnboardingCard.goTo": "前往{place}",
   "OnboardingCard.goToHighlighted": "前往高亮的控件",
   "OnboardingCard.title": "快速上手",
+  "OnboardingCard.firstSteps": "入门步骤",
   "OnboardingCard.tourOffer": "第一次来？快速了解一下吧。",
   "OnboardingCard.tourStart": "开始导览",
   "OnboardingCard.tourSkip": "跳过导览",
@@ -1161,8 +1222,8 @@ export default {
   "GuestProfile.apiTokenText": "令牌可以在浏览器之外打开这个账号。请先添加一种登录方式。",
   "GuestProfile.uploadTitle": "导入需要登录方式",
   "GuestProfile.uploadText": "先为你的账号添加一种登录方式，再导入文件。",
-  "GuestProfile.billingTitle": "付费套餐需要登录方式",
-  "GuestProfile.billingText": "套餐需要绑定一个你随时能重新登录的账号。请先添加一种登录方式。",
+  "GuestProfile.billingTitle": "付款需要登录方式",
+  "GuestProfile.billingText": "付款需要绑定一个你随时能重新登录的账号。请先添加一种登录方式。",
   "GuestProfile.telegramTitle": "Telegram 需要登录方式",
   "GuestProfile.telegramText": "关联的聊天会在浏览器之外以你的身份操作。请先添加一种登录方式。",
   "GuestProfile.commentTitle": "评论需要登录方式",
@@ -1191,8 +1252,8 @@ export default {
   "GuestScreens.tryWithout": "免账号试用",
   "GuestScreens.tryFromSignIn": "你会在这个浏览器中得到一个全新的空账号。",
   "GuestScreens.tryFromSignInDemo": "你会得到一个带示例数据的新账号，供你探索。",
-  "GuestScreens.demoWipe":
-    "这是一个使用示例数据的公开演示。这里的所有内容每晚{time}都会清空，添加了登录方式也一样。不妨还是添加一种，体验一下保留账号的流程。",
+  "GuestScreens.demoWipe": "公开演示，每晚{time}清空。",
+  "GuestScreens.createRealAccount": "创建正式账号",
   "GuestScreens.banner":
     "这个账号只存在于这个浏览器中。一旦清除浏览器数据，它就没了。添加一种登录方式来保留它。",
   "GuestScreens.hide": "隐藏此消息",

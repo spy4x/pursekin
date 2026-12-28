@@ -1,8 +1,10 @@
 import { createDefine } from "@spy4x/preact-server"
 import type { PublicContactLink } from "@domain/contact-links"
+import type { PublicBlogPostSummary } from "@domain/blog"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { LifetimeOffer } from "./lifetime.ts"
 
 /** What the middleware hands every route. */
 export interface State {
@@ -34,6 +36,13 @@ export interface State {
    * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
+  /** Whether the site names the price and offers an account, as `MpaConfig.billing`. */
+  billing: boolean
+  /**
+   * The lifetime plan at the moment of the request (`pageMiddleware`): every page, the sitemap and
+   * `llms.txt` read it from here, never the clock. Missing when none is sold.
+   */
+  lifetime?: LifetimeOffer
   /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
   referrals: boolean
   /**
@@ -46,6 +55,16 @@ export interface State {
    * to the blog of a language outside it, which would be empty. Missing counts as none.
    */
   blogLanguages?: ReadonlySet<Language>
+  /**
+   * The live posts in the page's language, newest first (`blogLinkMiddleware`): the home page shows
+   * the first of them. Missing counts as none.
+   */
+  blogPosts?: readonly PublicBlogPostSummary[]
+  /**
+   * The address of every live post (`blogLinkMiddleware`), such as `/de/blog/hallo-welt`: a page
+   * links a post only while it is here. Missing counts as none.
+   */
+  livePosts?: ReadonlySet<string>
   /**
    * Where people reach the product (`contactLinksMiddleware`), in the operator's order; the footer
    * lists them and the home page's structured data names them. Missing or empty shows none.

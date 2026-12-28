@@ -72,7 +72,7 @@ test.describe("search", () => {
       await signIn(page, user, password)
       const visa = await groupWithNote(
         page,
-        "Home in Da Nang",
+        "Home in Hanoi",
         "Visa renewal",
         "Passport, two photos and the contract",
       )

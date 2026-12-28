@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="wall" cx=".46" cy=".4" r=".72">
+      <stop stop-color="#f0f4f6" />
+      <stop offset="1" stop-color="#ccdbe5" />
+    </radialGradient>
+    <linearGradient id="floor" x2=".1" y2="1">
+      <stop stop-color="#e4ecf0" />
+      <stop offset="1" stop-color="#c4d4df" />
+    </linearGradient>
+    <linearGradient id="steel" x2=".45" y2="1">
+      <stop stop-color="#c9d7e2" />
+      <stop offset=".5" stop-color="#99afc4" />
+      <stop offset="1" stop-color="#748ca5" />
+    </linearGradient>
+    <linearGradient id="side" x2=".32" y2="1">
+      <stop stop-color="#8299b2" />
+      <stop offset=".65" stop-color="#516883" />
+      <stop offset="1" stop-color="#374963" />
+    </linearGradient>
+    <linearGradient id="lid" x2=".9" y2=".3">
+      <stop stop-color="#edf3f5" />
+      <stop offset="1" stop-color="#afc2d3" />
+    </linearGradient>
+    <linearGradient id="blue" x2=".24" y2="1">
+      <stop stop-color="#4785ed" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#113d99" />
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#a4acb5" />
+      <stop offset=".19" stop-color="#fdfaf0" />
+      <stop offset=".45" stop-color="#dddeda" />
+      <stop offset=".8" stop-color="#8b939e" />
+      <stop offset="1" stop-color="#eef0ee" />
+    </linearGradient>
+    <linearGradient id="rim" x2=".36" y2="1">
+      <stop stop-color="#fffef7" />
+      <stop offset=".32" stop-color="#e4ebf0" />
+      <stop offset=".58" stop-color="#9aa7b6" />
+      <stop offset=".8" stop-color="#c5c8c8" />
+      <stop offset="1" stop-color="#fff9eb" />
+    </linearGradient>
+    <linearGradient id="edge" x2=".1" y2="1">
+      <stop stop-color="#9eaab7" />
+      <stop offset=".34" stop-color="#485462" />
+      <stop offset=".65" stop-color="#778491" />
+      <stop offset="1" stop-color="#414b5c" />
+    </linearGradient>
+    <radialGradient id="light" cx=".46" cy=".32" r=".69">
+      <stop stop-color="#9d9fa5" />
+      <stop offset=".44" stop-color="#53647b" />
+      <stop offset=".84" stop-color="#293750" />
+      <stop offset="1" stop-color="#19263b" />
+    </radialGradient>
+    <linearGradient id="brass" x2=".35" y2="1">
+      <stop stop-color="#fff2c4" />
+      <stop offset=".34" stop-color="#f1cf81" />
+      <stop offset=".65" stop-color="#ffe5a9" />
+      <stop offset="1" stop-color="#dbad58" />
+    </linearGradient>
+    <linearGradient id="oak" x2=".24" y2="1">
+      <stop stop-color="#f6e6c9" />
+      <stop offset="1" stop-color="#d7b793" />
+    </linearGradient>
+    <filter id="blur" x="-.5" y="-.8" width="2" height="2.6">
+      <feGaussianBlur stdDeviation="11" />
+    </filter>
+    <filter id="soft" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <g id="bolt">
+      <circle r="6" cy="1" fill="#fff" opacity=".7" />
+      <circle r="6" fill="#566477" />
+      <circle r="5" fill="url(#rim)" />
+      <path d="M-2 2L2 -2" stroke="#65717c" stroke-width="2" />
+    </g>
+    <g id="hinge">
+      <rect x="-16" y="-47" width="31" height="95" rx="6" fill="#263853" opacity=".48"
+        filter="url(#soft)" />
+      <rect x="-22" y="-51" width="32" height="97" rx="7" fill="url(#metal)" stroke="#536474"
+        stroke-width="2" />
+      <ellipse cx="-6" cy="-47" rx="15" ry="5" fill="#edf1ef" />
+      <path d="M-22 -6q16 6 32 0" stroke="#4c5867" fill="none" stroke-width="5" />
+      <path d="M-22 -3q16 6 32 0" stroke="#fffdf5" fill="none" stroke-width="2" />
+    </g>
+    <path id="ticks" d="M0 -51v10M0 51v-10M-51 0h10M51 0h-10" fill="none" stroke="#fffdf5"
+      stroke-width="3" />
+    <g id="group">
+      <use href="#ticks" />
+      <use href="#ticks" transform="rotate(15) scale(1 .99)" />
+      <use href="#ticks" transform="rotate(30)" />
+    </g>
+    <path id="key" fill-rule="evenodd"
+      d="M-11 -8a39 39 0 1 1 22 0v15h5v12h-5v32h30v16H29v12h12v15h-52V19h-5V7h5ZM0 -66a21 21 0 1 0 0 42a21 21 0 1 0 0 -42" />
+  </defs>
+  <path fill="url(#wall)" d="M0 0H1600V900H0Z" />
+  <path fill="url(#floor)" d="M0 539L1600 433V900H0Z" />
+  <path d="M0 539L1600 433" stroke="#fff" stroke-opacity=".55" stroke-width="4" />
+  <g stroke="#91aaba" stroke-width="2" opacity=".23">
+    <path d="M0 637L1600 531M0 786L1600 680M370 900L1600 818" />
+  </g>
+  <path d="M455 669L596 577L1120 605L1191 658L1022 759L482 705Z" fill="#536781" opacity=".26"
+    filter="url(#blur)" />
+  <path d="M477 683L647 598L1101 653L946 745Z" fill="#27384e" opacity=".48" filter="url(#blur)" />
+  <!-- Feet and folded steel shell -->
+  <g fill="#303b4c">
+    <rect x="494" y="639" width="75" height="46" rx="10" transform="rotate(6 494 639)" />
+    <rect x="855" y="678" width="75" height="46" rx="10" transform="rotate(6 855 678)" />
+    <rect x="1026" y="606" width="63" height="57" rx="10" />
+  </g>
+  <path d="M924 281L1107 202Q1117 209 1117 228V587Q1117 610 1099 621L952 705Q939 711 919 706Z"
+    fill="url(#side)" />
+  <path d="M478 230L626 146Q635 139 653 141L1083 187Q1100 189 1110 204L960 290L933 294Z"
+    fill="url(#lid)" />
+  <g transform="matrix(1 .108 0 1 465 224)">
+    <rect width="504" height="432" rx="34" fill="url(#steel)" stroke="#859bb1" stroke-width="3" />
+    <path d="M18 426Q2 419 2 398V34Q2 2 34 2H470Q501 2 502 34" stroke="#f3f7f7" stroke-width="4"
+      fill="none" />
+    <rect x="24" y="24" width="456" height="385" rx="23" fill="#273952" stroke="#c3d2de"
+      stroke-width="4" />
+    <rect x="29" y="30" width="444" height="371" rx="18" fill="url(#side)" />
+    <rect x="27" y="30" width="439" height="365" rx="17" fill="url(#steel)" stroke="#647991"
+      stroke-width="2" />
+    <path d="M29 376V48Q29 32 46 32H446Q463 32 464 48" fill="none" stroke="#e4edf2"
+      stroke-width="3" />
+    <use href="#hinge" x="470" y="104" />
+    <use href="#hinge" x="470" y="325" />
+    <!-- Window -->
+    <g transform="translate(305 213) scale(.94 1)">
+      <circle cx="5" cy="10" r="146" fill="#1e324e" opacity=".34" filter="url(#soft)" />
+      <circle r="146" fill="url(#edge)" stroke="#455367" stroke-width="2" />
+      <circle cx="-7" cy="2" r="145" fill="url(#rim)" stroke="#f9fbf8" stroke-width="3" />
+      <g transform="translate(-7 2)">
+        <circle r="124" fill="url(#edge)" stroke="#fffaf2" stroke-width="2" />
+        <circle r="116" fill="url(#light)" stroke="#27364b" stroke-width="3" />
+        <use href="#bolt" y="-134" />
+        <use href="#bolt" y="134" />
+        <use href="#bolt" x="-134" />
+        <use href="#bolt" x="134" />
+        <use href="#bolt" x="-95" y="-95" />
+        <use href="#bolt" x="95" y="95" />
+        <use href="#bolt" x="-95" y="95" />
+        <use href="#bolt" x="95" y="-95" />
+        <g transform="rotate(8)">
+          <use href="#key" x="9" y="8" fill="#111b2c" opacity=".7" filter="url(#soft)" />
+          <circle cy="-91" cx="8" r="12" fill="#364253" />
+          <path d="M8 -91L0 -61" stroke="#c4c9cb" stroke-width="10" />
+          <use href="#key" x="4" y="-2" fill="#987137" stroke="#634d2e" stroke-width="3" />
+          <use href="#key" fill="url(#brass)" stroke="#8f6d36" stroke-width="2" />
+          <path d="M-35 -44A35 35 0 0 1 8 -79M-7 24V89M-12 10H12" fill="none" stroke="#fff6da"
+            stroke-width="4" stroke-linecap="round" />
+          <path d="M0 -61q-2 11 -11 9q-9 -2 -9 -19" fill="none" stroke="#313d4b" stroke-width="12"
+            stroke-linecap="round" />
+          <path d="M0 -62q-2 11 -11 9q-9 -2 -9 -19" fill="none" stroke="url(#rim)" stroke-width="8"
+            stroke-linecap="round" />
+          <circle cx="-20" cy="-71" r="7" fill="url(#rim)" />
+        </g>
+        <path d="M-109 25A112 112 0 0 1 -11 -111L-91 65Z" fill="#dbedff" opacity=".16" />
+        <path d="M-84 74L1 -112L14 -111L-76 82Z" fill="#fff" opacity=".09" />
+        <path d="M-99 -24A103 103 0 0 1 -52 -88" fill="none" stroke="#fff" stroke-width="9"
+          opacity=".66" stroke-linecap="round" />
+        <path d="M49 96A107 107 0 0 0 105 16" fill="none" stroke="#cfe7ff" stroke-width="4"
+          opacity=".6" stroke-linecap="round" />
+      </g>
+    </g>
+    <!-- Combination dial -->
+    <g transform="translate(100 217) scale(.85 .93)">
+      <circle cx="2" cy="10" r="65" fill="#172942" opacity=".4" filter="url(#soft)" />
+      <circle r="65" fill="url(#edge)" stroke="#42526a" stroke-width="2" />
+      <circle cx="-6" cy="2" r="64" fill="url(#rim)" stroke="#f8faf9" stroke-width="2" />
+      <g transform="translate(-6 2)">
+        <circle r="56" fill="url(#blue)" stroke="#103471" stroke-width="2" />
+        <use href="#group" />
+        <use href="#group" transform="rotate(45)" />
+        <circle r="35" fill="#102e68" />
+        <circle cx="-7" cy="2" r="34" fill="url(#rim)" stroke="#fefdf5" stroke-width="2" />
+        <circle cx="-9" cy="3" r="26" fill="url(#blue)" />
+        <path d="M-9 -18V-9" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+      </g>
+      <path d="M-15 -81H5L-5 -68Z" fill="#184a9d" />
+    </g>
+  </g>
+  <g transform="translate(16 2)">
+    <path d="M922 755L1010 712L1192 731L1128 795L941 779Z" fill="#38485f" opacity=".35"
+      filter="url(#blur)" />
+    <g stroke-linejoin="round">
+      <path d="M920 734L1168 714V737L1100 779L920 759Z" fill="#ac8968" stroke="#99795c"
+        stroke-width="2" />
+      <path d="M920 734L1100 754V779L920 759Z" fill="url(#oak)" />
+      <path d="M920 734L988 695L1168 714L1100 754Z" fill="#f8ead2" stroke="#fffaec"
+        stroke-width="3" />
+      <path d="M980 729L1012 712L1128 725L1096 742Z" fill="#765c43" opacity=".37"
+        filter="url(#soft)" />
+      <path d="M985 483L1013 467L1115 478V725L1087 741L985 730Z" fill="#b08c68" stroke="#967757"
+        stroke-width="2" />
+      <path d="M985 483L1087 494V741L985 730Z" fill="url(#oak)" stroke="#f2dfc4" stroke-width="2" />
+      <path d="M985 483L1013 467L1115 478L1087 494Z" fill="#fff2db" stroke="#fff6e5"
+        stroke-width="3" />
+      <path
+        d="M998 505Q995 560 1000 595T999 710M1006 629Q1008 668 1005 693M1071 516Q1066 568 1072 618T1074 723M1097 525V700"
+        fill="none" stroke="#99714c" opacity=".28" stroke-width="2" />
+      <path d="M1037 554Q1078 628 1042 629L1021 613" stroke="#745335" stroke-width="16" fill="none"
+        opacity=".28" filter="url(#soft)" />
+      <ellipse cx="1037" cy="556" rx="22" ry="25" fill="#574e46" />
+      <ellipse cx="1034" cy="556" rx="22" ry="25" fill="url(#blue)" stroke="#103c92"
+        stroke-width="2" />
+      <use href="#bolt" x="1034" y="544" />
+      <path d="M1034 561V584C1034 618 989 626 989 582" fill="none" stroke="#263852"
+        stroke-width="19" stroke-linecap="round" />
+      <path d="M1033 560V582C1033 616 988 624 988 580" fill="none" stroke="url(#blue)"
+        stroke-width="15" stroke-linecap="round" />
+      <path d="M1029 561V584Q1028 596 1018 601" fill="none" stroke="#95bfff" stroke-width="3"
+        stroke-linecap="round" />
+      <circle cx="988" cy="580" r="12" fill="url(#blue)" stroke="#163e81" stroke-width="2" />
+      <ellipse cx="984" cy="575" rx="4" ry="3" fill="#afceff" />
+    </g>
+  </g>
+</svg>

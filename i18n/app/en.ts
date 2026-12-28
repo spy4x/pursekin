@@ -536,6 +536,44 @@ export default {
     "other":
       "A new group starts on the free plan, which holds up to {count} notes. This file has {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} member. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} members. This file holds more.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} file. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} files. This file holds more.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} account. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} accounts. This file holds more.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} category. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} categories. This file holds more.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} entry or transfer. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} entries and transfers. This file holds more.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} repeating entry. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} repeating entries. This file holds more.",
+  },
+  "GroupImport.planStorage":
+    "A new group starts on the free plan, which allows up to {size} MB of files. This file holds more.",
   "GroupImport.failed": "The import stopped and nothing was saved. Try again.",
   "GroupImport.name": "Name",
   "GroupImport.importing": "Importing…",
@@ -815,7 +853,6 @@ export default {
     "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
   "ImportHistory.newRecord": "New: {name}",
   "ImportHistory.fieldKind": "Kind",
-  "ImportHistory.fieldWholeAmount": "Whole amount",
   "ImportHistory.fieldAccount": "Account",
   "ImportHistory.fieldAccountIban": "Account IBAN",
   "ImportHistory.fieldAccountType": "Account type",
@@ -860,6 +897,9 @@ export default {
   "Accounts.importHistory": "Import from another app…",
   "Accounts.importHistoryEmpty": "Or import your history from another app",
   "Search.importHistory": "Import from another app",
+  "HelpLink.accounts": "How accounts work",
+  "HelpLink.budgets": "How budgets work",
+  "HelpLink.importStatement": "How to import a statement",
   "GroupInvitations.viewersOnly":
     "On this group's plan, invitations can add viewers only. Upgrade to a paid plan to invite editors and admins too.",
   "GroupInvitations.copyNow": "Copy this link now. You won't see it again.",
@@ -1118,7 +1158,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "The card Stripe charges for this plan.",
   "GroupBillingPanel.changeCard": "Change card",
   "GroupBillingPanel.invoices": "Invoices",
-  "GroupBillingPanel.invoicesText": "Every invoice and receipt, to read or download.",
+  "GroupBillingPanel.invoicesText": "Invoices and receipts for the plan, to read or download.",
   "GroupBillingPanel.viewInvoices": "View invoices",
   "GroupBillingPanel.cancelTitle": "Cancel {plan}",
   "GroupBillingPanel.cancelFree": "You won't be charged if you cancel before {date}.",
@@ -1184,6 +1224,53 @@ export default {
   "ReferralLink.label": "Your referral link",
   "ReferralLink.copy": "Copy link",
   "ReferralLink.copied": "Link copied",
+  "GroupPurchases.title": "One-time purchases",
+  "GroupPurchases.description": "Each is a single payment, with nothing charged again.",
+  "GroupPurchases.bought": "What <group>{group}</group> has bought.",
+  "GroupPurchases.boughtMember":
+    "What <group>{group}</group> has bought. Only the group's owner can buy.",
+  "GroupPurchases.buy": "Buy",
+  "GroupPurchases.buyLabel": "Buy {product} (opens Stripe)",
+  "GroupPurchases.total": "Stripe shows the total before you pay.",
+  "GroupPurchases.history": "Purchase history",
+  "GroupPurchases.confirming":
+    "If you paid, your purchase will appear here once Stripe confirms it. This can take a few days. Check your purchase history before paying again.",
+  "GroupPurchases.checkHistory": "Check the latest purchases for “{group}”.",
+  "PurchaseList.credits": "Credit pack",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Refunded {date}",
+  "PlanOffer.heading": "{name}, paid once",
+  "PlanOffer.covers": {
+    "one":
+      "Everything in the subscription, for the whole group, up to {count} member. Pay once, with no renewal.",
+    "other":
+      "Everything in the subscription, for the whole group, up to {count} members. Pay once, with no renewal.",
+  },
+  "PlanOffer.coversNoCap":
+    "Everything in the subscription, for the whole group. Pay once, with no renewal.",
+  "PlanOffer.until": "{now} until {date} (UTC), then {price}.",
+  "PlanOffer.onSaleUntil": "{now} until {date} (UTC).",
+  "PlanOffer.subscribed":
+    "If you buy this, your subscription ends at the end of the current period and is not charged again.",
+  "PlanOffer.subscribedUntil":
+    "If you buy this, your subscription ends on {date} and is not charged again.",
+  "PlanOffer.alreadyCancelled":
+    "Your subscription is already cancelled and ends on {date}. It is not charged again.",
+  "PlanOffer.pastDue":
+    "If you buy this, your subscription ends on {date} and does not renew. Until then, Stripe may still try to collect the payment that failed.",
+  "PlanOffer.confirming":
+    "If you paid, this page updates on its own once Stripe confirms it. This can take a few days, so don't pay again.",
+  "PlanOffer.done": "Payment confirmed",
+  "PlanOffer.doneText": "“{group}” now has the {plan} plan.",
+  "PlanOffer.buy": "Buy {product}",
+  "OwnedPlan.text": "Paid once, with no renewal.",
+  "OwnedPlan.ending": "Your subscription ends on {date} and is not charged again.",
+  "OwnedPlan.cancel": "You already bought {plan}, so cancelling loses nothing.",
+  "PurchaseList.quantity": "Quantity: {count}",
+  "PurchaseList.limit": {
+    "one": "The newest {count} purchase is shown.",
+    "other": "The newest {count} purchases are shown.",
+  },
   "HomeView.opening": "Opening the app…",
   "GroupBillingView.trialStarted": {
     "one": "Your {count}-day {plan} trial has started",
@@ -1295,6 +1382,7 @@ export default {
   "OnboardingCard.goTo": "Go to {place}",
   "OnboardingCard.goToHighlighted": "Go to the highlighted control",
   "OnboardingCard.title": "Get started",
+  "OnboardingCard.firstSteps": "First steps",
   "OnboardingCard.tourOffer": "New here? Take a quick tour.",
   "OnboardingCard.tourStart": "Take the tour",
   "OnboardingCard.tourSkip": "Skip the tour",
@@ -1412,9 +1500,9 @@ export default {
     "A token opens this account from outside the browser. Add a sign-in method first.",
   "GuestProfile.uploadTitle": "Importing needs a sign-in method",
   "GuestProfile.uploadText": "Add one to your account first, then import the file.",
-  "GuestProfile.billingTitle": "Paid plans need a sign-in method",
+  "GuestProfile.billingTitle": "Paying needs a sign-in method",
   "GuestProfile.billingText":
-    "Plans are billed to an account you can always sign back in to. Add a sign-in method first.",
+    "Payments belong to an account you can always sign back in to. Add a sign-in method first.",
   "GuestProfile.telegramTitle": "Telegram needs a sign-in method",
   "GuestProfile.telegramText":
     "A linked chat acts as you from outside the browser. Add a sign-in method first.",
@@ -1446,8 +1534,8 @@ export default {
   "GuestScreens.tryWithout": "Try it without an account",
   "GuestScreens.tryFromSignIn": "You'll get a fresh, empty account in this browser.",
   "GuestScreens.tryFromSignInDemo": "You'll get a new account with sample data to explore.",
-  "GuestScreens.demoWipe":
-    "This is a public demo with sample data. Everything here is wiped every night at {time}, even if you add a sign-in method. Add one anyway to see how keeping an account works.",
+  "GuestScreens.demoWipe": "Public demo, wiped nightly at {time}.",
+  "GuestScreens.createRealAccount": "Create your real account",
   "GuestScreens.banner":
     "This account lives only in this browser. If the browser's data is cleared, it's gone. Add a sign-in method to keep it.",
   "GuestScreens.hide": "Hide this message",

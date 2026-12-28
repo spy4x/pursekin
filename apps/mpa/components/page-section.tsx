@@ -5,7 +5,7 @@ import { useSite } from "../use-site.tsx"
 
 /** A section's `h2`: wraps and hyphenates instead of overflowing a phone's width. */
 export const HEADING =
-  `scroll-mt-16 text-2xl font-semibold tracking-tight text-balance break-words hyphens-auto`
+  `scroll-mt-16 text-2xl font-semibold tracking-tight text-balance break-words hyphens-auto [hyphenate-limit-chars:20]`
 
 /** A link alone on its line, with a 44 px touch target. */
 export const LINK =
@@ -35,7 +35,11 @@ export function Section(
   { id, label, children }: { id: string; label: string; children: ComponentChildren },
 ): JSX.Element {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} class="flex scroll-mt-16 flex-col gap-4">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      class="site-section flex scroll-mt-16 flex-col gap-4"
+    >
       <SectionHeading id={id}>{label}</SectionHeading>
       {children}
     </section>

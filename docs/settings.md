@@ -30,6 +30,7 @@ default, never a value to keep for a secret.
 | `INDEXNOW_KEY`         | The website's IndexNow key, 8 to 128 letters, digits and dashes. Public. Empty turns IndexNow off.           | empty              | [Blog](blog.md#indexnow), [Catalog](catalog.md#indexnow) |
 | `DEMO_ORIGIN` | A demo on its own host, an `https://` origin. Every try link goes to its `/try`. Empty keeps them on the app. | empty | [The public demo](demo.md#a-demo-on-its-own-host) |
 | `DEVTO_API_KEY`        | A Dev.to API key, read by the worker. Secret. Set, it copies each live post to Dev.to once. Empty turns it off. | empty              | [Blog](blog.md#the-devto-cross-post)           |
+| `BLOG_POST_FILES`      | `true` publishes the post files of `libs/server/blog/seed-posts/` at every worker start. Delete Seed's own first. | empty | [Blog](blog.md#posts-kept-as-files) |
 | `MASTODON_ACCESS_TOKEN` | A Mastodon access token (`write:statuses`), read by the worker. Secret. Empty keeps Mastodon manual. | empty | [Blog](blog.md#automatic-posts) |
 | `MASTODON_INSTANCE_URL` | The `https` address of the token's Mastodon server; the token is sent only there. Empty keeps Mastodon manual. | empty | [Blog](blog.md#automatic-posts) |
 | `BLUESKY_IDENTIFIER` | The Bluesky handle the worker posts as. Set it with the app password. | empty | [Blog](blog.md#automatic-posts) |
@@ -173,6 +174,7 @@ since that is Grafana's built-in password.
 | `SEED_PASSWORD`                          | The development administrator's password for `db:seed` and `db:reset`, 8 to 50 characters.        | secret           | [Development](development.md)             |
 | `DEMO_MODE`                              | `true` runs the public demo: a nightly wipe and sample data. Never with real users.               | empty            | [The public demo](demo.md)                |
 | `DEMO_ADMIN_PASSWORD`                    | With `DEMO_MODE=true`, the password of `admin@example.com` after every reset. Unset: no operator. | empty            | [The public demo](demo.md)                |
+| `DEMO_SIGN_UP_URL`                       | With `DEMO_MODE=true`, the real sign-up page the guest banner links to. Unset: no link.           | empty            | [The public demo](demo.md)                |
 | `GUEST_MODE`                             | "Try it now" without signing up. On unless `false`.                                               | empty            | [Guests](guests.md)                       |
 | `SIGN_UP`                                | `open`: anyone may make an account. `invite`: only invited people; also turns guests off.          | empty            | [Deploy](deploy.md#who-may-sign-up)       |
 | `SPA`                                    | The signed-in app. On unless `false`, which also closes sign-up.                                  | empty            | [The three apps](apps.md#without-the-spa) |
@@ -222,6 +224,8 @@ The worker sends the mail, such as sign-in and password reset codes.
 | `BILLING_PROMOTION_CODES` | Whether checkout takes a promotion code made in Stripe. Empty: `false`. | empty | [Billing](billing.md#promotion-codes) |
 | `BILLING_TAX` | Whether checkout collects EU and UK VAT with Stripe Tax. Empty: `false`. | empty | [Billing](billing.md#tax-eu-and-uk-vat) |
 | `STRIPE_PRICE_CREDITS` | The one-time `credits` product's price id. Empty: it cannot be bought. | empty | [Billing](billing.md#one-time-purchases) |
+| `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` | The lifetime plan's launch price id. Empty: that price is not sold. | empty | [Billing](billing.md#the-lifetime-plan) |
+| `STRIPE_PRICE_PRO_LIFETIME` | The lifetime plan's regular price id. Empty: that price is not sold. | empty | [Billing](billing.md#the-lifetime-plan) |
 | `BILLING_MANAGED_PAYMENTS` | Whether Stripe sells as merchant of record. Empty: `false`. Replaces `BILLING_TAX`. | empty | [Billing](billing.md#managed-payments) |
 
 Use Stripe's test-mode keys outside production.
@@ -316,7 +320,7 @@ link, and the API accepts the app's passkeys.
 
 | Variable                     | What it does                                                                                                                      | Guide                                            |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `RATES_FRANKFURTER_URL`      | A self-hosted Frankfurter. Empty: `https://api.frankfurter.dev`. The ECB's rates need no key.                                     | [Exchange rates](pursekin/exchange-rates.md)      |
+| `RATES_FRANKFURTER_URL`      | A self-hosted Frankfurter. Empty: `https://api.frankfurter.dev`. The free rates need no key.                                      | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_FALLBACK_KEY`         | The exchangerate-api.com key of the paid fallback, worker only. Empty turns the fallback off.                                     | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_FALLBACK_MONTHLY_CAP` | Required with the key: the most fallback calls in one calendar month, `0` to `1000000`. The worker refuses to start without it; `GET /api/admin/rates` returns the calls against it.   | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_COINGECKO_KEY` | The CoinGecko key that prices the listed coins once a day, worker only. Empty turns coin prices off and deletes the stored ones at the next run. | [Exchange rates](pursekin/exchange-rates.md) |

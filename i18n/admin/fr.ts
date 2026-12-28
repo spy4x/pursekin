@@ -406,6 +406,20 @@ export default {
   "AdminBillingCustomer.notRecorded": "Non enregistré",
   "AdminBillingCustomer.ownerEmail": "Adresse e-mail du propriétaire",
   "AdminBillingCustomer.group": "Groupe",
+  "AdminPurchases.title": "Achats ponctuels",
+  "AdminPurchases.empty": "Aucun achat pour l’instant.",
+  "AdminPurchases.refund": "Remboursez un achat dans Stripe. Un remboursement total apparaît ici.",
+  "PurchaseList.credits": "Pack de crédits",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Remboursé le {date}",
+  "PurchaseList.quantity": "Quantité\u00a0: {count}",
+  "PurchaseList.limit": {
+    "one": "Seul {count} achat est affiché, le plus récent.Les plus anciens sont dans Stripe.",
+    "many":
+      "Les {count} d’achats les plus récents sont affichés. Les plus anciens sont dans Stripe.",
+    "other":
+      "Les {count} achats les plus récents sont affichés. Les plus anciens sont dans Stripe.",
+  },
   "AdminReferrals.title": "Parrainages",
   "AdminReferrals.referredBy": "Parrainé par",
   "AdminReferrals.empty": "Aucun parrainage pour l’instant.",
@@ -2046,6 +2060,7 @@ export default {
   "AdminGroup.inTrash": "Dans la corbeille",
   "AdminGroup.active": "Actif",
   "AdminGroup.planBadge": "Forfait {plan}",
+  "AdminGroup.owned": "Acheté en un seul paiement",
   "AdminGroup.subscription": "Abonnement : {status}",
   "AdminGroup.statusTrialing": "Essai",
   "AdminGroup.statusActive": "Actif",
@@ -2067,6 +2082,7 @@ export default {
   "AdminGroup.none": "Aucune",
   "AdminGroup.renews": "Renouvellement",
   "AdminGroup.ends": "Fin",
+  "AdminGroup.subscriptionEnds": "Fin de l’abonnement",
   "AdminGroup.noSubscription": "Aucun abonnement",
   "AdminGroup.billing": "Facturation",
   "AdminGroup.openCustomer": "Ouvrir la fiche client",
@@ -2926,6 +2942,7 @@ export default {
     "Les taux que le serveur a récupérés chaque jour, par source, et ce que la source de secours payante a consommé ce mois-ci.",
   "AdminRates.loading": "Chargement des taux",
   "AdminRates.lastFetch": "Dernière récupération",
+  "AdminRates.sourceBlend": "Sources officielles, via Frankfurter",
   "AdminRates.sourceEcb": "BCE, via Frankfurter",
   "AdminRates.sourceFallback": "{provider} (secours payant)",
   "AdminRates.fetch": {
@@ -2941,12 +2958,12 @@ export default {
   "AdminRates.fallbackTitle": "Secours payant",
   "AdminRates.fallbackCalls": "Appels ce mois-ci",
   "AdminRates.fallbackHint":
-    "Il n’est sollicité que pour les devises que la BCE ne couvre pas, et s’arrête au plafond. Le compteur repart le {date}.",
+    "Il n’est sollicité que pour les devises que les sources gratuites ne couvrent pas, et s’arrête au plafond. Le compteur repart le {date}.",
   "AdminRates.fallbackCapped":
-    "Le plafond mensuel est atteint. Plus aucun appel avant le {date}. D’ici là, les devises que la BCE ne couvre pas apparaissent sans taux.",
+    "Le plafond mensuel est atteint. Plus aucun appel avant le {date}. D’ici là, les devises que les sources gratuites ne couvrent pas apparaissent sans taux.",
   "AdminRates.fallbackOffTitle": "Le secours est désactivé",
   "AdminRates.fallbackOffText":
-    "Aucune clé n’est définie, donc seuls les taux de la BCE sont utilisés. Le guide des taux de change explique comment l’activer.",
+    "Aucune clé n’est définie, donc seuls les taux gratuits sont utilisés. Le guide des taux de change explique comment l’activer.",
   "AdminRates.daysTitle": "Taux par jour",
   "AdminRates.day": "Jour",
   "AdminRates.source": "Source",

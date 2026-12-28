@@ -16,6 +16,9 @@ export const REPOSITORY_URL = `https://github.com/spy4x/pursekin`
 /** Where a person writes to the people behind the product, such as for a refund. */
 export const CONTACT_EMAIL = `hi@pursekin.com`
 
+/** Where a person asks for a copy of their data or for it to be deleted. */
+export const PRIVACY_EMAIL = `privacy@pursekin.com`
+
 /** The author's own site: the person behind the product in JSON-LD and the "who builds it" links. */
 export const AUTHOR_URL = `https://antonshubin.com`
 

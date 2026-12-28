@@ -3,6 +3,13 @@
 Operators write posts in the admin app; the public website shows the published ones. A post is a
 **draft**, **scheduled** for a time, or **published**. Posts live in Postgres (`blog_posts`).
 
+## Posts kept as files
+
+A product can also keep its posts as Markdown files in `libs/server/blog/seed-posts/`
+([format](../libs/server/blog/seed-posts/README.md)): delete Seed's own posts first, or they are
+published as yours, then set `BLOG_POST_FILES=true` in your own production env file. It is off by
+default, so people who self-host your product do not get your marketing posts.
+
 ## Where it lives
 
 | Where                                      | What                                                                                  |
@@ -24,7 +31,7 @@ Operators write posts in the admin app; the public website shows the published o
 | `apps/mpa/islands/post/`                   | The interactive figures a post can hold, one file per tag ([below](#interactive-figures)). |
 | `apps/mpa/post-figures.tsx`                | The folder's registry, and a body's figures resolved for the page, the feed and the admin. |
 | `apps/mpa/body-pictures.ts`                | Adds `width` and `height` to a body's `/shots/` pictures, read from the files, so the text under one does not jump. |
-| `libs/server/blog/seed-posts.ts`, `seed-posts/` | Seed's own posts as Markdown files, loaded only in demo mode and by `deno task db:seed` ([demo.md](demo.md#seeds-own-blog-posts)). |
+| `libs/server/blog/seed-posts.ts`, `seed-posts/` | Seed's own posts as Markdown files, loaded in demo mode and by `deno task db:seed` ([demo.md](demo.md#seeds-own-blog-posts)), or a product's ([above](#posts-kept-as-files)). |
 | `apps/api/routes/admin/blog.ts`            | `/api/admin/blog/*`, behind the operator gate.                                        |
 | `libs/domain/blog/videos.ts`, `apps/api/services/blog-videos.ts`, `apps/api/services/blog-upload-tokens.ts` | A post's video and Short, and the upload tokens that send them ([below](#videos)). |
 | `libs/domain/blog/video-edit-list.ts`      | The edit list of a requested change to a cut, with the limits `video:cut` shares ([below](#approval)). |
@@ -425,13 +432,12 @@ and in "Read next": the first row of `/blog` loads at once, the others lazily.
   `libs/server/blog/seed-posts/covers/` (`<slug>.svg`, drawn at 1600×900 with no `srcset`), served
   at `/blog/covers/<file>` with a Content-Security-Policy that blocks script; a translation shares
   its original's. A WebP cover in three widths still works, and the pages draw it with a `srcset`.
-  Pursekin keeps no post file, so the only cover there is the Lighthouse fixture post's.
 - **A post written in the admin** names an `https://` picture as its cover. An image uploaded from
   the editor goes in the body, not the cover ([above](#images-in-a-post)).
-- **The link preview.** A post file's card, 1200×630, would be `<slug>.jpg` in
+- **The link preview.** A post file's card, 1200×630, is `<slug>.jpg` in
   `libs/server/blog/seed-posts/og/`, served at `/blog/og/<slug>.jpg` as the post's `og:image`.
-  Pursekin deleted Seed's cards and the script that drew them, so the folder is empty. A post
-  written in the admin shares its cover, or the site's own image without one.
+  `deno task og:blog` in `apps/mpa` draws it; run it again when the title, the cover or the length
+  changes. A post written in the admin shares its cover, or the site's own image without one.
 
 Both kinds of file are cached for a month and then checked against their ETag.
 

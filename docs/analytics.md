@@ -56,15 +56,16 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 
 | Event                     | Properties                    | When                                                                                 |
 | ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
-| `try-demo`                | `from`                        | A link to the public demo (home hero, feature, audience and comparison pages)        |
-| `sign-in`                 | `from`                        | A link to the app's sign-in (none on the website today)                              |
-| `signup`                  | `from`                        | A link to the app's sign-up: header, hero, cloud card, pricing, audience, comparison |
+| `try-demo`                | `from`                        | A link to the public demo (home hero, feature, audience and comparison pages, `/about`, `/security`) |
+| `contact`                 | `kind`                        | A link people write through on `/about`, `/security` or `/contact`. `kind` is `email`, `privacy`, `bug` or `security`; the message is never read |
+| `sign-in`                 | `from`                        | A link to the app's sign-in: the header's "Log in"                                    |
+| `sign-up`                 | `from`                        | A link to the app's sign-up: header, hero, plan card, pricing, audience, comparison  |
 | `github`                  | `from`                        | A link into the GitHub repository that names no other event                          |
 | `read-code`               | `from`                        | A link to a part of the code or its docs ("Read the code", the deploy guide)         |
 | `on-this-page`            | `section`                     | A link of the "On this page" list (`/features`, `/privacy`, `/terms`)                |
 | `outbound-link`           | `url`, `from`                 | Any other link to another site                                                       |
 | `internal-link`           | `to`, `from`                  | A link within the website that names no event (header, footer, cards, text links)    |
-| `newsletter-subscribe`    |                               | A newsletter form submitted (home page, footer, `/subscribe`). The bot check's second step is not counted again |
+| `newsletter-subscribe`    |                               | A newsletter form submitted (footer, blog, `/subscribe`). The bot check's second step is not counted again |
 | `newsletter-sent`         | `path`                        | The page that says the confirm mail is on its way                                    |
 | `newsletter-confirmed`    | `path`                        | The page after the confirm link worked                                               |
 | `newsletter-unsubscribed` | `path`                        | The page after an unsubscribe                                                        |

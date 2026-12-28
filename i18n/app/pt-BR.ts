@@ -517,6 +517,56 @@ export default {
     "other":
       "Todo grupo novo começa no plano gratuito, que aceita até {count} notas. Este arquivo tem {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membro. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de membros. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membros. Este arquivo tem mais.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivo. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de arquivos. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivos. Este arquivo tem mais.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} conta. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categoria. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento ou transferência. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento recorrente. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
+  },
+  "GroupImport.planStorage":
+    "Todo grupo novo começa no plano gratuito, que aceita até {size} MB de arquivos. Este arquivo tem mais.",
   "GroupImport.failed": "A importação parou e nada foi salvo. Tente de novo.",
   "GroupImport.name": "Nome",
   "GroupImport.importing": "Importando…",
@@ -828,7 +878,6 @@ export default {
     "Só para uma exportação do YNAB ou do Actual Budget, que não informa a moeda. Se ficar vazio, vale a moeda principal da casa. O Firefly III, o Wallet by BudgetBakers, o Toshl, o Spendee, o Cashew e o Zenmoney informam a moeda de cada linha.",
   "ImportHistory.newRecord": "Nova: {name}",
   "ImportHistory.fieldKind": "Tipo",
-  "ImportHistory.fieldWholeAmount": "Valor inteiro",
   "ImportHistory.fieldAccount": "Conta",
   "ImportHistory.fieldAccountIban": "IBAN da conta",
   "ImportHistory.fieldAccountType": "Tipo de conta",
@@ -880,6 +929,9 @@ export default {
   "Accounts.importHistory": "Importar de outro app…",
   "Accounts.importHistoryEmpty": "Ou importe seu histórico de outro app",
   "Search.importHistory": "Importar de outro app",
+  "HelpLink.accounts": "Como funcionam as contas",
+  "HelpLink.budgets": "Como funcionam os orçamentos",
+  "HelpLink.importStatement": "Como importar um extrato",
   "GroupInvitations.viewersOnly":
     "No plano deste grupo, os convites só podem adicionar leitores. Mude para um plano pago para convidar editores e administradores também.",
   "GroupInvitations.copyNow": "Copie este link agora. Ele não vai aparecer de novo.",
@@ -1156,7 +1208,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "O cartão que o Stripe cobra por este plano.",
   "GroupBillingPanel.changeCard": "Trocar cartão",
   "GroupBillingPanel.invoices": "Faturas",
-  "GroupBillingPanel.invoicesText": "Todas as faturas e recibos, para ver ou baixar.",
+  "GroupBillingPanel.invoicesText": "Faturas e recibos do plano, para ver ou baixar.",
   "GroupBillingPanel.viewInvoices": "Ver faturas",
   "GroupBillingPanel.cancelTitle": "Cancelar o {plan}",
   "GroupBillingPanel.cancelFree": "Se você cancelar antes de {date}, não será cobrado.",
@@ -1228,6 +1280,56 @@ export default {
   "ReferralLink.label": "Seu link de indicação",
   "ReferralLink.copy": "Copiar link",
   "ReferralLink.copied": "Link copiado",
+  "GroupPurchases.title": "Compras avulsas",
+  "GroupPurchases.description": "Cada uma é um pagamento único, sem nenhuma cobrança depois.",
+  "GroupPurchases.bought": "O que <group>{group}</group> já comprou.",
+  "GroupPurchases.boughtMember":
+    "O que <group>{group}</group> já comprou. Só o dono do grupo pode comprar.",
+  "GroupPurchases.buy": "Comprar",
+  "GroupPurchases.buyLabel": "Comprar {product} (abre o Stripe)",
+  "GroupPurchases.total": "O Stripe mostra o total antes de você pagar.",
+  "GroupPurchases.history": "Histórico de compras",
+  "GroupPurchases.confirming":
+    "Se você pagou, sua compra aparecerá aqui assim que o Stripe confirmar o pagamento. Isso pode levar alguns dias. Confira seu histórico de compras antes de pagar de novo.",
+  "GroupPurchases.checkHistory": "Confira as compras mais recentes de “{group}”.",
+  "PurchaseList.credits": "Pacote de créditos",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Reembolsado em {date}",
+  "PlanOffer.heading": "{name}, pago uma vez",
+  "PlanOffer.covers": {
+    "one":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} membro. Pague uma vez, sem renovação.",
+    "many":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} de membros. Pague uma vez, sem renovação.",
+    "other":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} membros. Pague uma vez, sem renovação.",
+  },
+  "PlanOffer.coversNoCap":
+    "Tudo o que há na assinatura, para o grupo todo. Pague uma vez, sem renovação.",
+  "PlanOffer.until": "{now} até {date} (UTC); depois, {price}.",
+  "PlanOffer.onSaleUntil": "{now} até {date} (UTC).",
+  "PlanOffer.subscribed":
+    "Se você comprar, sua assinatura termina no fim do período atual e não é cobrada de novo.",
+  "PlanOffer.subscribedUntil":
+    "Se você comprar, sua assinatura termina em {date} e não é cobrada de novo.",
+  "PlanOffer.alreadyCancelled":
+    "Sua assinatura já foi cancelada e termina em {date}. Ela não é cobrada de novo.",
+  "PlanOffer.pastDue":
+    "Se você comprar, sua assinatura termina em {date} e não se renova. Até lá, a Stripe ainda pode tentar cobrar o pagamento que falhou.",
+  "PlanOffer.confirming":
+    "Se você pagou, esta página se atualiza sozinha quando a Stripe confirmar o pagamento. Isso pode levar alguns dias, então não pague de novo.",
+  "PlanOffer.done": "Pagamento confirmado",
+  "PlanOffer.doneText": "“{group}” agora tem o plano {plan}.",
+  "PlanOffer.buy": "Comprar {product}",
+  "OwnedPlan.text": "Pago uma única vez, sem renovação.",
+  "OwnedPlan.ending": "Sua assinatura termina em {date} e não é cobrada de novo.",
+  "OwnedPlan.cancel": "Você já comprou o {plan}, então não perde nada ao cancelar.",
+  "PurchaseList.quantity": "Quantidade: {count}",
+  "PurchaseList.limit": {
+    "one": "Só {count} compra aparece aqui, a mais recente.",
+    "many": "Só os {count} de compras mais recentes aparecem aqui.",
+    "other": "Só as {count} compras mais recentes aparecem aqui.",
+  },
   "HomeView.opening": "Abrindo o app…",
   "GroupBillingView.trialStarted": {
     "one": "Seu teste do {plan} de {count} dia começou",
@@ -1341,6 +1443,7 @@ export default {
   "OnboardingCard.goTo": "Ir para {place}",
   "OnboardingCard.goToHighlighted": "Ir para o item destacado",
   "OnboardingCard.title": "Primeiros passos",
+  "OnboardingCard.firstSteps": "Primeiros passos",
   "OnboardingCard.tourOffer": "Chegou agora? Faça um tour rápido.",
   "OnboardingCard.tourStart": "Fazer o tour",
   "OnboardingCard.tourSkip": "Pular o tour",
@@ -1474,9 +1577,9 @@ export default {
     "Um token abre esta conta de usuário fora do navegador. Adicione uma forma de entrar primeiro.",
   "GuestProfile.uploadTitle": "Para importar, adicione uma forma de entrar",
   "GuestProfile.uploadText": "Adicione uma à sua conta de usuário e depois importe o arquivo.",
-  "GuestProfile.billingTitle": "Para assinar um plano pago, adicione uma forma de entrar",
+  "GuestProfile.billingTitle": "Para pagar, adicione uma forma de entrar",
   "GuestProfile.billingText":
-    "Os planos são cobrados de uma conta de usuário em que você sempre consiga entrar de novo. Adicione uma forma de entrar primeiro.",
+    "Os pagamentos ficam ligados a uma conta de usuário em que você sempre consiga entrar de novo. Adicione uma forma de entrar primeiro.",
   "GuestProfile.telegramTitle": "Para usar o Telegram, adicione uma forma de entrar",
   "GuestProfile.telegramText":
     "Um chat vinculado age em seu nome fora do navegador. Adicione uma forma de entrar primeiro.",
@@ -1510,8 +1613,8 @@ export default {
   "GuestScreens.tryFromSignIn": "Você recebe uma conta de usuário nova e vazia neste navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Você recebe uma conta de usuário nova com dados de exemplo para explorar.",
-  "GuestScreens.demoWipe":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo aqui é apagado toda noite às {time}, mesmo se você adicionar uma forma de entrar. Adicione uma assim mesmo para ver como funciona manter a conta de usuário.",
+  "GuestScreens.demoWipe": "Demo pública, apagada toda noite às {time}.",
+  "GuestScreens.createRealAccount": "Crie sua conta de usuário de verdade",
   "GuestScreens.banner":
     "Esta conta de usuário só existe neste navegador. Se os dados do navegador forem apagados, ela some. Adicione uma forma de entrar para não perdê-la.",
   "GuestScreens.hide": "Ocultar esta mensagem",

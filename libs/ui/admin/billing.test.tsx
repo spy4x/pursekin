@@ -493,6 +493,7 @@ function detail(overrides: Partial<AdminBillingDetail> = {}): AdminBillingDetail
     operatorIsMember: false,
     graceDays: 7,
     gift: null,
+    purchases: [],
     referrals: { referredBy: null, referrals: [] },
     ...overrides,
   }
@@ -541,6 +542,7 @@ describe(`one customer in the admin app`, () => {
   it(`shows the group's referrals below its history, and says when there are none`, async () => {
     await mount(<AdminBillingCustomerScreen {...customerProps([])} />)
 
+    expect(has(`[data-e2e=admin-purchases-empty]`)).toBe(true)
     expect(find(`[data-e2e=admin-referrals-empty]`).textContent).toBe(`No referrals yet.`)
   })
 

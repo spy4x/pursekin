@@ -542,6 +542,56 @@ export default {
     "other":
       "Un nouveau groupe démarre avec le forfait Gratuit, qui contient jusqu’à {count} notes. Ce fichier en contient {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membre. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membres. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} membres. Ce fichier en contient plus.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichier. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichiers. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} fichiers. Ce fichier en contient plus.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} compte. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} comptes. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} comptes. Ce fichier en contient plus.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégorie. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégories. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} catégories. Ce fichier en contient plus.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opération ou virement. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations et virements. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations et virements. Ce fichier en contient plus.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opération récurrente. Ce fichier en contient plus.",
+    "many":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+    "other":
+      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+  },
+  "GroupImport.planStorage":
+    "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {size} Mo de fichiers. Ce fichier en contient plus.",
   "GroupImport.failed": "L’importation s’est arrêtée et rien n’a été enregistré. Réessayez.",
   "GroupImport.name": "Nom",
   "GroupImport.importing": "Importation…",
@@ -854,7 +904,6 @@ export default {
     "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
   "ImportHistory.newRecord": "À créer : {name}",
   "ImportHistory.fieldKind": "Type",
-  "ImportHistory.fieldWholeAmount": "Montant entier",
   "ImportHistory.fieldAccount": "Compte",
   "ImportHistory.fieldAccountIban": "IBAN du compte",
   "ImportHistory.fieldAccountType": "Type de compte",
@@ -906,6 +955,9 @@ export default {
   "Accounts.importHistory": "Importer depuis une autre application…",
   "Accounts.importHistoryEmpty": "Ou importez votre historique depuis une autre application",
   "Search.importHistory": "Importer depuis une autre application",
+  "HelpLink.accounts": "Comment fonctionnent les comptes",
+  "HelpLink.budgets": "Comment fonctionnent les budgets",
+  "HelpLink.importStatement": "Comment importer un relevé",
   "GroupInvitations.viewersOnly":
     "Avec le forfait de ce groupe, les invitations ne peuvent ajouter que des lecteurs. Passez à un forfait payant pour inviter aussi des éditeurs et des administrateurs.",
   "GroupInvitations.copyNow": "Copiez ce lien maintenant. Vous ne pourrez plus le revoir.",
@@ -1188,7 +1240,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "La carte que Stripe débite pour ce forfait.",
   "GroupBillingPanel.changeCard": "Changer de carte",
   "GroupBillingPanel.invoices": "Factures",
-  "GroupBillingPanel.invoicesText": "Toutes vos factures et reçus, à consulter ou télécharger.",
+  "GroupBillingPanel.invoicesText": "Factures et reçus du forfait, à consulter ou télécharger.",
   "GroupBillingPanel.viewInvoices": "Voir les factures",
   "GroupBillingPanel.cancelTitle": "Résilier {plan}",
   "GroupBillingPanel.cancelFree":
@@ -1266,6 +1318,56 @@ export default {
   "ReferralLink.label": "Votre lien de parrainage",
   "ReferralLink.copy": "Copier le lien",
   "ReferralLink.copied": "Lien copié",
+  "GroupPurchases.title": "Achats ponctuels",
+  "GroupPurchases.description": "Chaque achat est un paiement unique, sans autre débit ensuite.",
+  "GroupPurchases.bought": "Les achats de <group>{group}</group>.",
+  "GroupPurchases.boughtMember":
+    "Les achats de <group>{group}</group>. Seul le propriétaire du groupe peut acheter.",
+  "GroupPurchases.buy": "Acheter",
+  "GroupPurchases.buyLabel": "Acheter {product} (ouvre Stripe)",
+  "GroupPurchases.total": "Stripe affiche le total avant le paiement.",
+  "GroupPurchases.history": "Historique des achats",
+  "GroupPurchases.confirming":
+    "Si vous avez payé, votre achat apparaîtra ici dès que Stripe aura confirmé le paiement. Cela peut prendre quelques jours. Consultez votre historique d’achats avant de payer à nouveau.",
+  "GroupPurchases.checkHistory": "Consultez les derniers achats de « {group} ».",
+  "PurchaseList.credits": "Pack de crédits",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Remboursé le {date}",
+  "PlanOffer.heading": "{name}, payé une fois",
+  "PlanOffer.covers": {
+    "one":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membre. Payez une fois, sans renouvellement.",
+    "many":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membres. Payez une fois, sans renouvellement.",
+    "other":
+      "Tout ce que contient l’abonnement, pour tout le groupe, jusqu’à {count} membres. Payez une fois, sans renouvellement.",
+  },
+  "PlanOffer.coversNoCap":
+    "Tout ce que contient l’abonnement, pour tout le groupe. Payez une fois, sans renouvellement.",
+  "PlanOffer.until": "{now} jusqu’au {date} (UTC), puis {price}.",
+  "PlanOffer.onSaleUntil": "{now} jusqu’au {date} (UTC).",
+  "PlanOffer.subscribed":
+    "Si vous faites cet achat, votre abonnement prend fin à la fin de la période en cours et ne sera plus débité.",
+  "PlanOffer.subscribedUntil":
+    "Si vous faites cet achat, votre abonnement prend fin le {date} et ne sera plus débité.",
+  "PlanOffer.alreadyCancelled":
+    "Votre abonnement est déjà résilié et prend fin le {date}. Il ne sera plus débité.",
+  "PlanOffer.pastDue":
+    "Si vous faites cet achat, votre abonnement prend fin le {date} et n’est pas renouvelé. D’ici là, Stripe peut encore tenter d’encaisser le paiement qui a échoué.",
+  "PlanOffer.confirming":
+    "Si vous avez payé, cette page se mettra à jour toute seule dès que Stripe aura confirmé le paiement. Cela peut prendre quelques jours, ne payez donc pas une seconde fois.",
+  "PlanOffer.done": "Paiement confirmé",
+  "PlanOffer.doneText": "« {group} » a désormais le forfait {plan}.",
+  "PlanOffer.buy": "Acheter {product}",
+  "OwnedPlan.text": "Payé une seule fois, sans renouvellement.",
+  "OwnedPlan.ending": "Votre abonnement prend fin le {date} et ne sera plus débité.",
+  "OwnedPlan.cancel": "Vous avez déjà acheté {plan}, vous ne perdez donc rien en résiliant.",
+  "PurchaseList.quantity": "Quantité\u00a0: {count}",
+  "PurchaseList.limit": {
+    "one": "Seul {count} achat est affiché, le plus récent.",
+    "many": "Les {count} d’achats les plus récents sont affichés.",
+    "other": "Les {count} achats les plus récents sont affichés.",
+  },
   "HomeView.opening": "Ouverture de l’app…",
   "GroupBillingView.trialStarted": {
     "one": "Votre essai {plan} de {count} jour a commencé",
@@ -1387,6 +1489,7 @@ export default {
   "OnboardingCard.goTo": "Aller à {place}",
   "OnboardingCard.goToHighlighted": "Aller à l’élément mis en évidence",
   "OnboardingCard.title": "Bien démarrer",
+  "OnboardingCard.firstSteps": "Premiers pas",
   "OnboardingCard.tourOffer": "Nouveau ici ? Faites une visite rapide.",
   "OnboardingCard.tourStart": "Faire la visite",
   "OnboardingCard.tourSkip": "Passer la visite",
@@ -1522,9 +1625,9 @@ export default {
   "GuestProfile.uploadTitle": "L’importation nécessite une méthode de connexion",
   "GuestProfile.uploadText":
     "Ajoutez-en d’abord une à votre compte utilisateur, puis importez le fichier.",
-  "GuestProfile.billingTitle": "Les forfaits payants nécessitent une méthode de connexion",
+  "GuestProfile.billingTitle": "Pour payer, il faut une méthode de connexion",
   "GuestProfile.billingText":
-    "Les forfaits sont facturés à un compte utilisateur auquel vous pouvez toujours vous reconnecter. Ajoutez d’abord une méthode de connexion.",
+    "Les paiements sont liés à un compte utilisateur auquel vous pouvez toujours vous reconnecter. Ajoutez d’abord une méthode de connexion.",
   "GuestProfile.telegramTitle": "Telegram nécessite une méthode de connexion",
   "GuestProfile.telegramText":
     "Une conversation associée agit en votre nom depuis l’extérieur du navigateur. Ajoutez d’abord une méthode de connexion.",
@@ -1560,8 +1663,8 @@ export default {
     "Vous obtiendrez un nouveau compte utilisateur vide dans ce navigateur.",
   "GuestScreens.tryFromSignInDemo":
     "Vous obtiendrez un nouveau compte utilisateur avec des données d’exemple à explorer.",
-  "GuestScreens.demoWipe":
-    "Ceci est une démo publique avec des données d’exemple. Tout y est effacé chaque nuit à {time}, même si vous ajoutez une méthode de connexion. Ajoutez-en une quand même pour voir comment fonctionne la conservation d’un compte utilisateur.",
+  "GuestScreens.demoWipe": "Démo publique, effacée chaque nuit à {time}.",
+  "GuestScreens.createRealAccount": "Créez votre vrai compte utilisateur",
   "GuestScreens.banner":
     "Ce compte utilisateur n’existe que dans ce navigateur. Si les données du navigateur sont effacées, il disparaît. Ajoutez une méthode de connexion pour le garder.",
   "GuestScreens.hide": "Masquer ce message",

@@ -7,47 +7,27 @@
  */
 
 import type postgres from "postgres"
-import { type } from "arktype"
-import { createSignedPayloadCodec } from "@spy4x/platform/signed-payload"
 import { BILL_REMINDER_TOKEN_MAX_LENGTH } from "@domain/money"
 import type { SubscribersSetup } from "../subscribers/subscribers.ts"
+import {
+  createUnsubscribeTokens,
+  unsubscribeLink,
+  type UnsubscribeTokens,
+} from "./unsubscribe-tokens.ts"
 
 /** The signed-payload purpose of the unsubscribe token: no other token the app signs uses it. */
 const TOKEN_PURPOSE = `bill-reminder.unsubscribe`
 
-/** What the token carries: the `users.id` (an `int4`) whose reminder e-mails it turns off. */
-const tokenPayload = type({ userId: `0 < number.integer <= 2147483647`, "+": `reject` })
-
 /** The signer and checker of bill reminder unsubscribe tokens. */
-export interface BillReminderTokens {
-  /** The token that turns off `userId`'s reminder e-mails. It never expires. */
-  sign(userId: number): Promise<string>
-  /** The user id `token` turns off, or `null` for a token not signed by any configured secret. */
-  verify(token: string): Promise<number | null>
-}
+export type BillReminderTokens = UnsubscribeTokens
 
-/**
- * The reminder e-mail's unsubscribe tokens: the user id in a signed payload of their own purpose,
- * so neither a weekly digest token nor a newsletter one passes for one. Signed with
- * `SUBSCRIBERS_SECRET`; the previous secrets still verify after a rotation. A token names only
- * whose reminder e-mails to turn off, and turning them off is all it can do.
- */
+/** The reminder's unsubscribe tokens use their original purpose so links already sent still work. */
 export function createBillReminderTokens(setup: SubscribersSetup): BillReminderTokens {
-  const codecs = [setup.secret, ...setup.previousSecrets].map((secret) =>
-    createSignedPayloadCodec({ secret, purpose: TOKEN_PURPOSE, version: 1, schema: tokenPayload })
-  )
-  return {
-    sign: (userId) => codecs[0].sign({ userId }),
-    async verify(token) {
-      // Capped before any crypto work, so a stranger's long token costs no HMAC per secret.
-      if (token.length > BILL_REMINDER_TOKEN_MAX_LENGTH) return null
-      for (const codec of codecs) {
-        const result = await codec.verify(token)
-        if (result.ok) return result.value.userId
-      }
-      return null
-    },
-  }
+  return createUnsubscribeTokens({
+    setup,
+    purpose: TOKEN_PURPOSE,
+    maxLength: BILL_REMINDER_TOKEN_MAX_LENGTH,
+  })
 }
 
 /**
@@ -56,7 +36,7 @@ export function createBillReminderTokens(setup: SubscribersSetup): BillReminderT
  * sent on to the app's page {@link BILL_REMINDER_UNSUBSCRIBE_PAGE}.
  */
 export function billReminderUnsubscribeLink(webAppUrl: string, token: string): string {
-  return `${webAppUrl}/api/bill-reminders/unsubscribe?${new URLSearchParams({ token })}`
+  return unsubscribeLink(webAppUrl, `/api/bill-reminders/unsubscribe`, token)
 }
 
 /** The app's page that confirms the unsubscribe, with the token in its query (spy4x/pursekin#686). */

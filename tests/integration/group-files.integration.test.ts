@@ -1,7 +1,14 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import postgres from "postgres"
-import { DEFAULT_GRACE_DAYS, PlanError } from "@domain/billing"
+import {
+  DEFAULT_GRACE_DAYS,
+  entitlementsOf,
+  FREE_PLAN_ID,
+  freePlanAllowsNothing,
+  importLimitsOf,
+  PlanError,
+} from "@domain/billing"
 import {
   type AuditDetails,
   GROUP_EXPORT_VERSION,
@@ -28,10 +35,13 @@ import { notePortable } from "@server/notes/note-portable.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { UserMFAStatus } from "@domain/identity"
-import { GroupExportCommand, type GroupExportOptions } from "@domain/groups"
+import { GroupExportCommand, type GroupExportOptions, GroupImportCommand } from "@domain/groups"
 import { unzipSync } from "fflate"
 import { parseCsv } from "@spy4x/platform/universal/csv"
-import { createGroupExportHandler } from "../../apps/api/features/groups/files.ts"
+import {
+  createGroupExportHandler,
+  createGroupImportHandler,
+} from "../../apps/api/features/groups/files.ts"
 import { AppDbBase, PORTABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { NOTES_OFF } from "@server/notes/setup.ts"
@@ -2033,6 +2043,57 @@ Deno.test("an import refuses goals past the household cap, a goal a create would
       NO_CAP,
     )
     expect(await goalContents(sql, result.group.id)).toEqual([])
+  })
+})
+
+Deno.test("under Pursekin's free plan, which allows nothing, an export imports, and adding an account is refused", async () => {
+  await withSchema(async (sql) => {
+    expect(freePlanAllowsNothing()).toBe(true)
+    const source = await seed(sql)
+    await seedRules(sql, source)
+    const file = await exportAs(sql, source.groupId, source.owner)
+    const importer = await insertUser(sql)
+    const handler = createGroupImportHandler({
+      roleOf: () => Promise.resolve(null),
+      porter: new PostgresGroupPorter(sql, PORTABLE_AGGREGATES),
+      newGroupAllowances: () => importLimitsOf(true),
+      freeGroupCap: () => Promise.resolve(),
+    })
+
+    const { group } = await handler(
+      new GroupImportCommand({
+        actor: {
+          userId: importer,
+          userMfa: UserMFAStatus.NOT_CONFIGURED,
+          sessionSecondFactor: SecondFactorStatus.NotRequired,
+        },
+        file,
+        name: null,
+        requestId: "req-import",
+      }),
+    )
+    expect(await contents(sql, group.id)).toEqual(await contents(sql, source.groupId))
+    const rules = await ruleContents(sql, group.id)
+    expect(rules).toHaveLength(3)
+    expect(rules).toEqual(await ruleContents(sql, source.groupId))
+
+    const before = await counts(sql)
+    await expect(
+      new PostgresAccountRepository(sql).create(
+        {
+          groupId: group.id,
+          id: uuidV7(),
+          name: "One more",
+          kind: AccountKind.BANK,
+          currency: "USD",
+          startingBalance: 0,
+          aliases: [],
+          allowance: entitlementsOf(FREE_PLAN_ID, true).limits.maxAccounts,
+        },
+        importer,
+      ),
+    ).rejects.toThrow(PlanError)
+    expect(await counts(sql)).toEqual(before)
   })
 })
 

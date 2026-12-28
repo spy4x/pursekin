@@ -28,7 +28,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-27`,
+  updated: `2026-12-28`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -37,12 +37,12 @@ const GROUP = `mt-2 font-semibold`
 /** The "In short" points, each with the section that proves it. */
 const SUMMARY = [
   [
-    `NeatSoft PTE LTD, my company in Singapore, runs Pursekin's cloud, and your data is stored in Singapore.`,
+    `NeatSoft PTE LTD, my company in Singapore, runs Pursekin's cloud, and your data is stored on its own server in Vietnam.`,
     `#who`,
   ],
   [`Only the members of your household see its accounts, transactions and budgets.`, `#who-sees`],
   [
-    `Nothing is sold, there are no ads, and reading statements with AI and the AI review stay off until you turn them on.`,
+    `Nothing is sold, there are no ads, and nothing goes to an AI provider unless your household asks for it.`,
     `#processors`,
   ],
   [
@@ -50,7 +50,7 @@ const SUMMARY = [
     `#protection`,
   ],
   [
-    `You can download or delete your data at any time; a deleted household can be restored for 30 days and is gone from the backups about seven months after you delete it.`,
+    `You can download or delete your data at any time; a deleted household can be restored for 30 days, and older backups keep it for some time after that.`,
     `#retention`,
   ],
 ] as const
@@ -92,14 +92,15 @@ export default define.page(function Privacy({ state }) {
         controller. This page says what the cloud keeps about you and your household, and why.
       </p>
       <p>
-        Your household's data is stored in Singapore, on a server NeatSoft runs itself, so no
-        hosting company holds it. Its encrypted backups are kept on NeatSoft's own machines in
-        Singapore and Vietnam. Once Pursekin has more paying households, it moves to a dedicated
+        Your household's data is stored in Vietnam, on a server NeatSoft runs itself, so no hosting
+        company holds it. Its encrypted backups are kept on NeatSoft's own machines, in Vietnam too.
+        Your requests reach that server through one that NeatSoft rents from Hetzner in Singapore,
+        which passes them on. Once Pursekin has more paying households, it moves to a dedicated
         server at Hetzner in the European Union, and this page changes before it does.
       </p>
       <p>
         If you live in the European Union, this means your data leaves it: the EU has not recognised
-        Singapore's data protection law as equal to its own.
+        the data protection law of Vietnam or Singapore as equal to its own.
       </p>
       <p>
         Pursekin follows the EU's data protection law (GDPR): you can download, correct and delete
@@ -247,8 +248,9 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Payments</h3>
       <ul>
         <li>
-          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps only
-          Stripe's customer and subscription numbers, never your card.
+          Stripe takes the payment through Link, its merchant of record service. Pursekin keeps
+          Stripe's customer, subscription and payment numbers, never your card, and your plan with
+          its dates. For a plan you pay for once, it also keeps the amount, the date and any refund.
         </li>
       </ul>
 
@@ -268,9 +270,11 @@ export default define.page(function Privacy({ state }) {
         they see whether a household has the AI review turned on, how many reviews it asked for each
         month, and the server's monthly total, as counts only and never the text of a review. They
         can also open and download a household's uploaded files, and each time they open one, it is
-        recorded. The small image previews in the file list are not recorded. Nobody at NeatSoft
-        looks at a household's accounts or transactions, except when the household asks for help
-        with a problem, or when the law requires it.
+        recorded. The small image previews in the file list are not recorded. To help with a
+        problem, an operator can open the app as you see it, read-only and for at most 30 minutes;
+        its start and end are recorded. Nobody at NeatSoft looks at a household's accounts or
+        transactions, except when the household asks for help with a problem, or when the law
+        requires it.
       </p>
       <p>
         An app you approve can read what its access allows in the household you chose, and what it
@@ -294,12 +298,20 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           <strong>The mail provider</strong>: delivers sign-in codes, invitations, reminders and the
-          newsletter. It receives your email address and the message, never your finances.
+          newsletter. It receives your email address and the message. A bill reminder, which you can
+          turn on, names the bill, its amount and your household; no other message holds your
+          finances.
         </li>
         <li>
-          <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the European Central
-          Bank's rates, and a rate provider for the currencies the bank does not cover. They receive
-          currency codes and dates, never amounts.
+          <strong>Cloudflare</strong>{" "}
+          (United States): its Turnstile check tells people from bots on the forms for signing in,
+          signing up, resetting a password and subscribing to the newsletter. It receives your IP
+          address and details of your browser, never your finances.
+        </li>
+        <li>
+          <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the rates of the
+          European Central Bank and other official sources, and a rate provider for the currencies
+          those lack. They receive currency codes and dates, never amounts.
         </li>
         {state.analytics && (
           <li>
@@ -312,10 +324,10 @@ export default define.page(function Privacy({ state }) {
       <ul>
         <li>
           <strong>DeepSeek</strong>{" "}
-          (China), or the AI provider your household brings its own key for: reads a masked sample
-          of a bank statement Pursekin does not recognise. When Pursekin's cloud offers the AI
-          review, DeepSeek also writes it, from category names and totals, and reads the text of
-          shop pages sent for a draft expense. See <a href="#ai">What AI providers receive</a>.
+          (China): receives nothing today, because Pursekin's cloud offers no AI feature yet. When
+          it does, DeepSeek reads a masked sample of a bank statement Pursekin does not recognise,
+          writes the AI review from category names and totals, and reads the text of shop pages sent
+          for a draft expense. See <a href="#ai">What AI providers receive</a>.
         </li>
         <li>
           <strong>Google or GitHub</strong>: confirms who you are, if you sign in with them. They
@@ -335,23 +347,22 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Reading statements</h3>
       <p>
         Pursekin reads most bank statements on its own. For a layout it has not seen, it can ask an
-        AI model which column holds the date, the amount and the description. This is off until your
-        household turns it on.
+        AI model which column holds the date, the amount and the description. It asks only when you
+        press the button for that file, after showing you the exact text it would send. Each file
+        needs its own yes.
       </p>
       <p>
-        Pursekin's cloud uses DeepSeek, a company in China. Instead, your household can enter its
-        own API key for another AI provider, with the API address Pursekin sends requests to; the
-        sample then goes to that provider, under your own agreement with it.
+        Pursekin's cloud does not offer this yet. When it does, it will use DeepSeek, a company in
+        China. On your own server, the provider you set receives the sample: OpenAI, DeepSeek or
+        Gemini.
       </p>
       <p>
         The provider receives a masked sample of the statement, never the file. Every letter and
         digit outside the header row is replaced, so it sees the shape of the rows (where columns
-        start, which hold numbers) but no names, amounts, dates or account numbers. Turning the
-        setting off stops it at once.
+        start, which hold numbers) but no names, amounts, dates or account numbers.
       </p>
       <p>
-        On your own server, you can point Pursekin at a local model with Ollama instead, so the
-        sample never leaves your machine.
+        With a local model through Ollama, the sample never leaves your machine.
       </p>
       <h3 class={GROUP}>The AI review</h3>
       <p>
@@ -380,9 +391,8 @@ export default define.page(function Privacy({ state }) {
       </p>
       <p>
         Pursekin's cloud does not offer the review yet. When it does, it will use DeepSeek, a
-        company in China, even if your household uses its own key for statements. On your own
-        server, the provider you set receives the figures: OpenAI, DeepSeek or Gemini. With a local
-        model through Ollama, nothing leaves your machine.
+        company in China. On your own server, the provider you set receives the figures: OpenAI,
+        DeepSeek or Gemini. With a local model through Ollama, nothing leaves your machine.
       </p>
       <p>
         The same switch lets an app connected with your API token send the text of a shop page to
@@ -405,6 +415,11 @@ export default define.page(function Privacy({ state }) {
         converts currencies and reads statements for you. That is why the previous section lists
         exactly who else can.
       </p>
+      {state.billing && (
+        <p>
+          <a href="/security">How your data is protected</a>, with everything that is still missing.
+        </p>
+      )}
 
       <h2 id="retention">How long it is kept</h2>
       <ul>
@@ -417,8 +432,8 @@ export default define.page(function Privacy({ state }) {
           those 7 days brings it back.
         </li>
         <li>
-          Backups are kept for six months, so data you deleted is gone from them about seven months
-          after the delete: 30 days to restore, then six months of backups.
+          Data you deleted stays in older backups for some time after that. I cannot give you an
+          exact number of days yet.
         </li>
         <li>
           A household's activity log is kept for a year, and outlives a deleted household.
@@ -543,6 +558,18 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>27 December 2026: payments are sold through Link, Stripe's merchant of record.</li>
         <li>27 December 2026: feedback, blog comments and the apps you approve.</li>
+        <li>28 December 2026: how long backups keep deleted data has no exact number yet.</li>
+        <li>
+          28 December 2026: the server and its backups are in Vietnam, not in Singapore as this page
+          said before; Cloudflare's bot check; what a bill reminder by email holds; and the
+          read-only view an operator can open to help you.
+        </li>
+        <li>28 December 2026: what is kept about a payment, a one-time purchase included.</li>
+        <li>
+          28 December 2026: a correction. This page said that reading a statement with AI has a
+          household setting and can use your own key. It has neither: it asks you for each file, and
+          Pursekin's cloud does not offer it yet.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is

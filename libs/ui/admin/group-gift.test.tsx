@@ -125,12 +125,14 @@ const detail: AdminGroupDetail = {
     memberCount: 1,
     noteCount: 0,
     planId: `free`,
+    planOwned: false,
     createdAt: `2026-10-01T10:00:00.000Z`,
     lastActivityAt: null,
     deletedAt: null,
   },
   counts: { notes: 0, deletedNotes: 0, tags: 0, pendingInvitations: 0, files: 0, fileBytes: 0 },
   billing: null,
+  purchases: [],
   referrals: { referredBy: null, referrals: [] },
   members: [owner],
   invitations: [],
@@ -225,6 +227,22 @@ describe(`the gift on the admin group page`, () => {
     expect(has(END)).toBe(false)
   })
 
+  it(`marks a plan bought with one payment and offers no gift over it`, async () => {
+    const owned = { ...detail, group: { ...detail.group, planId: `pro`, planOwned: true } }
+    await mount(<AdminGroupScreen {...props([], { detail: owned })} />)
+    expect(find(`[data-e2e=admin-group-card]`).textContent).toContain(`Household plan`)
+    expect(find(`[data-e2e=admin-group-owned]`).textContent).toBe(`Bought with one payment`)
+    expect(has(GIVE)).toBe(false)
+    // A gift given before the purchase can still be ended, and does not rename the plan.
+    await mount(
+      <AdminGroupScreen
+        {...props([], { detail: owned, gift: { ...gift, planId: `team` }, plans: PLANS })}
+      />,
+    )
+    expect(find(`[data-e2e=admin-group-card]`).textContent).toContain(`Household plan`)
+    expect(has(END)).toBe(true)
+  })
+
   it(`offers no gift to a viewer or an operator: only a supervisor may give one`, async () => {
     for (const role of [viewer, operator]) {
       await mount(<AdminGroupScreen {...props([], { operator: role })} />)
@@ -295,9 +313,9 @@ describe(`the gift on the admin group page`, () => {
 
   it(`shows the gift's plan on the plan badge, and the group's own plan once the gift is gone`, async () => {
     await mount(<AdminGroupScreen {...props([], { gift })} />)
-    expect(find(`[data-e2e=admin-group-card]`).textContent).toContain(`Pro plan`)
+    expect(find(`[data-e2e=admin-group-card]`).textContent).toContain(`Household plan`)
     await mount(<AdminGroupScreen {...props([], { gift: null })} />)
-    expect(find(`[data-e2e=admin-group-card]`).textContent).not.toContain(`Pro plan`)
+    expect(find(`[data-e2e=admin-group-card]`).textContent).not.toContain(`Household plan`)
   })
 
   it(`offers an operator the end of a gift, behind a confirmation, and never a second gift`, async () => {
@@ -441,7 +459,7 @@ describe(`the gift dialogs`, () => {
       expect(englishLeft(document.body, [
         `Family and friends`,
         `Family`,
-        ...[`Ada Lovelace`, `AL`, `Olga Operator`, `Pro`],
+        ...[`Ada Lovelace`, `AL`, `Olga Operator`, `Household`],
         /[a-z]+@example\.com/g,
         ZONE_LABEL,
       ])).toEqual([])

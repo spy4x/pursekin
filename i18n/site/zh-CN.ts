@@ -2,13 +2,11 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "SiteNav.features": "功能",
-  "SiteNav.docs": "文档",
   "SiteNav.blog": "博客",
-  "SiteNav.github": "GitHub",
   "HeaderAction.selfHost": "自托管",
-  "HeaderAction.signUp": "注册",
+  "HeaderAction.signUp": "注册账号",
   "SiteFrame.skip": "跳到正文",
-  "SiteFooter.pitch": "为个人或家庭记账，支持任意多种货币。",
+  "SiteFooter.pitch": "支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
   "SiteFooter.builtBy": "由 <author>{name}</author> 公开构建。AGPL‑3.0 许可证。",
   "SiteFooter.contact": "联系",
   "SiteFooter.product": "产品",
@@ -19,7 +17,8 @@ export default {
   "SiteFooter.changelog": "更新日志",
   "SiteFooter.status": "目前已完成的功能",
   "SiteFooter.company": "关于",
-  "SiteFooter.about": "关于 Anton",
+  "SiteFooter.about": "关于 Pursekin",
+  "SiteFooter.security": "安全",
   "SiteFooter.privacy": "隐私政策",
   "SiteFooter.terms": "服务条款",
   "FooterNewsletter.title": "邮件简报",
@@ -99,54 +98,141 @@ export default {
   "NewsletterOff.lead":
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
-  "Home.title": "Pursekin：支持多币种的家庭记账软件，可自托管",
+  "CtaBand.title": "一分钟看它跑起来",
+  "CtaBand.lead": "无需注册即可打开演示：你的访客账号自带示例数据。",
+  "CtaBand.signUp": "注册账号",
+  "SiteNav.logIn": "登录",
+  "Home.title": "Pursekin：支持多币种的家庭记账应用",
   "Home.description":
-    "免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币。可部署在自己的服务器上；也可使用付费云服务。",
-  "HomeProof.tests": "测试文件，覆盖各个应用和库，全部在 CI 中运行",
-  "HomeProof.licence": "许可证：自托管免费",
-  "HomeStatus.signIn": "邮箱登录、通行密钥和双重验证",
-  "HomeStatus.groups": "共享家庭：邀请成员，并为每人分配从查看者到所有者的角色",
-  "HomeStatus.export": "把家庭数据导出为文件，并导入到你自己的服务器",
-  "HomeStatus.realtime": "所有设备实时更新，应用离线也能打开",
-  "HomeStatus.languages": "应用和本网站支持九种语言",
-  "HomeFaq.freeQuestion": "Pursekin 免费吗？",
-  "HomeFaq.freeAnswer": "自托管依据 AGPL‑3.0 免费，你只需支付服务器费用。云服务是付费方案。",
-  "HomeHero.title":
-    "Pursekin 是一款免费开源（AGPL‑3.0）的记账软件，适合个人或家庭，支持任意多种货币：可以自托管，也可以使用付费云服务。",
+    "每个账户保留自己的币种，和伴侣或家人一起看到同一个总额。每月 {monthly}，最多 {members} 人使用；自托管免费。",
+  "HomeHero.title": "所有的钱汇成一个总额，不限币种",
+  "HomeHero.definition": "Pursekin 是一款支持多币种的开源记账应用，适合情侣、家庭和个人使用。",
+  "HomeHero.lead": "{definition}每个账户保留自己的币种，你邀请的每个人都能实时看到同样的数字。",
+  "HomeHero.price":
+    "每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
+  "HomeHero.selfHost": "也可以免费自托管",
+  "HomeHero.alt":
+    "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
+  "HomeHero.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
+  "HomeRows.title": "家里每个人看到的是同一本账",
+  "HomeRows.currencyTitle": "所有货币汇成一个总额",
+  "HomeRows.currencyText":
+    "每个账户保留自己的币种，总额以本位币显示。用其他货币付款时，两边的金额都会保留。",
+  "HomeRows.householdTitle": "一份预算，每人一个账号",
+  "HomeRows.householdText":
+    "邀请伴侣或家人，每个人都有自己的账号和角色。任何改动都会立刻显示在所有打开的设备上。",
+  "HomeRows.budgetTitle": "这个月还剩多少",
+  "HomeRows.budgetText": "可以选择每月限额或信封预算。每个人都能看到各分类还剩多少。",
+  "HomeRows.all": "查看全部功能",
+  "HomeMaker.eyebrow": "谁在做",
+  "HomeMaker.title": "由 Anton Shubin 公开开发",
+  "HomeMaker.text":
+    "我是 Anton，从 2010 年开始做软件，通过我在新加坡的公司 NeatSoft 运营 Pursekin 云端。Pursekin 的全部代码都是公开的，你可以查看它如何处理你的账目。写信到 <mail>{email}</mail>，我会回复。",
+  "HomeMaker.about": "关于我",
+  "HomeMaker.code": "在 GitHub 上阅读代码",
+  "HomeClosing.title": "先看看，再决定",
+  "HomeClosing.lead":
+    "无需账号，就能用示例数据试用真实的应用。导入文件、邀请他人和使用 Telegram 则需要账号。",
+  "HomeEntries.title": "交易怎么记进来",
+  "HomeEntries.lead": "Pursekin 不连接你的银行，也从不索要银行登录信息。记什么由你决定。",
+  "HomeEntries.fileTitle": "导入银行的文件",
+  "HomeEntries.fileText": "导入银行导出的文件，保存前逐行检查。整次导入都可以撤销。",
+  "HomeEntries.fileLink": "了解导入功能",
+  "HomeEntries.handTitle": "手动添加",
+  "HomeEntries.handText": "输入金额，选择账户，保存。离线也能用，联网后自动同步。",
+  "HomeEntries.handLink": "了解离线使用",
+  "HomeEntries.telegramTitle": "用 Telegram 发送",
+  "HomeEntries.telegramText": "在 Telegram 私聊中添加支出或查看余额。",
+  "HomeEntries.telegramLink": "了解机器人",
+  "HomeCost.title": "价格",
+  "HomeCost.lead": "云端和你自己的服务器运行的是同一套代码。",
+  "HomeCost.payment":
+    "先注册账号，再选择套餐并付款。没有免费试用，建议先试用演示版。如果不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "HomeCost.guide": "阅读自托管指南",
+  "HomeCost.compare": "与 {name} 对比",
+  "HomeTrust.title": "把账本交给它之前",
+  "HomeTrust.bankTitle": "银行与它无关",
+  "HomeTrust.bankText": "Pursekin 从不掌握你的银行登录信息，也无法动用你的钱。",
+  "HomeTrust.seeTitle": "谁能看到",
+  "HomeTrust.seeText":
+    "你邀请的人。没有广告，也绝不出售你的数据。数据没有端到端加密：服务器需要读取数据来计算总额。",
+  "HomeTrust.leaveTitle": "随时可以离开",
+  "HomeTrust.leaveText": "家庭的所有者可以随时把数据导出为文件，并导入到自己的服务器。",
+  "HomeTrust.stopTitle": "如果 Pursekin 停止运营",
+  "HomeTrust.stopText": "代码是公开的，你可以自己继续运行。",
+  "HomeBlog.title": "博客文章",
+  "HomeFaq.bankAnswer":
+    "不会。你可以导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940，也可以手动或通过 Telegram 添加交易。",
+  "HomeFaq.otherQuestion": "能从其他应用迁移数据吗？",
+  "HomeFaq.otherAnswer":
+    "可以。Pursekin 能导入 YNAB、Actual Budget、Firefly III 等多款应用导出的数据，包括账户、分类和转账。",
+  "HomeFaq.ratesQuestion": "哪些货币有汇率？",
+  "HomeFaq.ratesAnswer":
+    "每日汇率覆盖 150 多种货币。其他货币可以同时输入两边的金额，Pursekin 会保存你自己的汇率。没有汇率的货币不会计入总额，页面上会注明。",
+  "HomeFaq.hideQuestion": "能对伴侣隐藏某个账户吗？",
+  "HomeFaq.hideAnswer":
+    "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。",
+  "HomeFaq.hideAnswerPlan":
+    "不能。家庭里的每个人都能看到其中的所有账户。私人的钱可以另建一个家庭来管理，用同一个账号在两者之间切换。每个家庭都需要自己的付费套餐。",
+  "HomeFaq.trialQuestion": "有免费试用吗？",
+  "HomeFaq.trialAnswer":
+    "没有，但无需账号就能试用演示版。如果付款后觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "HomeFaq.phoneQuestion": "有手机应用吗？",
+  "HomeFaq.phoneAnswer":
+    "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
+  "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
+  "HomeFaq.stopAnswer":
+    "数据会保留。你仍然可以打开、编辑、删除和导出，但要添加新内容，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
   "HomeQuickStart.terminal": "终端",
-  "HomeStatus.title": "Pursekin 的现状",
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
-  "HomeWho.eyebrow": "适合谁",
-  "HomeWho.title": "钱不止一种货币",
-  "HomeNewsletter.title": "了解 {site} 的新动态",
-  "HomeNewsletter.lead": "我会不定期发一封简短的邮件，告诉你有什么新上线。仅此而已；一键即可退订。",
-  "HomeNewsletter.hint": "你需要先通过邮件确认。",
   "HomeFaq.eyebrow": "常见问题",
   "HomeFaq.title": "开始之前",
   "Pricing.crumb": "价格",
   "PricingHero.eyebrow": "价格",
   "PricingFaq.title": "关于价格",
+  "PricingFaq.onceQuestion": "该订阅还是一次性付款？",
+  "PricingFaq.onceAnswer": {
+    "other":
+      "想先用一段时间试试，就选订阅：一个月 {monthly}。打算长期使用，就一次性付款：{once} 比按每年 {yearly} 付 {count} 年还便宜。",
+  },
+  "PricingFaq.lifetimeQuestion": "“终身”是什么意思？",
+  "PricingFaq.lifetimeAnswer":
+    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。",
+  "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
+  "PricingFaq.switchAnswer":
+    "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
+  "Pricing.titleOnce": "Pursekin 价格：每月 {monthly}，或一次性买断",
   "Pricing.description":
     "Pursekin 云端每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人使用，{days} 天内不满意可全额退款。自托管免费，采用 AGPL‑3.0 许可。",
+  "Pricing.descriptionOnce":
+    "Pursekin 云端每月 {monthly} 或每年 {yearly}，最多 {members} 人使用；也可以一次付清，买下终身套餐。{days} 天内可全额退款。自托管免费。",
   "PricingHero.title": "每月 {monthly}，全家一起用",
   "PricingHero.lead":
     "或每年 {yearly}，最多 {members} 人，邀请另一半也不多花一分钱。自托管免费，采用 AGPL‑3.0 许可。",
+  "PricingHero.leadOnce":
+    "或每年 {yearly}，或一次性付 {once}，最多 {members} 人使用。自托管免费，采用 AGPL‑3.0 许可。",
   "PricingHousehold.description": "云端服务，由我们来运维",
   "PricingHousehold.price": "每月 {monthly}",
   "PricingHousehold.yearly": { "other": "或每年 {yearly}，相当于免费送 {count} 个月" },
+  "PricingHousehold.once": "或一次性付 {once}",
+  "PricingHousehold.onceNote": "无需续费，Pursekin 云端运行多久就能用多久。",
+  "PricingHousehold.onceEnds": "{date}（UTC）当天及之前为 {once}，之后为 {later}。",
   "PricingHousehold.members": "最多 {members} 人，每人都有自己的账号",
   "PricingHousehold.partner": "邀请另一半不额外收费",
   "PricingHousehold.devices": "所有设备实时同步，离线也能查看",
   "PricingHousehold.export": "随时把家庭数据导出为文件",
   "PricingHousehold.noServer": "不用自己维护服务器",
   "PricingHousehold.action": "注册账号",
+  "PricingHousehold.payOnce": "或一次性付款",
   "PricingHousehold.payment":
     "先创建账户，再选择按月或按年，通过 Stripe 旗下的 Link 付款。{days} 天内不满意可全额退款。",
+  "PricingHousehold.paymentOnce":
+    "先创建账户，再到家庭的“账单”页选择按月、按年或一次性付款，通过 Stripe 旗下的 Link 支付。{days} 天内不满意可全额退款。",
   "PricingHousehold.currency": "价格以美元计，含税。结账时可能会提供以你的本地货币付款的选项。",
   "PricingSelfHost.name": "自托管",
   "PricingSelfHost.description": "AGPL‑3.0，运行在你自己的服务器上",
@@ -161,6 +247,8 @@ export default {
   "PricingPromise.membersText": "邀请另一半不额外收费。",
   "PricingPromise.refundTitle": "{days} 天无理由退款",
   "PricingPromise.refundText": "首次付款后 {days} 天内发邮件到 {email}，即可全额退款。",
+  "PricingPromise.refundTextOnce":
+    "订阅首次付款后，或一次性付款后 {days} 天内发邮件到 {email}，即可全额退款。",
   "PricingPromise.keepTitle": "停止付费，数据照样保留",
   "PricingPromise.keepText":
     "已有数据仍可查看、编辑、删除和导出。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员或设置预算限额。",
@@ -168,13 +256,15 @@ export default {
   "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
-    "没有。注册账号时就需要付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
+    "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
   "PricingFaq.partnerQuestion": "邀请另一半要多付钱吗？",
   "PricingFaq.partnerAnswer":
     "不用。价格按家庭计算，不按人头。最多 {members} 人共用一个套餐，每人都有自己的账号。",
   "PricingFaq.stopQuestion": "停止付费后会怎样？",
   "PricingFaq.stopAnswer":
     "数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。",
+  "PricingFaq.stopAnswerOnce":
+    "如果你是订阅用户，停止付费后数据都还在。家庭里的每个人仍然可以打开、编辑、删除和导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
     "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
@@ -182,9 +272,11 @@ export default {
   "PricingFaq.selfAnswer": "没有。代码完全相同，成员人数也不限。服务器和更新由你自己负责。",
   "PricingFaq.cancelQuestion": "可以随时取消吗？",
   "PricingFaq.cancelAnswer": "可以，在家庭的“账单”页取消。套餐会一直有效到已付费周期结束。",
+  "PricingFaq.cancelAnswerOnce":
+    "可以，在家庭的“账单”页取消订阅。套餐会一直有效到已付费周期结束。终身套餐不会续费，所以没有什么需要取消。",
   "PricingFaq.taxQuestion": "用什么货币付款？税费怎么算？",
   "PricingFaq.taxAnswer":
-    "价格以美元计，已包含增值税或销售税。结账时可能会提供按 Link 汇率以你的本地货币付款的选项。",
+    "所有价格都以美元计，已包含增值税或销售税。结账时可能会提供按 Link 汇率以你的本地货币付款的选项。",
   "FeatureTierSettled.eyebrow": "现在可用",
   "FeatureTierSettled.title": "家庭财务的地基",
   "FeatureTierSettled.status":
@@ -254,12 +346,20 @@ export default {
   "FeatureImport.nav": "导入对账单",
   "FeatureImport.title": "导入你的银行对账单",
   "FeatureImport.lead": "上传银行为某个账户导出的文件，逐行核对，然后作为一次可撤销的导入保存。",
-  "FeatureImport.fact1": "支持已知银行的 CSV，以及 OFX、QFX、QIF、CAMT.053 和 MT940",
+  "FeatureImport.fact1": "支持 CSV、OFX、QFX、QIF、CAMT.053 和 MT940",
   "FeatureImport.fact2": "账户里已有的行会被跳过，不会重复保存",
   "FeatureImport.fact3": "每一行按收款方自动带出分类，其他账户里对应的一笔会变成转账",
   "FeatureImport.fact4": "一次撤销即可移除整次导入",
-  "FeatureImport.notYetPdf": "PDF 对账单，以及 Pursekin 不认识的银行格式",
+  "FeatureImport.notYetPdf": "PDF 对账单",
   "FeatureImport.code": "阅读对账单导入的代码",
+  "FeatureNoBankLogin.nav": "不绑定银行",
+  "FeatureNoBankLogin.title": "不绑定银行，也能记好账",
+  "FeatureNoBankLogin.lead":
+    "付款时记一笔，或上传从银行下载的文件。交易不会自动出现，所以余额只更新到你最近一次导入。",
+  "FeatureNoBankLogin.fact1": "从不索要你的网银账号和密码",
+  "FeatureNoBankLogin.fact2": "读取你下载的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件",
+  "FeatureNoBankLogin.fact3": "每一行都由你核对后才保存",
+  "FeatureNoBankLogin.code": "查看它支持哪些文件",
   "FeatureDeploy.nav": "自托管",
   "FeatureDeploy.title": "运行在你自己的服务器上",
   "FeatureDeploy.lead":
@@ -355,6 +455,29 @@ export default {
   "PostFigure.CostCalculator.caption": "演示版套餐的税前价格。",
   "PostFigure.CostCalculator.fallback":
     "团队成员：{members} 人。使用演示版 Pro 套餐，每月共需 {total}，每位成员 {price}。",
+  "PostFigure.CurrencySwing.title": "汇率一变，你的总额会怎样",
+  "PostFigure.CurrencySwing.lead": "输入你自己的余额和两个汇率。",
+  "PostFigure.CurrencySwing.dollars": "美元余额",
+  "PostFigure.CurrencySwing.euros": "欧元余额",
+  "PostFigure.CurrencySwing.rateBefore": "1 欧元兑美元，变动前",
+  "PostFigure.CurrencySwing.rateAfter": "1 欧元兑美元，变动后",
+  "PostFigure.CurrencySwing.totalBefore": "变动前总额",
+  "PostFigure.CurrencySwing.totalAfter": "变动后总额",
+  "PostFigure.CurrencySwing.change": "差额",
+  "PostFigure.CurrencySwing.up": "你的总额增加了 {amount}。你没有收入，也没有支出，变的只是汇率。",
+  "PostFigure.CurrencySwing.down": "你的总额减少了 {amount}。你什么都没花，变的只是汇率。",
+  "PostFigure.CurrencySwing.sameRate": "你的总额没有变，因为汇率没有变。",
+  "PostFigure.CurrencySwing.noEuros": "你的总额没有变，因为你没有欧元。",
+  "PostFigure.CurrencySwing.underCent": "你的总额没有变，因为差额不到 1 美分。",
+  "PostFigure.CurrencySwing.invalid": "请输入不小于 0 的余额和大于 0 的汇率。",
+  "PostFigure.CurrencySwing.rate": "1 欧元兑美元",
+  "PostFigure.CurrencySwing.converted": "欧元折合美元",
+  "PostFigure.CurrencySwing.total": "总额",
+  "PostFigure.CurrencySwing.changeFrom": "与 {rate} 相比",
+  "PostFigure.CurrencySwing.caption":
+    "总额以美元计，四舍五入到美分。你输入的内容不会离开这个页面。",
+  "PostFigure.CurrencySwing.fallback":
+    "假设你有 {dollars} 和 {euros}，欧元从 {rateBefore} 涨到 {rateAfter}，你的总额就从 {before} 变为 {after}。",
   "PostFigure.HostingCost.title": "Seed 单台服务器与托管技术栈的对比",
   "PostFigure.HostingCost.lead": "选择一台 Hetzner 服务器，以及需要 Vercel 席位的开发者人数。",
   "PostFigure.HostingCost.server": "Hetzner 服务器",
@@ -394,7 +517,7 @@ export default {
     "是的。每个账户保留自己的币种，Pursekin 按每天的汇率把它们换算成家庭的主货币再相加。用其他货币支付的交易，会在换算金额旁保留原始金额。",
   "FeaturePageMultiCurrency.summary": "每个账户用自己的币种，所有合计用你的主货币。",
   "FeaturePageMultiCurrency.how1":
-    "你的家庭选定一种主货币。Pursekin 每天获取欧洲央行的汇率。当你添加一笔与账户币种不同的交易时，Pursekin 按这笔交易当天的汇率换算，并保存两个金额。如果你自己填写两个金额，则保留你自己的汇率。",
+    "你的家庭选定一种主货币。Pursekin 每天获取汇率：欧洲央行的汇率，以及该行未公布的货币所用的其他官方来源汇率。当你添加一笔与账户币种不同的交易时，Pursekin 按这笔交易当天的汇率换算，并保存两个金额。如果你自己填写两个金额，则保留你自己的汇率。",
   "FeaturePageMultiCurrency.how2":
     "概览页以主货币显示你的收入、支出和家庭总额。某种货币没有汇率时，合计会把它排除在外并加以说明，而不是按 0 计算。",
   "FeaturePageMultiCurrency.historyQuestion": "汇率更新后，以前的交易会跟着变吗？",
@@ -408,9 +531,9 @@ export default {
     "可以。填写两个金额，即你支付的金额和从账户扣除的金额，Pursekin 就会保留你自己的汇率，而不用当天的汇率。",
   "FeaturePageMultiCurrency.everyCurrencyQuestion": "Pursekin 每种货币都有每日汇率吗？",
   "FeaturePageMultiCurrency.everyCurrencyAnswer":
-    "不是。欧洲央行免费提供的每日汇率覆盖约 30 种货币。其他货币，比如越南盾，需要服务器所有者开启付费汇率源；没有的话，合计会排除这些金额并加以说明。",
+    "不是。有免费每日汇率的货币超过 150 种：欧洲央行公布的货币用欧洲央行汇率，其余货币（比如越南盾）用多个官方来源的综合汇率。没有汇率的货币不计入合计，合计处会注明。",
   "FeaturePageMultiCurrency.alt":
-    "Pursekin 的账户页面，以欧元显示的总额下方是四个示例账户：Bangkok account THB 104,750.00、London account £1,840.00、Salary account €5,965.80 和 Dollar savings US$12,500.00。",
+    "Pursekin 的账户页面，以欧元显示的总额下方是四个示例账户：Thai bank THB 104,750.00、London account £1,840.00、Salary account €5,965.80 和 Dollar savings US$12,500.00。",
   "FeaturePageMultiCurrency.caption": "示例数据。每个账户保留自己的币种，总额以欧元显示。",
   "FeaturePageHouseholds.name": "家庭",
   "FeaturePageHouseholds.title": "情侣共享预算：一起记账，每人独立账号",
@@ -523,7 +646,7 @@ export default {
   "FeaturePageTransfers.statementAnswer":
     "可以。导入对账单时，如果你的另一个账户在 3 天内有同币种、金额相反的一笔，这一行会被建议为两个账户之间的转账。你可以保留转账，也可以把这一行存为普通交易。",
   "FeaturePageTransfers.alt":
-    "Pursekin 的转账页面：从 Salary account 转出 500.00 EUR，Bangkok account 收到 18250.00 THB，使用你自己的汇率 1 EUR = 36.5 THB。",
+    "Pursekin 的转账页面：转出 500.00 EUR，收到 18250.00 THB，使用你自己的汇率 1 EUR = 36.5 THB。",
   "FeaturePageTransfers.caption": "示例数据。转账会保留两笔金额，各用对应账户的币种。",
   "FeaturePageBudgets.name": "预算",
   "FeaturePageBudgets.title": "为每个分类设置每月预算限额",
@@ -547,7 +670,7 @@ export default {
     "是的。Pursekin 会把它们换算成限额的币种。还没有汇率的币种会在页面上列出，而不是悄悄丢掉。",
   "FeaturePageBudgets.warningQuestion": "超出限额时，Pursekin 会发消息提醒我吗？",
   "FeaturePageBudgets.warningAnswer":
-    "不会。Pursekin 不会发送任何有关预算的消息。你可以在“预算”页面看到某个分类超出限额多少。",
+    "不会。超出的那一刻 Pursekin 不会发消息，但你可以开启每日消息，查看本月还剩多少可花，也可以在“预算”页面看到某个分类超出限额多少。",
   "FeaturePageBudgets.envelopesQuestion": "能用信封预算法吗？",
   "FeaturePageBudgets.envelopesAnswer":
     "可以。在群组设置的“预算”中，管理员或所有者把预算方式切换为信封。每个月你从待分配中把收入分配到各个分类，信封里剩下的钱会结转到下个月。你可以在信封之间挪用资金，超支的部分会从下个月的待分配中扣除。",
@@ -645,6 +768,36 @@ export default {
     "不能。Pursekin 不接受 PDF，需要银行导出的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件。",
   "FeaturePageImport.alt": "Pursekin 的交易页面，显示示例支出，其中一笔外币付款同时显示两种金额。",
   "FeaturePageImport.caption": "示例数据。导入的行会出现在你的交易里，和手动输入的一样。",
+  "FeaturePageNoBankLogin.name": "不绑定银行",
+  "FeaturePageNoBankLogin.title": "不用绑定银行卡的记账软件",
+  "FeaturePageNoBankLogin.description":
+    "Pursekin 从不索要网银密码。自己记账，或导入银行导出的文件，支持任何货币，每一行都由你先核对。",
+  "FeaturePageNoBankLogin.h1": "不绑定银行卡，也能用记账软件吗？",
+  "FeaturePageNoBankLogin.answer":
+    "可以。Pursekin 从不索要你的网银账号和密码，也不与你的银行连接。你可以自己记录交易，或导入从银行下载的文件，每一行都由你核对后才保存。",
+  "FeaturePageNoBankLogin.summary": "网银密码只留在你手里：自己记账，或导入银行的文件。",
+  "FeaturePageNoBankLogin.how1":
+    "在银行自己的网站下载对账单，然后导入。Pursekin 能读取 CSV、OFX、QFX、QIF、CAMT.053 和 MT940 文件。你也可以在付款时记一笔。房租和工资可以设为定期交易，由 Pursekin 在当天添加。",
+  "FeaturePageNoBankLogin.how2":
+    "代价是要花一点时间。交易不会自动出现：你需要下载文件并核对每一行，比如每月一次。余额只更新到你最近一次导入或记账。",
+  "FeaturePageNoBankLogin.accessQuestion": "Pursekin 能看到我的银行账户或动用我的钱吗？",
+  "FeaturePageNoBankLogin.accessAnswer":
+    "不能。它没有连接你的银行，只保存你记录或导入的内容，也无法付款。",
+  "FeaturePageNoBankLogin.banksQuestion": "我的银行能用吗？",
+  "FeaturePageNoBankLogin.banksAnswer":
+    "可以。只要银行允许你把对账单下载为 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 就行。如果 Pursekin 不认识某个 CSV 的列，你来选择哪一列是日期、金额和收款方，它会记住。只有 PDF 是不行的。",
+  "FeaturePageNoBankLogin.typingQuestion": "所有交易都要手动输入吗？",
+  "FeaturePageNoBankLogin.typingAnswer":
+    "不用。一次导入就能带来整份对账单，Pursekin 还会建议你以前给同一收款方选过的分类。房租和工资由定期交易在当天添加。现金支出仍需要你自己记。",
+  "FeaturePageNoBankLogin.connectedQuestion": "连接银行的应用会更适合某些人吗？",
+  "FeaturePageNoBankLogin.connectedAnswer":
+    "会。如果你希望交易自动出现，或知道自己不会去下载文件，就选这类应用。YNAB 可以连接美国、加拿大、英国和欧盟的部分银行。Sure 可以自托管，通过 Plaid 和 SimpleFIN 等服务商连接。",
+  "FeaturePageNoBankLogin.saferQuestion": "这比连接银行更安全吗？",
+  "FeaturePageNoBankLogin.saferAnswer":
+    "是的。你的银行和 Pursekin 之间没有连接服务商，不会多一家公司持有你的数据。不过 Pursekin 仍会保存你导入的内容，对账单文件里也有你的付款记录，请像保管纸质对账单一样保管它。",
+  "FeaturePageNoBankLogin.alt":
+    "Pursekin 的账户页面：顶部是以欧元显示的总额，下方是泰铢、英镑、欧元和美元的示例账户。",
+  "FeaturePageNoBankLogin.caption": "示例数据。余额由你记录或导入的交易算出。",
   "FeaturePageMissing.title": "这个功能页面不存在",
   "FeaturePageMissing.description": "这个页面可能已经搬家了。所有功能都在功能页上。",
   "FeaturePageMissing.action": "查看所有功能",
@@ -694,9 +847,9 @@ export default {
     "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
     "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
-  "AlternativeYnab.currenciesQuestion": "YNAB 支持多币种吗？",
+  "AlternativeYnab.currenciesQuestion": "和 YNAB 不同，我能把所有币种汇总成一个总额来看吗？",
   "AlternativeYnab.currenciesAnswer":
-    "同一个预算计划里不支持。YNAB 的价格页面说明，不能在单个支出计划中同时使用多种货币，它的帮助文档也建议每种货币单独建一个预算。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。",
+    "可以。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。YNAB 的每个预算计划只能使用一种货币。",
   "AlternativeYnab.householdQuestion": "我的家人能像 YNAB Together 那样共享 Pursekin 吗？",
   "AlternativeYnab.householdAnswer":
     "可以。Pursekin 家庭里的每个人都用自己的账号和角色登录，看到同样的账户。YNAB Together 同样不需要共用密码。",
@@ -916,7 +1069,7 @@ export default {
   "AlternativeMaybe.rowForkNote":
     "Sure 是 Maybe Finance 的社区分支，Maybe Finance 的代码仓库已归档。Pursekin 是一款独立的应用。",
   "AlternativeMaybe.rowMaintained": "仍在积极维护",
-  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+  "AlternativeMaybe.rowMaintainedNote": "Sure 的最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.rowOpenSource": "开源，可免费自托管",
   "AlternativeMaybe.rowOpenSourceNote":
     "不分高下：两者都采用 AGPL-3.0。Sure 用 Docker 运行，Pursekin 用 Docker Compose 运行。",
@@ -940,7 +1093,7 @@ export default {
     "Pursekin 暂时还不能导入 Maybe Finance 或 Sure 的导出文件，所以目前无法把你在 Maybe 里的历史记录迁移到应用中。如果你很看重历史记录，现在选 Sure 更稳妥。",
   "AlternativeMaybe.maintainedQuestion": "Maybe Finance 还在维护吗？",
   "AlternativeMaybe.maintainedAnswer":
-    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新版本 v2026.11.30 于 2026 年 12 月 1 日发布。",
+    "没有。Maybe Finance 的 README 写明，它的仓库已不再积极维护，最后一个版本 v0.6.0 于 2025 年 7 月发布。它的社区分支 Sure 让代码延续了下来：最新稳定版 v2026.12.9 于 2026 年 12 月 10 日发布。",
   "AlternativeMaybe.sureQuestion": "Sure 是什么？它和 Pursekin 有什么不同？",
   "AlternativeMaybe.sureAnswer":
     "Sure 是 Maybe Finance 的社区分支，同样采用 AGPL-3.0 许可证。它通过 Plaid、SimpleFIN 等服务商连接银行，能跟踪投资账户，还有 AI 助手。Pursekin 不连接银行，而是读取你的银行对账单文件，也没有 AI 助手；它的投资账户会列出持仓及其当前价值，但不显示收益。两者都支持多种货币的账户，也都让家里每个人用自己的账号登录。",
@@ -1086,44 +1239,7 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "各自要花多少钱？",
   "AlternativeFireflyActualSure.costAnswer":
     "四款都可免费自托管。Firefly III、Sure 和 Pursekin 采用 AGPL-3.0，Actual Budget 采用 MIT。Pursekin 的云服务按每个家庭每年 $40 收费，含税。",
-  "ErrorPage.status": "看看现在有哪些功能可用",
-  "HomeHero.notify": "上线时通知我",
-  "HomeHero.selfHost": "自托管 Pursekin",
-  "HomeProof.languages": "种语言，覆盖应用和本网站",
-  "HomeStatus.selfHost": "用 Docker Compose 在自己的服务器上运行",
-  "HomeStatus.accounts": "任意货币的账户",
-  "HomeStatus.transactions": "收入和支出，保留原始金额",
-  "HomeStatus.transfers": "在你自己的账户间转账，包括跨币种，两边金额都会保留",
-  "HomeStatus.month": "本月资金和每个账户的余额一目了然，家庭总额以一种货币显示",
-  "HomeStatus.later": "Google Play 和 App Store 上的应用，稍后推出：<plan>查看完整计划</plan>。",
-  "HomeWho.keeperTitle": "管钱的人",
-  "HomeWho.keeperText":
-    "工资是一种货币，房租是另一种，存款又是第三种：按欧洲央行汇率算出一个总额，并标明汇率日期。",
-  "HomeWho.partnerTitle": "伴侣",
-  "HomeWho.partnerText": "用自己的账号共享家庭资金，几秒钟就能记下一笔开销。",
-  "HomeWho.selfHostTitle": "自托管玩家",
-  "HomeWho.selfHostText": "在自己的服务器上运行 Pursekin，读得到代码，数据留在家里。",
-  "HomeWays.title": "自己托管，或使用云服务",
-  "HomeWays.selfHostTitle": "自托管",
-  "HomeWays.selfHostText":
-    "依据 AGPL‑3.0 许可证免费。用 Docker Compose 在你的服务器上运行，数据留在那里。",
-  "HomeWays.selfHostLink": "阅读自托管指南",
-  "HomeWays.cloudTitle": "云服务",
-  "HomeWays.cloudText": "同样的代码，免去自己维护服务器，按付费方案使用，30 天内可退款。",
-  "HomeWays.price": "每月 {monthly}，或每年 {yearly}。",
-  "HomeFaq.useQuestion": "现在能用 Pursekin 吗？",
-  "HomeFaq.currencyQuestion": "Pursekin 支持哪些货币？",
-  "HomeFaq.currencyAnswer":
-    "任意货币组合，另外还支持放在加密货币账户里的比特币和以太坊。每笔交易都会在换算金额旁保留原始金额，合计以家庭的主货币显示。加密货币通过从另一个账户转账转入，两边金额都会保留：付了多少、到账多少。合计按 CoinGecko 当天的价格计算，并注明日期。",
-  "HomeFaq.ratesQuestion": "汇率从哪里来？",
-  "HomeFaq.ratesAnswer":
-    "来自欧洲央行，每个工作日通过免费公共服务 Frankfurter 获取。每个换算后的总额都会标明所用汇率的日期。没有汇率的货币会被列出并排除在总额之外，绝不会按 1 计算。",
   "HomeFaq.bankQuestion": "Pursekin 会连接我的银行吗？",
-  "HomeFaq.bankAnswer": "不会，但可以导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。",
-  "HomeFaq.stopsQuestion": "如果 Pursekin 停止开发怎么办？",
-  "HomeFaq.stopsAnswer":
-    "代码以 AGPL‑3.0 开源在 GitHub 上，任何人都能继续运行它，你也可以随时导出数据。",
-  "SiteFooter.aboutHint": "（打开 antonshubin.com）",
   "FeatureAccounts.code": "阅读账户代码",
   "FeatureAccounts.fact1": "服务器在每次读取时计算余额，从不存储，因此余额不会偏差",
   "FeatureAccounts.fact2": "金额是币种最小单位的整数：日元没有小数，第纳尔有三位，比特币有八位",
@@ -1137,8 +1253,6 @@ export default {
   "Features.title": "Pursekin 功能：账户、家庭、同步、离线",
   "FeaturesHero.lead":
     "Pursekin 已上线，可用云服务，也可自托管。目前可用的功能：任意币种的账户、分类、交易（需要时可拆分到多个分类）、账户间转账、月度预算、储蓄目标、标签、投资持仓、银行对账单导入和 Telegram 机器人，以及底层能力：个人 API 令牌、登录、带角色的共享访问、实时更新、可离线使用的应用、导出、九种语言和你自己的服务器。每个部分都链接到对应的代码。",
-  "HomeFaq.useAnswer":
-    "可以，在云端或你自己的服务器上使用。任意币种的账户、收入与支出、转账、分类、预算、目标、对账单导入和定期记账今天都已可用，并实时同步给家里的每个人。云服务是付费方案，30 天内可退款；自托管免费。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
@@ -1163,15 +1277,6 @@ export default {
   "FeatureCategories.code": "阅读分类代码",
   "FeatureTierSettled.lead":
     "这些部分已经可用，并在 CI 中测试。任意币种的账户、分类、交易、账户间转账和每月预算已经上线。",
-  "HomeStatus.categories": "带一级子分类的分类",
-  "HomeStatus.budgets": "每个分类的每月限额",
-  "HomeStatus.goals": "储蓄目标：目标金额、已存金额和日期",
-  "HomeStatus.import": "从 CSV、OFX、QFX、QIF、CAMT.053 和 MT940 文件导入银行对账单",
-  "HomeStatus.splits": "一笔交易拆分到多个分类",
-  "HomeStatus.tags": "给交易加标签，跨分类查找",
-  "HomeStatus.telegram": "用 Telegram 机器人添加交易或查看余额",
-  "HomeStatus.apiTokens": "用于你自己脚本的个人 API 令牌",
-  "HomeStatus.positions": "带持仓、价格和市值的投资账户",
   "FeatureBudgets.nav": "预算",
   "FeatureBudgets.title": "每个分类的每月限额",
   "FeatureBudgets.lead":
@@ -1191,7 +1296,6 @@ export default {
   "FeatureGoals.fact3": "所有套餐都有，免费套餐也有；没有网络也能看到列表，修改需要联网",
   "FeatureGoals.notYetBalance": "跟随账户余额变化的已存金额",
   "FeatureGoals.code": "阅读储蓄目标代码",
-  "HomeStatus.recurring": "房租、工资和订阅的定期交易",
   "FeatureRecurring.nav": "定期交易",
   "FeatureRecurring.title": "房租、工资和订阅，自动记账",
   "FeatureRecurring.lead":
@@ -1216,7 +1320,8 @@ export default {
   "FeatureMultiCurrency.title": "多种货币，一个总额",
   "FeatureMultiCurrency.lead":
     "选定家庭的主货币后，每个合计都会按资金变动当天的汇率换算成主货币。用其他货币记的交易，会在换算金额旁保留原始金额。",
-  "FeatureMultiCurrency.fact1": "每日参考汇率来自欧洲央行，通过 Frankfurter 获取，无需密钥",
+  "FeatureMultiCurrency.fact1":
+    "每日参考汇率来自欧洲央行和其他官方来源，通过 Frankfurter 获取，无需密钥",
   "FeatureMultiCurrency.fact2": "换算金额按其自身日期的汇率只保存一次，从不改写",
   "FeatureMultiCurrency.fact3": "没有汇率的货币会被排除在合计之外并列出，绝不按 0 计算",
   "FeatureMultiCurrency.code": "阅读资金领域代码",
@@ -1290,7 +1395,8 @@ export default {
   "AudienceExpats.how3":
     "换算后的合计使用公开发布的每日汇率，所以可能与银行实际收取的金额略有出入。",
   "AudienceExpats.blockTitle": "哪些货币可以自动换算",
-  "AudienceExpats.blockBody": "欧洲央行的每日汇率覆盖这些货币：{codes}。",
+  "AudienceExpats.blockBody":
+    "欧洲央行的每日汇率覆盖这些货币：{codes}。其他货币使用多个官方来源的综合汇率，因此超过 150 种货币有每日汇率。",
   "AudienceExpats.limit1": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceExpats.limit3": "提供财务或税务建议。",
   "AudienceExpats.q1": "可以记录银行实际使用的汇率吗？",
@@ -1299,7 +1405,8 @@ export default {
   "AudienceExpats.q2": "新汇率会改变我以前的交易吗？",
   "AudienceExpats.a2": "不会。其他货币的交易会保留两个金额，之后的汇率绝不会改写它。",
   "AudienceExpats.q3": "Pursekin 能换算所有货币吗？",
-  "AudienceExpats.a3": "不能。欧洲央行的每日汇率覆盖约 30 种货币。",
+  "AudienceExpats.a3":
+    "不能。有免费每日汇率的货币超过 150 种。没有汇率的货币金额不计入总额，Pursekin 会注明。",
   "AudienceExpats.q4": "可以把银行对账单导入 Pursekin 吗？",
   "AudienceExpats.a4":
     "可以。导入银行导出的文件：CSV、OFX、QFX、QIF、CAMT.053 或 MT940。保存前你可以检查每一行。",
@@ -1325,9 +1432,11 @@ export default {
   "AudienceCouples.yoursDetail": "只属于伴侣自己的群组。",
   "AudienceCouples.blockNote":
     "在 Pursekin 云端，每个家庭都有自己的套餐，每月 {monthly} 或每年 {yearly}。自托管免费。",
+  "AudienceCouples.blockNoteOnce":
+    "在 Pursekin 云端，每个家庭都有自己的套餐，每月 {monthly}、每年 {yearly}，或一次性付 {once}。自托管免费。",
   "AudienceCouples.limit1": "在共用的家庭里隐藏某个账户。",
   "AudienceCouples.limit2": "分摊账单或计算谁欠谁。",
-  "AudienceCouples.limit3": "连接你的银行：交易需要你自己添加。",
+  "AudienceCouples.limit3": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceCouples.q1": "在共用的家庭里，可以对伴侣隐藏某个账户吗？",
   "AudienceCouples.a1":
     "不可以。群组里的每个人都能看到它的所有账户和交易。分开的钱请放在第二个群组里，用同一个账号切换过去。",
@@ -1337,6 +1446,8 @@ export default {
   "AudienceCouples.q3": "在 Pursekin 云端，第二个群组要额外付费吗？",
   "AudienceCouples.a3":
     "要。每个群组都有自己的套餐，每月 {monthly} 或每年 {yearly}。邀请伴侣加入群组不额外收费。",
+  "AudienceCouples.a3Once":
+    "要。每个群组都有自己的套餐，每月 {monthly}、每年 {yearly}，或一次性付 {once}。邀请伴侣加入群组不额外收费。",
   "AudienceCouples.q4": "Pursekin 能帮我们分摊账单吗？",
   "AudienceCouples.a4":
     "不能。Pursekin 没有分摊账单的功能。它只是让家庭里的每个人看到相同的账户和交易。",
@@ -1362,7 +1473,7 @@ export default {
   "AudienceFamilies.ownerDetail": "还能转让家庭。",
   "AudienceFamilies.limit1": "提供儿童账号或零花钱功能。",
   "AudienceFamilies.limit2": "对其他成员隐藏账户。",
-  "AudienceFamilies.limit3": "连接你的银行：交易需要你自己添加。",
+  "AudienceFamilies.limit3": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceFamilies.q1": "自托管的 Pursekin 少了什么功能吗？",
   "AudienceFamilies.a1": "没有。代码完全相同，功能齐全，成员人数不限。",
   "AudienceFamilies.q2": "孩子可以有自己的账号或零花钱吗？",
@@ -1402,7 +1513,7 @@ export default {
   "AudienceSmallBusiness.limit1": "建立复式账簿。",
   "AudienceSmallBusiness.limit2": "发送发票。",
   "AudienceSmallBusiness.limit3": "编制税务报表。",
-  "AudienceSmallBusiness.limit4": "连接你的银行：交易需要你自己添加。",
+  "AudienceSmallBusiness.limit4": "连接你的银行：交易由你自己添加，或导入银行的文件。",
   "AudienceSmallBusiness.q1": "Pursekin 能取代我的会计软件吗？",
   "AudienceSmallBusiness.a1":
     "不能。Pursekin 不是会计软件：没有复式账簿、发票或税务报表。这些工作请继续使用你的会计所用的工具。",
@@ -1413,8 +1524,154 @@ export default {
     "可以。把它们分别放在各自的群组里，用一个账号就能切换。群组里的每个人都能看到它的所有账户和交易。",
   "AudienceSmallBusiness.q4": "Pursekin 能连接我们的银行吗？",
   "AudienceSmallBusiness.a4":
-    "不能。Pursekin 没有银行同步功能，所以交易需要你自己添加。固定的收支可以用定期交易来记录。",
+    "不能。Pursekin 没有银行同步功能，所以交易需要你自己添加，或导入银行的文件。固定的收支可以用定期交易来记录。",
   "AudienceSmallBusiness.alt":
     "Pursekin 的交易页面：示例支出中有一笔用其他货币支付，同时显示两个金额。",
   "AudienceSmallBusiness.caption": "示例数据。用其他货币支付的交易会保留两个金额。",
+  "AboutPage.title": "关于 Pursekin：谁在做，靠什么赚钱",
+  "AboutPage.description":
+    "Pursekin 是谁做的，靠什么赚钱，以及如果云端有一天关闭，你家庭的数据会怎样。",
+  "AboutHero.eyebrow": "关于",
+  "AboutHero.title": "谁在做 Pursekin",
+  "AboutHero.lead":
+    "我是 Anton，Pursekin 是我做的。把存款写进陌生人的应用之前，你应该先知道这个陌生人是谁。",
+  "AboutSummary.company": "我通过在新加坡的公司 NeatSoft 运营 Pursekin 云端。",
+  "AboutSummary.income": "它只靠用户付费的套餐赚钱。没有广告，你的数据也不会被出售。",
+  "AboutSummary.leave": "你可以随时导出家庭数据，代码也是公开的。",
+  "AboutMaker.title": "背后的人",
+  "AboutMaker.since": "我是 Anton Shubin，从 2010 年开始做软件。",
+  "AboutMaker.company":
+    "我通过在新加坡的公司 NeatSoft PTE LTD 运营 Pursekin 云端。依照法律，NeatSoft 对你存放在云端的数据负责。",
+  "AboutMaker.code": "Pursekin 的全部代码都是公开的，你可以查看它如何处理你的钱。",
+  "AboutMaker.more": "更多关于我",
+  "AboutFirst.title": "第一个版本把账算错了",
+  "AboutFirst.yen": "有一次，它把 10 万日元变成了 1000 万。这真是发财的好办法，可惜只在屏幕上。",
+  "AboutFirst.rules":
+    "我留下了它教会我的规则，扔掉了代码，重新做了这个应用。然后我把出错的地方写了下来。",
+  "AboutFirst.link": "阅读这五个错误",
+  "AboutEarns.title": "Pursekin 靠什么赚钱",
+  "AboutEarns.plan":
+    "用户为云端付费：最多 {members} 人的家庭，每月 {monthly} 或每年 {yearly}。这是它唯一的收入。",
+  "AboutEarns.once": "你也可以只付一次，云端运营多久就用多久。",
+  "AboutEarns.noAds": "没有广告，你的数据也不会被出售。",
+  "AboutEarns.refund":
+    "如果你付了款却觉得 Pursekin 不适合你，请在首次付款后 {days} 天内写信到 <mail>{email}</mail>，我会全额退款。",
+  "AboutEarns.self": "你也可以在自己的服务器上免费运行 Pursekin，那样就不用付给我一分钱。",
+  "AboutEarns.pricing": "查看价格",
+  "AboutCloses.title": "如果云端关闭，你的数据会怎样",
+  "AboutCloses.intro": "不必等到那一天，你现在就有退路：",
+  "AboutCloses.export": "家庭的所有者可以随时把家庭数据导出为文件。",
+  "AboutCloses.import": "你可以把这个文件导入自己服务器上的 Pursekin。",
+  "AboutCloses.code": "代码以 AGPL‑3.0 许可证公开，没有我你也可以继续使用 Pursekin。",
+  "AboutCloses.notice": "如果我决定关闭云端，会至少提前 {days} 天发邮件告诉你。",
+  "AboutNext.title": "还在考虑？",
+  "AboutNext.text": "看看你的数据如何受到保护，或者向我提问。",
+  "AboutNext.contact": "联系我",
+  "SecurityPage.title": "Pursekin 安全吗？你的财务数据如何受到保护",
+  "SecurityPage.description":
+    "Pursekin 把你的数据存放在哪里，如何保护，谁能看到，还缺少什么。它从不索要你的银行登录信息。",
+  "SecurityHero.title": "你的数据如何受到保护",
+  "SecurityHero.lead": "这个页面说明你的数据存放在哪里，谁能看到，靠什么保护，也说明还缺少什么。",
+  "SecuritySummary.bank": "Pursekin 从不索要你的银行登录信息，也看不到你的卡号。",
+  "SecuritySummary.where": "你的数据存放在越南一台归 NeatSoft 所有的服务器上，每晚都有加密备份。",
+  "SecuritySummary.limits":
+    "没有端到端加密，服务器的磁盘也还没有加密。<limits>查看所有局限</limits>",
+  "SecurityBank.title": "银行登录信息只留在你手里",
+  "SecurityBank.files": "Pursekin 不会连接你的银行。你可以上传银行导出的文件，或者自己录入交易。",
+  "SecurityBank.how": "不绑定银行时 Pursekin 如何使用",
+  "SecurityBank.card": "你通过 Stripe 和它的服务 Link 付款。卡号交给它们，Pursekin 看不到。",
+  "SecurityWhere.title": "你的数据存放在哪里",
+  "SecurityWhere.server":
+    "你的数据存放在越南，那台服务器归我的公司 NeatSoft 所有，不是托管公司的服务器。",
+  "SecurityWhere.entry":
+    "你的请求先到达新加坡的一台服务器，它由 NeatSoft 向 Hetzner 租用，再转交给 Pursekin 的服务器。为此，它会短暂解开加密，然后重新加密这些请求。",
+  "SecurityWhere.backup":
+    "每天晚上，Pursekin 都会做一份加密备份。两份副本保存在归 NeatSoft 所有的机器上。",
+  "SecurityWhere.privacy": "阅读隐私页面",
+  "SecurityProtection.title": "靠什么保护",
+  "SecurityProtection.wayTitle": "传输途中",
+  "SecurityProtection.wayText":
+    "你的浏览器发出的连接是加密的（HTTPS，在当前的浏览器中使用 TLS 1.3）。两台服务器之间的连接也是加密的。",
+  "SecurityProtection.passwordTitle": "你的密码",
+  "SecurityProtection.passwordText":
+    "Pursekin 不保存你的密码。它保存的是加盐哈希，也就是一种打乱后的形式，专门让猜测变得很慢（PBKDF2，600,000 轮，再加上服务器上的一个密钥）。连续输错几次后，登录会锁定一段时间。",
+  "SecurityProtection.signInTitle": "登录",
+  "SecurityProtection.signInText":
+    "你可以使用通行密钥、邮件验证码或验证器应用的验证码。你还可以查看已登录设备的列表。",
+  "SecurityProtection.filesTitle": "你上传的文件",
+  "SecurityProtection.filesText":
+    "对于附件和图片，Pursekin 会检查类型、大小和开头的字节，并且不接受 SVG 或 HTML。银行对账单必须是 Pursekin 能读取的格式，否则会被拒绝。",
+  "SecurityProtection.codeTitle": "代码",
+  "SecurityProtection.codeText":
+    "每次改动都会经过测试。Pursekin 用到的他人代码会检查是否有已知的安全问题，Pursekin 自己的代码会检查是否有遗留的密码和密钥。",
+  "SecurityWho.title": "谁能看到你的数据",
+  "SecurityWho.householdTitle": "你的家庭",
+  "SecurityWho.householdText":
+    "你邀请的每个人都能看到家庭的账户和交易。角色决定每个人能更改什么。应用会把每个家庭的数据与其他家庭分开。",
+  "SecurityWho.operatorTitle": "运营云端的人",
+  "SecurityWho.operatorText":
+    "为了帮你解决问题，运营人员可以按你看到的样子打开应用。运营人员就是运营 Pursekin 云端的人。这种查看是只读的，最长 30 分钟。Pursekin 会记录它何时开始、何时结束。",
+  "SecurityWho.operatorFiles":
+    "运营人员也可以打开你上传的文件。在管理后台打开文件会留下记录。后台里的小预览图不会记录，在只读查看中打开的文件也不会记录。",
+  "SecurityWho.aiTitle": "AI",
+  "SecurityWho.aiText":
+    "只有在你要求时，AI 才会读取银行对账单。AI 分析会把收入、支出金额和分类名称发送给 AI 服务商，默认关闭，需由管理员或所有者为家庭开启。",
+  "SecurityWho.companies": "查看哪些公司处理你的数据",
+  "SecurityLimits.title": "Pursekin 没有什么",
+  "SecurityLimits.intro": "在这里读到，总比以后才发现好。",
+  "SecurityLimits.endToEndTitle": "没有端到端加密",
+  "SecurityLimits.endToEndText": "服务器需要读取你的数据来计算总额，所以运营服务器的人也能读到。",
+  "SecurityLimits.diskTitle": "服务器的磁盘还没有加密",
+  "SecurityLimits.diskText": "如果有人偷走磁盘，就能读到上面的内容。备份是加密的。",
+  "SecurityLimits.placeTitle": "没有存放在另一个地点的备份",
+  "SecurityLimits.placeText": "两份副本在同一个地点，那里的一场灾难就可能毁掉两份。",
+  "SecurityLimits.deletedTitle": "已删除的数据何时从备份中消失，没有确切日期",
+  "SecurityLimits.deletedText":
+    "你删除的数据还会在较早的备份里保留一段时间。我还不能告诉你确切的天数。",
+  "SecurityLimits.virusTitle": "没有病毒扫描",
+  "SecurityLimits.virusText": "Pursekin 会检查上传的文件，但不会在其中查找病毒。",
+  "SecurityLimits.auditTitle": "没有外部审计",
+  "SecurityLimits.auditText": "没有独立公司检查过 Pursekin 的安全性，它也没有 SOC 2 报告。",
+  "SecurityLimits.uptimeTitle": "不承诺正常运行时间",
+  "SecurityLimits.uptimeText": "云端有时可能无法使用。",
+  "SecurityLimits.rewardTitle": "报告安全漏洞没有奖金",
+  "SecurityLimits.rewardText": "你会得到我的感谢，可惜没有商店收。",
+  "SecurityLimits.self":
+    "如果其中哪一点对你太重要，你可以在自己的服务器上运行 Pursekin。这样磁盘、备份和谁能访问都由你决定。",
+  "SecurityReport.title": "发现了安全问题？",
+  "SecurityReport.mail":
+    "请写信到 <mail>{email}</mail>，主题以“Security”开头。请不要为此在 GitHub 上提 issue，因为谁都能看到。",
+  "SecurityReport.tell": "请告诉我：",
+  "SecurityReport.what": "你发现了什么，在哪里",
+  "SecurityReport.steps": "重现问题的步骤",
+  "SecurityReport.harm": "别人可能用它做什么",
+  "SecurityReport.own": "请只用你自己的家庭或自己的服务器测试，绝不要用别人的数据。",
+  "SecurityReport.button": "报告安全问题",
+  "ContactPage.title": "联系 Pursekin：提问、退款和错误报告",
+  "ContactPage.description":
+    "有问题或想退款，请写信给做 Pursekin 的 Anton。这里也说明数据请求、错误和安全问题该发到哪里。",
+  "ContactHero.title": "写信给真人",
+  "ContactHero.lead": "我是 Anton，Pursekin 是我做的。写信到 {email}，我会回复。",
+  "ContactHero.button": "写信到 {email}",
+  "ContactPlaces.title": "该写到哪里",
+  "ContactPlaces.anyTitle": "提问、退款和其他一切",
+  "ContactPlaces.anyText": "不知道该发到哪里？发到这里就行。",
+  "ContactPlaces.dataTitle": "你的数据",
+  "ContactPlaces.dataText": "你可以索取一份自己的数据，或要求删除。请用你账户的邮箱写信。",
+  "ContactPlaces.bugTitle": "错误和想法",
+  "ContactPlaces.bugText":
+    "请在 GitHub 上提 issue。谁都能看到，所以不要写你的姓名、余额或任何私人信息。没有 GitHub 账户？写信到 {email}。",
+  "ContactPlaces.bugLink": "报告错误或提出想法",
+  "ContactPlaces.securityTitle": "安全问题",
+  "ContactPlaces.securityText": "请用邮件发送，这样在修复之前没人能利用这个问题。",
+  "ContactPlaces.securityLink": "如何报告安全问题",
+  "ContactHelp.title": "如果有什么不正常",
+  "ContactHelp.did": "你做了什么",
+  "ContactHelp.expected": "你预期会怎样",
+  "ContactHelp.happened": "实际发生了什么",
+  "ContactHelp.device": "你用的设备和浏览器",
+  "ContactHelp.privacy": "截图会有帮助。请先遮住余额。请绝不要发送密码或银行对账单。",
+  "ContactCompany.title": "公司",
+  "ContactCompany.text":
+    "Pursekin 云端由新加坡的公司 NeatSoft PTE LTD 运营。存放你数据的服务器在越南。",
 } satisfies Catalog

@@ -748,7 +748,8 @@ Deno.test("only a metadata edit can reuse check, and WIP always checks and scans
   // repository with `check`, its one reader here.
   const [, body = ``] = /then\n(.*)\nfi/s.exec(ci.check.commands?.[0] ?? ``) ?? []
   const commands = body.split(`\n`).map((line) => line.trim())
-  const install = { ...ci.install, when: [{ evaluate: `CI_REPO != "${GITHUB_BROWSER_REPO}"` }] }
+  const when = [{ evaluate: `CI_REPO != "${GITHUB_BROWSER_REPO}"` }]
+  const install = { ...ci.install, when, depends_on: [] }
   const expected: typeof ci = { ...ci, install, check: { ...ci.check, commands } }
   for (const name of [`install`, `check`, `secrets`]) {
     expect({ name, step: wip[name] }).toEqual({ name, step: expected[name] })

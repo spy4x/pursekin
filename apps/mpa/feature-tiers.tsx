@@ -19,9 +19,14 @@ function issue(number: number): string {
 }
 
 /** A feature as the page lists it, without the side its picture goes on: the tier decides that. */
-export type Feature = Omit<FeatureSectionProps, "flip"> & {
-  nav: string
-}
+export type Feature =
+  & Omit<FeatureSectionProps, "flip">
+  & Required<
+    Pick<FeatureSectionProps, "facts" | "code">
+  >
+  & {
+    nav: string
+  }
 
 /** One group of features with its heading, status line and features, in page order. */
 export interface Tier extends Omit<FeatureTierProps, "children"> {
@@ -33,8 +38,8 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
  * 2026-12-01, and the Telegram bot section again on 2026-12-05, and the goals section on
- * 2026-12-16, and the AI review section on 2026-12-22; the "where in the code" link of each
- * section points at it.
+ * 2026-12-16, and the AI review section on 2026-12-22, and the no bank login section on
+ * 2026-12-28; the "where in the code" link of each section points at it.
  */
 export function tiers({ t, language }: Site): readonly Tier[] {
   return [
@@ -250,6 +255,21 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           code: {
             label: t.t(`FeatureImport.code`),
             href: source(`libs/server/transactions/statement-import.ts`),
+          },
+        },
+        {
+          id: `no-bank-login`,
+          nav: t.t(`FeatureNoBankLogin.nav`),
+          title: t.t(`FeatureNoBankLogin.title`),
+          lead: t.t(`FeatureNoBankLogin.lead`),
+          facts: [
+            t.t(`FeatureNoBankLogin.fact1`),
+            t.t(`FeatureNoBankLogin.fact2`),
+            t.t(`FeatureNoBankLogin.fact3`),
+          ],
+          code: {
+            label: t.t(`FeatureNoBankLogin.code`),
+            href: source(`libs/server/transactions/statement-file.ts`),
           },
         },
         {

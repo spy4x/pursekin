@@ -189,6 +189,10 @@ export default {
   "Reason.LINK_NOT_FOUND": "This link no longer exists.",
   "Reason.MEMBER_NOT_FOUND": "This person isn't a member of the group.",
   "Reason.MFA_REQUIRED": "Enter your one-time code first.",
+  "Reason.PLAN_OWNED": "This group already owns its plan, so there's nothing more to pay.",
+  "Reason.PRODUCT_NOT_ON_SALE":
+    "That price isn't on sale now. Reload the page to see the current one.",
+  "Reason.SINGLE_PURCHASE": "A plan is bought once, one at a time.",
   "Reason.VIEW_ONLY": "You are viewing this account as its owner, so you cannot change it.",
   "Reason.HAS_SHARES": "This channel has shares, so you can only archive it.",
   "Reason.NAME_MISMATCH": "That's not the group's name. Type it exactly as shown.",
@@ -275,7 +279,8 @@ export default {
     "Files aren't set up on this server, so nothing can be uploaded or downloaded.",
   "Reason.TRACKING_OFF": "Tracking links need the website's address.",
   "Reason.UNKNOWN_PLAN": "This plan doesn't exist.",
-  "Reason.UNKNOWN_PRODUCT": "This product doesn't exist.",
+  "Reason.UNKNOWN_PRODUCT":
+    "This product is no longer for sale. Reload the page to see what you can buy.",
   "Reason.UPLOADS_PENDING": "Wait for the current uploads to finish first.",
   "Reason.UPLOAD_BUDGET": "You've reached the hourly upload limit. Try again later.",
   "Reason.UPLOAD_NOT_FOUND": "This upload no longer exists.",

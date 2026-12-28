@@ -2,6 +2,7 @@ import type { MpaConfig } from "./config.ts"
 import { type Api, createApi } from "./api.ts"
 import { renderErrorPage } from "./error-page.tsx"
 import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
+import { lifetimeOffer } from "./lifetime.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
 import { define, type State } from "./utils.ts"
@@ -170,6 +171,8 @@ export function pageMiddleware(
       if (!ctx.state.formTicket) retryTicketsAt = Date.now() + 5_000
     }
     ctx.state.notes = config.notes !== false
+    ctx.state.billing = config.billing === true
+    ctx.state.lifetime = lifetimeOffer(config.products ?? [], new Date())
     ctx.state.referrals = config.referrals === true
     ctx.state.analytics = config.analytics
     ctx.state.botCheckSiteKey = config.botCheckSiteKey

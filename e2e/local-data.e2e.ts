@@ -382,7 +382,7 @@ test.describe("what a device keeps", () => {
         deleting.onerror = () => reject(deleting.error)
       })
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const opening = indexedDB.open(name, 1)
+        const opening = indexedDB.open(name)
         opening.onupgradeneeded = () =>
           opening.result.createObjectStore("entries", { keyPath: "seq", autoIncrement: true })
         opening.onsuccess = () => resolve(opening.result)

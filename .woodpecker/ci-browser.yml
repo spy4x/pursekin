@@ -80,6 +80,7 @@ variables:
     - playwright.config.ts
     - deno.jsonc
     - deno.lock
+    - linked.txt
     - package.json
     - .woodpecker/ci-browser.yml
   # The same for `browser`, of `e2e-local*` only the reclaim library its two scripts source, plus
@@ -103,6 +104,7 @@ variables:
     - playwright.config.ts
     - deno.jsonc
     - deno.lock
+    - linked.txt
     - package.json
     - .woodpecker/ci-browser.yml
   # Every `pull_request` condition here and in the steps has a `pull_request_metadata` twin with
@@ -129,6 +131,12 @@ steps:
     image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
     commands:
       - echo "ci-browser runs the browser steps whose files changed"
+      # A local links entry without linked.txt must also block a merge. Only start Deno if
+      # there could be a key (including a JSON escape). Linked PRs run the gate after Lighthouse.
+      - |
+          if [ ! -f linked.txt ] && grep -Eq '(^|[^[:alnum:]_-])(links|patch)([^[:alnum:]_-]|$)|\\u' deno.jsonc; then
+            sh infra/scripts/linked.sh gate
+          fi
     depends_on: []
 
   browser:
@@ -159,7 +167,12 @@ steps:
       KV_PASSWORD: ci-throwaway
     commands:
       - deno --version
-      - timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
+      - &install |
+          if [ -f linked.txt ]; then
+            sh infra/scripts/linked.sh install
+          else
+            timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
+          fi
       # Postgres first runs a temporary server that listens on a unix socket only, so a TCP
       # connection means the real one is up (docs/handoff.md, trap 3). Valkey has no such phase.
       - |
@@ -228,6 +241,7 @@ steps:
           - libs/platform/oauth-paths.ts
           - libs/server/auth/demo-accounts.ts
           - libs/server/auth/picture-state.ts
+          - libs/server/billing/lifetime-prices.ts
           - libs/server/blog/**
           - libs/server/files/files.ts
           - libs/server/files/images.ts
@@ -243,6 +257,7 @@ steps:
           - docs/pursekin/*.md
           - deno.jsonc
           - deno.lock
+          - linked.txt
           - package.json
           - .woodpecker/ci-browser.yml
       - event: pull_request_metadata
@@ -252,7 +267,7 @@ steps:
       - event: tag
     commands:
       - deno --version
-      - timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }
+      - *install
       - test -f apps/mpa/dist/server.js || deno task mpa:build
       # The commands share one shell, so the variable reaches the next one.
       - case "$${CI_PIPELINE_EVENT}" in pull_request | pull_request_metadata) export LIGHTHOUSE_PAGES=quick ;; esac
@@ -315,6 +330,7 @@ steps:
       # Playwright stops after three failed tests. When sign-in itself is broken every test fails,
       # each after 30 s, and the step would otherwise run into the script's limit of 30 minutes.
       # Two workers run two spec files at once; the tests within a file stay in order.
+      - if [ -f linked.txt ]; then sh infra/scripts/linked.sh fetch; fi
       - deno task e2e:local --smoke --changed --workers=2 --max-failures=3
       - deno task e2e:switched --changed
       # pursekin.com runs with Seed's notes example off, so a second stack with it off runs the one
@@ -330,6 +346,18 @@ steps:
     # blog-comment-write.e2e.ts. `lighthouse` waits for it.
     depends_on: []
 
+  # Run last so the release gate cannot suppress any browser check.
+  released-libraries:
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    when:
+      - event: [pull_request, pull_request_metadata]
+        path: [linked.txt]
+    depends_on:
+      - ready
+      - name: lighthouse
+        optional: true
+    commands:
+      - sh infra/scripts/linked.sh gate
 services:
   # Copies of ci.yml's services; the reasons for the Postgres settings are there.
   postgres:
