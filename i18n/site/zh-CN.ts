@@ -437,6 +437,51 @@ export default {
   "Blog.breadcrumb": "面包屑导航",
   "PostFigure.noScript": "显示的是文章中的数字。开启 JavaScript 即可试试你自己的数字。",
   "PostFigure.rssLink": "在网站上试一试：{link}",
+  "PostFigure.BillSplit.title": "按收入分摊共同开销",
+  "PostFigure.BillSplit.lead": "输入两个人的税后工资和每月的共同开销。",
+  "PostFigure.BillSplit.yourPay": "你的税后月薪",
+  "PostFigure.BillSplit.partnerPay": "伴侣的税后月薪",
+  "PostFigure.BillSplit.costs": "每月共同开销（{currency}）",
+  "PostFigure.BillSplit.yourCurrency": "你的货币",
+  "PostFigure.BillSplit.partnerCurrency": "伴侣的货币",
+  "PostFigure.BillSplit.rate": "1 {partnerCurrency} 兑 {currency}",
+  "PostFigure.BillSplit.rateUnused": "汇率",
+  "PostFigure.BillSplit.oneCurrency": "货币相同",
+  "PostFigure.BillSplit.byIncome": "按收入分摊",
+  "PostFigure.BillSplit.halfEach": "各付一半",
+  "PostFigure.BillSplit.share": "比例",
+  "PostFigure.BillSplit.pays": "承担",
+  "PostFigure.BillSplit.keeps": "剩余",
+  "PostFigure.BillSplit.you": "你",
+  "PostFigure.BillSplit.partner": "伴侣",
+  "PostFigure.BillSplit.youMore":
+    "你的收入更高，所以按收入分摊，你要比一半多付 {difference}。你剩下 {youKeep}，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.partnerMore":
+    "伴侣的收入更高，所以按收入分摊，你比一半少付 {difference}。你剩下 {youKeep}，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.same": "这种情况下，两种分法结果一样。",
+  "PostFigure.BillSplit.partnerShort":
+    "各付一半的话，伴侣要付的比工资还多。按收入分摊，伴侣剩下 {partnerKeeps}。",
+  "PostFigure.BillSplit.youShort":
+    "各付一半的话，你要付的比工资还多。按收入分摊，你剩下 {youKeep}。",
+  "PostFigure.BillSplit.short":
+    "共同开销超过了两个人的工资总和。怎么分都解决不了，先从开销入手吧。",
+  "PostFigure.BillSplit.parts": "你付 {youPay}，伴侣付 {partnerPays}。{sentence}",
+  "PostFigure.BillSplit.partsInTheirs":
+    "你付 {youPay}，伴侣付 {partnerPays}（按你输入的汇率是 {inTheirs}）。{sentence}",
+  "PostFigure.BillSplit.noYou": "请输入你的税后月薪。",
+  "PostFigure.BillSplit.noPartner": "请输入伴侣的税后月薪。",
+  "PostFigure.BillSplit.noCosts": "请输入每月的共同开销。",
+  "PostFigure.BillSplit.needsRate":
+    "输入 1 {partnerCurrency} 可以兑换多少 {currency}，就能看到分摊结果。",
+  "PostFigure.BillSplit.invalid":
+    "每个金额请输入不小于 0 的数字，小数位数不要超过该货币的位数；汇率要大于 0。",
+  "PostFigure.BillSplit.tooLarge": "数字太大，无法精确分摊。请换小一点的数字。",
+  "PostFigure.BillSplit.noIncome":
+    "两个人都没有工资，就没有收入可以用来计算比例。请至少输入一份工资。",
+  "PostFigure.BillSplit.caption":
+    "两部分相加总是等于总额。多出的一分钱归更接近下一分的那一方，如果相同则归你。你输入的内容不会离开这个页面。",
+  "PostFigure.BillSplit.fallback":
+    "税后工资为 {you} 和 {partner}，共同开销为 {costs} 时，按收入分摊是 {youPay} 和 {partnerPays}，各付一半是 {youHalf} 和 {partnerHalf}。",
   "PostFigure.OfflineSyncDemo.title": "断网时写一条笔记",
   "PostFigure.OfflineSyncDemo.lead": "先在离线状态下写一条笔记，再把网络打开。",
   "PostFigure.OfflineSyncDemo.network": "网络",

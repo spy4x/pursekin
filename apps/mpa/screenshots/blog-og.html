@@ -102,13 +102,21 @@
       line-height: 1.35;
       letter-spacing: 0;
     }
-    /* Chinese and Japanese break only at the <wbr> the script puts between words; a line that
-       starts with a full-width bracket lines up with the margin. */
+    /* Chinese breaks only at the <wbr> the script puts between words, and Japanese between
+       phrases, which the browser finds; a line that starts with a full-width bracket lines up
+       with the margin. */
     :lang(zh) h1,
     :lang(ja) h1,
     :lang(ko) h1 {
       word-break: keep-all;
       text-spacing-trim: trim-start;
+    }
+    :lang(ja) h1 {
+      word-break: auto-phrase;
+    }
+    /* Even lines would split a Chinese clause that fits on one line. */
+    :lang(zh) h1 {
+      text-wrap: pretty;
     }
     footer {
       margin-top: auto;
@@ -151,16 +159,18 @@
     const title = document.querySelector("h1")
     document.querySelector("footer").textContent = query.get("footer") ?? ""
     const image = document.querySelector(".cover img")
-    // Chinese and Japanese write no spaces: a <wbr> goes between two words where one side is
-    // CJK, and `word-break: keep-all` forbids a break anywhere else, so "命令" stays whole.
+    // Chinese writes no spaces: a <wbr> goes between two words where one side is CJK, and
+    // `word-break: keep-all` forbids a break anywhere else, so "命令" stays whole. None goes
+    // before closing punctuation, which never starts a line.
     const cjk = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u
+    const closing = /^[\p{Pe}\p{Pf}\p{Po}]/u
     const show = (text) => {
       title.replaceChildren()
-      if (!/^(zh|ja|ko)\b/.test(lang)) return title.append(text)
+      if (!/^(zh|ko)\b/.test(lang)) return title.append(text)
       const words = [...new Intl.Segmenter(lang, { granularity: "word" }).segment(text)]
       words.forEach(({ segment }, i) => {
         const before = words[i - 1]?.segment.at(-1) ?? ""
-        if (i > 0 && (cjk.test(before) || cjk.test(segment[0]))) {
+        if (i > 0 && !closing.test(segment) && (cjk.test(before) || cjk.test(segment[0]))) {
           title.append(document.createElement("wbr"))
         }
         title.append(segment)
