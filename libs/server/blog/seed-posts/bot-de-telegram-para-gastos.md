@@ -89,7 +89,7 @@ Y antes de la primera compra, cuatro preguntas:
    respuesta.
 2. **¿Puedo sacarlo todo?** Busca la exportación y pruébala la primera semana, cuando te juegas nueve líneas.
 3. **¿Puedo borrarlo?** Según Telegram, todo bot debe tener una política de privacidad y su desarrollador debe borrar
-   tus datos si se lo pides. Si no tiene una propia, se aplica [la estándar](https://telegram.org/privacy-tpa), que también
+   tus datos si se lo pides, salvo los que la ley le permite conservar, como los registros fiscales. Si no tiene una propia, se aplica [la estándar](https://telegram.org/privacy-tpa), que también
    te deja pedir una copia.
 4. **¿Y si cierra?** Los bots hechos por afición duran lo que dura la afición. Si la única copia está ahí, tu 2026
    se va con ella.

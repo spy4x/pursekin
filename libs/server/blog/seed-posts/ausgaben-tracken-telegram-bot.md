@@ -91,7 +91,7 @@ Und vor dem ersten Einkauf vier Fragen:
 2. **Bekomme ich alles wieder heraus?** Such den Export und probiere ihn in der ersten Woche aus. Da hast du erst neun
    Zeilen zu verlieren.
 3. **Kann ich alles löschen lassen?** Laut Telegram braucht jeder Bot eine Datenschutzerklärung, und der Entwickler muss deine Daten auf
-   Wunsch löschen. Hat er keine eigene, gilt [die Standardfassung](https://telegram.org/privacy-tpa), nach der du auch eine Kopie
+   Wunsch löschen, außer was er nach dem Gesetz behalten darf, etwa Belege für die Steuer. Hat er keine eigene, gilt [die Standardfassung](https://telegram.org/privacy-tpa), nach der du auch eine Kopie
    verlangen kannst.
 4. **Was, wenn er aufhört?** Hobby-Bots leben so lange wie das Hobby. Liegt die einzige Kopie dort, ist dein 2026 mit weg.
 

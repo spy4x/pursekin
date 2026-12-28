@@ -91,7 +91,7 @@ And before the first purchase, ask four questions:
 2. **Can I get everything out?** Look for an export and try it in the first week, while there are nine rows
    to lose.
 3. **Can I delete it?** Telegram says every bot needs a privacy policy, and that the developer must delete
-   your data if you ask. A bot without its own policy falls under
+   your data if you ask, except what the law lets them keep, such as records for tax. A bot without its own policy falls under
    [the standard one](https://telegram.org/privacy-tpa), which also lets you ask for a copy.
 4. **What if it stops?** Hobby bots end when the hobby does. If the only copy is in there, your 2026 ends with it.
 

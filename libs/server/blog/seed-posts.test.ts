@@ -453,3 +453,26 @@ describe(`A post's opening (#1155)`, () => {
     expect(selfDescriptions(post)).toEqual([])
   })
 })
+
+/** Code, link targets, HTML tags and bare addresses: a post's text that is not prose. */
+const NOT_PROSE = /```[\s\S]*?```|`[^`\n]*`|\]\([^)]*\)|<[^>\n]*>|https?:\/\/\S+/g
+
+/** Each place in `post` where a line break could leave French punctuation alone on a line. */
+function breakableFrenchPunctuation(post: SeedPost): string[] {
+  const { title, intro, tldr, bodyMd } = post.fields
+  const texts = [title, intro ?? ``, ...tldr, bodyMd]
+  return texts.flatMap((text) =>
+    [...text.replace(NOT_PROSE, ``).matchAll(/.{0,20}(?:\S [?!:;»]|« ).{0,10}/g)]
+      .map(([place]) => `${post.file}: put a non-breaking space (U+00A0) in "${place}"`)
+  )
+}
+
+describe(`A French post's punctuation`, () => {
+  it(`never starts a line alone, in any French post`, async () => {
+    const posts = (await readSeedPosts(denoFileSystem)).filter((post) =>
+      post.fields.language === `fr`
+    )
+    expect(posts.length).toBeGreaterThan(0)
+    expect(posts.flatMap(breakableFrenchPunctuation)).toEqual([])
+  })
+})
