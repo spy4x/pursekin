@@ -80,15 +80,17 @@ function day(iso: string | undefined): string {
 }
 
 /** Every published guide, each English at every language's address. */
-const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
-  const doc = readDoc(slug, (path) => path)!
-  return sitePage(
-    `${DOCS_PATH}/${slug}`,
-    { title: docTitle(doc.title), description: doc.description },
-    day(doc.updated),
-    true,
-  )
-})
+function docSitePages(billing: boolean): SitePage[] {
+  return DOC_SLUGS.map((slug) => {
+    const doc = readDoc(slug, (path) => path, true, billing)!
+    return sitePage(
+      `${DOCS_PATH}/${slug}`,
+      { title: docTitle(doc.title), description: doc.description },
+      day(doc.updated),
+      true,
+    )
+  })
+}
 
 /** Every feature page (`/features/<slug>`), with its English head and the day its words changed. */
 function featureSitePages(billing: boolean): SitePage[] {
@@ -139,8 +141,13 @@ export const sitePages = (lifetime?: LifetimeOffer, billing = true): readonly Si
   ...audienceSitePages(lifetime),
   ...ALTERNATIVE_SITE_PAGES,
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
-  sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
-  ...DOC_PAGES,
+  sitePage(
+    DOCS_PATH,
+    DOCS_HEAD,
+    day(docSitePages(billing).map(({ updated }) => updated).sort().at(-1)),
+    true,
+  ),
+  ...docSitePages(billing),
   sitePage(CHANGELOG_PATH, CHANGELOG_HEAD, day(CHANGELOG.entries[0]?.date), true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
   sitePage(`/about`, aboutHead, ABOUT_UPDATED),

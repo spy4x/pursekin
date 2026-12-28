@@ -6,7 +6,6 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { PAID_PLANS, periodsOf, priceOf, PRODUCTS } from "@domain/billing"
 import { App } from "@spy4x/preact-server"
-import { guideText, PUBLISHED_GUIDES } from "./docs-site.ts"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import AppWrapper from "./routes/_app.tsx"
@@ -107,6 +106,10 @@ const OFFER: Record<(typeof SITE_LANGUAGES)[number], RegExp> = {
   "zh-CN": /无理由退款|终身套餐|一次性付款|Household 套餐/,
 }
 
+/** The cloud's plan, its Billing tab and the refund of a payment; a refunded purchase is neither. */
+const CLOUD_PLAN =
+  /\bplans?\b|Billing(?:\*\*|<\/strong>)? tab|the refund\b|payment back|money[- ]back/i
+
 /** `body` as it is read: entities and the invisible marks of right-to-left text taken out. */
 const readable = (body: string) =>
   body.replaceAll(/[\u2066-\u2069\u200e\u200f]/g, ``).replaceAll(`&#36;`, `$`)
@@ -174,10 +177,11 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
       // Russian says of Firefly III, not of Pursekin, that its maker offers no cloud version.
       const text = readable(await response.text()).replaceAll(employer, ``)
         .replaceAll(`не предлагает облачную версию`, ``)
+        // The one thing a guide may say of the cloud: who joins a household by signing up.
+        .replaceAll(`and on the cloud that already puts them`, ``)
       const language = SITE_LANGUAGES.find((entry) => path.split(`/`)[1] === entry) ?? `en`
-      // The changelog is the project's history, and a guide says "On the cloud" of the cloud alone.
-      const history = /\/(changelog$|docs\/[^/]+$)|llms-full/.test(path) &&
-        !path.endsWith(`/docs/first-steps`)
+      // The changelog is the project's history.
+      const history = path.endsWith(`/changelog`)
       for (const pattern of [/neatsoft/i, ...(history ? [] : [CLOUD[language]])]) {
         const at = text.search(pattern)
         if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
@@ -225,6 +229,30 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     }
   })
 
+  it(`says on /privacy which notifications a linked Telegram chat receives, on a copy and the cloud`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      const connections = html.slice(html.indexOf(`>Connections</h3>`)).split(/<h[23]/)[0]
+      for (
+        const words of [
+          `carries every notification the app sends you`,
+          `bill reminders with the bill, its amount`,
+          `daily budget message`,
+          `unlink the bot`,
+        ]
+      ) expect(connections, `billing ${billing}`).toContain(words)
+    }
+  })
+
+  it(`says on /privacy that a blog post's pictures may load from another site`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      expect(html, `billing ${billing}`).toMatch(
+        /pictures may load from another site, which then sees your IP address/,
+      )
+    }
+  })
+
   it(`starts the first guide with the currency, on the copy's own server first`, async () => {
     const get = website()
     for (const path of [`/docs/first-steps`, `/docs/first-steps.md`, `/llms-full.txt`]) {
@@ -237,12 +265,38 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     expect(markdown).toContain(`\n1. Choose your main currency.`)
   })
 
-  it(`keeps the heading above a sentence it cuts from a guide`, () => {
-    const sentence = `See the [pricing page](https://pursekin.com/pricing).`
-    for (const gap of [`\n`, `\n\n`]) {
-      const guide = { ...PUBLISHED_GUIDES[0], slug: `x`, selfHosted: undefined }
-      const text = guideText({ ...guide, text: `## Cost${gap}${sentence} Next.` }, false)
-      expect(text).toBe(`## Cost${gap} Next.`)
+  it(`says nothing of a plan in any guide, and keeps no marker`, async () => {
+    const get = website()
+    const guides = (await sitemapOf(get))
+      .filter((path) => path.startsWith(`/docs/`) && path !== `/docs/api`)
+    const found: Record<string, string> = {}
+    for (
+      const path of [`/docs`, ...guides, ...guides.map((path) => `${path}.md`), `/llms-full.txt`]
+    ) {
+      // CoinGecko's own plans, in the guide about exchange rates.
+      const text = readable(await (await get(path)).text())
+        .replaceAll(/<wbr[^>]*>/g, ``)
+        .replaceAll(/Demo\s+plan|the\s+plan\s+does\s+not/g, ``)
+      const at = text.search(CLOUD_PLAN)
+      if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
+      expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
+    }
+    const list = await (await get(`/llms.txt`)).text()
+    const docs = list.split(/^## /m).find((section) => section.startsWith(`Docs\n`))
+    expect(docs).toContain(`/docs/export-and-leave`)
+    expect(docs).not.toMatch(CLOUD_PLAN)
+    expect(found).toEqual({})
+  })
+
+  it(`keeps what the guides say of the plan on the cloud, without the markers`, async () => {
+    const get = website(true)
+    for (const path of [`/docs/import-statement`, `/docs/import-statement.md`, `/llms-full.txt`]) {
+      const text = await (await get(path)).text()
+      expect(text, path).toContain(`On the cloud, the household needs a plan.`)
+      expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
+    }
+    for (const path of [`/docs`, `/llms.txt`]) {
+      expect(await (await get(path)).text(), path).toContain(`cancel the plan`)
     }
   })
 
