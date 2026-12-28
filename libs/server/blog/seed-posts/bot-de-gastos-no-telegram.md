@@ -7,7 +7,7 @@ seoTitle: "Bot de gastos no Telegram: qual escolher e o que não enviar"
 description: "Dá: o bot anota a compra em segundos, mas é ruim para rever o mês. Comparo três tipos, digo o que nunca enviar e mostro como fazer sem bot nenhum."
 tldr:
   - "Um bot no Telegram é bom em uma coisa: anotar a compra antes que você esqueça. Para rever, corrigir e planejar, você precisa de uma planilha ou de um aplicativo."
-  - "Qual escolher? Para uma simples lista, basta uma conversa privada, sem bot. Se você gosta de programar, monte o seu bot com planilha. Para saldos e relatórios, use o bot de um app que exporte dados."
+  - "Qual escolher? Para uma simples lista, basta uma conversa privada, sem bot. Se você gosta de fuçar, monte o seu bot com planilha. Para saldos e relatórios, use o bot de um app que exporte dados."
   - "Quem cuida do bot pode ler tudo o que você escreve. Nunca envie número de cartão, senha nem código do banco."
   - "Você pode começar hoje sem bot: uma linha por compra numa conversa privada e dez minutos no domingo para somar."
 topic: Perguntas
@@ -88,7 +88,7 @@ E, antes da primeira compra, quatro perguntas:
 1. **Quem cuida dele?** Procure um nome, um site, uma política de privacidade. Não ter resposta também é resposta.
 2. **Consigo tirar tudo de lá?** Procure a exportação e teste já na primeira semana, quando você só tem nove linhas a perder.
 3. **Consigo apagar?** O Telegram diz que todo bot precisa ter uma política de privacidade e que o desenvolvedor tem de apagar
-   os seus dados se você pedir. Sem política própria, vale [a padrão](https://telegram.org/privacy-tpa), que também dá
+   os seus dados se você pedir, exceto o que a lei permite guardar, como registros para fins fiscais. Sem política própria, vale [a padrão](https://telegram.org/privacy-tpa), que também dá
    direito a pedir uma cópia.
 4. **E se ele parar?** Bot feito por hobby dura o que dura o hobby. Se a única cópia estiver lá, o seu 2026 vai junto.
 
