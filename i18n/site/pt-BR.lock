@@ -419,7 +419,7 @@ AudienceExpats.title	bf5f9103d12c5a45
 AudienceFamilies.a1	993619b3ea2c1021
 AudienceFamilies.a2	f1bb2e1275c33da5
 AudienceFamilies.a3	0cff9bca256927a9
-AudienceFamilies.a3SelfHosted	258af96b86d88924
+AudienceFamilies.a3SelfHosted	2daedb1918a47cec
 AudienceFamilies.a4	2f0ae17b2ed515a8
 AudienceFamilies.adminDetail	d36b1924e1fa8c57
 AudienceFamilies.adminTerm	c1c224b03cd9bc7b
@@ -442,6 +442,7 @@ AudienceFamilies.ownerTerm	4b1b8aa3608a26da
 AudienceFamilies.q1	d12024fbdcef6fe8
 AudienceFamilies.q2	f35606fe13c75344
 AudienceFamilies.q3	830adf04a1b9acc5
+AudienceFamilies.q3SelfHosted	9f43c5e056213fdf
 AudienceFamilies.q4	e558badea3ced375
 AudienceFamilies.title	0e181a64c0972eaf
 AudienceIndividuals.a1	937c06395a49112d
@@ -856,6 +857,7 @@ FeaturePageTelegramBot.alt	dc8fc0099bd2232f
 FeaturePageTelegramBot.answer	3d7dbbc759064d1f
 FeaturePageTelegramBot.caption	1e31ad73b43d7034
 FeaturePageTelegramBot.costAnswer	3c6e0953ec45d501
+FeaturePageTelegramBot.costAnswerSelfHosted	0117cad5004ae539
 FeaturePageTelegramBot.costQuestion	ba4d83cdf32a5319
 FeaturePageTelegramBot.description	73f2f2fb49d58584
 FeaturePageTelegramBot.groupAnswer	b0f6d78f19d96f85

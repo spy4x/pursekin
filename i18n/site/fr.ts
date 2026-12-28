@@ -857,6 +857,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Le bot est-il facturé en supplément ?",
   "FeaturePageTelegramBot.costAnswer":
     "Non. Le bot n’est pas une option payante. Une opération ajoutée depuis la conversation compte comme une opération ajoutée dans l’app : si le forfait d’un foyer n’a plus de place pour d’autres opérations, elle est refusée aux deux endroits.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Non. Le bot n’est pas une option payante.",
   "FeaturePageTelegramBot.alt":
     "La fenêtre Associer Telegram de Pursekin, avec un bouton Ouvrir Telegram, un message d’association à usage unique à copier et une note précisant que le code fonctionne une fois, pendant 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1721,10 +1722,11 @@ export default {
   "AudienceFamilies.a2":
     "Non. Pursekin ne propose ni comptes enfants ni argent de poche. Toute personne qui rejoint le foyer est un membre ordinaire, et même le rôle de lecteur montre tous les comptes et toutes les opérations du foyer : décidez en connaissance de cause.",
   "AudienceFamilies.q3": "Plus de six personnes peuvent-elles rejoindre un même foyer ?",
+  "AudienceFamilies.q3SelfHosted": "Combien de personnes peuvent rejoindre un même foyer ?",
   "AudienceFamilies.a3":
     "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à 6 membres par foyer.",
   "AudienceFamilies.a3SelfHosted":
-    "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres.",
+    "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",
   "AudienceFamilies.a4":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",

@@ -846,6 +846,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "¿El bot tiene un coste adicional?",
   "FeaturePageTelegramBot.costAnswer":
     "No. El bot no es un complemento de pago. Un movimiento desde el chat cuenta igual que uno desde la app, así que un hogar cuyo plan no admite más movimientos no puede añadirlo en ninguno de los dos sitios.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "No. El bot no es un complemento de pago.",
   "FeaturePageTelegramBot.alt":
     "Diálogo Vincular Telegram de Pursekin, con un botón Abrir Telegram, un mensaje de vinculación de un solo uso para copiar y un aviso de que el código funciona una vez, durante 10 minutos.",
   "FeaturePageTelegramBot.caption":
@@ -1701,10 +1702,11 @@ export default {
   "AudienceFamilies.a2":
     "No. Pursekin no tiene cuentas de usuario para niños ni dinero de bolsillo. Quien se une es un miembro normal, e incluso el rol de lector muestra todas las cuentas y movimientos del hogar, así que tenlo en cuenta al decidir.",
   "AudienceFamilies.q3": "¿Pueden unirse más de seis personas a un hogar?",
+  "AudienceFamilies.q3SelfHosted": "¿Cuántas personas pueden unirse a un hogar?",
   "AudienceFamilies.a3":
     "Sí, en tu propio servidor, donde Pursekin no tiene límite de miembros. La nube de Pursekin permite hasta 6 miembros por hogar.",
   "AudienceFamilies.a3SelfHosted":
-    "Sí, en tu propio servidor, donde Pursekin no tiene límite de miembros.",
+    "Las que quieras: en tu propio servidor, Pursekin no tiene límite de miembros.",
   "AudienceFamilies.q4": "¿Puedo pasar nuestro hogar de la nube de Pursekin a mi propio servidor?",
   "AudienceFamilies.a4":
     "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",

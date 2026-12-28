@@ -829,6 +829,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Does the bot cost extra?",
   "FeaturePageTelegramBot.costAnswer":
     "No. The bot is not a paid add-on. An entry from the chat counts like one from the app, so a household whose plan has no room for more transactions cannot add one in either place.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "No. The bot is not a paid add-on.",
   "FeaturePageTelegramBot.alt":
     "Pursekin's Link Telegram dialog, with an Open Telegram button, a one-time link message to copy and a note that the code works once, for 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1647,9 +1648,11 @@ export default {
   "AudienceFamilies.a2":
     "No. Pursekin has no child accounts or allowances. Anyone who joins is an ordinary member, and even the viewer role shows every account and transaction in the household, so decide with that in mind.",
   "AudienceFamilies.q3": "Can more than six people join one household?",
+  "AudienceFamilies.q3SelfHosted": "How many people can join one household?",
   "AudienceFamilies.a3":
     "Yes, on your own server, where Pursekin has no member limit. The Pursekin cloud allows up to 6 members per household.",
-  "AudienceFamilies.a3SelfHosted": "Yes, on your own server, where Pursekin has no member limit.",
+  "AudienceFamilies.a3SelfHosted":
+    "As many as you like: Pursekin has no member limit on your own server.",
   "AudienceFamilies.q4": "Can I move our household from the Pursekin cloud to my own server?",
   "AudienceFamilies.a4":
     "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",

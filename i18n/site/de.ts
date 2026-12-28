@@ -843,6 +843,8 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Kostet der Bot extra?",
   "FeaturePageTelegramBot.costAnswer":
     "Nein. Der Bot ist keine kostenpflichtige Zusatzfunktion. Eine Buchung aus dem Chat zählt wie eine aus der App: Hat der Tarif eines Haushalts keinen Platz für weitere Buchungen, geht es an beiden Stellen nicht.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted":
+    "Nein. Der Bot ist keine kostenpflichtige Zusatzfunktion.",
   "FeaturePageTelegramBot.alt":
     "Der Dialog „Telegram verknüpfen“ in Pursekin mit der Schaltfläche „Telegram öffnen“, einer einmaligen Nachricht zum Kopieren und dem Hinweis, dass der Code einmal und 10 Minuten lang gilt.",
   "FeaturePageTelegramBot.caption":
@@ -1700,10 +1702,11 @@ export default {
   "AudienceFamilies.a2":
     "Nein. Pursekin hat keine Benutzerkonten für Kinder und kein Taschengeld. Wer beitritt, ist ein normales Mitglied, und selbst die Rolle Betrachter zeigt alle Konten und Buchungen des Haushalts. Bedenke das bei deiner Entscheidung.",
   "AudienceFamilies.q3": "Können mehr als sechs Personen einem Haushalt beitreten?",
+  "AudienceFamilies.q3SelfHosted": "Wie viele Personen können einem Haushalt beitreten?",
   "AudienceFamilies.a3":
     "Ja, auf deinem eigenen Server, denn dort hat Pursekin kein Mitgliederlimit. In der Pursekin-Cloud sind bis zu 6 Mitglieder pro Haushalt möglich.",
   "AudienceFamilies.a3SelfHosted":
-    "Ja, auf deinem eigenen Server, denn dort hat Pursekin kein Mitgliederlimit.",
+    "So viele du willst: Auf deinem eigenen Server hat Pursekin kein Mitgliederlimit.",
   "AudienceFamilies.q4":
     "Kann ich unseren Haushalt aus der Pursekin-Cloud auf meinen eigenen Server umziehen?",
   "AudienceFamilies.a4":

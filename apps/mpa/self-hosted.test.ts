@@ -197,6 +197,20 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     expect(await (await get(`/llms.txt`)).text()).toContain(`Privacy on this copy of Pursekin`)
   })
 
+  it(`names on /privacy what a copy may send out or keep, and when a download needs files`, async () => {
+    const html = readable(await (await website()(`/privacy`)).text())
+    for (
+      const words of [
+        `every notification the app sends you`,
+        `An error tracker`,
+        `count a few events in the app`,
+        `request logs`,
+        `subscribe to its newsletter`,
+        `if this copy has file storage`,
+      ]
+    ) expect(html).toContain(words)
+  })
+
   it(`shows on /privacy the sections about stored data and cookies, as the cloud does`, async () => {
     for (const billing of [false, true]) {
       const html = await (await website(billing)(`/privacy`)).text()
@@ -307,7 +321,8 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
         [`/features/goals`, `FeaturePageGoals.planQuestion`],
         [`/features`, `FeatureGoals.fact3`, `FeatureAiReview.notYetCloud`],
         [`/features/self-hosting`, `FeaturePageSelfHosting.moveQuestion`],
-        [`/for/families`, `AudienceFamilies.q4`],
+        [`/for/families`, `AudienceFamilies.q3`, `AudienceFamilies.q4`],
+        [`/features/telegram-bot`, `FeaturePageTelegramBot.costAnswer`],
       ]
     ) {
       for (const language of SITE_LANGUAGES) {

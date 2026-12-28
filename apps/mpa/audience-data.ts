@@ -262,6 +262,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
         id: `member-limit`,
         question: `AudienceFamilies.q3`,
         answer: `AudienceFamilies.a3`,
+        selfHostedQuestion: `AudienceFamilies.q3SelfHosted`,
         selfHostedAnswer: `AudienceFamilies.a3SelfHosted`,
       },
       {
@@ -418,10 +419,10 @@ export function audiencePageIn(
     block: blockIn(t, block, lifetime, billing),
     limits: keys.limits.map((key) => t.t(key)),
     questions: keys.questions.filter((entry) => billing || !entry.billing).map((
-      { id, question, answer, selfHostedAnswer },
+      { id, question, answer, selfHostedQuestion, selfHostedAnswer },
     ) => ({
       id,
-      question: t.t(question),
+      question: t.t(!billing && selfHostedQuestion || question),
       answer: t.t(!billing && selfHostedAnswer || (once?.answers[id] ?? answer), values),
     })),
     shot: { ...keys.shot, alt: t.t(keys.shot.alt), caption: t.t(keys.shot.caption) },

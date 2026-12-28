@@ -29,18 +29,20 @@ const SECTIONS = [
 ] as const
 
 /** The "In short" points, each with the section that proves it. */
-const SUMMARY = [
+const SUMMARY: readonly (readonly [string, string?])[] = [
   [
     `Whoever runs this copy decides what happens to the data in it. If you don't know who that is, ask the person who gave you this address.`,
     `#who`,
   ],
   [
     `In the app, your household's accounts, transactions and budgets are shown to its members, and to an operator of this copy who opens the app as you see it. The person who runs the server can reach the database behind it.`,
-    `#who`,
   ],
   [`Pursekin's makers receive nothing from this copy.`, `#services`],
-  [`You can download or delete your data at any time.`, `#rights`],
-] as const
+  [
+    `You can delete your account in the app, and download your data there if this copy has file storage. Otherwise ask whoever runs it.`,
+    `#rights`,
+  ],
+]
 
 /**
  * `/privacy` with billing off: what the software itself does with data. Everything else is up to the
@@ -51,7 +53,7 @@ export function CopyPrivacy({ state }: { state: State }) {
     <LegalPage
       state={state}
       path="/privacy"
-      title="Privacy"
+      title={COPY_PRIVACY_HEAD.title}
       headTitle={COPY_PRIVACY_HEAD.title}
       description={COPY_PRIVACY_HEAD.description}
       updated={PRIVACY_HEAD.updated}
@@ -61,10 +63,11 @@ export function CopyPrivacy({ state }: { state: State }) {
           title="In short"
           items={SUMMARY.map(([text, href]) => (
             <Fragment key={text}>
-              {text}{" "}
-              <a href={href} class={LINK}>
-                {SECTIONS.find((section) => section.href === href)!.label}
-              </a>
+              {text} {href && (
+                <a href={href} class={LINK}>
+                  {SECTIONS.find((section) => section.href === href)!.label}
+                </a>
+              )}
             </Fragment>
           ))}
         />
@@ -92,6 +95,12 @@ export function CopyPrivacy({ state }: { state: State }) {
       </p>
 
       <StoredData approval="an operator approves" />
+      <h3 class={GROUP}>This website</h3>
+      <p>
+        The server keeps request logs, which can include your IP address. If you subscribe to its
+        newsletter, it keeps your email address and when you confirmed it; the unsubscribe link in
+        any of its mails removes it.
+      </p>
 
       <h2 id="services">Outside services this copy can use</h2>
       <p>
@@ -106,20 +115,20 @@ export function CopyPrivacy({ state }: { state: State }) {
           data: no amounts, names or accounts.
         </li>
       </ul>
-      <h3 class={GROUP}>If the person who runs this copy switched it on</h3>
+      <h3 class={GROUP}>Optional services</h3>
       <ul>
         <li>
           <strong>Sign-in with Google or GitHub</strong>: they learn that you signed in to this
           copy.
         </li>
         <li>
-          <strong>An e-mail provider</strong>: your email address and each message, such as a
-          sign-in code, an invitation or a bill reminder with the bill, its amount and your
-          household.
+          <strong>An email provider</strong>: your email address and each message, such as a sign-in
+          code, an invitation or a bill reminder with the bill, its amount and your household.
         </li>
         <li>
           <strong>Telegram</strong>, if you link the bot: what you type to it and what it answers,
-          with amounts, account and category names and balances.
+          with amounts, account and category names and balances. A linked chat also receives every
+          notification the app sends you, such as a bill reminder with its amount.
         </li>
         <li>
           <strong>An AI provider</strong>{" "}
@@ -136,7 +145,17 @@ export function CopyPrivacy({ state }: { state: State }) {
           forms for signing in, signing up, resetting a password and subscribing.
         </li>
         <li>
-          <strong>Umami</strong>: visits to this website, not to the app.
+          <strong>Umami</strong>: visits to this website. It can also be set to count a few events
+          in the app, such as a sign-up or an invitation: the event's name, this copy's address and
+          your browser's language, not your data or the page you are on. Umami's server sees your IP
+          address and browser.
+        </li>
+        <li>
+          <strong>An error tracker</strong>{" "}
+          (Sentry or one like it): when something breaks, the error's type, message and stack trace,
+          and the address of the page or request without its query. A message can quote something
+          you entered. Your browser sends the app's errors itself, so the tracker sees your IP
+          address. Cookies, headers and form values are not sent.
         </li>
       </ul>
       <p>
@@ -148,7 +167,8 @@ export function CopyPrivacy({ state }: { state: State }) {
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
         of JSON and CSV files with your account, settings, sign-in methods and the feedback you
-        sent. The household's owner can also export all of the household's finances as CSV. You can
+        sent. It needs file storage: if your profile does not offer it, ask whoever runs this copy.
+        The household's owner can also export all of the household's finances as CSV. You can
         correct anything you entered in the app itself.
       </p>
       <p>

@@ -749,6 +749,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "机器人要额外收费吗？",
   "FeaturePageTelegramBot.costAnswer":
     "不用。机器人不是付费附加功能。在聊天中添加的交易和在应用中添加的计数方式相同，所以家庭的套餐没有空间添加更多交易时，两边都无法再添加。",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "不用。机器人不是付费附加功能。",
   "FeaturePageTelegramBot.alt":
     "Pursekin 的“关联 Telegram”对话框，包含“打开 Telegram”按钮、一条可复制的一次性关联消息，以及验证码只能使用一次、10 分钟内有效的提示。",
   "FeaturePageTelegramBot.caption": "示例页面。在这里关联一次，之后就能在 Telegram 聊天中记账。",
@@ -1528,10 +1529,10 @@ export default {
   "AudienceFamilies.a2":
     "不可以。Pursekin 没有儿童账号或零花钱功能。加入的人都是普通成员，即使是查看者角色，也能看到家庭里的每个账户和每笔交易，请想清楚再决定。",
   "AudienceFamilies.q3": "一个家庭可以超过六个人吗？",
+  "AudienceFamilies.q3SelfHosted": "一个家庭可以加入多少人？",
   "AudienceFamilies.a3":
     "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。Pursekin 云端每个家庭最多 6 名成员。",
-  "AudienceFamilies.a3SelfHosted":
-    "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。",
+  "AudienceFamilies.a3SelfHosted": "人数不限：在你自己的服务器上，Pursekin 没有成员人数限制。",
   "AudienceFamilies.q4": "可以把家庭从 Pursekin 云端迁移到自己的服务器吗？",
   "AudienceFamilies.a4":
     "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",

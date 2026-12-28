@@ -30,6 +30,8 @@ export interface FeatureQuestion {
   answer: string
   /** The answer while billing is off, when `answer` names the cloud's price. */
   selfHostedAnswer?: string
+  /** The question while billing is off, when `question` speaks of the cloud's limit. */
+  selfHostedQuestion?: string
   /** A question about paying for the cloud, left out while billing is off. */
   billing?: true
 }
@@ -41,9 +43,9 @@ export function questionsIn(
   billing: boolean,
 ): FeatureQuestion[] {
   return questions.filter((entry) => billing || !entry.billing)
-    .map(({ id, question, answer, selfHostedAnswer }) => ({
+    .map(({ id, question, answer, selfHostedQuestion, selfHostedAnswer }) => ({
       id,
-      question: t.t(question),
+      question: t.t(!billing && selfHostedQuestion || question),
       answer: t.t(!billing && selfHostedAnswer || answer),
     }))
 }
@@ -442,6 +444,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-cost`,
         question: `FeaturePageTelegramBot.costQuestion`,
         answer: `FeaturePageTelegramBot.costAnswer`,
+        selfHostedAnswer: `FeaturePageTelegramBot.costAnswerSelfHosted`,
       },
     ],
     shot: {

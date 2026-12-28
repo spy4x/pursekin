@@ -807,6 +807,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "هل يكلّف البوت مالًا إضافيًا؟",
   "FeaturePageTelegramBot.costAnswer":
     "لا. البوت ليس إضافة مدفوعة. والمعاملة من المحادثة تُحتسب كأنها من التطبيق، فالأسرة التي لم تعد خطتها تتسع لمزيد من المعاملات لا تستطيع الإضافة من أيٍّ منهما.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "لا. البوت ليس إضافة مدفوعة.",
   "FeaturePageTelegramBot.alt":
     "نافذة ربط Telegram في Pursekin، وفيها زر فتح Telegram، ورسالة ربط لمرة واحدة يمكنك نسخها، وتنبيه بأن الرمز يعمل مرة واحدة خلال 10 دقائق.",
   "FeaturePageTelegramBot.caption":
@@ -1618,9 +1619,10 @@ export default {
   "AudienceFamilies.a2":
     "لا. لا يوفّر Pursekin حسابات للأطفال ولا مصروف جيب. كل من ينضم عضو عادي، وحتى دور القارئ يعرض كل حساب ومعاملة في الأسرة، فاتخذ قرارك وأنت تضع ذلك في الحسبان.",
   "AudienceFamilies.q3": "هل يمكن لأكثر من ستة أشخاص الانضمام إلى أسرة واحدة؟",
+  "AudienceFamilies.q3SelfHosted": "كم شخصًا يمكنه الانضمام إلى أسرة واحدة؟",
   "AudienceFamilies.a3":
     "نعم، على خادمك الخاص، حيث لا يضع Pursekin حدًّا لعدد الأعضاء. أما سحابة Pursekin فتسمح بما يصل إلى 6 أعضاء لكل أسرة.",
-  "AudienceFamilies.a3SelfHosted": "نعم، على خادمك الخاص، حيث لا يضع Pursekin حدًّا لعدد الأعضاء.",
+  "AudienceFamilies.a3SelfHosted": "أي عدد تريده: لا يضع Pursekin حدًّا لعدد الأعضاء على خادمك الخاص.",
   "AudienceFamilies.q4": "هل يمكنني نقل أسرتنا من سحابة Pursekin إلى خادمي الخاص؟",
   "AudienceFamilies.a4":
     "نعم. يصدّر مالك الأسرة بياناتها إلى ملف، ثم تستورد ذلك الملف على خادمك كأسرة جديدة.",

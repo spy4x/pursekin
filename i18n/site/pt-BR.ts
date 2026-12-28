@@ -838,6 +838,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "O bot tem custo extra?",
   "FeaturePageTelegramBot.costAnswer":
     "Não. O bot não é um complemento pago. Um lançamento feito pelo chat conta como um feito no app, então uma família cujo plano não tem espaço para mais lançamentos não consegue adicionar em nenhum dos dois.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Não. O bot não é um complemento pago.",
   "FeaturePageTelegramBot.alt":
     "Janela Vincular Telegram do Pursekin, com o botão Abrir o Telegram, uma mensagem de vinculação de uso único para copiar e um aviso de que o código funciona uma vez, por 10 minutos.",
   "FeaturePageTelegramBot.caption":
@@ -1696,10 +1697,11 @@ export default {
   "AudienceFamilies.a2":
     "Não. O Pursekin não tem contas de usuário para crianças nem mesadas. Quem entra é um membro comum, e até a função de leitor mostra todas as contas e todos os lançamentos da família, então decida levando isso em conta.",
   "AudienceFamilies.q3": "Mais de seis pessoas podem entrar na mesma família?",
+  "AudienceFamilies.q3SelfHosted": "Quantas pessoas podem entrar em uma casa?",
   "AudienceFamilies.a3":
     "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros. A nuvem do Pursekin permite até 6 membros por família.",
   "AudienceFamilies.a3SelfHosted":
-    "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros.",
+    "Quantas você quiser: no seu próprio servidor, o Pursekin não tem limite de membros.",
   "AudienceFamilies.q4":
     "Posso levar nossa família da nuvem do Pursekin para o meu próprio servidor?",
   "AudienceFamilies.a4":
