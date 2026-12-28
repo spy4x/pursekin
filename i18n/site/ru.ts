@@ -481,6 +481,48 @@ export default {
   "Blog.breadcrumb": "Навигационная цепочка",
   "PostFigure.noScript": "Показано с цифрами из поста. Включите JavaScript, чтобы подставить свои.",
   "PostFigure.rssLink": "Попробуйте на сайте: {link}",
+  "PostFigure.BillSplit.title": "Как разделить общие расходы по доходу",
+  "PostFigure.BillSplit.lead": "Введите обе зарплаты на руки и общие расходы за месяц.",
+  "PostFigure.BillSplit.yourPay": "Ваша зарплата в месяц",
+  "PostFigure.BillSplit.partnerPay": "Зарплата вашей половины",
+  "PostFigure.BillSplit.costs": "Общие расходы в месяц ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Ваша валюта",
+  "PostFigure.BillSplit.partnerCurrency": "Валюта вашей половины",
+  "PostFigure.BillSplit.rate": "{currency} за один {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Курс обмена",
+  "PostFigure.BillSplit.oneCurrency": "Одна валюта",
+  "PostFigure.BillSplit.byIncome": "По доходу",
+  "PostFigure.BillSplit.halfEach": "Поровну",
+  "PostFigure.BillSplit.share": "Доля",
+  "PostFigure.BillSplit.pays": "Платит",
+  "PostFigure.BillSplit.keeps": "Остаётся",
+  "PostFigure.BillSplit.you": "Вы",
+  "PostFigure.BillSplit.partner": "Ваша половина",
+  "PostFigure.BillSplit.youMore":
+    "Вы зарабатываете больше, поэтому по доходу платите на {difference} больше половины. У вас остаётся {youKeep}, у вашей половины — {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Ваша половина зарабатывает больше, поэтому по доходу вы платите на {difference} меньше половины расходов. У вас остаётся {youKeep}, у вашей половины — {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Здесь оба способа дают одно и то же.",
+  "PostFigure.BillSplit.partnerShort":
+    "При делении поровну ваша половина платит больше, чем получает. По доходу её часть — {partnerPays}, и остаётся {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "При делении поровну вы платите больше, чем получаете. По доходу ваша часть — {youPay}, и остаётся {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Общие расходы больше, чем вы получаете вдвоём. Никакой способ деления это не исправит, начните с самих расходов.",
+  "PostFigure.BillSplit.inTheirs":
+    "{sentence} По вашему курсу часть вашей половины по доходу — {amount}.",
+  "PostFigure.BillSplit.needsRate":
+    "Введите, сколько {currency} стоит один {partnerCurrency}, и появится расчёт.",
+  "PostFigure.BillSplit.invalid":
+    "Введите каждую сумму числом не меньше 0, без лишних знаков после запятой для этой валюты, и курс больше 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Числа слишком большие, чтобы разделить их точно. Попробуйте поменьше.",
+  "PostFigure.BillSplit.noIncome":
+    "Без единой зарплаты делить по доходу нечего. Введите хотя бы одну.",
+  "PostFigure.BillSplit.caption":
+    "Две части всегда дают в сумме весь расход. Лишняя копейка достаётся той части, которая ближе к следующей копейке, а при равенстве — вам. Всё, что вы вводите, остаётся на этой странице.",
+  "PostFigure.BillSplit.fallback":
+    "При зарплатах на руки {you} и {partner} и общих расходах {costs} по доходу выходит {youPay} и {partnerPays}. Поровну — {youHalf} и {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Пишем заметку без сети",
   "PostFigure.OfflineSyncDemo.lead": "Напишите заметку офлайн, потом снова включите сеть.",
   "PostFigure.OfflineSyncDemo.network": "Сеть",

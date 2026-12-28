@@ -482,6 +482,48 @@ export default {
   "Blog.breadcrumb": "Breadcrumb",
   "PostFigure.noScript": "Shown with the post's numbers. Turn on JavaScript to try your own.",
   "PostFigure.rssLink": "Try it on the website: {link}",
+  "PostFigure.BillSplit.title": "How to split your shared costs by income",
+  "PostFigure.BillSplit.lead": "Type both take-home salaries and what you share in a month.",
+  "PostFigure.BillSplit.yourPay": "Your monthly pay",
+  "PostFigure.BillSplit.partnerPay": "Your partner's monthly pay",
+  "PostFigure.BillSplit.costs": "Shared costs a month ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Your currency",
+  "PostFigure.BillSplit.partnerCurrency": "Partner's currency",
+  "PostFigure.BillSplit.rate": "{currency} for one {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Exchange rate",
+  "PostFigure.BillSplit.oneCurrency": "Same currency",
+  "PostFigure.BillSplit.byIncome": "By income",
+  "PostFigure.BillSplit.halfEach": "Half each",
+  "PostFigure.BillSplit.share": "Share",
+  "PostFigure.BillSplit.pays": "To pay",
+  "PostFigure.BillSplit.keeps": "Left over",
+  "PostFigure.BillSplit.you": "You",
+  "PostFigure.BillSplit.partner": "Your partner",
+  "PostFigure.BillSplit.youMore":
+    "You earn more, so by income you pay {difference} more than half. You keep {youKeep} and your partner keeps {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Your partner earns more, so by income you pay {difference} less than half. You keep {youKeep} and your partner keeps {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Both ways come out the same here.",
+  "PostFigure.BillSplit.partnerShort":
+    "Half each asks your partner for more than they bring home. By income they pay {partnerPays} and keep {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Half each asks you for more than you bring home. By income you pay {youPay} and keep {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "The shared costs are more than you both bring home. No way of splitting fixes that, so start with the costs.",
+  "PostFigure.BillSplit.inTheirs":
+    "{sentence} At your rate, your partner's part by income is {amount}.",
+  "PostFigure.BillSplit.needsRate":
+    "Type how many {currency} one {partnerCurrency} buys, and the parts will appear.",
+  "PostFigure.BillSplit.invalid":
+    "Type each amount as a number of 0 or more, with no more decimals than its currency has, and a rate above 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "These numbers are too large to split exactly. Try smaller ones.",
+  "PostFigure.BillSplit.noIncome":
+    "With no pay on either side, there is no income to split by. Type at least one salary.",
+  "PostFigure.BillSplit.caption":
+    "The two parts always add up to the total. An odd cent goes to the part that is closest to the next cent, and to you if it is a tie. Nothing you type leaves this page.",
+  "PostFigure.BillSplit.fallback":
+    "With take-home pay of {you} and {partner} and {costs} of shared costs, splitting by income makes it {youPay} and {partnerPays}. Half each makes it {youHalf} and {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Write a note with the network off",
   "PostFigure.OfflineSyncDemo.lead": "Write a note while offline, then turn the network back on.",
   "PostFigure.OfflineSyncDemo.network": "Network",

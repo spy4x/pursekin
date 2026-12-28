@@ -474,6 +474,46 @@ export default {
   "Blog.breadcrumb": "مسار التنقل",
   "PostFigure.noScript": "معروض بأرقام المقال. فعّل JavaScript لتجرّب أرقامك.",
   "PostFigure.rssLink": "جرّبه على الموقع: {link}",
+  "PostFigure.BillSplit.title": "اقسما المصاريف المشتركة حسب الدخل",
+  "PostFigure.BillSplit.lead": "اكتب صافي الراتبين وما تتشاركانه في الشهر.",
+  "PostFigure.BillSplit.yourPay": "صافي راتبك الشهري",
+  "PostFigure.BillSplit.partnerPay": "صافي راتب شريك حياتك",
+  "PostFigure.BillSplit.costs": "المصاريف المشتركة في الشهر ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "عملتك",
+  "PostFigure.BillSplit.partnerCurrency": "عملة شريك حياتك",
+  "PostFigure.BillSplit.rate": "كم {currency} مقابل كل {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "سعر الصرف",
+  "PostFigure.BillSplit.oneCurrency": "العملة نفسها",
+  "PostFigure.BillSplit.byIncome": "حسب الدخل",
+  "PostFigure.BillSplit.halfEach": "مناصفة",
+  "PostFigure.BillSplit.share": "الحصة",
+  "PostFigure.BillSplit.pays": "المدفوع",
+  "PostFigure.BillSplit.keeps": "المتبقي",
+  "PostFigure.BillSplit.you": "أنت",
+  "PostFigure.BillSplit.partner": "شريك حياتك",
+  "PostFigure.BillSplit.youMore":
+    "دخلك أعلى، لذا تدفع حسب الدخل أكثر من النصف بمقدار {difference}. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "دخل شريك حياتك أعلى، لذا تدفع حسب الدخل أقل من النصف بمقدار {difference}. يتبقى لك {youKeep} ولشريك حياتك {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "هنا تعطي الطريقتان النتيجة نفسها.",
+  "PostFigure.BillSplit.partnerShort":
+    "مناصفةً، على شريك حياتك أن يدفع أكثر من راتبه. أما حسب الدخل فيدفع {partnerPays} ويتبقى له {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "مناصفةً، عليك أن تدفع أكثر من راتبك. أما حسب الدخل فتدفع {youPay} ويتبقى لك {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "المصاريف المشتركة أكبر من الراتبين معًا. لا تحل ذلك أي طريقة تقسيم، فابدآ بالمصاريف نفسها.",
+  "PostFigure.BillSplit.inTheirs":
+    "{sentence} وبسعر الصرف الذي كتبته، حصة شريك حياتك حسب الدخل هي {amount}.",
+  "PostFigure.BillSplit.needsRate": "اكتب كم {currency} يساوي كل {partnerCurrency} لتظهر الحصص.",
+  "PostFigure.BillSplit.invalid":
+    "اكتب كل مبلغ رقمًا لا يقل عن 0، دون منازل عشرية أكثر مما لعملته، وسعر صرف أكبر من 0.",
+  "PostFigure.BillSplit.tooLarge": "هذه الأرقام أكبر من أن تُقسم بدقة. جرّب أرقامًا أصغر.",
+  "PostFigure.BillSplit.noIncome":
+    "لا يوجد راتب لدى أي منكما، فلا دخل يُحسب التقسيم على أساسه. اكتب راتبًا واحدًا على الأقل.",
+  "PostFigure.BillSplit.caption":
+    "مجموع الحصتين يساوي الإجمالي دائمًا. يذهب السنت الزائد إلى الحصة الأقرب إلى السنت التالي، وإليك عند التعادل. لا يغادر هذه الصفحة شيء مما تكتبه.",
+  "PostFigure.BillSplit.fallback":
+    "براتبين صافيين {you} و{partner} ومصاريف مشتركة {costs}، يكون التقسيم حسب الدخل {youPay} و{partnerPays}. ومناصفةً {youHalf} و{partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "اكتب ملاحظة دون اتصال بالشبكة",
   "PostFigure.OfflineSyncDemo.lead": "اكتب ملاحظة دون اتصال، ثم أعد تشغيل الشبكة.",
   "PostFigure.OfflineSyncDemo.network": "الشبكة",

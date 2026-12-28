@@ -489,6 +489,48 @@ export default {
   "PostFigure.noScript":
     "Se muestra con las cifras de la entrada. Activa JavaScript para probar las tuyas.",
   "PostFigure.rssLink": "Pruébalo en la web: {link}",
+  "PostFigure.BillSplit.title": "Reparte los gastos comunes según lo que gana cada uno",
+  "PostFigure.BillSplit.lead": "Escribe los dos sueldos netos y lo que compartís en un mes.",
+  "PostFigure.BillSplit.yourPay": "Tu sueldo neto al mes",
+  "PostFigure.BillSplit.partnerPay": "El sueldo neto de tu pareja",
+  "PostFigure.BillSplit.costs": "Gastos comunes al mes ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Tu moneda",
+  "PostFigure.BillSplit.partnerCurrency": "La moneda de tu pareja",
+  "PostFigure.BillSplit.rate": "{currency} por un {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Tipo de cambio",
+  "PostFigure.BillSplit.oneCurrency": "Misma moneda",
+  "PostFigure.BillSplit.byIncome": "Según ingresos",
+  "PostFigure.BillSplit.halfEach": "A medias",
+  "PostFigure.BillSplit.share": "Parte",
+  "PostFigure.BillSplit.pays": "Paga",
+  "PostFigure.BillSplit.keeps": "Le queda",
+  "PostFigure.BillSplit.you": "Tú",
+  "PostFigure.BillSplit.partner": "Tu pareja",
+  "PostFigure.BillSplit.youMore":
+    "Ganas más, así que en proporción pagas {difference} más que a medias. A ti te quedan {youKeep} y a tu pareja, {partnerKeeps}.",
+  "PostFigure.BillSplit.partnerMore":
+    "Tu pareja gana más, así que en proporción pagas {difference} menos que a medias. A ti te quedan {youKeep} y a tu pareja, {partnerKeeps}.",
+  "PostFigure.BillSplit.same": "Aquí las dos formas dan lo mismo.",
+  "PostFigure.BillSplit.partnerShort":
+    "A medias, a tu pareja le toca pagar más de lo que cobra. En proporción paga {partnerPays} y le quedan {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "A medias, te toca pagar más de lo que cobras. En proporción pagas {youPay} y te quedan {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Los gastos comunes superan lo que cobráis entre los dos. Ningún reparto arregla eso: empezad por los gastos.",
+  "PostFigure.BillSplit.inTheirs":
+    "{sentence} Con tu tipo de cambio, la parte proporcional de tu pareja son {amount}.",
+  "PostFigure.BillSplit.needsRate":
+    "Escribe cuántos {currency} vale un {partnerCurrency} y aparecerá el reparto.",
+  "PostFigure.BillSplit.invalid":
+    "Escribe cada importe como un número de 0 o más, sin más decimales de los que tiene su moneda, y un tipo de cambio mayor que 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Son números demasiado grandes para repartirlos con exactitud. Prueba con otros más pequeños.",
+  "PostFigure.BillSplit.noIncome":
+    "Sin ningún sueldo no hay ingresos con los que calcular la proporción. Escribe al menos uno.",
+  "PostFigure.BillSplit.caption":
+    "Las dos partes siempre suman el total. El céntimo suelto va a la parte que esté más cerca del céntimo siguiente y, si hay empate, a la tuya. Nada de lo que escribes sale de esta página.",
+  "PostFigure.BillSplit.fallback":
+    "Con sueldos netos de {you} y {partner} y {costs} de gastos comunes, en proporción tocan {youPay} y {partnerPays}. A medias, {youHalf} y {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Escribe una nota sin conexión",
   "PostFigure.OfflineSyncDemo.lead":
     "Escribe una nota sin conexión y luego vuelve a activar la red.",

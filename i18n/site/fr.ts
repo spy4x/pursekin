@@ -493,6 +493,49 @@ export default {
   "PostFigure.noScript":
     "Affiché avec les chiffres de l’article. Activez JavaScript pour essayer les vôtres.",
   "PostFigure.rssLink": "Essayez-le sur le site : {link}",
+  "PostFigure.BillSplit.title": "Partagez les dépenses communes au prorata des revenus",
+  "PostFigure.BillSplit.lead":
+    "Saisissez vos deux salaires nets et ce que vous partagez en un mois.",
+  "PostFigure.BillSplit.yourPay": "Votre salaire net par mois",
+  "PostFigure.BillSplit.partnerPay": "Le salaire net de votre partenaire",
+  "PostFigure.BillSplit.costs": "Dépenses communes par mois ({currency})",
+  "PostFigure.BillSplit.yourCurrency": "Votre devise",
+  "PostFigure.BillSplit.partnerCurrency": "Devise de votre partenaire",
+  "PostFigure.BillSplit.rate": "{currency} pour un {partnerCurrency}",
+  "PostFigure.BillSplit.rateUnused": "Taux de change",
+  "PostFigure.BillSplit.oneCurrency": "Même devise",
+  "PostFigure.BillSplit.byIncome": "Au prorata",
+  "PostFigure.BillSplit.halfEach": "Moitié-moitié",
+  "PostFigure.BillSplit.share": "Part",
+  "PostFigure.BillSplit.pays": "À payer",
+  "PostFigure.BillSplit.keeps": "Il reste",
+  "PostFigure.BillSplit.you": "Vous",
+  "PostFigure.BillSplit.partner": "Votre partenaire",
+  "PostFigure.BillSplit.youMore":
+    "Vous gagnez plus : au prorata, vous payez {difference} de plus que la moitié. Il vous reste {youKeep}, et {partnerKeeps} à votre partenaire.",
+  "PostFigure.BillSplit.partnerMore":
+    "Votre partenaire gagne plus : au prorata, vous payez {difference} de moins que la moitié. Il vous reste {youKeep}, et {partnerKeeps} à votre partenaire.",
+  "PostFigure.BillSplit.same": "Ici, les deux méthodes donnent le même résultat.",
+  "PostFigure.BillSplit.partnerShort":
+    "Moitié-moitié, votre partenaire devrait payer plus que son salaire. Au prorata, sa part est de {partnerPays} et il lui reste {partnerKeeps}.",
+  "PostFigure.BillSplit.youShort":
+    "Moitié-moitié, vous devriez payer plus que votre salaire. Au prorata, votre part est de {youPay} et il vous reste {youKeep}.",
+  "PostFigure.BillSplit.short":
+    "Les dépenses communes dépassent vos deux salaires réunis. Aucun partage n’y changera rien : commencez par les dépenses.",
+  "PostFigure.BillSplit.inTheirs":
+    "{sentence} À votre taux, la part de votre partenaire au prorata est de {amount}.",
+  "PostFigure.BillSplit.needsRate":
+    "Saisissez combien de {currency} vaut un {partnerCurrency} pour voir le partage.",
+  "PostFigure.BillSplit.invalid":
+    "Saisissez chaque montant sous forme d’un nombre de 0 ou plus, sans plus de décimales que n’en a sa devise, et un taux supérieur à 0.",
+  "PostFigure.BillSplit.tooLarge":
+    "Ces nombres sont trop grands pour un partage exact. Essayez-en de plus petits.",
+  "PostFigure.BillSplit.noIncome":
+    "Sans aucun salaire, il n’y a pas de prorata à calculer. Saisissez-en au moins un.",
+  "PostFigure.BillSplit.caption":
+    "Les deux parts font toujours le total. Le centime qui reste va à la part la plus proche du centime suivant, et à vous en cas d’égalité. Rien de ce que vous saisissez ne quitte cette page.",
+  "PostFigure.BillSplit.fallback":
+    "Avec des salaires nets de {you} et {partner} et {costs} de dépenses communes, le prorata donne {youPay} et {partnerPays}. Moitié-moitié, c’est {youHalf} et {partnerHalf}.",
   "PostFigure.OfflineSyncDemo.title": "Écrire une note sans réseau",
   "PostFigure.OfflineSyncDemo.lead": "Écrivez une note hors ligne, puis rallumez le réseau.",
   "PostFigure.OfflineSyncDemo.network": "Réseau",

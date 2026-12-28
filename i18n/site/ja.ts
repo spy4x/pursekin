@@ -472,6 +472,47 @@ export default {
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",
   "PostFigure.rssLink": "サイトで試す：{link}",
+  "PostFigure.BillSplit.title": "生活費を収入の割合で分けてみる",
+  "PostFigure.BillSplit.lead": "二人の手取りと、ひと月の共通の生活費を入力してください。",
+  "PostFigure.BillSplit.yourPay": "あなたの手取り月収",
+  "PostFigure.BillSplit.partnerPay": "パートナーの手取り月収",
+  "PostFigure.BillSplit.costs": "ひと月の共通の生活費（{currency}）",
+  "PostFigure.BillSplit.yourCurrency": "あなたの通貨",
+  "PostFigure.BillSplit.partnerCurrency": "パートナーの通貨",
+  "PostFigure.BillSplit.rate": "1 {partnerCurrency}あたりの{currency}",
+  "PostFigure.BillSplit.rateUnused": "為替レート",
+  "PostFigure.BillSplit.oneCurrency": "同じ通貨",
+  "PostFigure.BillSplit.byIncome": "収入の割合で分担",
+  "PostFigure.BillSplit.halfEach": "折半",
+  "PostFigure.BillSplit.share": "割合",
+  "PostFigure.BillSplit.pays": "負担額",
+  "PostFigure.BillSplit.keeps": "残り",
+  "PostFigure.BillSplit.you": "あなた",
+  "PostFigure.BillSplit.partner": "パートナー",
+  "PostFigure.BillSplit.youMore":
+    "割合で分けると、あなたの負担は折半より{difference}増えます。残りは、あなたが{youKeep}、パートナーが{partnerKeeps}です。",
+  "PostFigure.BillSplit.partnerMore":
+    "割合で分けると、あなたの負担は折半より{difference}減ります。残りは、あなたが{youKeep}、パートナーが{partnerKeeps}です。",
+  "PostFigure.BillSplit.same": "この場合は、どちらの分け方でも同じ金額になります。",
+  "PostFigure.BillSplit.partnerShort":
+    "折半だと、パートナーの負担が手取りを超えてしまいます。収入の割合で分けると、パートナーの負担は{partnerPays}、残りは{partnerKeeps}です。",
+  "PostFigure.BillSplit.youShort":
+    "折半だと、あなたの負担が手取りを超えてしまいます。収入の割合で分けると、あなたの負担は{youPay}、残りは{youKeep}です。",
+  "PostFigure.BillSplit.short":
+    "共通の生活費が、二人の手取りの合計を超えています。分け方では解決しないので、まず生活費を見直しましょう。",
+  "PostFigure.BillSplit.inTheirs": "{sentence}パートナーの負担は、入力したレートで{amount}です。",
+  "PostFigure.BillSplit.needsRate":
+    "1 {partnerCurrency}が何{currency}かを入力すると、分担額が表示されます。",
+  "PostFigure.BillSplit.invalid":
+    "金額は0以上の数で、小数はその通貨で使える桁数までにしてください。レートは0より大きい数を入力してください。",
+  "PostFigure.BillSplit.tooLarge":
+    "数が大きすぎて、正確に分けられません。もう少し小さい数でお試しください。",
+  "PostFigure.BillSplit.noIncome":
+    "どちらの収入も0なので、割合を計算できません。少なくとも一人分の手取りを入力してください。",
+  "PostFigure.BillSplit.caption":
+    "二人の負担額を足すと、必ず合計と一致します。端数の1円は、切り上げに近いほうが負担し、同じならあなたが負担します。入力した内容がこのページの外に送られることはありません。",
+  "PostFigure.BillSplit.fallback":
+    "手取りが{you}と{partner}、共通の生活費が{costs}の場合、収入の割合で分けると{youPay}と{partnerPays}、折半なら{youHalf}と{partnerHalf}です。",
   "PostFigure.OfflineSyncDemo.title": "ネットワークなしでメモを書く",
   "PostFigure.OfflineSyncDemo.lead":
     "オフラインでメモを書いてから、ネットワークを元に戻してください。",
