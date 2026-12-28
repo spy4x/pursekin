@@ -79,11 +79,13 @@ const textOf = (html: string) =>
       .replaceAll(`&#39;`, `'`).replaceAll(`&quot;`, `"`).replaceAll(`&amp;`, `&`),
   )
 
-/** The text of the Household plan's card, from its name to the end of its list. */
-function cardOf(html: string): string {
-  const [card] = html.match(/>Household<\/h[23]>[\s\S]*?<\/ul>/) ?? []
-  if (!card) throw new Error(`The page has no Household card.`)
-  return textOf(card)
+/** Each plan from its own heading through its action, in reading order. */
+function cardsOf(html: string): string[] {
+  const section = html.match(/<section\b[^>]*id="(?:cost|plans)"[^>]*>([\s\S]*?)<\/section>/)
+  if (!section) throw new Error(`Missing pricing section`)
+  return section[1].split(/<h[23]\b/).slice(1)
+    .map((card) => card.split(`</a>`)[0])
+    .filter((card) => card.includes(`data-e2e="pricing-`))
 }
 
 /** The offers of the page's structured data that are paid once. */
@@ -106,9 +108,17 @@ describe(`the lifetime plan on the website`, () => {
       for (const language of SITE_LANGUAGES) {
         for (const path of [`/pricing`, `/`]) {
           const address = localePath(language, path)
-          const card = cardOf(await at(now, () => body(get, address)))
+          const html = await at(now, () => body(get, address))
+          const cards = cardsOf(html)
+          expect(cards.length, address).toBe(3)
+          const [subscription, card] = cards.map(textOf)
+          expect(subscription, address).toContain(usd(HOUSEHOLD.amount, language))
+          expect(subscription, address).toContain(usd(HOUSEHOLD.yearlyAmount!, language))
+          expect(subscription, address).not.toContain(usd(price, language))
+          const hero = html.match(/<main\b[\s\S]*?<section\b/)
+          if (!hero) throw new Error(`Missing hero before the first section at ${address}`)
+          expect(textOf(hero[0]), address).toContain(usd(price, language))
 
-          expect(card, `${now} ${address}`).toContain(usd(HOUSEHOLD.amount, language))
           expect(card, `${now} ${address}`).toContain(usd(price, language))
           expect(card.includes(usd(14900, language)), `${now} ${address}`)
             .toBe(price === 14900 || later === 14900)
@@ -120,11 +130,31 @@ describe(`the lifetime plan on the website`, () => {
     }
   })
 
+  it(`gives Lifetime its own heading, full price and sign-up link on both pages`, async () => {
+    const get = website()
+    for (const path of [`/pricing`, `/`]) {
+      const html = await at(BEFORE, () => body(get, path))
+      const [subscription, lifetime, selfHost] = cardsOf(html)
+      expect(subscription).toMatch(/>Subscription<\/h[23]>/)
+      expect(lifetime).toMatch(/>Lifetime<\/h[23]>/)
+      expect(textOf(lifetime)).toContain(`$99 once`)
+      expect(textOf(selfHost)).toContain(`Free`)
+      for (const card of [subscription, lifetime]) {
+        expect(card).toContain(`href="https://app.example.com/sign-up"`)
+        expect(card).toContain(`data-umami-event="sign-up"`)
+        expect(card).toContain(`Create an account`)
+      }
+      expect(lifetime).toContain(`data-umami-event-plan="lifetime"`)
+      expect(subscription).not.toContain(`data-umami-event-plan="lifetime"`)
+      expect(cardsOf(await body(website({ products: [] }), path))).toHaveLength(2)
+    }
+  })
+
   it(`says until which day the launch price holds and what follows it, then says nothing about it`, async () => {
     const get = website()
 
-    expect(cardOf(await at(BEFORE, () => body(get, `/pricing`))))
-      .toContain(`$99 until 10 January 2027 (UTC), then $149.`)
+    expect(textOf(cardsOf(await at(BEFORE, () => body(get, `/pricing`)))[1]))
+      .toContain(`$99 through 10 January 2027 (UTC), then $149.`)
     expect(textOf(await at(AFTER, () => body(get, `/pricing`)))).not.toMatch(/\$99|January 2027 \(/)
   })
 

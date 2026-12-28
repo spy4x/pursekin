@@ -152,7 +152,7 @@ function PricingPlans(
   }))
   return (
     <Band id="plans">
-      <div class="flex max-w-5xl flex-col gap-12">
+      <div class="flex flex-col gap-12">
         <PlanCards
           spaOrigin={spaOrigin}
           from={{ signUp: `pricing`, github: `pricing` }}
@@ -219,7 +219,9 @@ export default define.page(function Pricing({ state }) {
       <PageHero
         class="site-glow"
         eyebrow={t.t(`PricingHero.eyebrow`)}
-        title={t.t(`PricingHero.title`, householdValues(language))}
+        title={lifetime
+          ? t.t(`PricingHero.titleOnce`)
+          : t.t(`PricingHero.title`, householdValues(language))}
         lead={lifetime
           ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
           : t.t(`PricingHero.lead`, householdValues(language))}

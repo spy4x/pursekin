@@ -1230,7 +1230,6 @@ export default {
   "OnboardingCard.goTo": "{place}へ移動",
   "OnboardingCard.goToHighlighted": "ハイライトされた項目へ移動",
   "OnboardingCard.title": "はじめに",
-  "OnboardingCard.firstSteps": "最初のステップ",
   "OnboardingCard.tourOffer": "はじめてですか？簡単なツアーをどうぞ。",
   "OnboardingCard.tourStart": "ツアーを見る",
   "OnboardingCard.tourSkip": "ツアーをスキップ",

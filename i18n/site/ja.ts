@@ -131,6 +131,8 @@ export default {
     "{definition}口座はそれぞれの通貨のままで、招待した全員が同じ数字をリアルタイムで見られます。",
   "HomeHero.price":
     "月額 {monthly}、または年額 {yearly}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
+  "HomeHero.priceOnce":
+    "月額 {monthly}、年額 {yearly}、または買い切り {once}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
   "HomeHero.selfHost": "無料でセルフホストもできます",
   "HomeHero.alt":
     "Pursekin の口座画面。ユーロの合計がひとつあり、その下にタイバーツ、英ポンド、ユーロ、米ドルのサンプル口座が並んでいます。",
@@ -241,14 +243,19 @@ export default {
   "Pricing.descriptionOnce":
     "Pursekin のクラウドは最大 {members} 人で月 {monthly} または年 {yearly}。1回のお支払いで使い続けられる買い切りプランもあります。{days} 日間の返金保証付き。セルフホストは無料です。",
   "PricingHero.title": "世帯まるごと月 {monthly}",
+  "PricingHero.titleOnce": "ご家庭向けの料金",
   "PricingHero.lead":
     "年払いなら {yearly}。最大 {members} 人まで使え、パートナーを招待しても料金は変わりません。セルフホストは AGPL‑3.0 で無料です。",
   "PricingHero.leadOnce":
-    "年払いなら {yearly}、買い切りなら {once}。最大 {members} 人まで使えます。セルフホストは AGPL‑3.0 で無料です。",
+    "最大 {members} 人まで、月額 {monthly}、年額 {yearly}、または買い切り {once}。登録後に「請求」で支払い方法を選べます。",
+  "PricingHousehold.subscription": "定期購入",
+  "PricingHousehold.included": "クラウドに含まれるもの",
+  "PricingHousehold.lifetime": "買い切り",
+  "PricingHousehold.renewal": "毎月または毎年更新されます。いつでも解約できます。",
   "PricingHousehold.description": "運用はおまかせのクラウド版",
   "PricingHousehold.price": "月 {monthly}",
   "PricingHousehold.yearly": { "other": "年払いなら {yearly}（{count}か月分お得）" },
-  "PricingHousehold.once": "または買い切り {once}",
+  "PricingHousehold.once": "一括 {once}",
   "PricingHousehold.onceNote": "更新なし。Pursekin のクラウドが続くかぎり使えます。",
   "PricingHousehold.onceEnds": "{date}（UTC）までは {once}、その後は {later} です。",
   "PricingHousehold.members": "最大 {members} 人、一人ひとりに自分のアカウント",

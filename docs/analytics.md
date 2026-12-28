@@ -59,7 +59,7 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | `try-demo`                | `from`                        | A link to the public demo (home hero, feature, audience and comparison pages, `/about`, `/security`) |
 | `contact`                 | `kind`                        | A link people write through on `/about`, `/security` or `/contact`. `kind` is `email`, `privacy`, `bug` or `security`; the message is never read |
 | `sign-in`                 | `from`                        | A link to the app's sign-in: the header's "Log in"                                    |
-| `sign-up`                 | `from`                        | A sign-up link: header, hero, closing band, plan card, pricing, audience, comparison |
+| `sign-up`                 | `from`, optional `plan`       | A click on a sign-up link in the header, hero, closing band or plan cards, or on pricing, audience or comparison pages. Only the lifetime card sends `plan=lifetime`. |
 | `github`                  | `from`                        | A link into the GitHub repository that names no other event                          |
 | `read-code`               | `from`                        | A link to a part of the code or its docs ("Read the code", the deploy guide)         |
 | `on-this-page`            | `section`                     | A link of the "On this page" list (`/features`, `/privacy`, `/terms`)                |
