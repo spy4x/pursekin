@@ -130,6 +130,8 @@ export default {
     "{definition} Chaque compte garde sa devise, et toutes les personnes que vous invitez voient les mêmes chiffres en direct.",
   "HomeHero.price":
     "{monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
+  "HomeHero.priceOnce":
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
   "HomeHero.selfHost": "Ou hébergez-le gratuitement",
   "HomeHero.alt":
     "L’écran des comptes de Pursekin : un seul total en euros au-dessus de comptes d’exemple en bahts thaïlandais, livres sterling, euros et dollars américains.",
@@ -150,6 +152,8 @@ export default {
   "HomeMaker.title": "Développé au grand jour par Anton Shubin",
   "HomeMaker.text":
     "Je m’appelle Anton. Je crée des logiciels depuis 2010 et je gère le cloud de Pursekin avec NeatSoft, ma société à Singapour. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent. Écrivez à <mail>{email}</mail>, je réponds.",
+  "HomeMaker.textSelfHosted":
+    "Je m’appelle Anton. Je crée des logiciels depuis 2010 et j’ai écrit Pursekin. Tout le code de Pursekin est public : vous pouvez vérifier comment il traite votre argent.",
   "HomeMaker.about": "À propos de moi",
   "HomeMaker.code": "Lire le code sur GitHub",
   "HomeClosing.title": "Faites le tour avant de décider",
@@ -214,6 +218,8 @@ export default {
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
+  "HomeHero.statusSelfHosted":
+    "En ligne et utilisable, sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
   "HomeQuickStart.terminal": "Terminal",
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
@@ -244,10 +250,15 @@ export default {
   "Pricing.descriptionOnce":
     "Le cloud Pursekin : {monthly} par mois, {yearly} par an ou un seul paiement à vie, jusqu’à {members} personnes. Remboursement sous {days} jours. Auto-hébergement gratuit.",
   "PricingHero.title": "{monthly} par mois pour tout votre foyer",
+  "PricingHero.titleOnce": "Tarifs pour votre foyer",
   "PricingHero.lead":
     "Ou {yearly} par an, jusqu’à {members} personnes, et inviter votre conjoint ne coûte jamais plus cher. L’auto-hébergement est gratuit sous AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Ou {yearly} par an, ou {once} une seule fois, jusqu’à {members} personnes. L’auto-hébergement est gratuit sous AGPL‑3.0.",
+    "{monthly} par mois, {yearly} par an ou {once} en une fois pour {members} personnes maximum. Après inscription, choisissez comment payer dans Facturation.",
+  "PricingHousehold.subscription": "Abonnement",
+  "PricingHousehold.included": "Inclus dans le cloud",
+  "PricingHousehold.lifetime": "À vie",
+  "PricingHousehold.renewal": "Renouvellement mensuel ou annuel. Résiliez à tout moment.",
   "PricingHousehold.description": "Le cloud, on s’occupe de tout",
   "PricingHousehold.price": "{monthly} par mois",
   "PricingHousehold.yearly": {
@@ -255,8 +266,9 @@ export default {
     "many": "ou {yearly} par an, soit {count} de mois offerts",
     "other": "ou {yearly} par an, soit {count} mois offerts",
   },
-  "PricingHousehold.once": "ou {once} une seule fois",
-  "PricingHousehold.onceNote": "Sans renouvellement, tant que le cloud Pursekin existe.",
+  "PricingHousehold.once": "{once} en une fois",
+  "PricingHousehold.onceNote":
+    "Sans renouvellement. L’accès dure tant que le cloud Pursekin fonctionne.",
   "PricingHousehold.onceEnds": "{once} jusqu’au {date} inclus (UTC), puis {later}.",
   "PricingHousehold.members": "Jusqu’à {members} personnes, chacune avec son compte utilisateur",
   "PricingHousehold.partner": "Inviter votre conjoint ne coûte jamais plus cher",
@@ -830,9 +842,13 @@ export default {
   "FeaturePageGoals.title": "Objectifs d’épargne avec un montant et une date",
   "FeaturePageGoals.description":
     "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Fixez un objectif d’épargne avec un montant visé, la somme déjà épargnée et une date facultative.",
   "FeaturePageGoals.h1": "Puis-je suivre des objectifs d’épargne dans Pursekin ?",
   "FeaturePageGoals.answer":
     "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Les objectifs sont dans tous les forfaits.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Oui. Donnez à un objectif un nom et un montant visé, indiquez ce que vous avez déjà épargné et ajoutez une date si vous le souhaitez. Pursekin affiche une barre avec le pourcentage épargné et ce qui reste, pour tout le foyer. Un foyer peut en avoir jusqu’à 100.",
   "FeaturePageGoals.summary":
     "Un montant visé, la somme déjà épargnée et une date facultative, pour tout le foyer.",
   "FeaturePageGoals.how1":
@@ -888,6 +904,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Le bot est-il facturé en supplément ?",
   "FeaturePageTelegramBot.costAnswer":
     "Non. Le bot n’est pas une option payante. Une opération ajoutée depuis la conversation compte comme une opération ajoutée dans l’app : si le forfait d’un foyer n’a plus de place pour d’autres opérations, elle est refusée aux deux endroits.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Non. Le bot n’est pas une option payante.",
   "FeaturePageTelegramBot.alt":
     "La fenêtre Associer Telegram de Pursekin, avec un bouton Ouvrir Telegram, un message d’association à usage unique à copier et une note précisant que le code fonctionne une fois, pendant 10 minutes.",
   "FeaturePageTelegramBot.caption":
@@ -1000,6 +1017,8 @@ export default {
   "AlternativeYnab.rowPrice": "Moins de $50 par an",
   "AlternativeYnab.rowPriceNote":
     "Pursekin : gratuit en auto-hébergement ; le cloud coûte $40 par an, taxes comprises. YNAB : $109 par an, plus taxes le cas échéant.",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin : gratuit en auto-hébergement. YNAB : $109 par an, plus taxes le cas échéant.",
   "AlternativeYnab.sourceFaq": "FAQ des tarifs de YNAB",
   "AlternativeYnab.sourceCurrencies": "Aide YNAB : plusieurs devises",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -1025,6 +1044,8 @@ export default {
   "AlternativeYnab.costQuestion": "Combien coûte chacun ?",
   "AlternativeYnab.costAnswer":
     "YNAB coûte $109 par an, plus taxes le cas échéant. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB coûte $109 par an, plus taxes le cas échéant. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeActual.title": "Alternative multidevises à Actual Budget",
   "AlternativeActual.description":
     "Actual Budget ne gère pas encore plusieurs devises. Pursekin tient vos comptes en toute devise et totalise celles qui ont un taux de change.",
@@ -1076,6 +1097,8 @@ export default {
   "AlternativeActual.costQuestion": "Combien coûte chacun ?",
   "AlternativeActual.costAnswer":
     "Les deux sont gratuits en auto-hébergement. Actual Budget est sous licence MIT et Pursekin sous AGPL-3.0. Le cloud de Pursekin coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeActual.costAnswerSelfHosted":
+    "Les deux sont gratuits en auto-hébergement. Actual Budget est sous licence MIT et Pursekin sous AGPL-3.0.",
   "AlternativeFirefly.title": "Alternative à Firefly III pour les couples",
   "AlternativeFirefly.description":
     "Firefly III donne un seul identifiant par administration. Avec Pursekin, un couple partage un foyer, chacun avec son identifiant, en toutes devises.",
@@ -1123,6 +1146,8 @@ export default {
   "AlternativeFirefly.costQuestion": "Combien coûte chacun ?",
   "AlternativeFirefly.costAnswer":
     "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0. D’après la FAQ de Firefly III, son créateur ne propose pas de version hébergée. Le cloud de Pursekin coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0. D’après la FAQ de Firefly III, son créateur ne propose pas de version hébergée.",
   "AlternativeMonarch.title": "Alternative à Monarch Money pour l’Europe",
   "AlternativeMonarch.description":
     "Monarch Money se limite aux États-Unis et au Canada, en dollars. Pursekin tient vos comptes en toute devise et totalise celles qui ont un taux de change.",
@@ -1138,6 +1163,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch : États-Unis et Canada uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeMonarch.rowLogins": "Chaque membre du foyer se connecte avec son propre identifiant",
   "AlternativeMonarch.rowBankSync": "Synchronisation bancaire automatique",
   "AlternativeMonarch.rowBankSyncNote": "Monarch : via Plaid, Mastercard (Finicity) et MX.",
@@ -1150,6 +1177,8 @@ export default {
   "AlternativeMonarch.rowPrice": "Moins de $50 par an",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin : gratuit en auto-hébergement ; le cloud coûte $40 par an, taxes comprises. Monarch : à partir de $99,99 par an.",
+  "AlternativeMonarch.rowPriceNoteSelfHosted":
+    "Pursekin : gratuit en auto-hébergement. Monarch : à partir de $99,99 par an.",
   "AlternativeMonarch.sourceCurrencies": "Aide Monarch : devises",
   "AlternativeMonarch.sourceFaq": "FAQ de Monarch",
   "AlternativeMonarch.sourceHouseholds": "Aide Monarch : foyers",
@@ -1172,12 +1201,16 @@ export default {
     "Monarch Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeMonarch.europeAnswer":
     "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Non. D’après la FAQ de Monarch, il n’est disponible qu’aux États-Unis et au Canada. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeMonarch.dataQuestion": "Puis-je importer mes données Monarch dans Pursekin ?",
   "AlternativeMonarch.dataAnswer":
     "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de Monarch.",
   "AlternativeMonarch.costQuestion": "Combien coûte chacun ?",
   "AlternativeMonarch.costAnswer":
     "L’offre Core de Monarch coûte $99,99 par an ou $14,99 par mois, et l’offre Plus $199,99 par an. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "L’offre Core de Monarch coûte $99,99 par an ou $14,99 par mois, et l’offre Plus $199,99 par an. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeCopilot.title": "Alternative à Copilot Money : Android et Europe",
   "AlternativeCopilot.description":
     "Copilot Money se limite à Apple et aux banques américaines, en dollars. Pursekin fonctionne sur Android, en Europe et au Royaume-Uni, en toute devise.",
@@ -1191,6 +1224,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Disponible en Europe et au Royaume-Uni",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout, ou dans le cloud.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot : banques américaines et App Store américain uniquement. Pursekin : auto-hébergeable partout.",
   "AlternativeCopilot.rowCurrencies": "Des comptes dans plusieurs devises",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot ne gère que le dollar américain.",
   "AlternativeCopilot.rowTotal": "Un total converti dans une devise principale",
@@ -1210,6 +1245,8 @@ export default {
   "AlternativeCopilot.rowPrice": "Moins de $50 par an",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin : gratuit en auto-hébergement ; le cloud coûte $40 par an, taxes comprises. Copilot : $109 par an en offre limitée au lieu de $119, ou $18 par mois.",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin : gratuit en auto-hébergement. Copilot : $109 par an en offre limitée au lieu de $119, ou $18 par mois.",
   "AlternativeCopilot.sourceWeb": "Aide Copilot : FAQ web",
   "AlternativeCopilot.sourceCurrencies": "Aide Copilot : devises internationales",
   "AlternativeCopilot.sourceHouseholds": "Aide Copilot : foyers",
@@ -1232,6 +1269,8 @@ export default {
     "Copilot Money est-il disponible en Europe ou au Royaume-Uni ?",
   "AlternativeCopilot.europeAnswer":
     "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne dans le cloud, ou partout où vous l’hébergez.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Non. D’après son centre d’aide, Copilot ne gère que les établissements financiers américains et n’est présent que sur l’App Store américain. Pursekin fonctionne partout où vous l’hébergez.",
   "AlternativeCopilot.currenciesQuestion": "Copilot Money gère-t-il plusieurs devises ?",
   "AlternativeCopilot.currenciesAnswer":
     "Non. Son centre d’aide indique qu’il ne gère que le dollar américain et ne convertit pas les opérations en devises étrangères. Pursekin conserve chaque compte dans sa propre devise et affiche un total unique, en nommant toute devise pour laquelle il n’a pas de taux de change.",
@@ -1241,6 +1280,8 @@ export default {
   "AlternativeCopilot.costQuestion": "Combien coûte chacun ?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money coûte $18 par mois, ou $109 par an en offre limitée au lieu de $119. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money coûte $18 par mois, ou $109 par an en offre limitée au lieu de $119. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeMaybe.title": "Alternative à Maybe Finance : Sure et Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance est archivé. Sure, son fork communautaire, prend le relais, et Pursekin est une autre option auto-hébergée. Comparatif sourcé et daté.",
@@ -1290,6 +1331,8 @@ export default {
   "AlternativeMaybe.costQuestion": "Combien coûte chacun ?",
   "AlternativeMaybe.costAnswer":
     "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0. Le cloud de Pursekin coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeMaybe.costAnswerSelfHosted":
+    "Les deux sont gratuits en auto-hébergement, sous AGPL-3.0.",
   "AlternativeZenmoney.title": "Alternative open source à Zenmoney",
   "AlternativeZenmoney.description":
     "Zenmoney et Pursekin côte à côte : synchro bancaire, applis, ordinateur, devises et prix. Des faits sourcés et datés, et quand rester sur Zenmoney.",
@@ -1335,6 +1378,8 @@ export default {
     "Les deux ont des applis iPhone et Android et une offre gratuite. L’offre gratuite de Zenmoney synchronise les banques du segment russophone, hors banques pour entreprises, et son offre payante ajoute les banques européennes. CoinKeeper importe depuis les banques russes qu’il liste avec son offre payante Platinum ; Platinum PLUS lit en plus un relevé en PDF ou une capture d’écran de la banque, et jusqu’à cinq personnes y partagent un budget. Si vous voulez synchroniser vos banques gratuitement ou vivez hors de Russie, Zenmoney convient mieux. Si vous voulez une appli open source pour les devises de votre foyer sur votre propre serveur, choisissez Pursekin.",
   "AlternativeZenmoney.costAnswer":
     "Zenmoney est gratuit, et son offre gratuite synchronise déjà les banques du segment russophone. Son abonnement ajoute les banques européennes et coûte un peu différemment selon le pays. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "Zenmoney est gratuit, et son offre gratuite synchronise déjà les banques du segment russophone. Son abonnement ajoute les banques européennes et coûte un peu différemment selon le pays. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeCoinkeeper.title": "Alternative à CoinKeeper sur ordinateur",
   "AlternativeCoinkeeper.description":
     "CoinKeeper et Pursekin côte à côte : import des banques russes, applis, ordinateur, devises, famille et prix, avec des faits sourcés et datés.",
@@ -1379,6 +1424,8 @@ export default {
     "Pas encore. Aujourd’hui, Pursekin ne peut pas importer un export de CoinKeeper.",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper est gratuit jusqu’à 10 catégories. Platinum coûte 1 490 ₽ par an et Platinum PLUS 3 990 ₽ par an ; chacun peut aussi se payer au mois ou en une fois. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper est gratuit jusqu’à 10 catégories. Platinum coûte 1 490 ₽ par an et Platinum PLUS 3 990 ₽ par an ; chacun peut aussi se payer au mois ou en une fois. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget ou Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget et Sure face à Pursekin : devises, identifiants du foyer, synchro bancaire et import, avec des faits sourcés et datés.",
@@ -1438,6 +1485,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "Combien coûte chacun ?",
   "AlternativeFireflyActualSure.costAnswer":
     "Les quatre sont gratuits en auto-hébergement. Firefly III, Sure et Pursekin sont sous AGPL-3.0, et Actual Budget sous MIT. Le cloud de Pursekin coûte $40 par an et par foyer, taxes comprises.",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "Les quatre sont gratuits en auto-hébergement. Firefly III, Sure et Pursekin sont sous AGPL-3.0, et Actual Budget sous MIT.",
   "HomeFaq.bankQuestion": "Pursekin se connecte-t-il à ma banque ?",
   "FeatureAccounts.code": "Lire le code source des comptes",
   "FeatureAccounts.fact1":
@@ -1455,6 +1504,8 @@ export default {
   "Features.title": "Fonctions de Pursekin : comptes, foyers, synchro",
   "FeaturesHero.lead":
     "Pursekin est en ligne, dans le cloud et en auto-hébergement. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin est en ligne. Ce qui marche aujourd’hui : des comptes dans n’importe quelle devise, leurs catégories, des transactions (réparties entre plusieurs catégories si vous voulez), des virements entre comptes, des budgets mensuels, des objectifs d’épargne, des étiquettes, des positions d’investissement, l’import de relevés bancaires et un bot Telegram, et le socle dessous : jetons d’API personnels, connexion, accès partagé avec rôles, mises à jour en direct, une appli hors ligne, l’export, neuf langues et votre propre serveur. Chaque section renvoie à son code.",
   "Catalog.title": "Catalogue",
   "Catalog.intro": "Tout ce que nous vendons, avec les prix, les tailles et les couleurs.",
   "Catalog.categories": "Catégories",
@@ -1505,6 +1556,8 @@ export default {
     "Tous les membres voient les objectifs et qui peut modifier les change ; jusqu’à 100 objectifs par foyer",
   "FeatureGoals.fact3":
     "Dans tous les forfaits, le gratuit compris ; la liste s’affiche sans réseau, les changements demandent une connexion",
+  "FeatureGoals.fact3SelfHosted":
+    "La liste s’affiche sans réseau, les changements demandent une connexion",
   "FeatureGoals.notYetBalance": "Une somme épargnée qui suit le solde d’un compte",
   "FeatureGoals.code": "Lire le code source des objectifs",
   "FeatureRecurring.nav": "Opérations récurrentes",
@@ -1588,6 +1641,8 @@ export default {
   "AudienceIndividuals.blockTitle": "Gratuit sur votre propre serveur",
   "AudienceIndividuals.blockBody":
     "Vous pouvez faire tourner Pursekin sur votre propre serveur avec Docker Compose, gratuitement et avec toutes les fonctionnalités, ou payer le cloud Pursekin. Vous pouvez d’abord essayer la démo.",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "Vous pouvez faire tourner Pursekin sur votre propre serveur avec Docker Compose, gratuitement et avec toutes les fonctionnalités. Vous pouvez d’abord essayer la démo.",
   "AudienceIndividuals.limit1":
     "Se connecter à votre banque : vous ajoutez les transactions vous-même ou vous importez le fichier de votre banque.",
   "AudienceIndividuals.limit2": "Donner des conseils financiers ou fiscaux.",
@@ -1714,8 +1769,11 @@ export default {
   "AudienceFamilies.a2":
     "Non. Pursekin ne propose ni comptes enfants ni argent de poche. Toute personne qui rejoint le foyer est un membre ordinaire, et même le rôle de lecteur montre tous les comptes et toutes les opérations du foyer : décidez en connaissance de cause.",
   "AudienceFamilies.q3": "Plus de six personnes peuvent-elles rejoindre un même foyer ?",
+  "AudienceFamilies.q3SelfHosted": "Combien de personnes peuvent rejoindre un même foyer ?",
   "AudienceFamilies.a3":
     "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à 6 membres par foyer.",
+  "AudienceFamilies.a3SelfHosted":
+    "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",
   "AudienceFamilies.a4":
     "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",

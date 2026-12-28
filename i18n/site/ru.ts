@@ -124,6 +124,8 @@ export default {
     "{definition} У каждого счёта своя валюта, и все, кого вы пригласили, сразу видят одни и те же цифры.",
   "HomeHero.price":
     "{monthly} в месяц или {yearly} в год за семью до {members} человек, налоги включены. Деньги можно вернуть в течение {days} дней.",
+  "HomeHero.priceOnce":
+    "{monthly} в месяц, {yearly} в год или {once} один раз за семью до {members} человек, налоги включены. Деньги можно вернуть в течение {days} дней.",
   "HomeHero.selfHost": "Или бесплатно на своём сервере",
   "HomeHero.alt":
     "Экран счетов Pursekin: один итог в евро, под ним счета из демо-данных в тайских батах, британских фунтах, евро и долларах США.",
@@ -143,6 +145,8 @@ export default {
   "HomeMaker.title": "Открыто разрабатывает Антон Шубин",
   "HomeMaker.text":
     "Меня зовут Антон. Я пишу программы с 2010 года, а облако Pursekin держу через NeatSoft, свою компанию в Сингапуре. Весь код открыт, так что можно проверить, как Pursekin обращается с вашими деньгами. Пишите на <mail>{email}</mail>, я отвечаю.",
+  "HomeMaker.textSelfHosted":
+    "Меня зовут Антон. Я пишу программы с 2010 года, и Pursekin написал я. Весь код открыт, так что можно проверить, как Pursekin обращается с вашими деньгами.",
   "HomeMaker.about": "Обо мне",
   "HomeMaker.code": "Код на GitHub",
   "HomeClosing.title": "Осмотритесь, прежде чем решать",
@@ -206,6 +210,8 @@ export default {
   "HomeHero.github": "Следить за разработкой на GitHub",
   "HomeHero.status":
     "Уже работает, можно пользоваться: в облаке или на своём сервере. Обновлено {date} <status>Что уже готово</status>",
+  "HomeHero.statusSelfHosted":
+    "Уже работает, можно пользоваться: на своём сервере. Обновлено {date} <status>Что уже готово</status>",
   "HomeQuickStart.terminal": "Терминал",
   "HomeStatus.works": "Уже работает",
   "HomeStatus.notBuilt": "Ещё не сделано",
@@ -238,10 +244,15 @@ export default {
   "Pricing.descriptionOnce":
     "Облако Pursekin: {monthly} в месяц, {yearly} в год или один платёж за тариф навсегда, до {members} человек. Возврат в течение {days} дней. Свой сервер — бесплатно.",
   "PricingHero.title": "{monthly} в месяц за всю семью",
+  "PricingHero.titleOnce": "Цены для всей семьи",
   "PricingHero.lead":
     "Или {yearly} в год. До {members} человек в семье, и приглашение партнёра цену не меняет. На своём сервере Pursekin бесплатен по AGPL‑3.0.",
   "PricingHero.leadOnce":
-    "Или {yearly} в год, или {once} один раз. До {members} человек в семье. На своём сервере Pursekin бесплатен по AGPL‑3.0.",
+    "{monthly} в месяц, {yearly} в год или {once} один раз за семью до {members} человек. После регистрации выберите способ оплаты в разделе «Оплата».",
+  "PricingHousehold.subscription": "Подписка",
+  "PricingHousehold.included": "Что входит в облако",
+  "PricingHousehold.lifetime": "Разовая покупка",
+  "PricingHousehold.renewal": "Продлевается каждый месяц или год. Отменить можно в любой момент.",
   "PricingHousehold.description": "Облако, за которым следим мы",
   "PricingHousehold.price": "{monthly} в месяц",
   "PricingHousehold.yearly": {
@@ -250,8 +261,8 @@ export default {
     "many": "или {yearly} в год — {count} месяцев в подарок",
     "other": "или {yearly} в год — {count} месяца в подарок",
   },
-  "PricingHousehold.once": "или {once} один раз",
-  "PricingHousehold.onceNote": "Без продлений — пока работает облако Pursekin.",
+  "PricingHousehold.once": "{once} один раз",
+  "PricingHousehold.onceNote": "Без продлений. Доступ сохраняется, пока работает облако Pursekin.",
   "PricingHousehold.onceEnds": "{once} — по {date} включительно (UTC), затем {later}.",
   "PricingHousehold.members": "До {members} человек, у каждого свой аккаунт",
   "PricingHousehold.partner": "Пригласить партнёра — без доплаты",
@@ -804,9 +815,13 @@ export default {
   "FeaturePageGoals.title": "Цели накоплений с суммой и датой",
   "FeaturePageGoals.description":
     "Задайте цель накоплений: нужную сумму, уже накопленное и необязательную дату. Цели есть на всех тарифах.",
+  "FeaturePageGoals.descriptionSelfHosted":
+    "Задайте цель накоплений: нужную сумму, уже накопленное и необязательную дату.",
   "FeaturePageGoals.h1": "Можно ли вести цели накоплений в Pursekin?",
   "FeaturePageGoals.answer":
     "Да. Дайте цели название и нужную сумму, укажите, сколько уже накоплено, и добавьте дату, если она нужна. Pursekin показывает полосу с накопленным процентом и тем, сколько осталось, для всего домохозяйства. Цели есть на всех тарифах.",
+  "FeaturePageGoals.answerSelfHosted":
+    "Да. Дайте цели название и нужную сумму, укажите, сколько уже накоплено, и добавьте дату, если она нужна. Pursekin показывает полосу с накопленным процентом и тем, сколько осталось, для всего домохозяйства. В домохозяйстве может быть до 100 целей.",
   "FeaturePageGoals.summary":
     "Нужная сумма, уже накопленное и необязательная дата для всего домохозяйства.",
   "FeaturePageGoals.how1":
@@ -860,6 +875,7 @@ export default {
   "FeaturePageTelegramBot.costQuestion": "Нужно ли доплачивать за бота?",
   "FeaturePageTelegramBot.costAnswer":
     "Нет. Бот — не платное дополнение. Операция из чата считается так же, как из приложения, поэтому если в тарифе семьи закончилось место для новых операций, добавить её не получится ни там, ни там.",
+  "FeaturePageTelegramBot.costAnswerSelfHosted": "Нет. Бот — не платное дополнение.",
   "FeaturePageTelegramBot.alt":
     "Окно «Привязать Telegram» в Pursekin: кнопка «Открыть Telegram», одноразовое сообщение для привязки, которое можно скопировать, и подсказка, что код работает один раз в течение 10 минут.",
   "FeaturePageTelegramBot.caption":
@@ -971,6 +987,8 @@ export default {
   "AlternativeYnab.rowPrice": "Стоит меньше $50 в год",
   "AlternativeYnab.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. YNAB: $109 в год, плюс налог там, где он применяется.",
+  "AlternativeYnab.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. YNAB: $109 в год, плюс налог там, где он применяется.",
   "AlternativeYnab.sourceFaq": "FAQ YNAB о ценах",
   "AlternativeYnab.sourceCurrencies": "Справка YNAB: несколько валют",
   "AlternativeYnab.sourceTogether": "YNAB Together",
@@ -996,6 +1014,8 @@ export default {
   "AlternativeYnab.costQuestion": "Сколько они стоят?",
   "AlternativeYnab.costAnswer":
     "YNAB стоит $109 в год, плюс налог там, где он применяется. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeYnab.costAnswerSelfHosted":
+    "YNAB стоит $109 в год, плюс налог там, где он применяется. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeActual.title": "Аналог Actual Budget: учёт в нескольких валютах",
   "AlternativeActual.description":
     "Actual Budget пока не поддерживает несколько валют. В Pursekin счета могут быть в любой валюте, а в итог входят валюты, для которых есть курс.",
@@ -1047,6 +1067,8 @@ export default {
   "AlternativeActual.costQuestion": "Сколько они стоят?",
   "AlternativeActual.costAnswer":
     "Оба бесплатны на своём сервере. Actual Budget распространяется под лицензией MIT, а Pursekin — под AGPL-3.0. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeActual.costAnswerSelfHosted":
+    "Оба бесплатны на своём сервере. Actual Budget распространяется под лицензией MIT, а Pursekin — под AGPL-3.0.",
   "AlternativeFirefly.title": "Аналог Firefly III для семейного бюджета",
   "AlternativeFirefly.description":
     "В Firefly III на один учёт — один логин. В Pursekin пара ведёт общий семейный бюджет: у каждого свой логин, валюты любые.",
@@ -1092,6 +1114,8 @@ export default {
   "AlternativeFirefly.costQuestion": "Сколько они стоят?",
   "AlternativeFirefly.costAnswer":
     "Оба бесплатны на своём сервере под AGPL-3.0. Как сказано в FAQ Firefly III, его автор не предлагает облачную версию. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeFirefly.costAnswerSelfHosted":
+    "Оба бесплатны на своём сервере под AGPL-3.0. Как сказано в FAQ Firefly III, его автор не предлагает облачную версию.",
   "AlternativeMonarch.title": "Аналог Monarch Money для Европы",
   "AlternativeMonarch.description":
     "Monarch Money работает только в США и Канаде, в долларах. В Pursekin счета могут быть в любой валюте, а в итог входят валюты, для которых есть курс.",
@@ -1107,6 +1131,8 @@ export default {
   "AlternativeMonarch.rowEurope": "Работает в Европе и Великобритании",
   "AlternativeMonarch.rowEuropeNote":
     "Monarch: только США и Канада. Pursekin: на своём сервере где угодно или в облаке.",
+  "AlternativeMonarch.rowEuropeNoteSelfHosted":
+    "Monarch: только США и Канада. Pursekin: на своём сервере где угодно.",
   "AlternativeMonarch.rowLogins": "Каждый в семье входит под своим логином",
   "AlternativeMonarch.rowBankSync": "Автоматическая синхронизация с банком",
   "AlternativeMonarch.rowBankSyncNote": "Monarch: через Plaid, Mastercard (Finicity) и MX.",
@@ -1119,6 +1145,8 @@ export default {
   "AlternativeMonarch.rowPrice": "Стоит меньше $50 в год",
   "AlternativeMonarch.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. Monarch: от $99,99 в год.",
+  "AlternativeMonarch.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. Monarch: от $99,99 в год.",
   "AlternativeMonarch.sourceCurrencies": "Справка Monarch: валюты",
   "AlternativeMonarch.sourceFaq": "FAQ Monarch",
   "AlternativeMonarch.sourceHouseholds": "Справка Monarch: семья",
@@ -1140,12 +1168,16 @@ export default {
   "AlternativeMonarch.europeQuestion": "Работает ли Monarch Money в Европе или Великобритании?",
   "AlternativeMonarch.europeAnswer":
     "Нет. В FAQ Monarch сказано, что он доступен только в США и Канаде. Pursekin работает в облаке или там, где вы его развернёте.",
+  "AlternativeMonarch.europeAnswerSelfHosted":
+    "Нет. В FAQ Monarch сказано, что он доступен только в США и Канаде. Pursekin работает там, где вы его развернёте.",
   "AlternativeMonarch.dataQuestion": "Можно ли перенести данные из Monarch в Pursekin?",
   "AlternativeMonarch.dataAnswer":
     "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из Monarch.",
   "AlternativeMonarch.costQuestion": "Сколько они стоят?",
   "AlternativeMonarch.costAnswer":
     "Тариф Core в Monarch стоит $99,99 в год или $14,99 в месяц, а Plus — $199,99 в год. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeMonarch.costAnswerSelfHosted":
+    "Тариф Core в Monarch стоит $99,99 в год или $14,99 в месяц, а Plus — $199,99 в год. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeCopilot.title": "Аналог Copilot Money для Android и Европы",
   "AlternativeCopilot.description":
     "Copilot Money — только для техники Apple и банков США, в долларах. Pursekin работает на Android, в Европе и Великобритании, со счетами в любой валюте.",
@@ -1158,6 +1190,8 @@ export default {
   "AlternativeCopilot.rowEurope": "Работает в Европе и Великобритании",
   "AlternativeCopilot.rowEuropeNote":
     "Copilot: только банки США и только американский App Store. Pursekin: на своём сервере где угодно или в облаке.",
+  "AlternativeCopilot.rowEuropeNoteSelfHosted":
+    "Copilot: только банки США и только американский App Store. Pursekin: на своём сервере где угодно.",
   "AlternativeCopilot.rowCurrencies": "Счета в разных валютах",
   "AlternativeCopilot.rowCurrenciesNote": "Copilot поддерживает только доллары США.",
   "AlternativeCopilot.rowTotal": "Итог, пересчитанный в одну основную валюту",
@@ -1175,6 +1209,8 @@ export default {
   "AlternativeCopilot.rowPrice": "Стоит меньше $50 в год",
   "AlternativeCopilot.rowPriceNote":
     "Pursekin: бесплатно на своём сервере; облако стоит $40 в год, налоги включены. Copilot: $18 в месяц или $109 в год по временной акции вместо $119.",
+  "AlternativeCopilot.rowPriceNoteSelfHosted":
+    "Pursekin: бесплатно на своём сервере. Copilot: $18 в месяц или $109 в год по временной акции вместо $119.",
   "AlternativeCopilot.sourceWeb": "Справка Copilot: веб-версия",
   "AlternativeCopilot.sourceCurrencies": "Справка Copilot: иностранные валюты",
   "AlternativeCopilot.sourceHouseholds": "Справка Copilot: семья",
@@ -1196,6 +1232,8 @@ export default {
   "AlternativeCopilot.europeQuestion": "Работает ли Copilot Money в Европе или Великобритании?",
   "AlternativeCopilot.europeAnswer":
     "Нет. В справке Copilot сказано, что он поддерживает только финансовые организации США и есть только в американском App Store. Pursekin работает в облаке или там, где вы его развернёте.",
+  "AlternativeCopilot.europeAnswerSelfHosted":
+    "Нет. В справке Copilot сказано, что он поддерживает только финансовые организации США и есть только в американском App Store. Pursekin работает там, где вы его развернёте.",
   "AlternativeCopilot.currenciesQuestion": "Поддерживает ли Copilot Money несколько валют?",
   "AlternativeCopilot.currenciesAnswer":
     "Нет. В справке Copilot сказано, что он поддерживает только доллары США и не пересчитывает операции в иностранной валюте. Pursekin ведёт каждый счёт в его валюте и показывает один общий итог по валютам, для которых есть курс, а валюты без курса называет.",
@@ -1205,6 +1243,8 @@ export default {
   "AlternativeCopilot.costQuestion": "Сколько они стоят?",
   "AlternativeCopilot.costAnswer":
     "Copilot Money стоит $18 в месяц или $109 в год по временной акции вместо $119. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeCopilot.costAnswerSelfHosted":
+    "Copilot Money стоит $18 в месяц или $109 в год по временной акции вместо $119. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeMaybe.title": "Аналоги Maybe Finance: Sure и Pursekin",
   "AlternativeMaybe.description":
     "Maybe Finance в архиве. Его продолжает Sure, форк от сообщества, а Pursekin — ещё один вариант для своего сервера. Факты со ссылками и датой проверки.",
@@ -1253,6 +1293,8 @@ export default {
   "AlternativeMaybe.costQuestion": "Сколько они стоят?",
   "AlternativeMaybe.costAnswer":
     "Оба можно бесплатно развернуть на своём сервере под AGPL-3.0. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeMaybe.costAnswerSelfHosted":
+    "Оба можно бесплатно развернуть на своём сервере под AGPL-3.0.",
   "AlternativeZenmoney.title": "Аналог Zenmoney (Дзен-мани) с открытым кодом",
   "AlternativeZenmoney.description":
     "Сравнение Дзен-мани и Pursekin: синхронизация с банками, приложения, работа на компьютере, несколько валют и цена. Факты со ссылками и датой проверки.",
@@ -1297,6 +1339,8 @@ export default {
     "У обоих есть приложения для iPhone и Android и бесплатный тариф. В бесплатной версии Дзен-мани синхронизируются банки русскоязычного сегмента, кроме бизнес-банков, а платная подписка добавляет европейские банки. CoinKeeper загружает операции из перечисленных российских банков в платном тарифе Platinum, а в Platinum PLUS ещё разбирает выписку в PDF или скриншот из банка, и вести общий бюджет там могут до пяти человек. Если вам нужна бесплатная синхронизация с банками или вы живёте не в России, лучше подойдёт Дзен-мани. Если нужен учёт с открытым кодом для всех валют семьи на своём сервере, выбирайте Pursekin.",
   "AlternativeZenmoney.costAnswer":
     "В Дзен-мани есть бесплатный тариф, и в нём уже синхронизируются банки русскоязычного сегмента. Платная подписка добавляет европейские банки и стоит немного по-разному в разных странах. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeZenmoney.costAnswerSelfHosted":
+    "В Дзен-мани есть бесплатный тариф, и в нём уже синхронизируются банки русскоязычного сегмента. Платная подписка добавляет европейские банки и стоит немного по-разному в разных странах. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeCoinkeeper.title": "Аналог CoinKeeper на ПК и в браузере",
   "AlternativeCoinkeeper.description":
     "Сравнение CoinKeeper и Pursekin: загрузка из Сбера и Т-Банка, приложения, учёт на компьютере, несколько валют, семья и цена. Факты со ссылками.",
@@ -1340,6 +1384,8 @@ export default {
     "Пока нет. Сейчас Pursekin не умеет импортировать выгрузку из CoinKeeper.",
   "AlternativeCoinkeeper.costAnswer":
     "CoinKeeper бесплатен до 10 категорий. Platinum стоит 1 490 ₽ в год, Platinum PLUS — 3 990 ₽ в год; за каждый можно также платить помесячно или один раз навсегда. Pursekin бесплатен на своём сервере под AGPL-3.0. Его облако стоит $40 в год за семью, налоги включены.",
+  "AlternativeCoinkeeper.costAnswerSelfHosted":
+    "CoinKeeper бесплатен до 10 категорий. Platinum стоит 1 490 ₽ в год, Platinum PLUS — 3 990 ₽ в год; за каждый можно также платить помесячно или один раз навсегда. Pursekin бесплатен на своём сервере под AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget или Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget и Sure рядом с Pursekin: валюты, логины для семьи, синхронизация с банком и импорт. Факты со ссылками и датой проверки.",
@@ -1396,6 +1442,8 @@ export default {
   "AlternativeFireflyActualSure.costQuestion": "Сколько стоит каждое из них?",
   "AlternativeFireflyActualSure.costAnswer":
     "Все четыре можно бесплатно развернуть на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT. Облако Pursekin стоит $40 в год за семью, налоги включены.",
+  "AlternativeFireflyActualSure.costAnswerSelfHosted":
+    "Все четыре можно бесплатно развернуть на своём сервере. Firefly III, Sure и Pursekin распространяются под AGPL-3.0, а Actual Budget — под MIT.",
   "HomeFaq.bankQuestion": "Pursekin подключается к моему банку?",
   "FeatureAccounts.code": "Код счетов",
   "FeatureAccounts.fact1":
@@ -1413,6 +1461,8 @@ export default {
   "Features.title": "Возможности Pursekin: счета, семья, синхронизация, офлайн",
   "FeaturesHero.lead":
     "Pursekin уже работает, в облаке и на своём сервере. Что работает сегодня: счета в любой валюте, их категории, операции (при желании разбитые по категориям), переводы между счетами, месячные бюджеты, цели накоплений, метки, инвестиционные позиции, импорт банковских выписок и бот в Telegram, и основа под ними — личные токены API, вход, общий доступ с ролями, обновления в реальном времени, офлайн-приложение, экспорт, девять языков и ваш собственный сервер. Каждый раздел ведёт к своему коду.",
+  "FeaturesHero.leadSelfHosted":
+    "Pursekin уже работает. Что работает сегодня: счета в любой валюте, их категории, операции (при желании разбитые по категориям), переводы между счетами, месячные бюджеты, цели накоплений, метки, инвестиционные позиции, импорт банковских выписок и бот в Telegram, и основа под ними — личные токены API, вход, общий доступ с ролями, обновления в реальном времени, офлайн-приложение, экспорт, девять языков и ваш собственный сервер. Каждый раздел ведёт к своему коду.",
   "Catalog.title": "Каталог",
   "Catalog.intro": "Всё, что есть в продаже: цены, размеры и цвета.",
   "Catalog.categories": "Категории",
@@ -1462,6 +1512,7 @@ export default {
     "Цели видят все участники, а меняет тот, кто может редактировать; до 100 целей на домохозяйство",
   "FeatureGoals.fact3":
     "На всех тарифах, включая бесплатный; список виден без сети, а для изменений нужно соединение",
+  "FeatureGoals.fact3SelfHosted": "Список виден без сети, а для изменений нужно соединение",
   "FeatureGoals.notYetBalance": "Накопленная сумма, которая следует за остатком на счёте",
   "FeatureGoals.code": "Код целей",
   "FeatureRecurring.nav": "Регулярные операции",
@@ -1542,6 +1593,8 @@ export default {
   "AudienceIndividuals.blockTitle": "Бесплатно на вашем сервере",
   "AudienceIndividuals.blockBody":
     "Pursekin можно поставить на свой сервер через Docker Compose, бесплатно и со всеми функциями, или платить за облако Pursekin. Сначала можно попробовать демо.",
+  "AudienceIndividuals.blockBodySelfHosted":
+    "Pursekin можно поставить на свой сервер через Docker Compose, бесплатно и со всеми функциями. Сначала можно попробовать демо.",
   "AudienceIndividuals.limit1":
     "Подключаться к банку: операции вы добавляете сами или загружаете файл банка.",
   "AudienceIndividuals.limit2": "Давать финансовые и налоговые советы.",
@@ -1665,8 +1718,11 @@ export default {
   "AudienceFamilies.a2":
     "Нет. В Pursekin нет детских аккаунтов и карманных денег. Любой, кто присоединяется, становится обычным участником, и даже роль читателя показывает все счета и операции семьи, так что решайте с учётом этого.",
   "AudienceFamilies.q3": "Могут ли в одну семью войти больше шести человек?",
+  "AudienceFamilies.q3SelfHosted": "Сколько человек может быть в одном домохозяйстве?",
   "AudienceFamilies.a3":
     "Да, на вашем сервере: там у Pursekin нет ограничения на число участников. В облаке Pursekin в семье может быть до 6 участников.",
+  "AudienceFamilies.a3SelfHosted":
+    "Сколько угодно: на вашем сервере у Pursekin нет ограничения на число участников.",
   "AudienceFamilies.q4": "Можно ли перенести семью из облака Pursekin на свой сервер?",
   "AudienceFamilies.a4":
     "Да. Владелец семьи выгружает её в файл, а вы импортируете этот файл на своём сервере как новую семью.",

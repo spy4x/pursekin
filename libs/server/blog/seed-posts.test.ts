@@ -102,6 +102,7 @@ const PURSEKIN_POSTS: string[] = [
   `kak-delit-rashody-po-dohodu.md`,
   `kak-vesti-semeynyy-byudzhet.md`,
   `kosten-aufteilen-paar-nach-gehalt.md`,
+  `multi-currency-budget-spreadsheet.md`,
   `qinglv-tongju-feiyong-anshouru-fentan.md`,
   `taqsim-almasarif-bayn-alzawjayn.md`,
   `tomobataraki-seikatsuhi-buntan.md`,

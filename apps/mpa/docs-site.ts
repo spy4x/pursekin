@@ -21,6 +21,8 @@ export interface PublishedDoc {
   summary: string
   /** Its Markdown, imported `with { type: "text" }`. */
   text: string
+  /** `text` as a copy with billing off reads it, when the guide has a step only the cloud has. */
+  selfHosted?: (text: string) => string
   /** The SVG pictures it draws, by file name in `docs/`, each imported `with { type: "text" }`. */
   pictures?: Readonly<Record<string, string>>
 }
@@ -153,6 +155,24 @@ function docBody(source: string): string {
   return source.replace(/^# .*\n/m, ``).replace(/^> Also on the website: .*\n/m, ``)
 }
 
+/**
+ * A guide's Markdown, without the sentence that links the cloud's pricing page while billing is off
+ * (`State.billing`): a self-hosted copy sells nothing.
+ */
+export function guideText({ text, selfHosted }: PublishedDoc, billing: boolean): string {
+  if (billing) return text
+  return (selfHosted?.(text) ?? text).replace(PRICE_SENTENCE, ``)
+}
+
+/** One character of a sentence: it may wrap onto the next line, never leave its paragraph. */
+const IN_SENTENCE = /(?:[^.\n]|(?<!^#.*|\n)\n(?![\n#]))/.source
+
+/** The sentence that links the cloud's pricing page. */
+const PRICE_SENTENCE = new RegExp(
+  `${IN_SENTENCE}*\\]\\(https://pursekin\\.com/pricing\\)${IN_SENTENCE}*\\.`,
+  `gm`,
+)
+
 const HEADINGS = new Map<string, MarkdownHeading[]>()
 
 /**
@@ -189,19 +209,22 @@ const CACHE = new Map<string, SiteDoc>()
  * The published guide `slug`, rendered for the page in the language `localize` writes addresses
  * in, or `undefined` for any other name: an internal doc answers 404 like an unknown one. With
  * `apiDocs` off, a link to the API reference goes to its file on GitHub, as the site has no
- * page; `apiDocsOn` is always true for Pursekin.
+ * page; `apiDocsOn` is always true for Pursekin. Its text is {@link guideText}'s.
  */
 export function readDoc(
   slug: string,
   localize: (path: string) => string,
   apiDocs = true,
+  billing = true,
 ): SiteDoc | undefined {
   if (!isPublishedDoc(slug)) return undefined
-  const key = `${localize(``)}:${slug}:${apiDocs}`
+  const key = `${localize(``)}:${slug}:${apiDocs}:${billing}`
   const cached = CACHE.get(key)
   if (cached) return cached
   const group = PUBLISHED_DOCS.find((entry) => entry.docs.some((doc) => doc.slug === slug))!
-  const { file, summary, text } = group.docs.find((entry) => entry.slug === slug)!
+  const guide = group.docs.find((entry) => entry.slug === slug)!
+  const { file, summary } = guide
+  const text = guideText(guide, billing)
   const title = /^# (.+)$/m.exec(text)?.[1].trim() ?? slug
   const body = docBody(text)
   const { html, headings } = renderMarkdown(body)

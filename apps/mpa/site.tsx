@@ -678,7 +678,8 @@ export function sectionLinks(
 /**
  * The footer's link columns: the product, the source, the company and its rules, and, once the
  * operator has added any, the contact links. The Blog link is there once a post is live, and
- * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`) while billing is on.
+ * Pricing and the pages about the cloud (`/about`, `/contact`, `/security`, `/terms`) while billing
+ * is on.
  * "Source code" is on every page, so a copy run as a network service offers its source (AGPL-3.0,
  * section 13).
  */
@@ -691,6 +692,7 @@ function footerGroups(
   const contact: SiteFooterGroup[] = contactLinks.length > 0
     ? [{ title: t.t(`SiteFooter.contact`), links: contactFooterLinks(contactLinks) }]
     : []
+  const privacy = { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) }
   return [
     {
       title: t.t(`SiteFooter.product`),
@@ -705,6 +707,8 @@ function footerGroups(
         { label: t.t(`AudienceFamilies.name`), href: href(`/for/families`) },
         { label: t.t(`AudienceSmallBusiness.name`), href: href(`/for/small-business`) },
         ...(live.blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
+        // Without the cloud's pages, Privacy would be alone in a column of its own.
+        ...(live.billing ? [] : [privacy]),
       ],
     },
     {
@@ -716,21 +720,19 @@ function footerGroups(
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
       ],
     },
-    {
-      // Seed's own site: see docs/start-a-product.md
-      title: t.t(`SiteFooter.company`),
-      links: [
-        ...(live.billing
-          ? [
-            { label: t.t(`SiteFooter.about`), href: href(`/about`) },
-            { label: t.t(`SiteFooter.contact`), href: href(`/contact`) },
-            { label: t.t(`SiteFooter.security`), href: href(`/security`) },
-          ]
-          : []),
-        { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
-        { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
-      ],
-    },
+    // Seed's own site: see docs/start-a-product.md
+    ...(live.billing
+      ? [{
+        title: t.t(`SiteFooter.company`),
+        links: [
+          { label: t.t(`SiteFooter.about`), href: href(`/about`) },
+          { label: t.t(`SiteFooter.contact`), href: href(`/contact`) },
+          { label: t.t(`SiteFooter.security`), href: href(`/security`) },
+          privacy,
+          { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
+        ],
+      }]
+      : []),
     ...contact,
   ]
 }

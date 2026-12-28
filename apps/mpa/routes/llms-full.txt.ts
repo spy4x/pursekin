@@ -1,4 +1,4 @@
-import { PUBLISHED_GUIDES } from "../docs-site.ts"
+import { guideText, PUBLISHED_GUIDES } from "../docs-site.ts"
 import { define } from "../utils.ts"
 
 /**
@@ -6,8 +6,8 @@ import { define } from "../utils.ts"
  * (llmstxt.org's `llms-full.txt`), so an assistant reads the docs in one request.
  */
 export const handler = define.handlers({
-  GET() {
-    const body = PUBLISHED_GUIDES.map(({ text }) => text).join(`\n\n`)
+  GET({ state }) {
+    const body = PUBLISHED_GUIDES.map((guide) => guideText(guide, state.billing)).join(`\n\n`)
     return new Response(body, { headers: { "content-type": `text/plain; charset=utf-8` } })
   },
 })

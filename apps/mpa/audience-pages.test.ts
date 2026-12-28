@@ -32,7 +32,12 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 const handler = new App<State>()
   .use(
     pageMiddleware(
-      { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
+      {
+        apiUrl: "http://api:8000",
+        webAppOrigin: site,
+        apiOrigin: "https://app.example.com",
+        billing: true,
+      },
       () => Promise.reject(new Error("the page called the API")),
       () => true,
     ),

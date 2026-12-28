@@ -293,45 +293,27 @@ describe("OnboardingView for a guest", () => {
   }
   const signIn = (guestSince: Date | null) =>
     sessionState.value = { ...before, user: { ...user, guestSince } }
-  const details = () => root!.querySelector("details")
-
-  it("starts collapsed in the public demo and never asks to keep the account", async () => {
+  it("shows a guest of the public demo no first steps", async () => {
     signIn(new Date())
     demoMode.value = true
     await mount(storeOver(fresh).store)
 
-    expect(details()?.open).toBe(false)
-    expect(details()?.querySelector("summary")?.textContent).toBe("First steps")
-    expect(root!.textContent).not.toContain("Keep your account")
-    expect(root!.textContent).not.toContain("sign-in method")
-    expect(root!.textContent).toContain("Write your first note")
+    expect(cardShown()).toBe(false)
   })
 
-  it("stays open and asks to keep the account outside the demo", async () => {
+  it("asks a guest to keep the account outside the demo", async () => {
     signIn(new Date())
     await mount(storeOver(fresh).store)
 
-    expect(details() === null).toBe(true)
     expect(root!.textContent).toContain("Keep your account")
   })
 
-  it("stays open for a signed-up account in the public demo", async () => {
+  it("shows the first steps to a signed-up account in the public demo", async () => {
     signIn(null)
     demoMode.value = true
     await mount(storeOver(fresh).store)
 
     expect(cardShown()).toBe(true)
-    expect(details() === null).toBe(true)
-  })
-
-  it("opens by itself to show why a Dismiss was not saved", async () => {
-    signIn(new Date())
-    demoMode.value = true
-    await mount(storeOver(fresh, { refuse: true }).store)
-
-    await press("Dismiss")
-
-    expect(details()?.open).toBe(true)
   })
 })
 

@@ -9,7 +9,6 @@ import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { PostList } from "@spy4x/preact-ui/post-list"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { BLOG_PATH, postAddress } from "../blog.ts"
 import { listCoverImage } from "../blog-covers.ts"
 import { ArrowLink } from "../components/arrow-link.tsx"
@@ -25,7 +24,7 @@ import { TrustGrid, type TrustItem } from "../components/trust-grid.tsx"
 import { WhoBuilds } from "../components/who-builds.tsx"
 import { AUTHOR_URL, CONTACT_EMAIL, REPOSITORY_URL } from "../brand.ts"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
-import { householdValues } from "../household.ts"
+import { householdValues, lifetimeValues } from "../household.ts"
 import { SITE_LANGUAGES } from "../languages.ts"
 import {
   demoHref,
@@ -41,7 +40,7 @@ import { useSite } from "../use-site.tsx"
 import { define, type State } from "../utils.ts"
 
 /** The home page's title and description in the language of `t`: the price only with `billing`. */
-function homeHead(
+export function homeHead(
   t: Translator<string>,
   billing: boolean,
 ): { title: string; description: string } {
@@ -58,9 +57,6 @@ function homeHead(
  * price changes after it (`priceUpdated`). Change it with them.
  */
 export const HOME_UPDATED = `2026-12-28`
-
-/** The home page's head in English, for the page list and `llms.txt`. */
-export const HOME_HEAD = homeHead(siteEnglishText(), true)
 
 /** How many of the newest posts the page shows. */
 const POSTS_SHOWN = 3
@@ -182,7 +178,7 @@ function homeJsonLd(
 
 /** What the product looks like, what it costs, and the demo as the one filled button. */
 function Hero(
-  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing"> },
+  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing" | "lifetime"> },
 ): JSX.Element {
   const { t, language, href } = useSite()
   return (
@@ -225,7 +221,11 @@ function Hero(
       </div>
       <p id="hero-demo-note" class="text-sm text-muted">{t.t(`AudiencePage.demoNote`)}</p>
       {state.billing && (
-        <p class="max-w-lg text-pretty">{t.t(`HomeHero.price`, householdValues(language))}</p>
+        <p class="max-w-lg text-pretty">
+          {state.lifetime
+            ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language))
+            : t.t(`HomeHero.price`, householdValues(language))}
+        </p>
       )}
       <a
         href={href(SELF_HOST_GUIDE)}
@@ -349,8 +349,14 @@ function Cost(
     `hover:text-foreground sm:min-h-8`
   return (
     <Band tone={tone} id="cost" labelledBy="cost-title">
-      <div class="flex max-w-5xl flex-col gap-8">
-        <SectionIntro id="cost-title" title={t.t(`HomeCost.title`)} lead={t.t(`HomeCost.lead`)} />
+      <div class="flex flex-col gap-8">
+        <SectionIntro
+          id="cost-title"
+          title={t.t(`HomeCost.title`)}
+          lead={lifetime
+            ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
+            : t.t(`HomeCost.lead`)}
+        />
         <PlanCards
           spaOrigin={spaOrigin}
           from={{ signUp: `cloud`, github: `ways` }}
@@ -408,7 +414,7 @@ function Maker({ tone, billing }: { tone: BandTone; billing: boolean }): JSX.Ele
       photo={{ src: `/anton/photo-64.webp`, name: PERSON_JSON_LD.name }}
       eyebrow={t.t(`HomeMaker.eyebrow`)}
       title={t.t(`HomeMaker.title`)}
-      text={rich(`HomeMaker.text`, {
+      text={rich(billing ? `HomeMaker.text` : `HomeMaker.textSelfHosted`, {
         mail: (text) => (
           <a href={`mailto:${CONTACT_EMAIL}`} class="text-primary underline">{text}</a>
         ),

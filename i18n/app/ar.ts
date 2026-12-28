@@ -1672,7 +1672,6 @@ export default {
   "OnboardingCard.goTo": "الانتقال إلى {place}",
   "OnboardingCard.goToHighlighted": "الانتقال إلى العنصر المميّز",
   "OnboardingCard.title": "لنبدأ",
-  "OnboardingCard.firstSteps": "الخطوات الأولى",
   "OnboardingCard.tourOffer": "جديد هنا؟ خذ جولة سريعة.",
   "OnboardingCard.tourStart": "ابدأ الجولة",
   "OnboardingCard.tourSkip": "تخطّي الجولة",
