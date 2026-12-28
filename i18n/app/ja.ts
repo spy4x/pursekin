@@ -1374,6 +1374,8 @@ export default {
   "GuestScreens.offText": "ここでは、アカウントなしでアプリを試すことはできません。",
   "GuestScreens.terms":
     "続行すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したことになります。",
+  "GuestScreens.privacyOnly":
+    "データの利用方法については、<privacy>プライバシーポリシー</privacy>をご覧ください。",
   "GuestScreens.tryNow": "今すぐ試す",
   "GuestScreens.tryLine":
     "アカウントは不要です。あとでログイン方法を追加すれば、作ったものを残せます。",
@@ -1381,7 +1383,7 @@ export default {
   "GuestScreens.tryWithout": "アカウントなしで試す",
   "GuestScreens.tryFromSignIn": "このブラウザに、まっさらな新しいアカウントが作られます。",
   "GuestScreens.tryFromSignInDemo": "見て回れるサンプルデータ入りの新しいアカウントが作られます。",
-  "GuestScreens.demoWipe": "公開デモです。毎晩{time}に消去されます。",
+  "GuestScreens.demoWipe": "公開デモです。毎日{time}に消去されます。",
   "GuestScreens.createRealAccount": "本番のアカウントを作成",
   "GuestScreens.banner":
     "このアカウントはこのブラウザの中にしかありません。ブラウザのデータが消去されると、なくなってしまいます。残すには、ログイン方法を追加してください。",
@@ -2693,10 +2695,12 @@ export default {
   "ApprovalPage.openTokens": "APIトークンとアプリを開く",
   "ApprovalPage.openCredentials": "アプリの認証情報を開く",
   "ApprovalPage.openProduct": "{product}を開く",
-  "AuthScreen.demoNote":
-    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。新しいアカウントには、自由に試せるサンプルの世帯が入っています。デモの管理画面も公開されているため、毎晩のリセットまでは、ほかの訪問者もあなたのメールアドレスとIPアドレスを見られます。",
-  "AuthScreen.demoGuestNote":
-    "これはサンプルデータ入りの公開デモです。データは毎晩消去されるので、本当の情報は入力しないでください。ゲストかどうかにかかわらず、新しいアカウントにはすべて、自由に試せるサンプルの世帯が入っています。デモの管理画面も公開されているため、毎晩のリセットまでは、ほかの訪問者もあなたのメールアドレスとIPアドレスを見られます。",
+  "AuthScreen.demoNote": "この公開デモは毎日消去されるので、本当の情報は入力しないでください。",
+  "AuthScreen.demoMore": "デモについて詳しく",
+  "AuthScreen.demoDetails":
+    "新しいアカウントには、自由に試せるサンプルの世帯が入っています。毎日の消去で、アカウントとその中のデータはすべて削除されます。",
+  "AuthScreen.demoGuestDetails":
+    "ゲストかどうかにかかわらず、新しいアカウントには自由に試せるサンプルの世帯が入っています。毎日の消去で、アカウントとその中のデータはすべて削除されます。",
   "AuthScreen.tryFirst": "まずはアプリを試すか、メールアドレスで新規登録してください。",
   "AuthScreen.invitedTitle": "グループに招待されています",
   "AuthScreen.invitedSignIn": "ログインして招待を確認し、参加してください。",

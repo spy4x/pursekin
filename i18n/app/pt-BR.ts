@@ -1604,6 +1604,8 @@ export default {
   "GuestScreens.offText": "Aqui não dá para experimentar o app sem criar conta.",
   "GuestScreens.terms":
     "Ao continuar, você aceita os <terms>termos de uso</terms> e o <privacy>aviso de privacidade</privacy>.",
+  "GuestScreens.privacyOnly":
+    "Leia o <privacy>aviso de privacidade</privacy> para saber como seus dados são usados.",
   "GuestScreens.tryNow": "Experimentar agora",
   "GuestScreens.tryLine":
     "Não precisa criar conta. Depois, adicione uma forma de entrar para não perder o que fez.",
@@ -1612,7 +1614,7 @@ export default {
   "GuestScreens.tryFromSignIn": "Você recebe uma conta de usuário nova e vazia neste navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Você recebe uma conta de usuário nova com dados de exemplo para explorar.",
-  "GuestScreens.demoWipe": "Demo pública, apagada toda noite às {time}.",
+  "GuestScreens.demoWipe": "Demo pública, apagada todo dia às {time}.",
   "GuestScreens.createRealAccount": "Crie sua conta de usuário de verdade",
   "GuestScreens.banner":
     "Esta conta de usuário só existe neste navegador. Se os dados do navegador forem apagados, ela some. Adicione uma forma de entrar para não perdê-la.",
@@ -3027,10 +3029,12 @@ export default {
   "ApprovalPage.openTokens": "Abrir tokens de API e apps",
   "ApprovalPage.openCredentials": "Abrir credenciais de apps",
   "ApprovalPage.openProduct": "Abrir {product}",
-  "AuthScreen.demoNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Contas de usuário novas já começam com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
-  "AuthScreen.demoGuestNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Toda conta de usuário nova, de visitante ou não, já começa com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
+  "AuthScreen.demoNote": "Esta demo pública é apagada todo dia, então não coloque nada real.",
+  "AuthScreen.demoMore": "Mais sobre a demo",
+  "AuthScreen.demoDetails":
+    "Contas de usuário novas já começam com famílias de exemplo para explorar. A limpeza diária apaga sua conta de usuário e tudo o que há nela.",
+  "AuthScreen.demoGuestDetails":
+    "Toda conta de usuário nova, de convidado ou não, já começa com famílias de exemplo para explorar. A limpeza diária apaga sua conta de usuário e tudo o que há nela.",
   "AuthScreen.tryFirst": "Experimente o app primeiro ou crie uma conta com seu e-mail.",
   "AuthScreen.invitedTitle": "Você foi convidado para um grupo",
   "AuthScreen.invitedSignIn": "Entre para ver o convite e participar.",
