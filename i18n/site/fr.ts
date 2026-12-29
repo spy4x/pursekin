@@ -937,7 +937,7 @@ export default {
   "FeaturePageImport.summary":
     "Importez un relevé bancaire, vérifiez chaque ligne et annulez le tout en une fois.",
   "FeaturePageImport.how1":
-    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit le fichier et associe ses colonnes à la date, au montant, au bénéficiaire, au libellé et à la référence bancaire. Vous pouvez modifier cette association, et chaque ligne indique si elle sera importée ou ignorée.",
+    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit dans le fichier la date, le montant, le bénéficiaire, le libellé et la référence bancaire. S’il ne connaît pas le CSV de votre banque, il vous demande à quoi correspond chaque colonne. Chaque ligne indique si elle sera importée ou ignorée.",
   "FeaturePageImport.how2":
     "Une ligne reprend la catégorie que vous avez choisie la dernière fois pour son bénéficiaire, sinon celle choisie pour l’argent qui sort ou qui entre. Quand un autre de vos comptes a le montant opposé dans la même devise à 3 jours près, la ligne est proposée comme virement, pour que l’argent ne compte qu’une fois. L’import enregistre les lignes ensemble, et Annuler l’import les retire ensemble.",
   "FeaturePageImport.duplicatesQuestion":
@@ -953,7 +953,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Puis-je reprendre mon historique de Firefly III, YNAB ou Actual Budget ?",
   "FeaturePageImport.historyAnswer":
-    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Elle prend l’export de Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, avec ses comptes, ses catégories et ses virements.",
+    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Les comptes, les catégories et les virements suivent avec le fichier. Dans Firefly III, exportez toutes les opérations en CSV. Dans YNAB, utilisez Export Plan : le zip, ou le registre en CSV ou TSV. Dans Actual Budget, utilisez Exporter les données et ne décompressez pas le zip. Dans Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exportez les opérations en CSV, pour tous les comptes et toutes les dates si l’application le demande. Sur le cloud Pursekin, cet import demande un forfait payant ; sur votre propre serveur, aucun.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Les comptes, les catégories et les virements suivent avec le fichier. Dans Firefly III, exportez toutes les opérations en CSV. Dans YNAB, utilisez Export Plan : le zip, ou le registre en CSV ou TSV. Dans Actual Budget, utilisez Exporter les données et ne décompressez pas le zip. Dans Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exportez les opérations en CSV, pour tous les comptes et toutes les dates si l’application le demande.",
   "FeaturePageImport.pdfQuestion": "Puis-je importer un relevé en PDF ?",
   "FeaturePageImport.pdfAnswer":
     "Non. Pursekin refuse les PDF et vous demande le fichier que votre banque exporte en CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",

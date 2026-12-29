@@ -893,7 +893,7 @@ export default {
     "はい。口座を開いて「明細をインポート」を選び、銀行から書き出したファイルを選びます。Pursekin が各行のカテゴリを提案し、ほかの口座への振替も見つけます。保存する前に、すべての行を確認できます。",
   "FeaturePageImport.summary": "銀行明細を取り込み、1 行ずつ確認して、1 回で取り消せます。",
   "FeaturePageImport.how1":
-    "明細の口座と、出金用・入金用のカテゴリを 1 つずつ選びます。Pursekin がファイルを読み、列を日付、金額、支払先、メモ、銀行の照会番号に割り当てます。割り当ては変更でき、各行にはインポートするかスキップするかが表示されます。",
+    "明細の口座と、出金用・入金用のカテゴリを 1 つずつ選びます。Pursekin がファイルから日付、金額、支払先、メモ、銀行の照会番号を読み取ります。銀行の CSV の形式がわからないときは、どの列が何かをお尋ねします。各行には、インポートするかスキップするかが表示されます。",
   "FeaturePageImport.how2":
     "各行には、その支払先に前回選んだカテゴリが付きます。なければ出金用か入金用に選んだカテゴリになります。ほかの口座に同じ通貨で逆の金額が 3 日以内にあれば、その行は振替として提案され、お金が二重に数えられません。インポートすると行はまとめて保存され、「インポートを取り消す」でまとめて削除されます。",
   "FeaturePageImport.duplicatesQuestion": "同じ明細を 2 回インポートすると重複しますか？",
@@ -907,7 +907,9 @@ export default {
     "はい。支払先ごとに選んだカテゴリを覚えていて、次にその支払先が出てきたときに提案します。どの行のカテゴリも、インポート前に変更できます。",
   "FeaturePageImport.historyQuestion": "Firefly III、YNAB、Actual Budget から履歴を移せますか？",
   "FeaturePageImport.historyAnswer":
-    "はい。口座のページで三点メニューを開き、「ほかのアプリからインポート」を選びます。Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney の書き出しを、口座・カテゴリ・振替ごと取り込めます。",
+    "はい。口座のページで三点メニューを開き、「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もファイルといっしょに取り込まれます。Firefly III では、すべての取引を CSV でエクスポートします。YNAB では「Export Plan」を使い、zip のまま、または取引一覧の CSV か TSV を選びます。Actual Budget では「データをエクスポート」を使い、zip は展開しないでください。Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney では、取引を CSV でエクスポートします。範囲を聞かれたら、すべての口座と全期間を選んでください。Pursekin のクラウド版では、このインポートに有料プランが必要です。自分のサーバーなら必要ありません。",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "はい。口座のページで三点メニューを開き、「ほかのアプリからインポート」を選びます。口座・カテゴリ・振替もファイルといっしょに取り込まれます。Firefly III では、すべての取引を CSV でエクスポートします。YNAB では「Export Plan」を使い、zip のまま、または取引一覧の CSV か TSV を選びます。Actual Budget では「データをエクスポート」を使い、zip は展開しないでください。Wallet by BudgetBakers、Toshl、Spendee、Cashew、Zenmoney では、取引を CSV でエクスポートします。範囲を聞かれたら、すべての口座と全期間を選んでください。",
   "FeaturePageImport.pdfQuestion": "PDF の明細はインポートできますか？",
   "FeaturePageImport.pdfAnswer":
     "いいえ。Pursekin は PDF を受け付けず、銀行が CSV、OFX、QFX、QIF、CAMT.053、MT940 で書き出したファイルを求めます。",

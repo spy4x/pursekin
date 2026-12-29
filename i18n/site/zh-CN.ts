@@ -824,7 +824,7 @@ export default {
     "可以。打开一个账户，选择“导入对账单”，再选中银行导出的文件。Pursekin 会为每一行建议分类，并找出转到你其他账户的转账；保存之前，你会逐行核对。",
   "FeaturePageImport.summary": "导入银行对账单，逐行核对，一步撤销。",
   "FeaturePageImport.how1":
-    "选择对账单所属的账户，再分别选一个支出分类和一个收入分类。Pursekin 读取文件，把各列对应到日期、金额、收款方、备注和银行流水号。对应关系可以修改，每一行都会显示将被导入还是跳过。",
+    "选择对账单所属的账户，再分别选一个支出分类和一个收入分类。Pursekin 从文件中读取日期、金额、收款方、备注和银行流水号。如果它不认识你银行的 CSV，会问你每一列是什么。每一行都会显示将被导入还是跳过。",
   "FeaturePageImport.how2":
     "每一行会沿用你上次为这个收款方选的分类，没有的话就用你为支出或收入选的分类。如果你的另一个账户在 3 天内有同币种、金额相反的一笔，这一行会被建议为转账，这样这笔钱只算一次。导入时所有行一起保存，“撤销导入”时一起移除。",
   "FeaturePageImport.duplicatesQuestion": "同一份对账单导入两次会重复吗？",
@@ -838,7 +838,9 @@ export default {
     "会。它会记住你为每个收款方选的分类，下次遇到同一收款方时自动建议。导入前，任何一行的分类都可以修改。",
   "FeaturePageImport.historyQuestion": "能从 Firefly III、YNAB 或 Actual Budget 迁移历史记录吗？",
   "FeaturePageImport.historyAnswer":
-    "可以。在账户页面打开三点菜单，选择“从其他应用导入”。它接受 Firefly III、YNAB、Actual Budget、Wallet by BudgetBakers、Toshl、Spendee、Cashew 或 Zenmoney 的导出文件，连同其中的账户、分类和转账。",
+    "可以。在账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账会随文件一起导入。在 Firefly III 中，把所有交易导出为 CSV。在 YNAB 中，使用 Export Plan：可以用 zip 文件，也可以用 CSV 或 TSV 格式的交易记录。在 Actual Budget 中，使用“导出数据”，zip 文件不要解压。在 Wallet by BudgetBakers、Toshl、Spendee、Cashew 或 Zenmoney 中，把交易导出为 CSV；如果应用询问范围，就选全部账户和全部日期。在 Pursekin 云端，这项导入需要付费套餐；在你自己的服务器上则不需要。",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "可以。在账户页面打开三点菜单，选择“从其他应用导入”。账户、分类和转账会随文件一起导入。在 Firefly III 中，把所有交易导出为 CSV。在 YNAB 中，使用 Export Plan：可以用 zip 文件，也可以用 CSV 或 TSV 格式的交易记录。在 Actual Budget 中，使用“导出数据”，zip 文件不要解压。在 Wallet by BudgetBakers、Toshl、Spendee、Cashew 或 Zenmoney 中，把交易导出为 CSV；如果应用询问范围，就选全部账户和全部日期。",
   "FeaturePageImport.pdfQuestion": "可以导入 PDF 对账单吗？",
   "FeaturePageImport.pdfAnswer":
     "不能。Pursekin 不接受 PDF，需要银行导出的 CSV、OFX、QFX、QIF、CAMT.053 或 MT940 文件。",

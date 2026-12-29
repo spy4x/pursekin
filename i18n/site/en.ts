@@ -908,7 +908,7 @@ export default {
   "FeaturePageImport.summary":
     "Bring in a bank statement, check every row, and undo it in one step.",
   "FeaturePageImport.how1":
-    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the file and matches its columns to the date, the amount, the payee, the memo and the bank's reference. You can change that match, and every row shows whether it will be imported or skipped.",
+    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the date, the amount, the payee, the memo and the bank's reference from the file. If it doesn't know your bank's CSV, it asks you which column is which. Every row shows whether it will be imported or skipped.",
   "FeaturePageImport.how2":
     "A row takes the category you last chose for its payee, or else the one you picked for money out or in. When another of your accounts has the opposite amount in the same currency within 3 days, the row is proposed as a transfer, so the money counts once. Import saves the rows together, and Undo import removes them together.",
   "FeaturePageImport.duplicatesQuestion":
@@ -924,7 +924,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Can I bring my history from Firefly III, YNAB or Actual Budget?",
   "FeaturePageImport.historyAnswer":
-    "Yes. On the Accounts page, open the three-dot menu and choose Import from another app. It takes the export of Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew or Zenmoney, with its accounts, categories and transfers.",
+    "Yes. On the Accounts page, open the three-dot menu and choose Import from another app. Accounts, categories and transfers come with the file. From Firefly III, export all transactions as CSV. From YNAB, use Export Plan: the zip, or the register as CSV or TSV. From Actual Budget, use Export data and leave the zip packed. From Wallet by BudgetBakers, Toshl, Spendee, Cashew or Zenmoney, export the transactions as CSV, for all accounts and dates where the app asks. On Pursekin's cloud this import needs a paid plan; on your own server it needs none.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "Yes. On the Accounts page, open the three-dot menu and choose Import from another app. Accounts, categories and transfers come with the file. From Firefly III, export all transactions as CSV. From YNAB, use Export Plan: the zip, or the register as CSV or TSV. From Actual Budget, use Export data and leave the zip packed. From Wallet by BudgetBakers, Toshl, Spendee, Cashew or Zenmoney, export the transactions as CSV, for all accounts and dates where the app asks.",
   "FeaturePageImport.pdfQuestion": "Can I import a PDF statement?",
   "FeaturePageImport.pdfAnswer":
     "No. Pursekin refuses a PDF and asks for the file your bank exports as CSV, OFX, QFX, QIF, CAMT.053 or MT940.",

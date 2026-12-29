@@ -925,7 +925,7 @@ export default {
   "FeaturePageImport.summary":
     "Kontoauszug einlesen, jede Zeile prüfen und alles in einem Schritt rückgängig machen.",
   "FeaturePageImport.how1":
-    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest die Datei und ordnet ihre Spalten Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz zu. Du kannst die Zuordnung ändern, und jede Zeile zeigt, ob sie importiert oder übersprungen wird.",
+    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz aus der Datei. Kennt es die CSV-Datei deiner Bank nicht, fragt es dich, was in welcher Spalte steht. Jede Zeile zeigt, ob sie importiert oder übersprungen wird.",
   "FeaturePageImport.how2":
     "Eine Zeile bekommt die Kategorie, die du zuletzt für ihren Empfänger gewählt hast, sonst die für Geld raus oder rein. Steht in einem anderen deiner Konten derselbe Betrag mit umgekehrtem Vorzeichen in derselben Währung, höchstens 3 Tage entfernt, wird die Zeile als Umbuchung vorgeschlagen, damit das Geld nur einmal zählt. Der Import speichert alle Zeilen zusammen, Import rückgängig machen entfernt sie zusammen.",
   "FeaturePageImport.duplicatesQuestion":
@@ -941,7 +941,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Kann ich meine Daten aus Firefly III, YNAB oder Actual Budget übernehmen?",
   "FeaturePageImport.historyAnswer":
-    "Ja. Öffne auf der Seite Konten das Drei-Punkte-Menü und wähle Aus einer anderen App importieren. Die App nimmt den Export von Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew oder Zenmoney, mit seinen Konten, Kategorien und Umbuchungen.",
+    "Ja. Öffne auf der Seite Konten das Drei-Punkte-Menü und wähle Aus einer anderen App importieren. Konten, Kategorien und Umbuchungen kommen mit der Datei mit. Aus Firefly III exportierst du alle Buchungen als CSV. In YNAB nimmst du Export Plan: die ZIP-Datei oder das Register als CSV oder TSV. In Actual Budget wählst du Daten exportieren und lässt die ZIP-Datei gepackt. Aus Wallet by BudgetBakers, Toshl, Spendee, Cashew oder Zenmoney exportierst du die Buchungen als CSV, und zwar für alle Konten und den ganzen Zeitraum, wenn die App danach fragt. In der Cloud von Pursekin brauchst du für diesen Import einen kostenpflichtigen Tarif, auf deinem eigenen Server keinen.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "Ja. Öffne auf der Seite Konten das Drei-Punkte-Menü und wähle Aus einer anderen App importieren. Konten, Kategorien und Umbuchungen kommen mit der Datei mit. Aus Firefly III exportierst du alle Buchungen als CSV. In YNAB nimmst du Export Plan: die ZIP-Datei oder das Register als CSV oder TSV. In Actual Budget wählst du Daten exportieren und lässt die ZIP-Datei gepackt. Aus Wallet by BudgetBakers, Toshl, Spendee, Cashew oder Zenmoney exportierst du die Buchungen als CSV, und zwar für alle Konten und den ganzen Zeitraum, wenn die App danach fragt.",
   "FeaturePageImport.pdfQuestion": "Kann ich einen Kontoauszug als PDF importieren?",
   "FeaturePageImport.pdfAnswer":
     "Nein. Pursekin lehnt PDFs ab und bittet um die Datei, die deine Bank als CSV, OFX, QFX, QIF, CAMT.053 oder MT940 exportiert.",
