@@ -99,6 +99,16 @@ export function BalancesBody(
   )
 }
 
+/**
+ * The newest exchange-rate date behind the card's total, for the range row's "latest"; `null` when
+ * the card shows no total or used no rate. The card's own line names the oldest one. A total the
+ * device kept before it had `newestRateDate` gives its oldest.
+ */
+function totalRateDate({ accounts, total }: AccountWidgetResult): string | null {
+  if (accounts.length === 0 || total.amount === null) return null
+  return total.newestRateDate ?? total.rateDate
+}
+
 /** How the overview draws "How much do we have?", by widget id. */
 export const ACCOUNT_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
   [ACCOUNT_WIDGET_IDS.balances]: {
@@ -108,5 +118,6 @@ export const ACCOUNT_WIDGET_VIEWS: Readonly<Record<string, WidgetView>> = {
       status: "ready",
       content: <BalancesBody result={data as AccountWidgetResult} context={context} />,
     }),
+    rateDate: (data) => totalRateDate(data as AccountWidgetResult),
   },
 }

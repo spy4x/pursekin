@@ -195,6 +195,27 @@ describe("the overview's money widgets", () => {
     expect(card(spending, now, now).line("change")).toBe("No change vs previous 30 days")
   })
 
+  it("says about in the change when either period was converted on that card's side", () => {
+    const now = { spending: 12700, net: -12700 }
+    const before = { spending: 11500, net: -11500 }
+    const spent = { rateDate: "2026-11-14", spendingRateDate: "2026-11-14" }
+    const change = (current: Partial<LedgerFigures>, previous: Partial<LedgerFigures>) =>
+      card(spending, ledger(current), ledger(previous)).line("change")
+
+    expect(change({ ...now, ...spent }, before)).toBe("about +€12.00 vs previous 30 days")
+    expect(change(now, { ...before, ...spent })).toBe("about +€12.00 vs previous 30 days")
+    expect(change(before, { ...now, ...spent })).toBe("about −€12.00 vs previous 30 days")
+    expect(change(now, before)).toBe("+€12.00 vs previous 30 days")
+    // Equal sums of converted amounts are only about equal.
+    expect(change({ ...now, ...spent }, now)).toBe("About the same as the previous 30 days")
+    expect(change(now, { ...now, ...spent })).toBe("About the same as the previous 30 days")
+    // Only the spending was converted, so the income's change stays exact.
+    expect(
+      card(income, ledger({ income: 5000, ...spent }), ledger({ income: 4000, ...spent }))
+        .line("change"),
+    ).toBe("+€10.00 vs previous 30 days")
+  })
+
   it("leaves the comparison out when the household has no entries as old as the period before", () => {
     expect(card(spending, ledger({ spending: 12700, net: -12700 }), null).line("change")).toBe(null)
   })
@@ -226,10 +247,10 @@ describe("the overview's money widgets", () => {
     const about = (parts: Partial<LedgerFigures>) =>
       card(net, ledger({ ...parts, ...CONVERTED })).line("sentence")
     expect(about({ income: 100000, spending: 88950, net: 11050 })).toBe(
-      "You kept about €110.50 of €1,000.00 (11%).",
+      "You kept about €110.50 of roughly €1,000.00 (11%).",
     )
     expect(about({ income: 100000, spending: 99950, net: 50 })).toBe(
-      "You kept about €0.50 of €1,000.00 (less than 1%).",
+      "You kept about €0.50 of roughly €1,000.00 (less than 1%).",
     )
     expect(about({ income: 1000, spending: 1500, net: -500 })).toBe(
       "You spent about €5.00 more than your income.",
@@ -238,19 +259,36 @@ describe("the overview's money widgets", () => {
       "You spent about €15.00 and had no income in this range.",
     )
     expect(about({ income: 1500, spending: 1500 })).toBe(
-      "You spent about all of your income of €15.00.",
+      "You spent about all of your income of roughly €15.00.",
     )
   })
 
-  it("says about in the sentence when only the income, or only the spending, was converted", () => {
-    const figures = { income: 100000, spending: 88950, net: 11050, rateDate: "2026-11-14" }
+  it("marks the income in the sentence only when the income itself was converted", () => {
     const sentence = (parts: Partial<LedgerFigures>) =>
-      card(net, ledger({ ...figures, ...parts })).line("sentence")
-    expect(sentence({ incomeRateDate: "2026-11-14" })).toBe(
+      card(net, ledger({ rateDate: "2026-11-14", ...parts })).line("sentence")
+    const kept = { income: 100000, spending: 88950, net: 11050 }
+    const tiny = { income: 100000, spending: 99950, net: 50 }
+    const even = { income: 1500, spending: 1500 }
+    const incomeOnly = { incomeRateDate: "2026-11-14" }
+    const spendingOnly = { spendingRateDate: "2026-11-14" }
+
+    expect(sentence({ ...kept, ...incomeOnly })).toBe(
+      "You kept about €110.50 of roughly €1,000.00 (11%).",
+    )
+    expect(sentence({ ...kept, ...spendingOnly })).toBe(
       "You kept about €110.50 of €1,000.00 (11%).",
     )
-    expect(sentence({ spendingRateDate: "2026-11-14" })).toBe(
-      "You kept about €110.50 of €1,000.00 (11%).",
+    expect(sentence({ ...tiny, ...incomeOnly })).toBe(
+      "You kept about €0.50 of roughly €1,000.00 (less than 1%).",
+    )
+    expect(sentence({ ...tiny, ...spendingOnly })).toBe(
+      "You kept about €0.50 of €1,000.00 (less than 1%).",
+    )
+    expect(sentence({ ...even, ...incomeOnly })).toBe(
+      "You spent about all of your income of roughly €15.00.",
+    )
+    expect(sentence({ ...even, ...spendingOnly })).toBe(
+      "You spent about all of your income of €15.00.",
     )
   })
 

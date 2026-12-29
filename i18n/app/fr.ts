@@ -3591,13 +3591,18 @@ export default {
   "MoneyWidgets.spendingTooLarge": "Les dépenses sont trop élevées pour être affichées.",
   "MoneyWidgets.change": "{change} par rapport à {period}",
   "MoneyWidgets.noChange": "Aucun changement par rapport à {period}",
+  "MoneyWidgets.noChangeAbout": "À peu près stable par rapport à {period}",
   "MoneyWidgets.netNone": "Ni revenu ni dépense sur cette période",
   "MoneyWidgets.incomeNone": "Aucun revenu sur cette période",
   "MoneyWidgets.spendingNone": "Aucune dépense sur cette période",
   "MoneyWidgets.netKept": "Vous avez gardé {kept} sur {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "Vous avez gardé environ {kept} sur {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout":
+    "Vous avez gardé environ {kept} sur environ {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "Vous avez gardé {kept} sur {income} (moins de 1 %).",
   "MoneyWidgets.netKeptTinyAbout": "Vous avez gardé environ {kept} sur {income} (moins de 1 %).",
+  "MoneyWidgets.netKeptTinyBothAbout":
+    "Vous avez gardé environ {kept} sur environ {income} (moins de 1 %).",
   "MoneyWidgets.netOver": "Vous avez dépensé {over} de plus que vos revenus.",
   "MoneyWidgets.netOverAbout": "Vous avez dépensé environ {over} de plus que vos revenus.",
   "MoneyWidgets.netNoIncome": "Vous avez dépensé {spent} sans aucun revenu sur cette période.",
@@ -3605,6 +3610,8 @@ export default {
     "Vous avez dépensé environ {spent} sans aucun revenu sur cette période.",
   "MoneyWidgets.netEven": "Vous avez dépensé exactement vos revenus de {income}.",
   "MoneyWidgets.netEvenAbout": "Vous avez dépensé à peu près tous vos revenus de {income}.",
+  "MoneyWidgets.netEvenBothAbout":
+    "Vous avez dépensé à peu près tous vos revenus, soit environ {income}.",
   "MoneyWidgets.netLink": "Voir toutes les opérations de cette période",
   "MoneyWidgets.incomeLink": "Voir les opérations de revenus",
   "MoneyWidgets.spendingLink": "Voir les opérations de dépenses",

@@ -40,6 +40,31 @@ describe("householdTotal with holdings", () => {
     expect(total).toMatchObject({ amount: 1_051, rateDate: "2026-11-04", priceDate: "2026-11-06" })
   })
 
+  it("names the oldest and the newest rate date the accounts and the holdings used", () => {
+    const total = householdTotal(
+      [{ currency: "JPY", balance: 1_600 }, { currency: "GBP", balance: 100 }],
+      "EUR",
+      new Map([
+        ["JPY", eur("JPY", "160", "2026-11-05")],
+        ["GBP", eur("GBP", "0.8", "2026-11-02")],
+        ["USD", eur("USD", "2", "2026-11-04")],
+      ]),
+      new Map(),
+      [priced(100, "USD", "2026-11-09")],
+    )
+    expect(total).toMatchObject({ rateDate: "2026-11-02", newestRateDate: "2026-11-05" })
+
+    const holdingNewest = householdTotal(
+      [{ currency: "GBP", balance: 100 }],
+      "EUR",
+      new Map([["GBP", eur("GBP", "0.8", "2026-11-02")], ...rates]),
+      new Map(),
+      [priced(100, "USD", "2026-11-09")],
+    )
+    expect(holdingNewest).toMatchObject({ rateDate: "2026-11-02", newestRateDate: "2026-11-04" })
+    expect(householdTotal(euros, "EUR", rates).newestRateDate).toBeNull()
+  })
+
   it("leaves out a holding priced in a currency with no rate and counts it", () => {
     const total = householdTotal(euros, "EUR", rates, new Map(), [priced(900, "GBP")])
 
@@ -99,6 +124,7 @@ describe("householdTotal with holdings", () => {
       amount: 1_000,
       currency: "EUR",
       rateDate: null,
+      newestRateDate: null,
       coinPriceDate: null,
       priceDate: null,
       leftOut: [],
