@@ -47,6 +47,7 @@ import { importsStore } from "./state/imports.ts"
 import { createChangeCheck, createPull } from "./state/pull.ts"
 import { emailStore } from "./state/email.ts"
 import { resetSignedInStores } from "./state/signed-out.ts"
+import { signInReviewStore } from "./state/sign-in-review.ts"
 import {
   advanceGroupCursor,
   connectionDisplay,
@@ -468,6 +469,7 @@ export function App() {
 
   useEffect(() => {
     const userId = sessionState.value.user?.id
+    signInReviewStore.reset()
     if (userId === undefined || sessionState.value.isMfaRequired) {
       // Signed out, or the second factor is still owed: drop the socket, the cursors and the data.
       forgetModules()
@@ -532,6 +534,7 @@ export function App() {
     selectionStore.start(userId)
     // The banner asks for a code while the address waits for one.
     void emailStore.refresh()
+    void signInReviewStore.refresh()
     // The calls port, the device copy, and what triggers the pull: the socket's hints, or without
     // the socket the page's own events and a timer (`modules.ts`).
     startModules(userId, { pull: createPull(reads), check: createChangeCheck(reads) })

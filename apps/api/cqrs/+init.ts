@@ -153,16 +153,7 @@ import {
   createNotificationMarkReadHandler,
   createNotificationUnreadCountHandler,
 } from "../features/notifications/handlers.ts"
-import {
-  createImportCancelHandler,
-  createImportCheckHandler,
-  createImportCommitHandler,
-  createImportCreateHandler,
-  createImportGetHandler,
-  createImportListHandler,
-  createImportOptionsHandler,
-  createImportUndoHandler,
-} from "../features/imports/handlers.ts"
+import { registerImports } from "../features/imports/register.ts"
 import { importDependencies } from "./import-dependencies.ts"
 import {
   createTagCreateHandler,
@@ -370,16 +361,6 @@ import {
   createPositionUpdateHandler,
 } from "../features/positions/handlers.ts"
 import { positionDependencies } from "./position-dependencies.ts"
-import {
-  ImportCancelCommand,
-  ImportCheckQuery,
-  ImportCommitCommand,
-  ImportCreateCommand,
-  ImportGetQuery,
-  ImportListQuery,
-  ImportOptionsCommand,
-  ImportUndoCommand,
-} from "@domain/imports"
 import {
   HouseholdBillReminderQuery,
   HouseholdSetBillReminderCommand,
@@ -614,14 +595,7 @@ commandBus.register(
   HouseholdSetBudgetMessageCommand,
   createHouseholdSetBudgetMessageHandler(householdDependencies),
 )
-commandBus.register(ImportCreateCommand, createImportCreateHandler(importDependencies))
-commandBus.register(ImportCommitCommand, createImportCommitHandler(importDependencies))
-commandBus.register(ImportOptionsCommand, createImportOptionsHandler(importDependencies))
-commandBus.register(ImportUndoCommand, createImportUndoHandler(importDependencies))
-commandBus.register(ImportCancelCommand, createImportCancelHandler(importDependencies))
-queryBus.register(ImportGetQuery, createImportGetHandler(importDependencies))
-queryBus.register(ImportListQuery, createImportListHandler(importDependencies))
-queryBus.register(ImportCheckQuery, createImportCheckHandler(importDependencies))
+registerImports(commandBus, queryBus, importDependencies)
 commandBus.register(BillingCheckoutCommand, createBillingCheckoutHandler(billingDependencies))
 commandBus.register(BillingPortalCommand, createBillingPortalHandler(billingDependencies))
 commandBus.register(BillingPurchaseCommand, createBillingPurchaseHandler(billingDependencies))

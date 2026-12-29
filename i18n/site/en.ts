@@ -232,6 +232,14 @@ export default {
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
     "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
+  "Founding.month": "{price} a month",
+  "Founding.year": "{price} a year",
+  "Founding.memberMonth": "{price} per member a month",
+  "Founding.memberYear": "{price} per member a year",
+  "Founding.either": "{month} or {year}",
+  "Founding.faqQuestion": "What is the founding price?",
+  "Founding.faqAnswer":
+    "The first {places} paying households pay {price}, instead of {regular}. They keep that price while they stay subscribed. It ends for good if the subscription ends or they switch between monthly and yearly. The number of places left is the real count. An open checkout holds a place for {minutes} minutes, so the number can go up again.",
   "Pricing.title": "Pursekin pricing: cloud {monthly} a month, self-hosting free",
   "Pricing.titleOnce": "Pursekin pricing: {monthly} a month or a one-time purchase",
   "Pricing.description":
