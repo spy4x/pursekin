@@ -1449,7 +1449,7 @@ export default {
     "Spendee et Pursekin côte à côte : connexion bancaire, applis, budget partagé, devises, reçus et prix, avec des faits sourcés et datés.",
   "AlternativeSpendee.h1": "Quelle alternative à Spendee pour un budget partagé ?",
   "AlternativeSpendee.answer":
-    "Restez sur Spendee si vous voulez connecter votre banque, une appli de l’App Store ou de Google Play, ou une offre gratuite pour noter vous-même vos dépenses en espèces. Choisissez Pursekin si votre foyer veut un seul budget visible par tous, préfère importer ses relevés plutôt que connecter sa banque, ou cherche une appli open source sur son propre serveur.",
+    "Restez sur Spendee si vous voulez connecter votre banque, une appli de l’App Store ou de Google Play, ou une offre gratuite pour noter vous-même vos dépenses en espèces. Choisissez Pursekin si votre foyer veut un seul budget visible par tous, préfère importer ses relevés plutôt que connecter sa banque, ou cherche une appli open source sur son propre serveur. Votre historique Spendee peut vous suivre.",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee : plus de 9 000 banques, avec son offre Premium. Pursekin lit le relevé que vous téléchargez depuis votre banque.",
   "AlternativeSpendee.rowReceipts": "Remplit une opération à partir d’une photo du reçu",
@@ -1482,7 +1482,7 @@ export default {
   "AlternativeSpendee.better":
     "Si vous voulez que les paiements arrivent tout seuls depuis votre banque, restez sur <spendee>Spendee</spendee> : son offre Premium le fait pour $35,99 par an aux États-Unis. Vous avez aussi des applis sur l’App Store et Google Play, et vous pouvez partager un portefeuille avec votre moitié et garder les autres pour vous. Si vous notez seulement vos dépenses en espèces, l’offre gratuite peut suffire.",
   "AlternativeSpendee.moving":
-    "Vous pouvez emporter votre historique Spendee. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter, choisissez Tous les portefeuilles et CSV, puis attendez le fichier dans vos e-mails. L’offre gratuite exporte au plus les 365 derniers jours ; tout l’historique demande une offre payante. Ensuite, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. Les étiquettes, les budgets et les soldes de départ ne suivent pas : saisissez vous-même ce que contenait chaque portefeuille au début. <import>En savoir plus sur l’import de votre historique</import>.",
+    "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire avec une offre payante</export>, puis CSV. Le fichier arrive par e-mail. Ensuite, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. Les étiquettes, les budgets et les soldes de départ ne suivent pas : saisissez vous-même ce que contenait chaque portefeuille au début. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeSpendee.freeQuestion": "Spendee est-il gratuit ?",
   "AlternativeSpendee.freeAnswer":
     "En partie. L’offre gratuite comprend un portefeuille d’espèces à remplir à la main et un budget total. Pour d’autres portefeuilles, des budgets par catégorie et des portefeuilles partagés, il faut Plus. La connexion bancaire et le scan de reçus demandent Premium.",
@@ -1494,9 +1494,6 @@ export default {
   "AlternativeSpendee.transfersQuestion": "Mes virements Spendee restent-ils des virements ?",
   "AlternativeSpendee.transfersAnswer":
     "La plupart, oui. Un virement entre deux de vos portefeuilles devient un seul virement dans Pursekin, avec les deux montants si les devises diffèrent. Si le fichier n’en contient qu’une moitié, ou si des frais ont créé un écart entre les montants, il arrive comme dépense, comme revenu ou les deux. Des virements faits au même instant peuvent être mal associés. Dans tous les cas, les soldes restent justes.",
-  "AlternativeSpendee.leaveQuestion": "Que faire avant de quitter Spendee ?",
-  "AlternativeSpendee.leaveAnswer":
-    "Exportez votre historique avant de supprimer une connexion bancaire. La supprimer efface définitivement les portefeuilles et les opérations de cette banque, et une nouvelle connexion ne ramène qu’un an environ, au mieux. Vérifiez d’abord l’import dans Pursekin, puis fermez l’ancien compte.",
   "AlternativeSpendee.costAnswer":
     "Spendee a une offre gratuite. Aux États-Unis, Plus coûte $27,99 par an et Premium $35,99 ; les prix changent selon le pays. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises. C’est plus que Spendee Premium, et il n’y a pas d’offre gratuite pour tenir vos propres comptes.",
   "AlternativeSpendee.costAnswerSelfHosted":

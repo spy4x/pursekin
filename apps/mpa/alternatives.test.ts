@@ -516,6 +516,16 @@ describe("the comparison pages", () => {
       for (const key of [`rowPriceNote`, `costAnswer`, `costAnswerSelfHosted`, `better`]) {
         expect(t.t(`AlternativeSpendee.${key}`), `${language} ${key}`).toMatch(/\$35[.,]99/)
       }
+      for (
+        const key of [
+          `rowPriceNote`,
+          `rowPriceNoteSelfHosted`,
+          `costAnswer`,
+          `costAnswerSelfHosted`,
+        ]
+      ) {
+        expect(t.t(`AlternativeSpendee.${key}`), `${language} ${key}`).toMatch(/\$27[.,]99/)
+      }
     }
   })
 
@@ -526,6 +536,19 @@ describe("the comparison pages", () => {
     }
     for (const language of SITE_LANGUAGES) {
       expect(siteTranslator(language).t(`AlternativeSpendee.moving`), language).toContain(`365`)
+    }
+  })
+
+  it("links Spendee's help for the export period and for what removing a bank connection deletes, in every language", async () => {
+    expect(english.t(`AlternativeSpendee.moving`)).toContain(
+      `Last 365 days, or All History on a paid plan`,
+    )
+    for (const language of SITE_LANGUAGES) {
+      const { html } = await get(alternativePath(`spendee`, language))
+      const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
+      for (const page of [`export-data`, `disconnect-bank-account`]) {
+        expect(moving, language).toContain(`href="https://www.spendee.com/help/${page}/"`)
+      }
     }
   })
 

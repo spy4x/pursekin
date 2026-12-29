@@ -17,6 +17,8 @@ const SPENDEE = {
   sharing: `https://www.spendee.com/help/shared-wallets/`,
   budgets: `https://www.spendee.com/help/share-budgets/`,
   currencies: `https://www.spendee.com/help/currency-exchange-rate/`,
+  exporting: `https://www.spendee.com/help/export-data/`,
+  removal: `https://www.spendee.com/help/disconnect-bank-account/`,
   terms: `https://www.spendee.com/terms-of-use/`,
 } as const
 
@@ -89,6 +91,7 @@ export const SPENDEE_ALTERNATIVE: Alternative = {
   better: `AlternativeSpendee.better`,
   betterLinks: { spendee: SPENDEE.site },
   moving: `AlternativeSpendee.moving`,
+  movingLinks: { export: SPENDEE.exporting, removal: SPENDEE.removal },
   questions: [
     {
       id: `faq-free`,
@@ -105,11 +108,6 @@ export const SPENDEE_ALTERNATIVE: Alternative = {
       id: `faq-transfers`,
       question: `AlternativeSpendee.transfersQuestion`,
       answer: `AlternativeSpendee.transfersAnswer`,
-    },
-    {
-      id: `faq-before-leaving`,
-      question: `AlternativeSpendee.leaveQuestion`,
-      answer: `AlternativeSpendee.leaveAnswer`,
     },
     {
       id: `faq-cost`,

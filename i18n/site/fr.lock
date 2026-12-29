@@ -299,7 +299,7 @@ AlternativeMonarch.sourcePricing	297e44fc7b864bc3
 AlternativeMonarch.sourceProviders	5fd934d3135d7525
 AlternativeMonarch.sourceTerms	6c39fef61deb5ff3
 AlternativeMonarch.title	8beda4bd53a45373
-AlternativeSpendee.answer	d9cadd678cff5f06
+AlternativeSpendee.answer	cbe4a291d59f5ea3
 AlternativeSpendee.better	def560e068ab7346
 AlternativeSpendee.costAnswer	6e87163d8ccca83a
 AlternativeSpendee.costAnswerSelfHosted	a95bac3f4c409d7c
@@ -308,10 +308,8 @@ AlternativeSpendee.fit	5e2d5fad3676f4d2
 AlternativeSpendee.freeAnswer	1a37cdaf96cfd0a2
 AlternativeSpendee.freeQuestion	c890192ca023205e
 AlternativeSpendee.h1	2bec438c6056643c
-AlternativeSpendee.leaveAnswer	04e39b3dba6d219a
-AlternativeSpendee.leaveQuestion	6fa19ed62f0cadcd
 AlternativeSpendee.method	317aa72fc9d90fd5
-AlternativeSpendee.moving	10d35519d7384407
+AlternativeSpendee.moving	a9ff316ae25ec437
 AlternativeSpendee.payAnswer	a6a5a1ce18a0ceea
 AlternativeSpendee.payAnswerSelfHosted	6463b1f286d78eaf
 AlternativeSpendee.payQuestion	5d33db9667ca5d77

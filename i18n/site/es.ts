@@ -1431,7 +1431,7 @@ export default {
     "Spendee y Pursekin frente a frente: conexión con el banco, apps, presupuesto compartido, monedas, recibos y precio, con fuente y fecha.",
   "AlternativeSpendee.h1": "¿Cuál es una buena alternativa a Spendee para los gastos de casa?",
   "AlternativeSpendee.answer":
-    "Quédate en Spendee si quieres conectar tu banco, una app de App Store o Google Play, o un plan gratis para apuntar a mano lo que pagas en efectivo. Elige Pursekin si en casa queréis un presupuesto que veáis todos, no os importa importar los extractos en vez de conectar el banco, o buscáis una app de código abierto en vuestro propio servidor.",
+    "Quédate en Spendee si quieres conectar tu banco, una app de App Store o Google Play, o un plan gratis para apuntar a mano lo que pagas en efectivo. Elige Pursekin si en casa queréis un presupuesto que veáis todos, no os importa importar los extractos en vez de conectar el banco, o buscáis una app de código abierto en vuestro propio servidor. Tu historial de Spendee puede venir contigo.",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee: más de 9000 bancos, con su plan Premium. Pursekin lee el extracto que descargas de tu banco.",
   "AlternativeSpendee.rowReceipts": "Rellena un movimiento a partir de la foto del recibo",
@@ -1464,7 +1464,7 @@ export default {
   "AlternativeSpendee.better":
     "Si quieres que los pagos lleguen solos desde tu banco, quédate en <spendee>Spendee</spendee>: su plan Premium lo hace por $35,99 al año en Estados Unidos. Además tiene apps en App Store y Google Play, y puedes compartir una cartera con tu pareja y guardarte las demás para ti. Si solo apuntas gastos en efectivo, quizá te baste con el plan gratis.",
   "AlternativeSpendee.moving":
-    "Puedes traerte tu historial de Spendee. En la app de Spendee del móvil, abre Más, toca Exportar, elige todas las carteras y el formato CSV, y espera el archivo en tu correo. El plan gratis exporta como mucho los últimos 365 días; para todo el historial hace falta un plan de pago. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo. Cada cartera se convierte en una cuenta en su propia moneda, con sus categorías y transferencias. Las etiquetas, los presupuestos y los saldos iniciales no vienen, así que escribe tú lo que había en cada cartera al empezar. <import>Más sobre cómo importar tu historial</import>.",
+    "Exporta antes de quitar una conexión bancaria en Spendee: <removal>al quitarla se borran sus carteras y movimientos</removal> para siempre. En la app de Spendee del móvil, abre Más, toca Exportar y elige todas las carteras, luego <export>«Últimos días 365», o «Todo historial» con un plan de pago</export>, y CSV. El archivo llega por correo. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo. Cada cartera se convierte en una cuenta en su propia moneda, con sus categorías y transferencias. Las etiquetas, los presupuestos y los saldos iniciales no vienen, así que escribe tú lo que había en cada cartera al empezar. <import>Más sobre cómo importar tu historial</import>.",
   "AlternativeSpendee.freeQuestion": "¿Spendee es gratis?",
   "AlternativeSpendee.freeAnswer":
     "En parte. El plan gratis tiene una cartera de efectivo que rellenas a mano y un presupuesto total. Para tener más carteras, presupuestos por categoría y carteras compartidas necesitas Plus. La conexión con el banco y el escaneo de recibos piden Premium.",
@@ -1477,9 +1477,6 @@ export default {
     "¿Las transferencias de Spendee llegan como transferencias?",
   "AlternativeSpendee.transfersAnswer":
     "Casi todas. Una transferencia entre dos de tus carteras pasa a ser una sola en Pursekin, con los dos importes si las monedas son distintas. Si el archivo solo trae una mitad, o una comisión hizo que los importes no coincidan, llega como gasto, como ingreso o como ambos. Las que se hicieron en el mismo instante pueden emparejarse mal. En todos los casos los saldos cuadran.",
-  "AlternativeSpendee.leaveQuestion": "¿Qué debo hacer antes de dejar Spendee?",
-  "AlternativeSpendee.leaveAnswer":
-    "Exporta tu historial antes de quitar una conexión bancaria. Al quitarla se borran para siempre las carteras y los movimientos de ese banco, y si lo vuelves a conectar recuperas más o menos un año como mucho. Comprueba primero la importación en Pursekin y cierra después la cuenta antigua.",
   "AlternativeSpendee.costAnswer":
     "Spendee tiene un plan gratis. En Estados Unidos, Plus cuesta $27,99 al año y Premium $35,99; en otros países el precio cambia. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos. Es más que Spendee Premium, y no hay un plan gratis para llevar tus propias cuentas.",
   "AlternativeSpendee.costAnswerSelfHosted":

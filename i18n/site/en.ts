@@ -1400,7 +1400,7 @@ export default {
     "Spendee and Pursekin side by side: bank connections, apps, shared budgets, currencies, receipts and price, with sourced, dated facts.",
   "AlternativeSpendee.h1": "What is a good Spendee alternative for a shared budget?",
   "AlternativeSpendee.answer":
-    "Stay on Spendee if you want your bank connected, an app from the App Store or Google Play, or a free plan for the cash you write down yourself. Choose Pursekin if your household wants one budget everyone sees, is happy to import statement files instead of connecting a bank, or wants an open-source tracker on its own server.",
+    "Stay on Spendee if you want your bank connected, an app from the App Store or Google Play, or a free plan for the cash you write down yourself. Choose Pursekin if your household wants one budget everyone sees, is happy to import statement files instead of connecting a bank, or wants an open-source tracker on its own server. Your Spendee history can come along.",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee: more than 9,000 banks, on its Premium plan. Pursekin reads the statement file you download from your bank.",
   "AlternativeSpendee.rowReceipts": "Fills in a transaction from a photo of the receipt",
@@ -1433,7 +1433,7 @@ export default {
   "AlternativeSpendee.better":
     "If you want payments to arrive from your bank on their own, stay on <spendee>Spendee</spendee>. Premium does that for $35.99 a year in the US. You also get phone apps from the App Store and Google Play, and you can share one wallet with your partner and keep the others to yourself. If you only write down cash, its free plan may be all you need.",
   "AlternativeSpendee.moving":
-    "You can bring your Spendee history with you. In Spendee's phone app, open More, tap Export, choose All Accounts and CSV, and wait for the file in your email. The free plan exports the last 365 days at most; All History needs a paid plan. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file. Each wallet becomes an account in its own currency, with its categories and transfers. Labels, budgets and starting balances don't come with it, so type in what each wallet held at the start. <import>More about importing your history</import>.",
+    "Before you remove a bank connection in Spendee, export: <removal>removing it deletes its wallets and transactions</removal> for good. In Spendee's phone app, open More, tap Export and choose All Accounts, then <export>Last 365 days, or All History on a paid plan</export>, then CSV. The file comes by email. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file. Each wallet becomes an account in its own currency, with its categories and transfers. Labels, budgets and starting balances don't come with it, so type in what each wallet held at the start. <import>More about importing your history</import>.",
   "AlternativeSpendee.freeQuestion": "Is Spendee free?",
   "AlternativeSpendee.freeAnswer":
     "Partly. The free plan has one cash wallet you fill in by hand and one total budget. More wallets, category budgets and shared wallets need Plus. Bank connections and receipt scanning need Premium.",
@@ -1445,9 +1445,6 @@ export default {
   "AlternativeSpendee.transfersQuestion": "Do my Spendee transfers come over as transfers?",
   "AlternativeSpendee.transfersAnswer":
     "Mostly. A transfer between two of your wallets becomes one transfer in Pursekin, with both amounts if the currencies differ. If the file has only one half of it, or a fee made the two amounts differ, it arrives as an expense, an income or both. Transfers made at the same moment can be paired with the wrong partner. The balances stay right either way.",
-  "AlternativeSpendee.leaveQuestion": "What should I do before I leave Spendee?",
-  "AlternativeSpendee.leaveAnswer":
-    "Export your history before you remove a bank connection. Removing it permanently deletes that bank's wallets and transactions, and connecting again brings back about a year at most. Check the import in Pursekin first, then close the old account.",
   "AlternativeSpendee.costAnswer":
     "Spendee has a free plan. In the US, Plus costs $27.99 a year and Premium $35.99; other countries have other prices. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included. That is more than Spendee Premium, and there is no free plan for your own accounts.",
   "AlternativeSpendee.costAnswerSelfHosted":

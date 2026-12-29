@@ -1430,7 +1430,7 @@ export default {
     "Spendee und Pursekin im Vergleich: Bankverbindung, Apps, gemeinsames Budget, Währungen, Belege und Preis, mit belegten, datierten Fakten.",
   "AlternativeSpendee.h1": "Welche Spendee-Alternative taugt als gemeinsames Haushaltsbuch?",
   "AlternativeSpendee.answer":
-    "Bleib bei Spendee, wenn du deine Bank verbinden willst, eine App aus dem App Store oder von Google Play möchtest oder einen kostenlosen Tarif für selbst eingetragenes Bargeld suchst. Nimm Pursekin, wenn dein Haushalt ein gemeinsames Budget will, das alle sehen, lieber Kontoauszüge importiert als die Bank verbindet oder ein Open-Source-Haushaltsbuch auf dem eigenen Server sucht.",
+    "Bleib bei Spendee, wenn du deine Bank verbinden willst, eine App aus dem App Store oder von Google Play möchtest oder einen kostenlosen Tarif für selbst eingetragenes Bargeld suchst. Nimm Pursekin, wenn dein Haushalt ein gemeinsames Budget will, das alle sehen, lieber Kontoauszüge importiert als die Bank verbindet oder ein Open-Source-Haushaltsbuch auf dem eigenen Server sucht. Deine Historie aus Spendee kann mitkommen.",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee: mehr als 9.000 Banken, im Tarif Premium. Pursekin liest den Kontoauszug, den du bei deiner Bank herunterlädst.",
   "AlternativeSpendee.rowReceipts": "Füllt eine Buchung aus dem Foto eines Belegs aus",
@@ -1463,7 +1463,7 @@ export default {
   "AlternativeSpendee.better":
     "Wenn Zahlungen von selbst aus deiner Bank kommen sollen, bleib bei <spendee>Spendee</spendee>: Der Tarif Premium macht das in den USA für $35,99 im Jahr. Dazu gibt es Apps im App Store und bei Google Play, und du kannst ein Wallet mit deinem Partner oder deiner Partnerin teilen und die anderen für dich behalten. Wenn du nur Bargeldausgaben notierst, reicht dir vielleicht der kostenlose Tarif.",
   "AlternativeSpendee.moving":
-    "Deine Historie aus Spendee kannst du mitnehmen. Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren, wähle Alle Konten und CSV und warte auf die Datei in deinem Postfach. Der kostenlose Tarif exportiert höchstens die letzten 365 Tage; für die gesamte Historie brauchst du einen kostenpflichtigen. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. Labels, Budgets und Anfangssalden kommen nicht mit: Trag selbst ein, was am Anfang in jedem Wallet war. <import>Mehr zum Import deiner Historie</import>.",
+    "Exportiere, bevor du in Spendee eine Bankverbindung entfernst: <removal>Beim Entfernen werden ihre Wallets und Buchungen gelöscht</removal>, und zwar endgültig. Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder mit kostenpflichtigem Tarif Gesamte Historie</export>, dann CSV. Die Datei kommt per E-Mail. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. Labels, Budgets und Anfangssalden kommen nicht mit: Trag selbst ein, was am Anfang in jedem Wallet war. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeSpendee.freeQuestion": "Ist Spendee kostenlos?",
   "AlternativeSpendee.freeAnswer":
     "Teilweise. Der kostenlose Tarif hat ein Bargeld-Wallet, das du von Hand füllst, und ein Gesamtbudget. Weitere Wallets, Budgets je Kategorie und geteilte Wallets gibt es ab Plus. Für die Bankverbindung und das Scannen von Belegen brauchst du Premium.",
@@ -1475,9 +1475,6 @@ export default {
   "AlternativeSpendee.transfersQuestion": "Bleiben meine Umbuchungen aus Spendee Umbuchungen?",
   "AlternativeSpendee.transfersAnswer":
     "Die meisten schon. Eine Umbuchung zwischen zwei deiner Wallets wird in Pursekin zu einer einzigen, mit beiden Beträgen, wenn die Währungen verschieden sind. Steht nur eine Hälfte in der Datei oder weichen die Beträge wegen einer Gebühr voneinander ab, kommt sie als Ausgabe, als Einnahme oder als beides an. Umbuchungen aus demselben Moment können falsch zugeordnet werden. Die Salden stimmen in jedem Fall.",
-  "AlternativeSpendee.leaveQuestion": "Was sollte ich tun, bevor ich Spendee verlasse?",
-  "AlternativeSpendee.leaveAnswer":
-    "Exportiere deine Historie, bevor du eine Bankverbindung entfernst. Beim Entfernen werden die Wallets und Buchungen dieser Bank endgültig gelöscht, und eine neue Verbindung holt höchstens etwa ein Jahr zurück. Prüf erst den Import in Pursekin und schließ danach das alte Konto.",
   "AlternativeSpendee.costAnswer":
     "Spendee hat einen kostenlosen Tarif. In den USA kostet Plus $27,99 im Jahr und Premium $35,99; in anderen Ländern gelten andere Preise. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten. Die Cloud von Pursekin kostet $40 im Jahr pro Haushalt, inklusive Steuern. Das ist mehr als Spendee Premium, und einen kostenlosen Tarif für deine eigenen Konten gibt es nicht.",
   "AlternativeSpendee.costAnswerSelfHosted":

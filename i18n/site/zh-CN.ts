@@ -1293,7 +1293,7 @@ export default {
     "Spendee 与 Pursekin 对比：银行连接、手机应用、家庭共享预算、多币种、小票识别和价格。每条事实都有来源和核对日期。",
   "AlternativeSpendee.h1": "全家一起记账，有什么好用的 Spendee 替代品？",
   "AlternativeSpendee.answer":
-    "如果你想连接银行、想要 App Store 或 Google Play 上的应用，或者只想免费手动记录现金支出，就继续用 Spendee。如果你家想要一份人人都能看到的预算，愿意导入对账单而不是连接银行，或者想在自己的服务器上用开源记账软件，就选 Pursekin。",
+    "如果你想连接银行、想要 App Store 或 Google Play 上的应用，或者只想免费手动记录现金支出，就继续用 Spendee。如果你家想要一份人人都能看到的预算，愿意导入对账单而不是连接银行，或者想在自己的服务器上用开源记账软件，就选 Pursekin。你的 Spendee 历史记录也可以带过来。",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee：Premium 方案支持 9,000 多家银行。Pursekin 读取你从银行下载的对账单文件。",
   "AlternativeSpendee.rowReceipts": "拍小票就能自动填写交易",
@@ -1325,7 +1325,7 @@ export default {
   "AlternativeSpendee.better":
     "如果你想让付款自动从银行同步过来，就继续用 <spendee>Spendee</spendee>：在美国，带这项功能的 Premium 方案每年 $35.99。它在 App Store 和 Google Play 都有应用，你还可以只和伴侣共享一个钱包，其余的留给自己。如果你只记现金支出，免费方案也许就够了。",
   "AlternativeSpendee.moving":
-    "你可以把 Spendee 的历史记录带过来。在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包和 CSV 格式，文件会发到你的邮箱。免费方案最多导出最近 365 天，导出全部历史需要付费方案。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。标签、预算和初始余额不会带过来，所以每个钱包最初有多少钱要自己填写。<import>进一步了解如何导入历史记录</import>。",
+    "在 Spendee 中断开银行连接之前，请先导出：<removal>断开后，那家银行的钱包和交易会被删除</removal>，无法恢复。在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），付费方案可选全部历史（All History）</export>，格式选 CSV。文件会发到你的邮箱。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。标签、预算和初始余额不会带过来，所以每个钱包最初有多少钱要自己填写。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeSpendee.freeQuestion": "Spendee 是免费的吗？",
   "AlternativeSpendee.freeAnswer":
     "部分免费。免费方案有一个手动填写的现金钱包和一个总预算。更多钱包、分类预算和共享钱包需要 Plus，银行连接和小票扫描需要 Premium。",
@@ -1337,9 +1337,6 @@ export default {
   "AlternativeSpendee.transfersQuestion": "Spendee 里的转账导入后还是转账吗？",
   "AlternativeSpendee.transfersAnswer":
     "大多数是。你自己两个钱包之间的转账，在 Pursekin 中会变成一笔转账；如果货币不同，两边的金额都会保留。如果文件里只有其中一半，或者手续费让两边金额不一致，它会变成一笔支出、一笔收入，或两者都有。同一时刻的几笔转账可能会配错对。无论哪种情况，余额都是对的。",
-  "AlternativeSpendee.leaveQuestion": "离开 Spendee 之前应该做什么？",
-  "AlternativeSpendee.leaveAnswer":
-    "先导出历史记录，再断开银行连接。断开后，那家银行的钱包和交易会被永久删除，重新连接最多也只能找回大约一年的记录。先在 Pursekin 中核对导入结果，再关闭旧账号。",
   "AlternativeSpendee.costAnswer":
     "Spendee 有免费方案。在美国，Plus 每年 $27.99，Premium 每年 $35.99，其他国家的价格不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。这比 Spendee Premium 贵，而且没有可以记自己账目的免费方案。",
   "AlternativeSpendee.costAnswerSelfHosted":

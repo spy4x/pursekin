@@ -1388,7 +1388,7 @@ export default {
     "Spendee と Pursekin を比較：銀行連携、アプリ、家族で共有する予算、通貨、レシート、料金。出典と確認日つきの事実です。",
   "AlternativeSpendee.h1": "家族の家計簿に、Spendee の代わりになるアプリは？",
   "AlternativeSpendee.answer":
-    "銀行と連携したい、App Store や Google Play のアプリがほしい、現金の支出だけを無料で記録したいなら、Spendee のままにしましょう。家族全員が見られる 1 つの予算がほしい、銀行と連携するより明細ファイルを取り込みたい、オープンソースの家計簿を自分のサーバーで使いたいなら、Pursekin を選んでください。",
+    "銀行と連携したい、App Store や Google Play のアプリがほしい、現金の支出だけを無料で記録したいなら、Spendee のままにしましょう。家族全員が見られる 1 つの予算がほしい、銀行と連携するより明細ファイルを取り込みたい、オープンソースの家計簿を自分のサーバーで使いたいなら、Pursekin を選んでください。Spendee の履歴も引き継げます。",
   "AlternativeSpendee.rowBankSyncNote":
     "Spendee：Premium プランで 9,000 以上の銀行に対応。Pursekin は、銀行からダウンロードした明細ファイルを読み取ります。",
   "AlternativeSpendee.rowReceipts": "レシートの写真から取引を入力できる",
@@ -1421,7 +1421,7 @@ export default {
   "AlternativeSpendee.better":
     "支払いを銀行から自動で取り込みたいなら、<spendee>Spendee</spendee> を使い続けてください。米国では Premium プランが年 $35.99 で対応しています。アプリは App Store と Google Play にあり、1 つのウォレットだけをパートナーと共有して、残りは自分だけで使うこともできます。現金の支出を記録するだけなら、無料プランで足りるかもしれません。",
   "AlternativeSpendee.moving":
-    "Spendee の履歴は持ってこられます。スマホの Spendee で「その他」を開いて「エクスポート」をタップし、「すべてのウォレット」と CSV を選ぶと、ファイルがメールで届きます。無料プランで書き出せるのは過去 365 日分までで、全期間には有料プランが必要です。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。ウォレットはそれぞれの通貨の口座になり、カテゴリと振替もいっしょに取り込まれます。ラベル、予算、最初の残高は引き継がれないので、各ウォレットに最初にあった金額は自分で入力してください。<import>履歴のインポートについて詳しく見る</import>。",
+    "Spendee で銀行連携を解除する前に、エクスポートしてください。<removal>解除すると、その銀行のウォレットと取引は削除され</removal>、元に戻せません。スマホの Spendee で「その他」を開いて「エクスポート」をタップし、「すべてのウォレット」、<export>「過去365日間」（有料プランなら「全ての履歴」）</export>、CSV の順に選びます。ファイルはメールで届きます。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。ウォレットはそれぞれの通貨の口座になり、カテゴリと振替もいっしょに取り込まれます。ラベル、予算、最初の残高は引き継がれないので、各ウォレットに最初にあった金額は自分で入力してください。<import>履歴のインポートについて詳しく見る</import>。",
   "AlternativeSpendee.freeQuestion": "Spendee は無料で使えますか？",
   "AlternativeSpendee.freeAnswer":
     "一部は無料です。無料プランで使えるのは、手で入力する現金ウォレット 1 つと、全体の予算 1 つです。ウォレットの追加、カテゴリ別の予算、共有ウォレットには Plus が、銀行連携とレシートの読み取りには Premium が必要です。",
@@ -1433,9 +1433,6 @@ export default {
   "AlternativeSpendee.transfersQuestion": "Spendee の振替は、振替のまま取り込まれますか？",
   "AlternativeSpendee.transfersAnswer":
     "ほとんどはそのままです。自分のウォレット間の振替は Pursekin でも 1 件の振替になり、通貨が違えば両方の金額が残ります。ファイルに片方しかない場合や、手数料で金額がずれている場合は、支出か収入、またはその両方として取り込まれます。同じ時刻の振替どうしは、組み合わせを間違えることがあります。いずれの場合も残高は正しく合います。",
-  "AlternativeSpendee.leaveQuestion": "Spendee をやめる前に何をすればいいですか？",
-  "AlternativeSpendee.leaveAnswer":
-    "銀行連携を解除する前に、履歴をエクスポートしてください。解除すると、その銀行のウォレットと取引は完全に削除され、再び連携しても戻るのは長くて 1 年分ほどです。先に Pursekin で取り込んだ内容を確かめてから、古いアカウントを閉じましょう。",
   "AlternativeSpendee.costAnswer":
     "Spendee には無料プランがあります。米国では Plus が年 $27.99、Premium が年 $35.99 で、料金は国によって違います。Pursekin は AGPL-3.0 のもと、セルフホストなら無料です。クラウド版は 1 世帯あたり税込みで年 $40 です。Spendee Premium より高く、自分の口座を記録できる無料プランはありません。",
   "AlternativeSpendee.costAnswerSelfHosted":
