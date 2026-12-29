@@ -1,4 +1,5 @@
 import type { PositionHandlerDependencies } from "../features/positions/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { pricesOfAccount } from "@server/money/security-prices.ts"
 import { db, sql } from "../services/db.ts"
 
@@ -11,6 +12,6 @@ export const positionDependencies: PositionHandlerDependencies = {
   positions: db.position,
   pricesOfAccount: (groupId, accountId) => pricesOfAccount(sql, groupId, accountId),
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
 }
