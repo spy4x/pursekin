@@ -252,8 +252,15 @@ describe(`the lifetime plan on the website`, () => {
     const before = await dates(BEFORE)
     const after = await dates(AFTER)
 
-    for (const path of [`/`, `/pricing`, `/for/couples`, `/ru/pricing`]) {
-      expect(before[path], path).toBe(`2026-12-28`)
+    for (
+      const [path, day] of [
+        [`/`, `2026-12-29`],
+        [`/pricing`, `2026-12-29`],
+        [`/for/couples`, `2026-12-28`],
+        [`/ru/pricing`, `2026-12-29`],
+      ]
+    ) {
+      expect(before[path], path).toBe(day)
       expect(after[path], path).toBe(`2027-01-11`)
     }
     expect(after[`/for/expats`]).toBe(before[`/for/expats`])

@@ -276,7 +276,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageSelfHosting.alt`,
       caption: `FeaturePageSelfHosting.caption`,
     },
-    updated: `2026-11-18`,
+    updated: `2026-12-29`,
   },
   {
     slug: `transfers`,

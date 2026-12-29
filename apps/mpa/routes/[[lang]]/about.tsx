@@ -13,6 +13,7 @@ import { MailLink } from "../../components/contact.tsx"
 import { CtaBand } from "../../components/cta-band.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
 import { WhoBuilds } from "../../components/who-builds.tsx"
+import { DOCS_PATH } from "../../docs-site.ts"
 import { CLOSING_NOTICE_DAYS, householdValues } from "../../household.ts"
 import {
   demoHref,
@@ -29,7 +30,7 @@ import { define, type State } from "../../utils.ts"
 import { inlineText } from "../../components/inline-text.tsx"
 
 /** The day this page's words last changed: the sitemap's `lastmod`. Change it with them. */
-export const ABOUT_UPDATED = `2026-12-28`
+export const ABOUT_UPDATED = `2026-12-29`
 
 /** The page's title and description in the language of `t`. */
 export function aboutHead(t: Translator<string>): { title: string; description: string } {
@@ -138,7 +139,7 @@ function Earns({ payOnce }: { payOnce: boolean }): JSX.Element {
 
 /** Other pages link to `#if-it-closes`: never rename it. */
 function IfItCloses(): JSX.Element {
-  const { t } = useSite()
+  const { t, rich, href } = useSite()
   return (
     <Band tone="alt" id="if-it-closes" labelledBy="if-it-closes-title">
       <div class="flex flex-col gap-6">
@@ -147,7 +148,18 @@ function IfItCloses(): JSX.Element {
           <p>{t.t(`AboutCloses.intro`)}</p>
           <ul class="list-disc space-y-2 ps-6">
             <li>{t.t(`AboutCloses.export`)}</li>
-            <li>{t.t(`AboutCloses.import`)}</li>
+            <li>
+              {rich(`AboutCloses.import`, {
+                guide: (text) => (
+                  <a
+                    href={href(`${DOCS_PATH}/export-and-leave#export-the-household`)}
+                    class="text-primary underline"
+                  >
+                    {text}
+                  </a>
+                ),
+              })}
+            </li>
             <li>{inlineText(t.t(`AboutCloses.code`))}</li>
           </ul>
           <p>{t.t(`AboutCloses.notice`, { days: CLOSING_NOTICE_DAYS })}</p>

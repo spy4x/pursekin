@@ -189,7 +189,7 @@ export default {
     "As pessoas que você convida. Sem anúncios, e seus dados nunca são vendidos. Não há criptografia de ponta a ponta: o servidor lê os dados para somar seus totais.",
   "HomeTrust.leaveTitle": "Você pode sair",
   "HomeTrust.leaveText":
-    "O dono da família pode exportar tudo para um arquivo quando quiser e importar no próprio servidor.",
+    "O dono da família pode exportar tudo para um arquivo quando quiser e importar no próprio servidor, mas sem os membros e o registro de atividade.",
   "HomeTrust.stopTitle": "Se o Pursekin acabar",
   "HomeTrust.stopText": "O código é público, então você pode continuar rodando por conta própria.",
   "HomeBlog.title": "Do blog",
@@ -214,7 +214,7 @@ export default {
     "Ainda não está na App Store nem no Google Play. Você pode instalar o Pursekin pelo navegador do celular, e ele abre sem conexão.",
   "HomeFaq.stopQuestion": "O que acontece com meus dados se eu parar de pagar?",
   "HomeFaq.stopAnswer":
-    "Eles ficam. Todo mundo da família mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento ou dar a um membro uma função mais alta, é preciso voltar a ter o plano. Também pode levar sua família para o seu próprio servidor.",
+    "Eles ficam. Todo mundo da família mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento ou dar a um membro uma função mais alta, é preciso voltar a ter o plano. Também pode levar sua família para o seu próprio servidor, mas sem os membros e o registro de atividade.",
   "HomeHero.github": "Acompanhe a construção no GitHub",
   "HomeHero.status":
     "No ar e pronto para usar, na nuvem ou no seu próprio servidor. Atualizado em {date}. <status>Como está</status>",
@@ -239,7 +239,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "O que quer dizer “vitalício”?",
   "PricingFaq.lifetimeAnswer":
-    "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda.",
+    "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda. Os membros e o registro de atividade não vão junto.",
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
     "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
@@ -315,7 +315,8 @@ export default {
   "PricingPromise.keepText":
     "Todo mundo mantém o acesso que tinha, e o dono pode exportar tudo a qualquer momento. Só não dá para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento ou dar a um membro uma função mais alta até voltar a pagar.",
   "PricingPromise.moveTitle": "Mude para o seu próprio servidor",
-  "PricingPromise.moveText": "Exporte os dados da família e importe no seu próprio servidor.",
+  "PricingPromise.moveText":
+    "Exporte os dados da família e importe no seu próprio servidor. Os membros e o registro de atividade não vão junto.",
   "PricingFaq.trialQuestion": "Tem teste grátis?",
   "PricingFaq.trialAnswer":
     "Não. Primeiro você cria a conta de usuário, depois escolhe um plano e paga. Se o Pursekin não for para você, mande um e-mail para {email} em até {days} dias depois do primeiro pagamento e devolvemos tudo. Se preferir não pagar nada, hospede você mesmo de graça.",
@@ -329,7 +330,7 @@ export default {
     "Se você assina e para de pagar, seus dados ficam. Todo mundo da família mantém o acesso que tinha: pode abrir, e editar ou excluir o que a sua função permite. O dono pode exportar tudo a qualquer momento. Para adicionar contas, lançamentos, transferências, categorias ou lançamentos recorrentes, convidar membros, definir limites de orçamento e dar a um membro uma função mais alta é preciso voltar a ter o plano. Se você fez o pagamento único, não há mais nada a pagar.",
   "PricingFaq.moveQuestion": "Posso sair da nuvem e ir para o meu próprio servidor?",
   "PricingFaq.moveAnswer":
-    "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",
+    "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova. Os membros e o registro de atividade não vão junto, então você precisa convidar as pessoas de novo.",
   "PricingFaq.selfQuestion": "Falta alguma coisa na versão auto-hospedada?",
   "PricingFaq.selfAnswer":
     "Não. É o mesmo código, sem limite de membros. O servidor e as atualizações ficam por sua conta.",
@@ -367,7 +368,7 @@ export default {
   "FeatureExport.nav": "Exportação",
   "FeatureExport.title": "Seus dados vão com você",
   "FeatureExport.lead":
-    "O dono pode exportar uma família para um arquivo JSON aberto a qualquer hora, e importá-lo no próprio servidor. Também pode baixá-la como planilhas: um ZIP de arquivos CSV para um app de planilhas ou para o contador, com os cabeçalhos no seu idioma.",
+    "O dono pode exportar uma família para um arquivo JSON aberto a qualquer hora, e importá-lo no próprio servidor, mas sem os membros e o registro de atividade. Também pode baixá-la como planilhas: um ZIP de arquivos CSV para um app de planilhas ou para o contador, com os cabeçalhos no seu idioma.",
   "FeatureExport.fact1":
     "O arquivo inteiro é verificado antes de qualquer gravação, e depois importado num único passo",
   "FeatureExport.fact2":
@@ -759,7 +760,7 @@ export default {
   "FeaturePageSelfHosting.moveQuestion":
     "Posso levar minha família do pursekin.com para meu próprio servidor?",
   "FeaturePageSelfHosting.moveAnswer":
-    "Sim. O dono da família a exporta para um arquivo, e você importa esse arquivo no seu servidor como uma nova família.",
+    "Sim. O dono da família a exporta para um arquivo, e você importa esse arquivo no seu servidor como uma nova família. Os membros e o registro de atividade não vão junto, então você precisa convidar as pessoas de novo.",
   "FeaturePageSelfHosting.backupQuestion": "O Pursekin faz backup do meu servidor?",
   "FeaturePageSelfHosting.backupAnswer":
     "Sim. Ative o backup diário, e a cada 24 horas ele salva os registros e arquivos da sua família, criptografados, num armazenamento fora do servidor. O guia de backup também mostra como testar uma restauração.",
@@ -1767,7 +1768,7 @@ export default {
   "AudienceFamilies.q4":
     "Posso levar nossa família da nuvem do Pursekin para o meu próprio servidor?",
   "AudienceFamilies.a4":
-    "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova.",
+    "Sim. O dono da família exporta tudo para um arquivo, e você importa esse arquivo no seu servidor como uma família nova. Os membros e o registro de atividade não vão junto, então você precisa convidar as pessoas de novo.",
   "AudienceFamilies.alt":
     "Tela de membros do Pursekin com adultos de exemplo, cada um com uma função.",
   "AudienceFamilies.caption":
@@ -1855,7 +1856,8 @@ export default {
   "AboutCloses.title": "O que acontece com seus dados se a nuvem fechar",
   "AboutCloses.intro": "Você não precisa esperar esse dia para ter uma saída:",
   "AboutCloses.export": "O dono da família pode exportar tudo para um arquivo quando quiser.",
-  "AboutCloses.import": "Você pode importar esse arquivo no Pursekin do seu próprio servidor.",
+  "AboutCloses.import":
+    "Você pode importar esse arquivo no Pursekin do seu próprio servidor. Isso cria uma família nova com suas contas, lançamentos, orçamentos e metas de economia. Os membros, o registro de atividade e o que foi excluído não vão junto, e cada lançamento passa a aparecer como adicionado por quem importou o arquivo. <guide>Veja tudo o que vai junto</guide>",
   "AboutCloses.code":
     "O código é público sob a licença AGPL-3.0, então você pode continuar usando o Pursekin sem mim.",
   "AboutCloses.notice":

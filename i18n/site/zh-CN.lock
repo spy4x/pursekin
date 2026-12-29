@@ -1,6 +1,6 @@
 AboutCloses.code	cf8cb71b70232ba4
 AboutCloses.export	b0ceb68d32e05856
-AboutCloses.import	2910414ecd36ae21
+AboutCloses.import	7271ab6affc6aa8a
 AboutCloses.intro	2061179a9528a951
 AboutCloses.notice	83c3609223fa4a8e
 AboutCloses.title	bf3439cbd38c1de3
@@ -420,7 +420,7 @@ AudienceFamilies.a1	993619b3ea2c1021
 AudienceFamilies.a2	f1bb2e1275c33da5
 AudienceFamilies.a3	1e8ccff07162f07c
 AudienceFamilies.a3SelfHosted	2daedb1918a47cec
-AudienceFamilies.a4	2f0ae17b2ed515a8
+AudienceFamilies.a4	96b45b2865482c86
 AudienceFamilies.adminDetail	d36b1924e1fa8c57
 AudienceFamilies.adminTerm	c1c224b03cd9bc7b
 AudienceFamilies.alt	706749fb438f578d
@@ -631,7 +631,7 @@ FeatureExport.fileCategories	0ecb5501e09aef1e
 FeatureExport.fileGoals	84586318cb8014bd
 FeatureExport.fileTransactions	ba82e60b7d2fb1d2
 FeatureExport.fileTransfers	44d727740b01f12b
-FeatureExport.lead	6f47deb6234a1138
+FeatureExport.lead	2f333ba181921066
 FeatureExport.nav	3664895579f0a7e6
 FeatureExport.title	2803704286b5afc2
 FeatureGoals.code	8d027ed19347ade6
@@ -849,7 +849,7 @@ FeaturePageSelfHosting.installerAnswer	4692a46e31197cc7
 FeaturePageSelfHosting.installerQuestion	bbd0fde1d13725e5
 FeaturePageSelfHosting.mailAnswer	96b60680ce99f32f
 FeaturePageSelfHosting.mailQuestion	a993b5baba5e661d
-FeaturePageSelfHosting.moveAnswer	2f0ae17b2ed515a8
+FeaturePageSelfHosting.moveAnswer	96b45b2865482c86
 FeaturePageSelfHosting.moveQuestion	674b5e9e8e269761
 FeaturePageSelfHosting.name	b817cbd4d6dfb5d7
 FeaturePageSelfHosting.sameFeaturesAnswer	1bd944b9c2a3ec2c
@@ -1015,7 +1015,7 @@ HomeFaq.phoneAnswer	6fcb25fc2e7f93b7
 HomeFaq.phoneQuestion	8147970704cbda8a
 HomeFaq.ratesAnswer	f7a0289f0e5c2403
 HomeFaq.ratesQuestion	3650f801708db1f2
-HomeFaq.stopAnswer	f706943c932bded5
+HomeFaq.stopAnswer	4c558ec1615fd67f
 HomeFaq.stopQuestion	f17e3eaa33090098
 HomeFaq.title	74e492d5d0df0bab
 HomeFaq.trialAnswer	fbb9c8e16ce0bb24
@@ -1051,7 +1051,7 @@ HomeStatus.notBuilt	45ecacee6d987c49
 HomeStatus.works	07e5472296689ad6
 HomeTrust.bankText	b053f950a3f3350c
 HomeTrust.bankTitle	787ae8c39c707428
-HomeTrust.leaveText	db62c40ea5d0c085
+HomeTrust.leaveText	2ef9544b8d92d683
 HomeTrust.leaveTitle	91e78dd32bf60402
 HomeTrust.seeText	415064d1ed099ba6
 HomeTrust.seeTitle	5d34a0f349f84ee8
@@ -1197,9 +1197,9 @@ Pricing.titleOnce	00582815aa5d2ae5
 PricingFaq.cancelAnswer	3f483731324606fe
 PricingFaq.cancelAnswerOnce	543819c219cb77c7
 PricingFaq.cancelQuestion	803926a28a956a56
-PricingFaq.lifetimeAnswer	4bb18577b727af30
+PricingFaq.lifetimeAnswer	3e02de903afb90a6
 PricingFaq.lifetimeQuestion	78ac961f18d391bd
-PricingFaq.moveAnswer	2f0ae17b2ed515a8
+PricingFaq.moveAnswer	96b45b2865482c86
 PricingFaq.moveQuestion	a9c39709be77f65c
 PricingFaq.onceAnswer	b9f14feb3b1e25db
 PricingFaq.onceQuestion	f7c2bad3a2c6f834
@@ -1247,7 +1247,7 @@ PricingPromise.keepText	11c7d7551493907c
 PricingPromise.keepTitle	c8bab3ab50e7e5fd
 PricingPromise.membersText	285c2ade227d91a1
 PricingPromise.membersTitle	5567619347006fb3
-PricingPromise.moveText	c037cc4da85906ab
+PricingPromise.moveText	515b062efa70ed31
 PricingPromise.moveTitle	ee2b0ad8e32d67b6
 PricingPromise.refundText	2015f21f617cb8da
 PricingPromise.refundTextOnce	f3a6d7d154354a7f

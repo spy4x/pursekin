@@ -56,7 +56,7 @@ export function homeHead(
  * The day the home page's words last changed: the sitemap's `lastmod`, until the lifetime plan's
  * price changes after it (`priceUpdated`). Change it with them.
  */
-export const HOME_UPDATED = `2026-12-28`
+export const HOME_UPDATED = `2026-12-29`
 
 /** How many of the newest posts the page shows. */
 const POSTS_SHOWN = 3

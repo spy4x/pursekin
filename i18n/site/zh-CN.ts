@@ -163,7 +163,8 @@ export default {
   "HomeTrust.seeText":
     "你邀请的人。没有广告，也绝不出售你的数据。数据没有端到端加密：服务器需要读取数据来计算总额。",
   "HomeTrust.leaveTitle": "随时可以离开",
-  "HomeTrust.leaveText": "家庭的所有者可以随时把数据导出为文件，并导入到自己的服务器。",
+  "HomeTrust.leaveText":
+    "家庭的所有者可以随时把数据导出为文件，并导入到自己的服务器，但不包括成员和活动日志。",
   "HomeTrust.stopTitle": "如果 Pursekin 停止运营",
   "HomeTrust.stopText": "代码是公开的，你可以自己继续运行。",
   "HomeBlog.title": "博客文章",
@@ -188,7 +189,7 @@ export default {
     "App Store 和 Google Play 上还没有。你可以从手机浏览器安装 Pursekin，没有网络也能打开。",
   "HomeFaq.stopQuestion": "停止付费后，我的数据会怎样？",
   "HomeFaq.stopAnswer":
-    "数据会保留。家庭里每个人的权限不变，所有者随时可以导出，但要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器。",
+    "数据会保留。家庭里每个人的权限不变，所有者随时可以导出，但要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新订阅套餐。你也可以把家庭迁移到自己的服务器，但不包括成员和活动日志。",
   "HomeHero.github": "在 GitHub 上关注开发进展",
   "HomeHero.status":
     "已上线，可以直接使用，云端或自己的服务器均可。更新于 {date}。<status>当前进展</status>",
@@ -209,7 +210,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "“终身”是什么意思？",
   "PricingFaq.lifetimeAnswer":
-    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。",
+    "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。成员和活动日志不会一起迁移。",
   "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
   "PricingFaq.switchAnswer":
     "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
@@ -278,7 +279,7 @@ export default {
   "PricingPromise.keepText":
     "每个人的权限不变，所有者随时可以导出全部数据。重新付费之前，不能添加账户、交易、转账、分类或重复记录，不能邀请成员、设置预算限额或提升成员角色。",
   "PricingPromise.moveTitle": "迁移到你自己的服务器",
-  "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。",
+  "PricingPromise.moveText": "导出家庭数据，再导入到你自己的服务器上。成员和活动日志不会一起迁移。",
   "PricingFaq.trialQuestion": "有免费试用期吗？",
   "PricingFaq.trialAnswer":
     "没有。先注册账号，再选择套餐并付款。如果觉得 Pursekin 不适合你，在首次付款后 {days} 天内发邮件到 {email}，即可全额退款。如果完全不想付费，可以免费自托管。",
@@ -292,7 +293,7 @@ export default {
     "如果你是订阅用户，停止付费后数据都还在。家庭里每个人的权限不变：都可以打开，并按各自的角色编辑或删除。所有者随时可以导出。要添加账户、交易、转账、分类或重复记录，邀请成员，设置预算限额，提升成员角色，需要重新开通套餐。如果你是一次性付款，就不用再付任何费用。",
   "PricingFaq.moveQuestion": "可以从云端迁移到自己的服务器吗？",
   "PricingFaq.moveAnswer":
-    "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
+    "可以。家庭的所有者把数据导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。成员和活动日志不会一起迁移，需要重新邀请成员。",
   "PricingFaq.selfQuestion": "自托管版本少了什么功能吗？",
   "PricingFaq.selfAnswer": "没有。代码完全相同，成员人数也不限。服务器和更新由你自己负责。",
   "PricingFaq.cancelQuestion": "可以随时取消吗？",
@@ -325,7 +326,7 @@ export default {
   "FeatureExport.nav": "导出",
   "FeatureExport.title": "你的数据，随你带走",
   "FeatureExport.lead":
-    "所有者可以随时把家庭导出为开放的 JSON 文件，并导入到自己的服务器。也可以下载为电子表格：一个包含 CSV 文件的 ZIP 压缩包，适合表格软件或会计使用，表头使用界面语言。",
+    "所有者可以随时把家庭导出为开放的 JSON 文件，并导入到自己的服务器，但不包括成员和活动日志。也可以下载为电子表格：一个包含 CSV 文件的 ZIP 压缩包，适合表格软件或会计使用，表头使用界面语言。",
   "FeatureExport.fact1": "写入任何内容之前先检查整个文件，然后一步导入",
   "FeatureExport.fact2": "每条记录都会获得新的 id，因此导入不会与现有数据冲突",
   "FeatureExport.fileAccounts": "accounts.csv：名称、类型、币种、初始余额、今日余额、已归档",
@@ -679,7 +680,7 @@ export default {
     "需要。Pursekin 会给每个注册的人发送验证码邮件，所以服务器需要一个邮件服务商的 SMTP 账号。没有的话，谁都无法注册。",
   "FeaturePageSelfHosting.moveQuestion": "能把家庭从 pursekin.com 迁移到自己的服务器吗？",
   "FeaturePageSelfHosting.moveAnswer":
-    "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件作为新家庭导入。",
+    "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件作为新家庭导入。成员和活动日志不会一起迁移，需要重新邀请成员。",
   "FeaturePageSelfHosting.backupQuestion": "Pursekin 能备份我的服务器吗？",
   "FeaturePageSelfHosting.backupAnswer":
     "可以。开启每日备份后，它每 24 小时把家庭的记录和文件加密保存到服务器之外的存储中。备份指南还会带你完成一次恢复演练。",
@@ -1596,7 +1597,7 @@ export default {
   "AudienceFamilies.a3SelfHosted": "人数不限：在你自己的服务器上，Pursekin 没有成员人数限制。",
   "AudienceFamilies.q4": "可以把家庭从 Pursekin 云端迁移到自己的服务器吗？",
   "AudienceFamilies.a4":
-    "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。",
+    "可以。家庭的所有者把它导出为文件，你再在自己的服务器上把这个文件导入为一个新家庭。成员和活动日志不会一起迁移，需要重新邀请成员。",
   "AudienceFamilies.alt": "Pursekin 的成员页面：示例中的成年人各有自己的角色。",
   "AudienceFamilies.caption": "示例数据。每个人都有自己的账号和角色。",
   "AudienceFamilies.cloudLimit": "Pursekin 云端每个家庭最多 {members} 名成员。",
@@ -1674,7 +1675,8 @@ export default {
   "AboutCloses.title": "如果云端关闭，你的数据会怎样",
   "AboutCloses.intro": "不必等到那一天，你现在就有退路：",
   "AboutCloses.export": "家庭的所有者可以随时把家庭数据导出为文件。",
-  "AboutCloses.import": "你可以把这个文件导入自己服务器上的 Pursekin。",
+  "AboutCloses.import":
+    "你可以把这个文件导入自己服务器上的 Pursekin。导入后会新建一个家庭，包含你的账户、交易、预算和储蓄目标。成员、活动日志和已删除的内容不会一起迁移，每笔交易都会显示为由导入文件的人添加。<guide>查看会迁移的全部内容</guide>",
   "AboutCloses.code": "代码以 AGPL-3.0 许可证公开，没有我你也可以继续使用 Pursekin。",
   "AboutCloses.notice": "如果我决定关闭云端，会至少提前 {days} 天发邮件告诉你。",
   "AboutNext.title": "还在考虑？",

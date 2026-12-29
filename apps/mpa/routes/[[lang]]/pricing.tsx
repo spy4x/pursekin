@@ -39,7 +39,7 @@ import { inlineText } from "../../components/inline-text.tsx"
  * The day this page's wording last changed: the hero's "Updated" line and the sitemap's `lastmod`,
  * until the lifetime plan's price changes after it (`priceUpdated`). Change it with the wording.
  */
-export const PRICING_UPDATED = `2026-12-28`
+export const PRICING_UPDATED = `2026-12-29`
 
 /**
  * The page's title and description in the language of `t`. With `lifetime` they say the plan can be
