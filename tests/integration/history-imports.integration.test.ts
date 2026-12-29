@@ -638,3 +638,102 @@ Deno.test("history imports: moving a household's data after an undo takes along 
     ])
   })
 })
+
+/** Saves the export again: the import, after its save. */
+async function importAgain(sql: postgres.Sql, h: Household) {
+  return await confirm(sql, h, (await uploaded(sql, h, actualZip(), `USD`)).id)
+}
+
+Deno.test("history imports: importing again after an undo uses the category the undo archived, live again, and undoing that archives it again", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const before = await snapshot(sql, h.groupId)
+    const first = await importAgain(sql, h)
+    const { rent } = await actualRecords(sql, h.groupId)
+    await undo(sql, h, first.id)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+
+    const second = await importAgain(sql, h)
+
+    expect(second).toMatchObject({ status: ImportStatus.COMMITTED, savedCount: 2 })
+    expect((await snapshot(sql, h.groupId)).categories).toContain(`Rent`)
+    const used = await sql<{ id: string }[]>`
+      SELECT category_id AS id FROM transactions
+      WHERE group_id = ${h.groupId} AND deleted_at IS NULL
+    `
+    expect(used.map((row) => row.id)).toEqual([rent])
+
+    await undo(sql, h, second.id)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+  })
+})
+
+const setArchived = (sql: postgres.Sql, id: string, archived: boolean) =>
+  sql`
+    UPDATE categories SET archived_at = ${archived ? sql`CURRENT_TIMESTAMP` : null} WHERE id = ${id}
+  `
+
+for (
+  const [when, beforeUndo, afterUndo] of [
+    [
+      `a person archived before the undo`,
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.rent, true),
+      () => Promise.resolve(),
+    ],
+    [
+      `a person brought back and archived after the undo`,
+      () => Promise.resolve(),
+      async (sql: postgres.Sql, r: Records) => {
+        await setArchived(sql, r.rent, false)
+        await setArchived(sql, r.rent, true)
+      },
+    ],
+    [
+      `of a parent a person archived`,
+      (sql: postgres.Sql, r: Records) =>
+        sql`UPDATE categories SET parent_id = ${r.starter} WHERE id = ${r.rent}`,
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.starter, true),
+    ],
+  ] as const
+) {
+  Deno.test(`history imports: importing again leaves a category ${when} archived`, async () => {
+    await withSchema(async (sql) => {
+      const h = await household(sql)
+      const first = await importAgain(sql, h)
+      const records = await actualRecords(sql, h.groupId)
+      await beforeUndo(sql, records)
+      await undo(sql, h, first.id)
+      await afterUndo(sql, records)
+
+      expect((await importAgain(sql, h)).status).toBe(ImportStatus.COMMITTED)
+
+      const after = await snapshot(sql, h.groupId)
+      expect(after.categories).not.toContain(`Rent`)
+      expect(after.entries).toHaveLength(1)
+    })
+  })
+}
+
+Deno.test("history imports: a category that would come back past the household's cap refuses the import and stays archived", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const live = (await snapshot(sql, h.groupId)).categories.length
+    const filler = Array.from({ length: CATEGORY_MAX_PER_GROUP - live }, (_, index) => ({
+      id: uuidV7(),
+      group_id: h.groupId,
+      name: `Category ${index}`,
+      kind: CategoryKind.EXPENSE,
+      icon: DEFAULT_CATEGORY_ICON,
+      color: `#123456`,
+      change_sequence: 1,
+    }))
+    await sql`INSERT INTO categories ${sql(filler)}`
+    const before = await snapshot(sql, h.groupId)
+
+    const done = await importAgain(sql, h)
+
+    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.failure).toContain(`at most ${CATEGORY_MAX_PER_GROUP}`)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+  })
+})
