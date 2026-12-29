@@ -132,6 +132,19 @@ async function upload(page: Page, path: string, name: string, text: string): Pro
   await expect(page.locator("[data-e2e=import-step]")).toHaveAttribute("data-status", "ready")
 }
 
+/** Switches the theme and waits for the colours to settle, so axe never measures them half way. */
+async function switchTheme(page: Page, colorScheme: "light" | "dark"): Promise<void> {
+  await page.emulateMedia({ colorScheme })
+  await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme)
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) =>
+        one.finished
+      ),
+    )
+  )
+}
+
 /** The page's axe-core violations at WCAG 2.1 A and AA plus best practice, as `id: targets`. */
 async function axeViolations(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page })
@@ -203,7 +216,7 @@ test.describe("checking an import on a phone", () => {
           await expectReadable(page, headers)
           await expect(page.locator("[data-e2e=import-review]")).toContainText("1,234,567.89")
           for (const colorScheme of ["light", "dark"] as const) {
-            await page.emulateMedia({ colorScheme })
+            await switchTheme(page, colorScheme)
             expect(await axeViolations(page), colorScheme).toEqual([])
           }
           // The same file again: every row now says why it is left out.
