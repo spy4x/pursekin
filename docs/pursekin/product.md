@@ -106,7 +106,9 @@ natural-language entry, and MCP tools for Pursekin's own records
    `founding: { places: 100, amount: 300, yearlyAmount: 3000 },`
 4. If it does not go on sale on 11 January 2027, put the real day in `FOUNDING_SINCE` and in the
    "Changes and questions" list, both in `apps/mpa/routes/[[lang]]/terms.tsx`.
-5. Merge, then deploy production. Check the prices and the places left on `/pricing`, and the
+5. Put steps 2 to 4 in one pull request: the API refuses to start when the plan has the rate without
+   its two settings, or the settings without the rate.
+6. Merge, then deploy production. Check the prices and the places left on `/pricing`, and the
    founding price in the terms.
 
 **To stop early**, lower `places` to the number already taken, then merge and deploy. Not to 0: the
