@@ -3431,13 +3431,17 @@ export default {
   "MoneyWidgets.spendingTooLarge": "Die Ausgaben sind zu groß, um sie anzuzeigen.",
   "MoneyWidgets.change": "{change} gegenüber {period}",
   "MoneyWidgets.noChange": "Unverändert gegenüber {period}",
+  "MoneyWidgets.noChangeAbout": "In etwa unverändert gegenüber {period}",
   "MoneyWidgets.netNone": "Weder Einnahmen noch Ausgaben in diesem Zeitraum",
   "MoneyWidgets.incomeNone": "Keine Einnahmen in diesem Zeitraum",
   "MoneyWidgets.spendingNone": "Keine Ausgaben in diesem Zeitraum",
   "MoneyWidgets.netKept": "Du hast {kept} von {income} behalten ({percent}).",
   "MoneyWidgets.netKeptAbout": "Du hast rund {kept} von {income} behalten ({percent}).",
+  "MoneyWidgets.netKeptBothAbout": "Du hast rund {kept} von etwa {income} behalten ({percent}).",
   "MoneyWidgets.netKeptTiny": "Du hast {kept} von {income} behalten (weniger als 1 %).",
   "MoneyWidgets.netKeptTinyAbout": "Du hast rund {kept} von {income} behalten (weniger als 1 %).",
+  "MoneyWidgets.netKeptTinyBothAbout":
+    "Du hast rund {kept} von etwa {income} behalten (weniger als 1 %).",
   "MoneyWidgets.netOver": "Du hast {over} mehr ausgegeben, als du eingenommen hast.",
   "MoneyWidgets.netOverAbout": "Du hast rund {over} mehr ausgegeben, als du eingenommen hast.",
   "MoneyWidgets.netNoIncome":
@@ -3446,6 +3450,8 @@ export default {
     "Du hast rund {spent} ausgegeben und in diesem Zeitraum nichts eingenommen.",
   "MoneyWidgets.netEven": "Du hast genau deine Einnahmen von {income} ausgegeben.",
   "MoneyWidgets.netEvenAbout": "Du hast etwa deine gesamten Einnahmen von {income} ausgegeben.",
+  "MoneyWidgets.netEvenBothAbout":
+    "Du hast etwa deine gesamten Einnahmen von rund {income} ausgegeben.",
   "MoneyWidgets.netLink": "Alle Buchungen in diesem Zeitraum ansehen",
   "MoneyWidgets.incomeLink": "Buchungen der Einnahmen ansehen",
   "MoneyWidgets.spendingLink": "Buchungen der Ausgaben ansehen",

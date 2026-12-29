@@ -1946,10 +1946,13 @@ MoneyWidgets.monthTitle	8b257b8820841492
 MoneyWidgets.netError	779209783e951a2d
 MoneyWidgets.netEven	508fcb51f17dee0b
 MoneyWidgets.netEvenAbout	38e2eecad2e42cbb
+MoneyWidgets.netEvenBothAbout	0043f00b9a5a3a47
 MoneyWidgets.netKept	13c4f96e70acbf7f
 MoneyWidgets.netKeptAbout	554e654010cde415
+MoneyWidgets.netKeptBothAbout	a0b0d90693566298
 MoneyWidgets.netKeptTiny	6403388b0e92b053
 MoneyWidgets.netKeptTinyAbout	d9acdbd857df6f90
+MoneyWidgets.netKeptTinyBothAbout	e00cf09ed1bdc8e5
 MoneyWidgets.netLeftOut	1fe292b5ab4c2058
 MoneyWidgets.netLink	a94cda1004230de2
 MoneyWidgets.netLoading	f6fb0fb9af772259
@@ -1961,6 +1964,7 @@ MoneyWidgets.netOverAbout	92e1db07734cfefe
 MoneyWidgets.netTitle	660fb2c41d028988
 MoneyWidgets.netTooLarge	76ff1dd400a22aa2
 MoneyWidgets.noChange	4b7c0191381cb4bf
+MoneyWidgets.noChangeAbout	6bea7e6f9acd1392
 MoneyWidgets.rates	52512acd26c8a947
 MoneyWidgets.spendingError	c89b846b6f21894a
 MoneyWidgets.spendingLeftOut	cc74dafa1dcff37f

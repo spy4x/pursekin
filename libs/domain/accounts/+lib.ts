@@ -592,6 +592,11 @@ export interface HouseholdTotal {
   /** The oldest rate date the total used, `YYYY-MM-DD`; `null` when no account needed a rate. */
   rateDate: string | null
   /**
+   * The newest rate date the total used, `null` with `rateDate`. Missing from a total a device kept
+   * before this field existed.
+   */
+  newestRateDate?: string | null
+  /**
    * The oldest coin price date the total used, `YYYY-MM-DD`; `null` when no coin was valued. A
    * coin is valued at today's stored price, never a past one, so the total says which day.
    */
@@ -666,6 +671,11 @@ function accountRate(
     : null
 }
 
+/** The newer of two `YYYY-MM-DD` dates, either of which may be missing. */
+function newer(a: string | null, b: string | null): string | null {
+  return a === null || (b !== null && b > a) ? b : a
+}
+
 /** The older of two `YYYY-MM-DD` dates, either of which may be missing. */
 function older(a: string | null, b: string | null): string | null {
   return a === null || (b !== null && b < a) ? b : a
@@ -693,6 +703,7 @@ export function householdTotal(
   const converted: Money[] = []
   const leftOut = new Map<string, number>()
   let rateDate: string | null = null
+  let newestRateDate: string | null = null
   let coinPriceDate: string | null = null
   let priceDate: string | null = null
   let positionsLeftOut = 0
@@ -709,6 +720,7 @@ export function householdTotal(
     if (result.ok) {
       converted.push({ amount: result.value, currency })
       rateDate = older(rateDate, found?.rateDate ?? null)
+      newestRateDate = newer(newestRateDate, found?.rateDate ?? null)
       coinPriceDate = older(coinPriceDate, found?.coinPriceDate ?? null)
     } else if (result.error === `unsafe`) {
       tooLarge = true
@@ -728,6 +740,7 @@ export function householdTotal(
     if (result.ok) {
       converted.push({ amount: result.value, currency })
       rateDate = older(rateDate, rate?.date ?? null)
+      newestRateDate = newer(newestRateDate, rate?.date ?? null)
       priceDate = older(priceDate, holding.date)
     } else if (result.error === `unsafe`) {
       tooLarge = true
@@ -745,6 +758,7 @@ export function householdTotal(
     amount,
     currency,
     rateDate,
+    newestRateDate,
     coinPriceDate,
     priceDate,
     positionsLeftOut,

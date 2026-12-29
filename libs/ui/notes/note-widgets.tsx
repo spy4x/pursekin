@@ -54,7 +54,7 @@ export interface WidgetView {
   loadingKey: string
   errorKey: string
   draw(data: unknown, context: WidgetDrawContext): WidgetDrawing
-  /** The exchange-rate date the drawing of `data` names in a note, `null` when it names none. */
+  /** The newest exchange-rate date behind the drawing of `data`, `null` when it used none. */
   rateDate?(data: unknown): string | null
 }
 
