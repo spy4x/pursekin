@@ -7,7 +7,7 @@ import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { COPY_PRIVACY_HEAD } from "./components/copy-privacy.tsx"
 import { SECURITY_UPDATED, securityHead } from "./routes/[[lang]]/security.tsx"
-import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
+import { TERMS_HEAD, termsUpdated } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
 import { CHANGELOG, CHANGELOG_PATH } from "./changelog.ts"
 import { DOC_SLUGS, DOCS_PATH, readDoc } from "./docs-site.ts"
@@ -154,7 +154,7 @@ export const sitePages = (lifetime?: LifetimeOffer, billing = true): readonly Si
   sitePage(`/contact`, contactHead, CONTACT_UPDATED),
   sitePage(`/security`, securityHead, SECURITY_UPDATED),
   sitePage(`/privacy`, billing ? PRIVACY_HEAD : COPY_PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
-  sitePage(`/terms`, TERMS_HEAD, TERMS_HEAD.updated, true),
+  sitePage(`/terms`, TERMS_HEAD, termsUpdated(), true),
 ]
 
 /** The public pages as they read with no lifetime plan on sale. */

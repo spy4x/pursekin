@@ -2,12 +2,14 @@ import type { MpaConfig } from "./config.ts"
 import { type Api, createApi } from "./api.ts"
 import { renderErrorPage } from "./error-page.tsx"
 import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
+import { readFoundingOffers } from "./founding.ts"
 import { lifetimeOffer } from "./lifetime.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
 import { define, isPageView, type State } from "./utils.ts"
 import { HttpError, type ServeInfo, staticFiles } from "@spy4x/preact-server"
 import { FORM_ACTIONS } from "@ui/shell/progressive.tsx"
+import { PRO_PLAN_ID } from "@domain/billing"
 import { HTTPException } from "hono/http-exception"
 import { createSameOriginCheck } from "@spy4x/server/http/same-origin"
 import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/security-headers"
@@ -152,7 +154,8 @@ export function pageMiddleware(
         pathname,
       )
     }
-    ctx.state.language = pathLanguage(pathname).language
+    const { language, path } = pathLanguage(pathname)
+    ctx.state.language = language
     ctx.state.webAppOrigin = config.webAppOrigin
     ctx.state.spaOrigin = config.apiOrigin
     ctx.state.demoAdminOrigin = config.demoAdminOrigin
@@ -166,13 +169,18 @@ export function pageMiddleware(
         : { page: config.webAppOrigin, api: config.apiOrigin },
       fetch,
     })
+    ctx.state.billing = config.billing === true
+    // Asked before the ticket and awaited after it, so the page waits for the slower of the two.
+    const offers = ctx.state.billing && PLAN_PAGES.includes(path)
+      ? readFoundingOffers(ctx.state.api)
+      : []
     ctx.state.newsletter = newsletter()
     if (ctx.state.newsletter && isPageView(ctx.req) && Date.now() >= retryTicketsAt) {
       ctx.state.formTicket = await formTicket(ctx.state.api)
       if (!ctx.state.formTicket) retryTicketsAt = Date.now() + 5_000
     }
     ctx.state.notes = config.notes !== false
-    ctx.state.billing = config.billing === true
+    ctx.state.founding = (await offers).find(({ planId }) => planId === PRO_PLAN_ID)
     ctx.state.lifetime = lifetimeOffer(config.products ?? [], new Date())
     ctx.state.referrals = config.referrals === true
     ctx.state.analytics = config.analytics
@@ -208,6 +216,9 @@ function remoteAddress(info: ServeInfo): string {
   const address = info.remoteAddr
   return address.transport === "tcp" || address.transport === "udp" ? address.hostname : ""
 }
+
+/** The pages that show the plan cards, and so the founding price. */
+const PLAN_PAGES = [`/`, `/pricing`]
 
 /** The methods a trailing slash is redirected for: a 301 would turn a `POST` into a `GET`. */
 const READS = [`GET`, `HEAD`]

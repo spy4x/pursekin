@@ -246,6 +246,10 @@ export default {
   "Founding.memberMonth": "メンバー1人あたり月額{price}",
   "Founding.memberYear": "メンバー1人あたり年額{price}",
   "Founding.either": "{month}または{year}",
+  "Founding.orYear": "または{price}",
+  "Founding.regular": "通常価格",
+  "Founding.offer": "創業メンバー価格：残り{count}枠（全{places}枠）。",
+  "Founding.kept": "同じ支払い周期で契約を続ける限り、この価格のままです",
   "Founding.faqQuestion": "創業メンバー価格とは何ですか？",
   "Founding.faqAnswer":
     "先着{places}の有料世帯は、{regular}のところ、{price}で利用できます。契約を続ける限りこの価格のままです。契約が終了するか、月払いと年払いを切り替えると、二度と適用されません。残り枠は実際の数です。開いている支払い画面は{minutes}分間枠を確保するため、残り枠が再び増えることがあります。",
@@ -1703,7 +1707,7 @@ export default {
   "AudienceFamilies.q3": "1つの世帯に7人以上で参加できますか？",
   "AudienceFamilies.q3SelfHosted": "1つの世帯には何人まで参加できますか？",
   "AudienceFamilies.a3":
-    "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大6人までです。",
+    "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大{members}人までです。",
   "AudienceFamilies.a3SelfHosted":
     "何人でも参加できます。自分のサーバーなら、Pursekin にメンバー数の上限はありません。",
   "AudienceFamilies.q4": "世帯を Pursekin のクラウドから自分のサーバーに移せますか？",

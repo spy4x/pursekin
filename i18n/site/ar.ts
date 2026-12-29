@@ -237,6 +237,10 @@ export default {
   "Founding.memberMonth": "{price} لكل عضو شهريًا",
   "Founding.memberYear": "{price} لكل عضو سنويًا",
   "Founding.either": "{month} أو {year}",
+  "Founding.orYear": "أو {price}",
+  "Founding.regular": "السعر العادي",
+  "Founding.offer": "السعر التأسيسي: الأماكن المتبقية {count} من {places}.",
+  "Founding.kept": "احتفظ بهذا السعر ما دمت مشتركًا بفترة الفوترة نفسها",
   "Founding.faqQuestion": "ما هو السعر التأسيسي؟",
   "Founding.faqAnswer":
     "تدفع أولى الأسر المشتركة (وعددها {places}) {price} بدلًا من {regular}. وتحتفظ بهذا السعر ما دامت مشتركة. وينتهي نهائيًا إذا انتهى الاشتراك أو تم التبديل بين الدفع الشهري والسنوي. عدد الأماكن المتبقية حقيقي. تحجز صفحة الدفع المفتوحة مكانًا لمدة {minutes} دقيقة، لذا قد يرتفع العدد من جديد.",
@@ -1677,7 +1681,7 @@ export default {
   "AudienceFamilies.q3": "هل يمكن لأكثر من ستة أشخاص الانضمام إلى أسرة واحدة؟",
   "AudienceFamilies.q3SelfHosted": "كم شخصًا يمكنه الانضمام إلى أسرة واحدة؟",
   "AudienceFamilies.a3":
-    "نعم، على خادمك الخاص، حيث لا يضع Pursekin حدًّا لعدد الأعضاء. أما سحابة Pursekin فتسمح بما يصل إلى 6 أعضاء لكل أسرة.",
+    "نعم، على خادمك الخاص، حيث لا يضع Pursekin حدًّا لعدد الأعضاء. أما سحابة Pursekin فتسمح بما يصل إلى {members} أعضاء لكل أسرة.",
   "AudienceFamilies.a3SelfHosted": "أي عدد تريده: لا يضع Pursekin حدًّا لعدد الأعضاء على خادمك الخاص.",
   "AudienceFamilies.q4": "هل يمكنني نقل أسرتنا من سحابة Pursekin إلى خادمي الخاص؟",
   "AudienceFamilies.a4":

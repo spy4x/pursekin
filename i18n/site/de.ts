@@ -249,6 +249,11 @@ export default {
   "Founding.memberMonth": "{price} pro Mitglied und Monat",
   "Founding.memberYear": "{price} pro Mitglied und Jahr",
   "Founding.either": "{month} oder {year}",
+  "Founding.orYear": "oder {price}",
+  "Founding.regular": "regulärer Preis",
+  "Founding.offer": "Gründerpreis: noch {count} von {places} Plätzen frei.",
+  "Founding.kept":
+    "Diesen Preis behältst du, solange dein Abo mit demselben Abrechnungszeitraum läuft",
   "Founding.faqQuestion": "Was ist der Gründerpreis?",
   "Founding.faqAnswer":
     "Die ersten {places} zahlenden Haushalte zahlen {price} statt {regular}. Sie behalten diesen Preis, solange ihr Abo läuft. Er endet für immer, wenn das Abo endet oder sie zwischen monatlich und jährlich wechseln. Die Zahl der freien Plätze ist echt. Eine offene Zahlung hält einen Platz {minutes} Minuten lang frei, deshalb kann die Zahl wieder steigen.",
@@ -1763,7 +1768,7 @@ export default {
   "AudienceFamilies.q3": "Können mehr als sechs Personen einem Haushalt beitreten?",
   "AudienceFamilies.q3SelfHosted": "Wie viele Personen können einem Haushalt beitreten?",
   "AudienceFamilies.a3":
-    "Ja, auf deinem eigenen Server, denn dort hat Pursekin kein Mitgliederlimit. In der Pursekin-Cloud sind bis zu 6 Mitglieder pro Haushalt möglich.",
+    "Ja, auf deinem eigenen Server, denn dort hat Pursekin kein Mitgliederlimit. In der Pursekin-Cloud sind bis zu {members} Mitglieder pro Haushalt möglich.",
   "AudienceFamilies.a3SelfHosted":
     "So viele du willst: Auf deinem eigenen Server hat Pursekin kein Mitgliederlimit.",
   "AudienceFamilies.q4":

@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from "preact"
 import { IconGitHub } from "@spy4x/preact-icons"
 import { PlanCard } from "@spy4x/preact-ui/billing"
 import { householdValues, lifetimeEnds, lifetimeValues } from "../household.ts"
+import type { SaleOffer } from "../founding.ts"
 import type { LifetimeOffer } from "../lifetime.ts"
 import { REPOSITORY_URL } from "../brand.ts"
 import { useSite } from "../use-site.tsx"
@@ -21,16 +22,19 @@ export interface PlanCardsProps {
   selfHostNotes: ComponentChildren
   /** Present only while the checkout sells the lifetime plan. */
   lifetime: LifetimeOffer | undefined
+  /** Present only while a founding price can be bought. */
+  founding: SaleOffer | undefined
   /** The level of the plan names: 3 below a section heading. Default 2. */
   headingLevel?: 2 | 3
 }
 
 /** Household cloud offers share benefits and payment terms. Self-hosting is free. */
 export function PlanCards(
-  { spaOrigin, from, payment, selfHostNotes, lifetime, headingLevel = 2 }: PlanCardsProps,
+  { spaOrigin, from, payment, selfHostNotes, lifetime, founding, headingLevel = 2 }: PlanCardsProps,
 ): JSX.Element {
   const { t, href, language } = useSite()
   const values = householdValues(language)
+  const shown = householdValues(language, founding !== undefined)
   const ends = lifetime && lifetimeEnds(lifetime, language)
   // Declared apart: `ButtonLinkProps` passes `data-*` through, but an object literal written in
   // place would fail TypeScript's excess-property check on the hyphenated names.
@@ -63,10 +67,21 @@ export function PlanCards(
         planName={t.t(`PricingHousehold.subscription`)}
         headingLevel={headingLevel}
         description={t.t(`PricingHousehold.description`)}
-        price={t.t(`PricingHousehold.price`, values)}
-        priceNote={t.t(`PricingHousehold.yearly`, values)}
-        features={[t.t(`PricingHousehold.renewal`)]}
-        highlighted={!lifetime}
+        price={t.t(`PricingHousehold.price`, shown)}
+        priceNote={founding
+          ? t.t(`Founding.orYear`, { price: t.t(`Founding.year`, { price: shown.yearly }) })
+          : t.t(`PricingHousehold.yearly`, values)}
+        compare={founding && {
+          price: values.monthly,
+          priceNote: values.yearly,
+          label: t.t(`Founding.regular`),
+          note: t.t(`Founding.offer`, { count: founding.remaining, places: founding.places }),
+        }}
+        features={[
+          ...(founding ? [t.t(`Founding.kept`)] : []),
+          t.t(`PricingHousehold.renewal`),
+        ]}
+        highlighted={!lifetime?.until}
         subgrid
         locale={language}
         action={signUp}
@@ -87,7 +102,7 @@ export function PlanCards(
               }),
             }}
           features={[t.t(`PricingHousehold.onceNote`)]}
-          highlighted
+          highlighted={lifetime.until !== undefined}
           subgrid
           locale={language}
           action={lifetimeSignUp}

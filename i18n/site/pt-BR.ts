@@ -247,6 +247,10 @@ export default {
   "Founding.memberMonth": "{price} por membro por mês",
   "Founding.memberYear": "{price} por membro por ano",
   "Founding.either": "{month} ou {year}",
+  "Founding.orYear": "ou {price}",
+  "Founding.regular": "preço normal",
+  "Founding.offer": "Preço de fundador: restam {count} de {places} vagas.",
+  "Founding.kept": "Mantenha este preço enquanto continuar assinando no mesmo período de cobrança",
   "Founding.faqQuestion": "O que é o preço de fundador?",
   "Founding.faqAnswer":
     "As primeiras {places} famílias pagantes pagam {price}, em vez de {regular}. Elas mantêm esse preço enquanto continuarem assinando. Ele acaba de vez se a assinatura terminar ou se trocarem entre mensal e anual. O número de vagas restantes é o real. Um pagamento aberto reserva uma vaga por {minutes} minutos, então o número pode voltar a subir.",
@@ -1756,7 +1760,7 @@ export default {
   "AudienceFamilies.q3": "Mais de seis pessoas podem entrar na mesma família?",
   "AudienceFamilies.q3SelfHosted": "Quantas pessoas podem entrar em uma casa?",
   "AudienceFamilies.a3":
-    "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros. A nuvem do Pursekin permite até 6 membros por família.",
+    "Sim, no seu próprio servidor, onde o Pursekin não tem limite de membros. A nuvem do Pursekin permite até {members} membros por família.",
   "AudienceFamilies.a3SelfHosted":
     "Quantas você quiser: no seu próprio servidor, o Pursekin não tem limite de membros.",
   "AudienceFamilies.q4":

@@ -178,9 +178,12 @@ function homeJsonLd(
 
 /** What the product looks like, what it costs, and the demo as the one filled button. */
 function Hero(
-  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "billing" | "lifetime"> },
+  { state }: {
+    state: Pick<State, "spaOrigin" | "demoOrigin" | "billing" | "lifetime" | "founding">
+  },
 ): JSX.Element {
   const { t, language, href } = useSite()
+  const founding = state.founding !== undefined
   return (
     <PageHero
       size="home"
@@ -223,8 +226,8 @@ function Hero(
       {state.billing && (
         <p class="max-w-lg text-pretty">
           {state.lifetime
-            ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language))
-            : t.t(`HomeHero.price`, householdValues(language))}
+            ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language, founding))
+            : t.t(`HomeHero.price`, householdValues(language, founding))}
         </p>
       )}
       <a
@@ -339,9 +342,9 @@ function Entries({ tone }: { tone: BandTone }): JSX.Element {
 
 /** The plans of `/pricing`, with the self-hosting guide and the comparisons under the free one. */
 function Cost(
-  { tone, state: { spaOrigin, lifetime } }: {
+  { tone, state: { spaOrigin, lifetime, founding } }: {
     tone: BandTone
-    state: Pick<State, "spaOrigin" | "lifetime">
+    state: Pick<State, "spaOrigin" | "lifetime" | "founding">
   },
 ): JSX.Element {
   const { t, language, href } = useSite()
@@ -354,7 +357,10 @@ function Cost(
           id="cost-title"
           title={t.t(`HomeCost.title`)}
           lead={lifetime
-            ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
+            ? t.t(
+              `PricingHero.leadOnce`,
+              lifetimeValues(lifetime, language, founding !== undefined),
+            )
             : t.t(`HomeCost.lead`)}
         />
         <PlanCards
@@ -362,6 +368,7 @@ function Cost(
           from={{ signUp: `cloud`, github: `ways` }}
           payment={t.t(`HomeCost.payment`, householdValues(language))}
           lifetime={lifetime}
+          founding={founding}
           headingLevel={3}
           selfHostNotes={
             <ul role="list" class="flex flex-col">

@@ -1,4 +1,11 @@
-import { findPlan, type Plan, PRO_PLAN_ID, yearlySavingOf } from "@domain/billing"
+import {
+  BillingPeriod,
+  findPlan,
+  type Plan,
+  priceOf,
+  PRO_PLAN_ID,
+  yearlySavingOf,
+} from "@domain/billing"
 import { formatMoney } from "@spy4x/platform/universal/money"
 import { textDirection } from "@spy4x/platform/universal/i18n"
 import { CONTACT_EMAIL } from "./brand.ts"
@@ -27,28 +34,33 @@ function priceInText(amount: number, currency: string, language: string): string
   return textDirection(language) === `rtl` ? `\u2066${price}\u2069` : price
 }
 
-/** The numbers the site's words name, all from the Household plan, written for `language`. */
-export function householdValues(language: string) {
+/**
+ * The numbers the site's words name, all from the Household plan, written for `language`: with
+ * `founding`, for a page that shows the offer (`State.founding`), its founding prices.
+ */
+export function householdValues(language: string, founding = false) {
+  const monthly = priceOf(HOUSEHOLD, BillingPeriod.Monthly, founding)!
   const money = (amount: number) => priceInText(amount, HOUSEHOLD.currency, language)
   return {
-    monthly: money(HOUSEHOLD.amount),
-    yearly: money(HOUSEHOLD.yearlyAmount!),
+    monthly: money(monthly),
+    yearly: money(priceOf(HOUSEHOLD, BillingPeriod.Yearly, founding)!),
     members: HOUSEHOLD.entitlements.limits.maxMembers!,
     days: HOUSEHOLD.refundDays!,
     // How many monthly payments the yearly price saves: `count`, so the words can be plural.
-    count: Math.round(yearlySavingOf(HOUSEHOLD) / HOUSEHOLD.amount),
+    count: Math.round(yearlySavingOf(HOUSEHOLD, founding) / monthly),
     email: CONTACT_EMAIL,
   }
 }
 
 /** What a message about the lifetime plan names on top of {@link householdValues}. */
-export function lifetimeValues(lifetime: LifetimeOffer, language: string) {
+export function lifetimeValues(lifetime: LifetimeOffer, language: string, founding = false) {
+  const yearly = priceOf(HOUSEHOLD, BillingPeriod.Yearly, founding)!
   return {
-    ...householdValues(language),
+    ...householdValues(language, founding),
     once: priceInText(lifetime.amount, lifetime.currency, language),
     // How many years of the yearly plan cost more than paying once: `count`, so the words can be
     // plural.
-    count: Math.floor(lifetime.amount / HOUSEHOLD.yearlyAmount!) + 1,
+    count: Math.floor(lifetime.amount / yearly) + 1,
   }
 }
 

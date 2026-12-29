@@ -15,8 +15,10 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { ArrowLink } from "../../components/arrow-link.tsx"
 import { Band } from "../../components/band.tsx"
 import { DemoButton } from "../../components/demo-button.tsx"
+import { foundingFaq } from "../../components/founding-words.ts"
 import { PlanCards } from "../../components/plan-cards.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
+import type { SaleOffer } from "../../founding.ts"
 import { householdValues, lifetimeValues } from "../../household.ts"
 import { type LifetimeOffer, priceUpdated } from "../../lifetime.ts"
 import {
@@ -94,14 +96,25 @@ const FAQ: readonly PricingQuestion[] = [
   { id: `faq-tax`, question: `PricingFaq.taxQuestion`, answer: `PricingFaq.taxAnswer` },
 ]
 
-/** The questions in the language of `t`, each answer as plain text for the structured data. */
-function faqItems(t: Translator<string>, lifetime: LifetimeOffer | undefined) {
-  const values = lifetime ? lifetimeValues(lifetime, t.language) : householdValues(t.language)
-  return [...(lifetime ? LIFETIME_FAQ : []), ...FAQ].map((item) => ({
+/**
+ * The questions in the language of `t`, each answer as plain text for the structured data, which
+ * leaves `founding` out: a search result can outlive the last place.
+ */
+function faqItems(
+  t: Translator<string>,
+  lifetime: LifetimeOffer | undefined,
+  founding?: SaleOffer,
+) {
+  const reduced = founding !== undefined
+  const values = lifetime
+    ? lifetimeValues(lifetime, t.language, reduced)
+    : householdValues(t.language, reduced)
+  const items = [...(lifetime ? LIFETIME_FAQ : []), ...FAQ].map((item) => ({
     id: item.id,
     question: t.t(item.question, values),
     answerText: t.t((lifetime && item.answerOnce) ?? item.answer, values),
   }))
+  return founding ? [foundingFaq(t, founding), ...items] : items
 }
 
 /** The page's structured data: the software with its offers, its author, the questions and the trail. */
@@ -142,10 +155,10 @@ const PROMISES: readonly {
 
 /** The two ways to have Pursekin, the demo, then what a buyer is promised. */
 function PricingPlans(
-  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "lifetime"> },
+  { state }: { state: Pick<State, "spaOrigin" | "demoOrigin" | "lifetime" | "founding"> },
 ): JSX.Element {
   const { t, href, language } = useSite()
-  const { spaOrigin, lifetime } = state
+  const { spaOrigin, lifetime, founding } = state
   const values = householdValues(language)
   const promises = PROMISES.map((promise) => ({
     ...promise,
@@ -162,6 +175,7 @@ function PricingPlans(
             values,
           )}
           lifetime={lifetime}
+          founding={founding}
           selfHostNotes={
             <p>
               <a
@@ -219,7 +233,8 @@ export const handler = define.handlers({
  */
 export default define.page(function Pricing({ state }) {
   const { t, language, href } = useSite()
-  const { lifetime } = state
+  const { lifetime, founding } = state
+  const reduced = founding !== undefined
   const head: SitePageHead = {
     ...pricingHead(t, lifetime),
     og: `pricing`,
@@ -232,10 +247,10 @@ export default define.page(function Pricing({ state }) {
         eyebrow={t.t(`PricingHero.eyebrow`)}
         title={lifetime
           ? t.t(`PricingHero.titleOnce`)
-          : t.t(`PricingHero.title`, householdValues(language))}
+          : t.t(`PricingHero.title`, householdValues(language, reduced))}
         lead={lifetime
-          ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language))
-          : inlineText(t.t(`PricingHero.lead`, householdValues(language)))}
+          ? t.t(`PricingHero.leadOnce`, lifetimeValues(lifetime, language, reduced))
+          : inlineText(t.t(`PricingHero.lead`, householdValues(language, reduced)))}
         author={SITE_AUTHOR}
         updated={priceUpdated(PRICING_UPDATED, lifetime)}
       />
@@ -248,7 +263,7 @@ export default define.page(function Pricing({ state }) {
             title={t.t(`PricingFaq.title`)}
           />
           <FaqList
-            items={faqItems(t, lifetime).map((item) => ({
+            items={faqItems(t, lifetime, founding).map((item) => ({
               id: item.id,
               question: item.question,
               answer: item.id === `faq-stop`

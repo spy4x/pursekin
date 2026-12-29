@@ -237,6 +237,10 @@ export default {
   "Founding.memberMonth": "{price} per member a month",
   "Founding.memberYear": "{price} per member a year",
   "Founding.either": "{month} or {year}",
+  "Founding.orYear": "or {price}",
+  "Founding.regular": "regular price",
+  "Founding.offer": "Founding price: {count} of {places} places left.",
+  "Founding.kept": "Keep this price while you stay subscribed on the same billing period",
   "Founding.faqQuestion": "What is the founding price?",
   "Founding.faqAnswer":
     "The first {places} paying households pay {price}, instead of {regular}. They keep that price while they stay subscribed. It ends for good if the subscription ends or they switch between monthly and yearly. The number of places left is the real count. An open checkout holds a place for {minutes} minutes, so the number can go up again.",
@@ -1708,7 +1712,7 @@ export default {
   "AudienceFamilies.q3": "Can more than six people join one household?",
   "AudienceFamilies.q3SelfHosted": "How many people can join one household?",
   "AudienceFamilies.a3":
-    "Yes, on your own server, where Pursekin has no member limit. The Pursekin cloud allows up to 6 members per household.",
+    "Yes, on your own server, where Pursekin has no member limit. The Pursekin cloud allows up to {members} members per household.",
   "AudienceFamilies.a3SelfHosted":
     "As many as you like: Pursekin has no member limit on your own server.",
   "AudienceFamilies.q4": "Can I move our household from the Pursekin cloud to my own server?",
