@@ -129,6 +129,7 @@ export default {
     "{definition} Cada conta mantém a própria moeda, e todo mundo que você convida vê os mesmos números na hora.",
   "HomeHero.price":
     "{monthly} por mês ou {yearly} por ano para uma família de até {members} pessoas, com impostos incluídos. Garantia de reembolso de {days} dias.",
+  "HomeHero.priceFounding": "Os preços mensal e anual são para as primeiras {places} famílias.",
   "HomeHero.priceOnce":
     "{monthly} por mês, {yearly} por ano ou {once} uma única vez para uma família de até {members} pessoas, com impostos incluídos. Garantia de reembolso de {days} dias.",
   "HomeHero.selfHost": "Ou hospede você mesmo, de graça",
@@ -253,7 +254,7 @@ export default {
   "Founding.kept": "Mantenha este preço enquanto continuar assinando no mesmo período de cobrança",
   "Founding.faqQuestion": "O que é o preço de fundador?",
   "Founding.faqAnswer":
-    "As primeiras {places} famílias pagantes pagam {price}, em vez de {regular}. Elas mantêm esse preço enquanto continuarem assinando. Ele acaba de vez se a assinatura terminar ou se trocarem entre mensal e anual. O número de vagas restantes é o real. Um pagamento aberto reserva uma vaga por {minutes} minutos, então o número pode voltar a subir.",
+    "O preço de fundador é {price}, em vez de {regular}, para as primeiras {places} famílias que assinarem por esse preço. Elas mantêm esse preço enquanto continuarem assinando. Ele acaba de vez se a assinatura terminar ou se trocarem entre mensal e anual. O número de vagas restantes é o real. Um pagamento aberto reserva uma vaga por {minutes} minutos, então o número pode voltar a subir.",
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
   "Pricing.titleOnce": "Preços do Pursekin: {monthly} por mês ou pagamento único",
   "Pricing.description":

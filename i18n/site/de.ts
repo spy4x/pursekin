@@ -133,6 +133,8 @@ export default {
     "{definition} Jedes Konto behält seine Währung, und alle, die du einlädst, sehen sofort dieselben Zahlen.",
   "HomeHero.price":
     "{monthly} im Monat oder {yearly} im Jahr für einen Haushalt mit bis zu {members} Personen, inklusive Steuern. {days} Tage Geld-zurück-Garantie.",
+  "HomeHero.priceFounding":
+    "Der Monats- und der Jahrespreis gelten für die ersten {places} Haushalte.",
   "HomeHero.priceOnce":
     "{monthly} im Monat, {yearly} im Jahr oder einmalig {once} für einen Haushalt mit bis zu {members} Personen, inklusive Steuern. {days} Tage Geld-zurück-Garantie.",
   "HomeHero.selfHost": "Oder kostenlos selbst hosten",
@@ -256,7 +258,7 @@ export default {
     "Diesen Preis behältst du, solange dein Abo mit demselben Abrechnungszeitraum läuft",
   "Founding.faqQuestion": "Was ist der Gründerpreis?",
   "Founding.faqAnswer":
-    "Die ersten {places} zahlenden Haushalte zahlen {price} statt {regular}. Sie behalten diesen Preis, solange ihr Abo läuft. Er endet für immer, wenn das Abo endet oder sie zwischen monatlich und jährlich wechseln. Die Zahl der freien Plätze ist echt. Eine offene Zahlung hält einen Platz {minutes} Minuten lang frei, deshalb kann die Zahl wieder steigen.",
+    "Der Gründerpreis beträgt {price} statt {regular}. Er gilt für die ersten {places} Haushalte, die ihr Abo zu diesem Preis abschließen. Sie behalten diesen Preis, solange ihr Abo läuft. Er endet für immer, wenn das Abo endet oder sie zwischen monatlich und jährlich wechseln. Die Zahl der freien Plätze ist echt. Eine offene Zahlung hält einen Platz {minutes} Minuten lang frei, deshalb kann die Zahl wieder steigen.",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
   "Pricing.titleOnce": "Pursekin-Preise: {monthly} im Monat oder einmalig zahlen",
   "Pricing.description":

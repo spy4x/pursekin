@@ -970,7 +970,7 @@ FeaturesHero.title	3ab9a752a4f5700e
 FooterNewsletter.lead	6a7d30d6b0103052
 FooterNewsletter.title	f84ca2e7716bec94
 Founding.either	0517113701dc4b07
-Founding.faqAnswer	939b2adb93308e41
+Founding.faqAnswer	87ab148af44a49ac
 Founding.faqQuestion	720447a8e9736e42
 Founding.kept	9148a4075660c42e
 Founding.memberMonth	c3ef912d3c305c6c
@@ -1026,6 +1026,7 @@ HomeHero.definition	80e9ae5de5dbeeee
 HomeHero.github	cfb4809746f64d28
 HomeHero.lead	cc8617332bebafab
 HomeHero.price	2b5019dad1315fb9
+HomeHero.priceFounding	4de66f325678b7ad
 HomeHero.priceOnce	d9e7616778b6a8dd
 HomeHero.selfHost	fd586d7c790e2e9a
 HomeHero.status	2071602f223b34e9

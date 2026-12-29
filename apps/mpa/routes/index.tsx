@@ -228,6 +228,8 @@ function Hero(
           {state.lifetime
             ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language, founding))
             : t.t(`HomeHero.price`, householdValues(language, founding))}
+          {state.founding &&
+            ` ${t.t(`HomeHero.priceFounding`, { places: state.founding.places })}`}
         </p>
       )}
       <a

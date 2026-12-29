@@ -14,15 +14,16 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import { handler as audiencePage } from "./routes/[[lang]]/for/[slug].tsx"
 import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
-import Terms, { handler as terms } from "./routes/[[lang]]/terms.tsx"
+import Terms, { handler as terms, TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import Home from "./routes/index.tsx"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import type { State } from "./utils.ts"
 
-// The catalog sells no founding rate yet, so these tests give a copy of the household plan one.
+// Each test sets the founding rate it needs, so it holds whether or not the catalog sells one.
 const HOUSEHOLD = PLANS.find((plan) => plan.id === PRO_PLAN_ID)!
 const founding = { places: 100, amount: 300, yearlyAmount: 3000 }
 const FOUNDING: readonly Plan[] = [{ ...HOUSEHOLD, founding }]
+const REGULAR: readonly Plan[] = [{ ...HOUSEHOLD, founding: undefined }]
 const offer = (remaining: number) => ({ planId: PRO_PLAN_ID, places: 100, remaining })
 
 /** What the website shows of `plans` when the offers endpoint answers `answer`, and what it asked. */
@@ -48,7 +49,7 @@ const offering = (...offers: unknown[]) => () => Promise.resolve(Response.json({
 
 describe(`the website's founding price`, () => {
   it(`asks nothing while the catalog has no founding rate`, async () => {
-    expect(await read(offering(offer(63)))).toEqual({ offers: [], asked: [] })
+    expect(await read(offering(offer(63)), REGULAR)).toEqual({ offers: [], asked: [] })
   })
 
   it(`reads the offers of a plan with a founding rate`, async () => {
@@ -84,12 +85,14 @@ describe(`the website's founding price`, () => {
 
   it(`explains the offer in households, with both prices`, async () => {
     // The question reads the catalog itself; each test file has its own copy of it.
+    const before = HOUSEHOLD.founding
     Object.assign(HOUSEHOLD, { founding })
     const { answerText } = foundingFaq(siteTranslator(`en`), offer(63))
-    Object.assign(HOUSEHOLD, { founding: undefined })
+    Object.assign(HOUSEHOLD, { founding: before })
 
     expect(answerText).toContain(
-      `The first 100 paying households pay $3 a month or $30 a year, instead of $4 a month or $40 a year.`,
+      `The founding price is $3 a month or $30 a year, instead of $4 a month or $40 a year, for ` +
+        `the first 100 households that subscribe at it.`,
     )
     expect(answerText).toContain(`holds a place for 40 minutes`)
   })
@@ -178,9 +181,15 @@ const recommended = (card: string) => card.includes(`bg-primary-fill`)
 
 const PRICE_PAGES = [`/`, `/pricing`]
 
+/** Gives the household plan `rate` for the tests of one `describe`, then what it had before. */
+function sellAt(rate: Plan["founding"]) {
+  const before = HOUSEHOLD.founding
+  beforeAll(() => void Object.assign(HOUSEHOLD, { founding: rate }))
+  afterAll(() => void Object.assign(HOUSEHOLD, { founding: before }))
+}
+
 describe(`the website while the plan has a founding rate`, () => {
-  beforeAll(() => void Object.assign(HOUSEHOLD, { founding }))
-  afterAll(() => void Object.assign(HOUSEHOLD, { founding: undefined }))
+  sellAt(founding)
 
   for (const path of PRICE_PAGES) {
     it(`shows both founding prices, the regular ones and the places left on ${path}`, async () => {
@@ -238,6 +247,17 @@ describe(`the website while the plan has a founding rate`, () => {
     })
   }
 
+  it(`says beside the home page's opening price how many households it is for`, async () => {
+    const limit = `The monthly and yearly prices are for the first 100 households.`
+    for (const plans of [{ now: LIFETIME_ENDS }, { now: LIFETIME_STAYS }, { products: [] }]) {
+      const shown = await visit(`/`, offering(offer(63)), plans)
+      const hidden = await visit(`/`, offering(offer(0)), plans)
+
+      expect(textOf(shown.html)).toContain(`30-day money-back guarantee. ${limit}`)
+      expect(textOf(hidden.html)).not.toContain(limit)
+    }
+  })
+
   it(`shows the offer in every language`, async () => {
     for (const language of SITE_LANGUAGES) {
       for (const page of PRICE_PAGES) {
@@ -259,7 +279,8 @@ describe(`the website while the plan has a founding rate`, () => {
 
     expect(text).toContain(`What is the founding price?`)
     expect(text).toContain(
-      `pay $3 a month or $30 a year, instead of $4 a month or $40 a year.`,
+      `The founding price is $3 a month or $30 a year, instead of $4 a month or $40 a year, for ` +
+        `the first 100 households that subscribe at it.`,
     )
   })
 
@@ -292,9 +313,9 @@ describe(`the website while the plan has a founding rate`, () => {
     const text = textOf((await visit(`/terms`, offering(offer(0)))).html)
 
     expect(text).toContain(
-      `The first 100 paying households pay $3 a month or $30 a year. I do not raise that price ` +
-        `while the subscription continues on the same billing period; it ends for good if the ` +
-        `subscription ends or you switch between monthly and yearly.`,
+      `The founding price is $3 a month or $30 a year for the first 100 households that subscribe ` +
+        `at it. I do not raise that price while the subscription continues on the same billing ` +
+        `period; it ends for good if the subscription ends or you switch between monthly and yearly.`,
     )
     expect(text).toContain(`or $3 a month or $30 a year at the founding price`)
     expect(text).toContain(`Except for the founding price, if the price changes, I email you`)
@@ -315,9 +336,25 @@ describe(`the website while the plan has a founding rate`, () => {
     expect(text).toContain(`11 January 2027: the founding price`)
     expect(xml).toMatch(/\/terms<\/loc>\s*<lastmod>2027-01-11/)
   })
+
+  it(`dates the terms on their last change when they change after the offer entered them`, async () => {
+    const { updated } = TERMS_HEAD
+    Object.assign(TERMS_HEAD, { updated: `2027-03-01` })
+    try {
+      const text = textOf((await visit(`/terms`, offering())).html)
+      const { html: xml } = await visit(`/sitemap.xml`, offering())
+
+      expect(text).toContain(`Last updated 1 March 2027`)
+      expect(xml).toMatch(/\/terms<\/loc>\s*<lastmod>2027-03-01/)
+    } finally {
+      Object.assign(TERMS_HEAD, { updated })
+    }
+  })
 })
 
 describe(`the website while the plan has no founding rate`, () => {
+  sellAt(undefined)
+
   it(`asks for no places and names no founding price, in the terms either`, async () => {
     for (const path of [...PRICE_PAGES, `/terms`]) {
       const { html, asked } = await visit(path, offering(offer(63)))

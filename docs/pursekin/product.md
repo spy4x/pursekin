@@ -111,9 +111,10 @@ natural-language entry, and MCP tools for Pursekin's own records
 6. Merge, then deploy production. Check the prices and the places left on `/pricing`, and the
    founding price in the terms.
 
-**To stop early**, lower `places` to the number already taken, then merge and deploy. Not to 0: the
-terms name that number. Keep the `founding` line and both settings while anyone pays the founding
-price, or their subscription maps to no plan and the terms lose their promise.
+**To stop early**, lower `places` to the number of places taken plus the number held by open
+checkouts, then merge and deploy. Never go below it: the terms promise the price to that many
+households. Keep the `founding` line and both settings while anyone pays the founding price, or
+their subscription maps to no plan and the terms lose their promise.
 
 ## Where it runs
 

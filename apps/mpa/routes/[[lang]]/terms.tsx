@@ -41,8 +41,9 @@ export const TERMS_HEAD = {
  */
 const FOUNDING_SINCE = `2027-01-11`
 
-/** The day these terms last changed. */
-export const termsUpdated = (): string => HOUSEHOLD.founding ? FOUNDING_SINCE : TERMS_HEAD.updated
+/** The day these terms last changed: the later of the two while the plan has a founding rate. */
+export const termsUpdated = (): string =>
+  HOUSEHOLD.founding && FOUNDING_SINCE > TERMS_HEAD.updated ? FOUNDING_SINCE : TERMS_HEAD.updated
 
 /**
  * The founding prices as the terms name them, or `undefined` while the plan has no founding rate.
@@ -147,11 +148,12 @@ export default define.page(function Terms({ state }) {
       </p>
       {founding && (
         <p>
-          The first {founding.places} paying households pay {founding.monthly} a month or{" "}
-          {founding.yearly}{" "}
-          a year. I do not raise that price while the subscription continues on the same billing
-          period; it ends for good if the subscription ends or you switch between monthly and
-          yearly.
+          The founding price is {founding.monthly} a month or {founding.yearly} a year for the first
+          {" "}
+          {founding.places}{" "}
+          households that subscribe at it. I do not raise that price while the subscription
+          continues on the same billing period; it ends for good if the subscription ends or you
+          switch between monthly and yearly.
         </p>
       )}
       <p>
@@ -317,7 +319,8 @@ export default define.page(function Terms({ state }) {
       <ul>
         {founding && (
           <li>
-            11 January 2027: the founding price for the first {founding.places} paying households.
+            11 January 2027: the founding price for the first {founding.places}{" "}
+            households that subscribe at it.
           </li>
         )}
         <li>
