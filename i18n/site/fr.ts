@@ -131,6 +131,8 @@ export default {
     "{definition} Chaque compte garde sa devise, et toutes les personnes que vous invitez voient les mêmes chiffres en direct.",
   "HomeHero.price":
     "{monthly} par mois ou {yearly} par an pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
+  "HomeHero.priceFounding":
+    "Les tarifs mensuel et annuel sont réservés aux {places} premiers foyers.",
   "HomeHero.priceOnce":
     "{monthly} par mois, {yearly} par an ou {once} en une fois pour un foyer de {members} personnes au plus, taxes comprises. Satisfait ou remboursé pendant {days} jours.",
   "HomeHero.selfHost": "Ou hébergez-le gratuitement",
@@ -249,9 +251,13 @@ export default {
   "Founding.memberMonth": "{price} par membre et par mois",
   "Founding.memberYear": "{price} par membre et par an",
   "Founding.either": "{month} ou {year}",
+  "Founding.orYear": "ou {price}",
+  "Founding.regular": "prix normal",
+  "Founding.offer": "Tarif fondateur : places restantes, {count} sur {places}.",
+  "Founding.kept": "Gardez ce tarif tant que vous restez abonné avec le même rythme de facturation",
   "Founding.faqQuestion": "Qu’est-ce que le tarif fondateur ?",
   "Founding.faqAnswer":
-    "Les {places} premiers foyers payants paient {price}, au lieu de {regular}. Ils gardent ce tarif tant qu’ils restent abonnés. Il prend fin définitivement si l’abonnement s’arrête ou s’ils passent du mensuel à l’annuel ou l’inverse. Le nombre de places restantes est le vrai. Un paiement en cours réserve une place pendant {minutes} minutes ; le nombre peut donc remonter.",
+    "Le tarif fondateur est de {price}, au lieu de {regular}, pour les {places} premiers foyers qui s’abonnent à ce tarif. Ils gardent ce tarif tant qu’ils restent abonnés. Il prend fin définitivement si l’abonnement s’arrête ou s’ils passent du mensuel à l’annuel ou l’inverse. Le nombre de places restantes est le vrai. Un paiement en cours réserve une place pendant {minutes} minutes ; le nombre peut donc remonter.",
   "Pricing.title": "Tarifs Pursekin : cloud à {monthly} par mois, auto-hébergé gratuit",
   "Pricing.titleOnce": "Tarifs Pursekin : {monthly} par mois ou un paiement unique",
   "Pricing.description":
@@ -1782,7 +1788,7 @@ export default {
   "AudienceFamilies.q3": "Plus de six personnes peuvent-elles rejoindre un même foyer ?",
   "AudienceFamilies.q3SelfHosted": "Combien de personnes peuvent rejoindre un même foyer ?",
   "AudienceFamilies.a3":
-    "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à 6 membres par foyer.",
+    "Oui, sur votre propre serveur, où Pursekin n’a aucune limite de membres. Le cloud Pursekin accepte jusqu’à {members} membres par foyer.",
   "AudienceFamilies.a3SelfHosted":
     "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",

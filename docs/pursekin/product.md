@@ -76,6 +76,16 @@ natural-language entry, and MCP tools for Pursekin's own records
   subscribed and shown with a real count and no timer. The lifetime plan's New Year price ends on
   its stated day and is not extended. Show the standard price struck through beside each offer.
   State when it applies. No countdowns, fake deadlines or fake scarcity.
+- **How the founding price shows.** It is built and off: the Household plan has no `founding` rate
+  yet, so no page names it. It goes on sale on 11 January 2027 (UTC), right after the lifetime
+  plan's launch price ends. Once it is on and a place is left, the website's home page and
+  `/pricing` show $3 a month and $30 a year with the regular prices struck through, the places left,
+  and that the price is kept only on the same billing period; `/pricing` also answers "What is the
+  founding price?". Titles, descriptions and structured data keep the regular prices, because search
+  engines store them. With no place left, or when the count cannot be read, those pages show the
+  regular prices and nothing about the offer. The terms name the founding price for as long as the
+  plan has the rate, sold out or not. The other pages always name the regular price. The
+  subscription is the highlighted card whenever the lifetime price has no end date.
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).
@@ -84,6 +94,27 @@ natural-language entry, and MCP tools for Pursekin's own records
   (https://github.com/spy4x/pursekin/issues/116), so NeatSoft registers for none itself. Each
   Stripe price, the lifetime plan's two included, must have its tax behaviour set to inclusive, or
   Link adds the tax on top.
+
+### Turn the founding price on
+
+1. In Stripe, in live mode, add two recurring prices in US dollars to the existing Household
+   product: $3.00 a month and $30.00 a year, both with tax behaviour **inclusive**. Leave them out
+   of the customer portal.
+2. In `infra/envs/.env.prod.age`, set `STRIPE_PRICE_PRO_FOUNDING` to the monthly price's id and
+   `STRIPE_PRICE_PRO_FOUNDING_YEARLY` to the yearly one's.
+3. In `libs/domain/billing/plans.ts`, add this line to the Household plan:
+   `founding: { places: 100, amount: 300, yearlyAmount: 3000 },`
+4. If it does not go on sale on 11 January 2027, put the real day in `FOUNDING_SINCE` and in the
+   "Changes and questions" list, both in `apps/mpa/routes/[[lang]]/terms.tsx`.
+5. Put steps 2 to 4 in one pull request: the API refuses to start when the plan has the rate without
+   its two settings, or the settings without the rate.
+6. Merge, then deploy production. Check the prices and the places left on `/pricing`, and the
+   founding price in the terms.
+
+**To stop early**, lower `places` to the number of places taken plus the number held by open
+checkouts, then merge and deploy. Never go below it: the terms promise the price to that many
+households. Keep the `founding` line and both settings while anyone pays the founding price, or
+their subscription maps to no plan and the terms lose their promise.
 
 ## Where it runs
 

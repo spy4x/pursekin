@@ -4,6 +4,7 @@ import type { PublicBlogPostSummary } from "@domain/blog"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { SaleOffer } from "./founding.ts"
 import type { LifetimeOffer } from "./lifetime.ts"
 
 /** What the middleware hands every route. */
@@ -43,6 +44,11 @@ export interface State {
    * `llms.txt` read it from here, never the clock. Missing when none is sold.
    */
   lifetime?: LifetimeOffer
+  /**
+   * The founding price and its places left at the moment of the request (`pageMiddleware`), on the
+   * two pages that show the plans. Missing everywhere else, and when none can be bought.
+   */
+  founding?: SaleOffer
   /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
   referrals: boolean
   /**

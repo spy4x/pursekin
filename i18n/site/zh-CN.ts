@@ -111,6 +111,7 @@ export default {
   "HomeHero.lead": "{definition}每个账户保留自己的币种，你邀请的每个人都能实时看到同样的数字。",
   "HomeHero.price":
     "每个家庭每月 {monthly} 或每年 {yearly}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
+  "HomeHero.priceFounding": "月付和年付价格适用于前 {places} 个家庭。",
   "HomeHero.priceOnce":
     "每个家庭每月 {monthly}、每年 {yearly} 或一次性付 {once}，最多 {members} 人，含税。{days} 天内不满意可全额退款。",
   "HomeHero.selfHost": "也可以免费自托管",
@@ -217,9 +218,13 @@ export default {
   "Founding.memberMonth": "每位成员每月 {price}",
   "Founding.memberYear": "每位成员每年 {price}",
   "Founding.either": "{month}或{year}",
+  "Founding.orYear": "或{price}",
+  "Founding.regular": "原价",
+  "Founding.offer": "创始价：{places} 个名额还剩 {count} 个。",
+  "Founding.kept": "只要保持同一付款周期持续订阅，就一直享受此价格",
   "Founding.faqQuestion": "什么是创始价？",
   "Founding.faqAnswer":
-    "前 {places} 个付费家庭支付{price}，而不是{regular}。只要持续订阅，就保持这个价格。订阅结束，或在按月和按年付款之间切换后，创始价将永久失效。剩余名额是真实数量。打开的付款页面会保留一个名额 {minutes} 分钟，所以数量可能再次增加。",
+    "创始价为{price}，而不是{regular}，适用于前 {places} 个以此价格订阅的家庭。只要持续订阅，就保持这个价格。订阅结束，或在按月和按年付款之间切换后，创始价将永久失效。剩余名额是真实数量。打开的付款页面会保留一个名额 {minutes} 分钟，所以数量可能再次增加。",
   "Pricing.title": "Pursekin 价格：云端每月 {monthly}，自托管免费",
   "Pricing.titleOnce": "Pursekin 价格：每月 {monthly}，或一次性买断",
   "Pricing.description":
@@ -1587,7 +1592,7 @@ export default {
   "AudienceFamilies.q3": "一个家庭可以超过六个人吗？",
   "AudienceFamilies.q3SelfHosted": "一个家庭可以加入多少人？",
   "AudienceFamilies.a3":
-    "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。Pursekin 云端每个家庭最多 6 名成员。",
+    "可以，但要在你自己的服务器上，那里的 Pursekin 没有成员人数限制。Pursekin 云端每个家庭最多 {members} 名成员。",
   "AudienceFamilies.a3SelfHosted": "人数不限：在你自己的服务器上，Pursekin 没有成员人数限制。",
   "AudienceFamilies.q4": "可以把家庭从 Pursekin 云端迁移到自己的服务器吗？",
   "AudienceFamilies.a4":

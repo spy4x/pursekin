@@ -128,6 +128,7 @@ export default {
     "{definition} Cada cuenta conserva su moneda, y todas las personas que invites ven las mismas cifras al instante.",
   "HomeHero.price":
     "{monthly} al mes o {yearly} al año por un hogar de hasta {members} personas, impuestos incluidos. {days} días de garantía de reembolso.",
+  "HomeHero.priceFounding": "Los precios mensual y anual son para los primeros {places} hogares.",
   "HomeHero.priceOnce":
     "{monthly} al mes, {yearly} al año o {once} una sola vez por un hogar de hasta {members} personas, impuestos incluidos. {days} días de garantía de reembolso.",
   "HomeHero.selfHost": "O alójalo tú gratis",
@@ -245,9 +246,14 @@ export default {
   "Founding.memberMonth": "{price} por miembro al mes",
   "Founding.memberYear": "{price} por miembro al año",
   "Founding.either": "{month} o {year}",
+  "Founding.orYear": "o {price}",
+  "Founding.regular": "precio normal",
+  "Founding.offer": "Precio fundador: quedan {count} de {places} plazas.",
+  "Founding.kept":
+    "Conserva este precio mientras sigas suscrito con el mismo periodo de facturación",
   "Founding.faqQuestion": "¿Qué es el precio fundador?",
   "Founding.faqAnswer":
-    "Los primeros {places} hogares de pago pagan {price}, en lugar de {regular}. Conservan ese precio mientras sigan suscritos. Se pierde para siempre si la suscripción termina o si cambian entre pago mensual y anual. El número de plazas libres es el real. Un pago abierto reserva una plaza durante {minutes} minutos, así que el número puede volver a subir.",
+    "El precio fundador es de {price}, en lugar de {regular}, para los primeros {places} hogares que se suscriban a ese precio. Conservan ese precio mientras sigan suscritos. Se pierde para siempre si la suscripción termina o si cambian entre pago mensual y anual. El número de plazas libres es el real. Un pago abierto reserva una plaza durante {minutes} minutos, así que el número puede volver a subir.",
   "Pricing.title": "Precios de Pursekin: nube a {monthly} al mes, autoalojado gratis",
   "Pricing.titleOnce": "Precios de Pursekin: {monthly} al mes o un pago único",
   "Pricing.description":
@@ -1761,7 +1767,7 @@ export default {
   "AudienceFamilies.q3": "¿Pueden unirse más de seis personas a un hogar?",
   "AudienceFamilies.q3SelfHosted": "¿Cuántas personas pueden unirse a un hogar?",
   "AudienceFamilies.a3":
-    "Sí, en tu propio servidor, donde Pursekin no tiene límite de miembros. La nube de Pursekin permite hasta 6 miembros por hogar.",
+    "Sí, en tu propio servidor, donde Pursekin no tiene límite de miembros. La nube de Pursekin permite hasta {members} miembros por hogar.",
   "AudienceFamilies.a3SelfHosted":
     "Las que quieras: en tu propio servidor, Pursekin no tiene límite de miembros.",
   "AudienceFamilies.q4": "¿Puedo pasar nuestro hogar de la nube de Pursekin a mi propio servidor?",

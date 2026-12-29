@@ -4,7 +4,7 @@
 import { Fragment } from "preact"
 import { HttpError } from "@spy4x/preact-server"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
-import { CLOSING_NOTICE_DAYS } from "../../household.ts"
+import { CLOSING_NOTICE_DAYS, HOUSEHOLD, planPrice } from "../../household.ts"
 import { LegalPage, REPOSITORY_URL } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
@@ -35,13 +35,38 @@ export const TERMS_HEAD = {
   updated: `2026-12-28`,
 } as const
 
-/** The "In short" points, each with the section that proves it. */
+/**
+ * The day the founding price entered these terms, which happens when the Household plan gets its
+ * founding rate: set it to that day (docs/pursekin/product.md, "Turn the founding price on").
+ */
+const FOUNDING_SINCE = `2027-01-11`
+
+/** The day these terms last changed: the later of the two while the plan has a founding rate. */
+export const termsUpdated = (): string =>
+  HOUSEHOLD.founding && FOUNDING_SINCE > TERMS_HEAD.updated ? FOUNDING_SINCE : TERMS_HEAD.updated
+
+/**
+ * The founding prices as the terms name them, or `undefined` while the plan has no founding rate.
+ * They never depend on the places left: a household that has the price keeps its promise.
+ */
+function foundingTerms() {
+  const rate = HOUSEHOLD.founding
+  const price = (amount: number) => planPrice(amount, HOUSEHOLD.currency, `en`)
+  return rate &&
+    { places: rate.places, monthly: price(rate.amount), yearly: price(rate.yearlyAmount!) }
+}
+
+/** The "In short" point about the price. */
+const priceSummary = (founding: ReturnType<typeof foundingTerms>) =>
+  founding
+    ? `Pursekin's cloud costs $4 a month or $40 a year per household, or ${founding.monthly} a ` +
+      `month or ${founding.yearly} a year at the founding price, for up to 6 members, or one ` +
+      `payment for the lifetime plan.`
+    : `Pursekin's cloud costs $4 a month or $40 a year per household, for up to 6 members, or one ` +
+      `payment for the lifetime plan.`
+
+/** The other "In short" points, each with the section that proves it. */
 const SUMMARY = [
-  [
-    `Pursekin's cloud costs $4 a month or $40 a year per household, for up to 6 members, or one ` +
-    `payment for the lifetime plan.`,
-    `#price`,
-  ],
   [
     `A subscription renews until you cancel, and Link, Stripe's company, emails you before each ` +
     `yearly renewal. The lifetime plan never renews.`,
@@ -76,6 +101,7 @@ export const handler = define.handlers({
 
 /** The terms of Pursekin's paid cloud: price, renewal, refunds and the rules. */
 export default define.page(function Terms({ state }) {
+  const founding = foundingTerms()
   return (
     <LegalPage
       state={state}
@@ -83,16 +109,18 @@ export default define.page(function Terms({ state }) {
       title="Terms"
       headTitle={TERMS_HEAD.title}
       description={TERMS_HEAD.description}
-      updated={TERMS_HEAD.updated}
+      updated={termsUpdated()}
       sections={TERMS_SECTIONS}
       lead={
         <TldrBox
           title="In short"
-          items={SUMMARY.map(([text, href]) => (
+          items={[[priceSummary(founding), `#price`], ...SUMMARY].map(([text, href]) => (
             <Fragment key={href}>
               {text}{" "}
               <a href={href} class={LINK}>
-                {TERMS_SECTIONS.find((section) => section.href === href)!.label}
+                {TERMS_SECTIONS.find((section) =>
+                  section.href === href
+                )!.label}
               </a>
             </Fragment>
           ))}
@@ -118,6 +146,16 @@ export default define.page(function Terms({ state }) {
         exchange rate, which includes a markup, so the amount can differ from one renewal to the
         next.
       </p>
+      {founding && (
+        <p>
+          The founding price is {founding.monthly} a month or {founding.yearly} a year for the first
+          {" "}
+          {founding.places}{" "}
+          households that subscribe at it. I do not raise that price while the subscription
+          continues on the same billing period; it ends for good if the subscription ends or you
+          switch between monthly and yearly.
+        </p>
+      )}
       <p>
         You create an account, then choose a monthly or yearly plan, or pay once, and pay. There is
         no free trial: the public demo shows Pursekin with sample data and no account, and the
@@ -131,18 +169,22 @@ export default define.page(function Terms({ state }) {
         itself is with NeatSoft, on this page.
       </p>
       <p>
-        If the price changes, I email you at least 30 days before, and the new price applies from
-        your next renewal after that. You can cancel before it does.
+        {founding ? `Except for the founding price, if` : `If`}{" "}
+        the price changes, I email you at least 30 days before, and the new price applies from your
+        next renewal after that. You can cancel before it does.
       </p>
 
       <h2 id="renewal">Renewal and cancelling</h2>
       <p>
-        $40 today, then $40 every year until you cancel. A yearly plan renews automatically on the
-        day you first paid, every year, and Link, Stripe's company, emails you before each renewal.
+        $40 today, then $40 every year until you cancel{founding &&
+          `, or ${founding.yearly} today, then ${founding.yearly} every year at the founding price`}.
+        A yearly plan renews automatically on the day you first paid, every year, and Link, Stripe's
+        company, emails you before each renewal.
       </p>
       <p>
-        $4 today, then $4 every month until you cancel. A monthly plan renews the same way each
-        month.
+        $4 today, then $4 every month until you cancel{founding &&
+          `, or ${founding.monthly} today, then ${founding.monthly} every month at the founding price`}.
+        A monthly plan renews the same way each month.
       </p>
       <p>
         These amounts are in US dollars. If checkout charges you in your own currency, the amount is
@@ -275,6 +317,12 @@ export default define.page(function Terms({ state }) {
 
       <h2 id="changes">Changes and questions</h2>
       <ul>
+        {founding && (
+          <li>
+            11 January 2027: the founding price for the first {founding.places}{" "}
+            households that subscribe at it.
+          </li>
+        )}
         <li>
           28 December 2026: the lifetime plan, paid once, and what "lifetime" means.
         </li>

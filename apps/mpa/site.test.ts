@@ -66,8 +66,11 @@ const info = {
   completed: Promise.resolve(),
 } as Deno.ServeHandlerInfo<Deno.NetAddr>
 
-/** The plan /pricing sells, read from the catalog the page reads. */
-const HOUSEHOLD = findPlan(PRO_PLAN_ID)!
+/**
+ * The plan /pricing sells, read from the catalog the page reads. These tests pin the regular prices;
+ * founding.test.ts covers the founding rate, so this file runs without one.
+ */
+const HOUSEHOLD = Object.assign(findPlan(PRO_PLAN_ID)!, { founding: undefined })
 
 /** The API of a page view: it answers with the form ticket the newsletter forms post. */
 const ticketApi = () => Promise.resolve(Response.json({ ticket: "page-ticket" }))

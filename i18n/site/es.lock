@@ -418,7 +418,7 @@ AudienceExpats.q4	ed858fa04e39b487
 AudienceExpats.title	bf5f9103d12c5a45
 AudienceFamilies.a1	993619b3ea2c1021
 AudienceFamilies.a2	f1bb2e1275c33da5
-AudienceFamilies.a3	0cff9bca256927a9
+AudienceFamilies.a3	1e8ccff07162f07c
 AudienceFamilies.a3SelfHosted	2daedb1918a47cec
 AudienceFamilies.a4	2f0ae17b2ed515a8
 AudienceFamilies.adminDetail	d36b1924e1fa8c57
@@ -970,11 +970,15 @@ FeaturesHero.title	3ab9a752a4f5700e
 FooterNewsletter.lead	6a7d30d6b0103052
 FooterNewsletter.title	f84ca2e7716bec94
 Founding.either	0517113701dc4b07
-Founding.faqAnswer	939b2adb93308e41
+Founding.faqAnswer	87ab148af44a49ac
 Founding.faqQuestion	720447a8e9736e42
+Founding.kept	9148a4075660c42e
 Founding.memberMonth	c3ef912d3c305c6c
 Founding.memberYear	ff1d8baf5c99e762
 Founding.month	abab8490f00beebb
+Founding.offer	366cb184545757f1
+Founding.orYear	a8a1d2fb5c00faab
+Founding.regular	9642f9776087ce95
 Founding.year	8abf5961f33e6bd1
 HeaderAction.selfHost	37a5d04181b5d8c4
 HeaderAction.signUp	5e2b8e96503d722e
@@ -1022,6 +1026,7 @@ HomeHero.definition	80e9ae5de5dbeeee
 HomeHero.github	cfb4809746f64d28
 HomeHero.lead	cc8617332bebafab
 HomeHero.price	2b5019dad1315fb9
+HomeHero.priceFounding	4de66f325678b7ad
 HomeHero.priceOnce	d9e7616778b6a8dd
 HomeHero.selfHost	fd586d7c790e2e9a
 HomeHero.status	2071602f223b34e9

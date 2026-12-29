@@ -132,6 +132,7 @@ export default {
     "{definition}口座はそれぞれの通貨のままで、招待した全員が同じ数字をリアルタイムで見られます。",
   "HomeHero.price":
     "月額 {monthly}、または年額 {yearly}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
+  "HomeHero.priceFounding": "月額と年額の料金は、先着{places}世帯が対象です。",
   "HomeHero.priceOnce":
     "月額 {monthly}、年額 {yearly}、または買い切り {once}（税込み）。1世帯、最大 {members} 人まで。{days} 日間の返金保証付き。",
   "HomeHero.selfHost": "無料でセルフホストもできます",
@@ -246,9 +247,13 @@ export default {
   "Founding.memberMonth": "メンバー1人あたり月額{price}",
   "Founding.memberYear": "メンバー1人あたり年額{price}",
   "Founding.either": "{month}または{year}",
+  "Founding.orYear": "または{price}",
+  "Founding.regular": "通常価格",
+  "Founding.offer": "創業メンバー価格：残り{count}枠（全{places}枠）。",
+  "Founding.kept": "同じ支払い周期で契約を続ける限り、この価格のままです",
   "Founding.faqQuestion": "創業メンバー価格とは何ですか？",
   "Founding.faqAnswer":
-    "先着{places}の有料世帯は、{regular}のところ、{price}で利用できます。契約を続ける限りこの価格のままです。契約が終了するか、月払いと年払いを切り替えると、二度と適用されません。残り枠は実際の数です。開いている支払い画面は{minutes}分間枠を確保するため、残り枠が再び増えることがあります。",
+    "創業メンバー価格は、通常{regular}のところ、{price}です。この価格で契約した先着{places}世帯が対象です。契約を続ける限りこの価格のままです。契約が終了するか、月払いと年払いを切り替えると、二度と適用されません。残り枠は実際の数です。開いている支払い画面は{minutes}分間枠を確保するため、残り枠が再び増えることがあります。",
   "Pricing.title": "Pursekin の料金：クラウドは月 {monthly}、セルフホストは無料",
   "Pricing.titleOnce": "Pursekin の料金：月 {monthly}、または買い切り",
   "Pricing.description":
@@ -266,7 +271,7 @@ export default {
   "PricingHousehold.lifetime": "買い切り",
   "PricingHousehold.renewal": "毎月または毎年更新されます。いつでも解約できます。",
   "PricingHousehold.description": "運用はおまかせのクラウド版",
-  "PricingHousehold.price": "月 {monthly}",
+  "PricingHousehold.price": "月額 {monthly}",
   "PricingHousehold.yearly": { "other": "年払いなら {yearly}（{count}か月分お得）" },
   "PricingHousehold.once": "一括 {once}",
   "PricingHousehold.onceNote": "更新なし。Pursekin のクラウドが続くかぎり使えます。",
@@ -1703,7 +1708,7 @@ export default {
   "AudienceFamilies.q3": "1つの世帯に7人以上で参加できますか？",
   "AudienceFamilies.q3SelfHosted": "1つの世帯には何人まで参加できますか？",
   "AudienceFamilies.a3":
-    "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大6人までです。",
+    "はい。自分のサーバーなら、Pursekin にメンバー数の上限はありません。Pursekin のクラウドでは、1世帯あたり最大{members}人までです。",
   "AudienceFamilies.a3SelfHosted":
     "何人でも参加できます。自分のサーバーなら、Pursekin にメンバー数の上限はありません。",
   "AudienceFamilies.q4": "世帯を Pursekin のクラウドから自分のサーバーに移せますか？",
