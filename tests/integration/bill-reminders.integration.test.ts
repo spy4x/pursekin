@@ -62,7 +62,7 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
   await withSchema(async (sql) => {
     const accounts = new PostgresAccountRepository(sql)
     const categories = new PostgresCategoryRepository(sql)
-    const rules = new PostgresRecurringRuleRepository(sql)
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-01-01`))
     const choices = new PostgresBillReminderRepository(sql)
     const lines: string[] = []
 

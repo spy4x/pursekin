@@ -155,7 +155,7 @@ async function household(sql: postgres.Sql) {
     currency: `EUR`,
     expectedVersion: null,
   }, owner)
-  await new PostgresRecurringRuleRepository(sql).create({
+  await new PostgresRecurringRuleRepository(sql, () => new Date(`2026-12-01`)).create({
     groupId,
     id: uuidV7(),
     accountId: account.id,

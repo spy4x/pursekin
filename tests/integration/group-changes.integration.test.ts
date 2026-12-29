@@ -696,7 +696,7 @@ Deno.test("repeating rules in the changes pull against Postgres", async (t) => {
     const { repository: groups, groupId, owner, viewer } = await team(sql)
     const accounts = new PostgresAccountRepository(sql)
     const categories = new PostgresCategoryRepository(sql)
-    const rules = new PostgresRecurringRuleRepository(sql)
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-01-01`))
     const { call } = changesOf(sql, groups)
     const other = (await groups.create({ id: uuidV7(), name: "Other" }, owner)).group.id
 

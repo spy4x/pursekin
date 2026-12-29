@@ -16,6 +16,7 @@ import {
   type RecurringRuleUpdateInput,
   RecurringRuleVersionConflictError,
   type RecurringRuleWriteResult,
+  recurringStartTooOld,
   skipDate,
 } from "@domain/recurring"
 import type { EntryReferences } from "@domain/transactions"
@@ -71,7 +72,10 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
   private readonly sql: postgres.Sql
 
   /** Takes the pool or a transaction handle; see {@link asPool}. */
-  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+  constructor(
+    sql: postgres.Sql | postgres.TransactionSql,
+    private readonly now = () => new Date(),
+  ) {
     this.sql = asPool(sql)
   }
 
@@ -133,6 +137,7 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
         throw new RecurringRuleError(`ID_ALREADY_EXISTS`, `Repeating entry id is already in use`)
       }
       assertRuleReferences(input, await repository.references(input))
+      await this.checkStart(transaction, input)
       // The id is the primary key: another household's rule under it inserts nothing.
       const inserted = (
         await transaction<{ id: string }[]>`
@@ -168,13 +173,10 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
         throw new RecurringRuleVersionConflictError(current.version)
       }
       assertRuleReferences(input, await repository.references(input))
+      const today = await this.checkStart(transaction, input, current.startDate)
       let takeover = transaction``
       if (current.pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE) {
-        const [{ timeZone }] = await transaction<{ timeZone: string }[]>`
-          SELECT time_zone FROM groups WHERE id = ${input.groupId}
-        `
         // The saver takes responsibility for future dates only, even across a time zone change.
-        const today = isoDateInTz(new Date(), timeZone)
         takeover = transaction`
           created_by_user_id = ${actorId}, paused_reason = NULL,
           made_through = GREATEST(made_through, ${today}::date),
@@ -274,6 +276,26 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
     )[0]
     if (!row) throw notFound()
     return toRule(row)
+  }
+
+  /** Checks the start under the household lock and returns the same local day for a takeover. */
+  private async checkStart(
+    transaction: postgres.TransactionSql,
+    input: RecurringRuleCreateInput | RecurringRuleUpdateInput,
+    existingStartDate?: string,
+  ): Promise<string> {
+    const [{ timeZone }] = await transaction<{ timeZone: string }[]>`
+      SELECT time_zone FROM groups WHERE id = ${input.groupId}
+    `
+    const today = isoDateInTz(this.now(), timeZone)
+    if (recurringStartTooOld(input.startDate, today, existingStartDate)) {
+      throw new RecurringRuleError(
+        `INVALID_REQUEST`,
+        `A repeating entry cannot start more than 365 days ago`,
+        { startDate: { code: `invalid` } },
+      )
+    }
+    return today
   }
 
   /** The rule's account, live, and its category, archived ones included, inside the household. */

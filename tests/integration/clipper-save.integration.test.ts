@@ -94,7 +94,7 @@ async function buildApp(sql: postgres.Sql) {
   commands.register(
     RecurringRuleCreateCommand,
     createRecurringRuleCreateHandler({
-      rules: new PostgresRecurringRuleRepository(sql),
+      rules: new PostgresRecurringRuleRepository(sql, () => new Date(`2026-03-04`)),
       groups: { roleOf },
     }),
   )

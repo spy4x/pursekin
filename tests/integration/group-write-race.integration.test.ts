@@ -339,7 +339,7 @@ for (const change of ["removal", "demotion"] as const) {
           parentId: null,
           allowance: null,
         }, owner)
-        const rules = new PostgresRecurringRuleRepository(sql)
+        const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2026-12-01`))
         const id = uuidV7()
         const fields = {
           accountId,

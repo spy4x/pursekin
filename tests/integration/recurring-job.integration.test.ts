@@ -140,13 +140,14 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         endDate: null,
         count: null,
       }
-      const rule = async (more: Record<string, unknown> = {}, actor = members.editor) =>
-        (await rules.create(
-          { ...fields, id: uuidV7(), allowance: null, ...more } as Parameters<
-            typeof rules.create
-          >[0],
-          actor,
-        )).rule
+      const rule = async (more: Record<string, unknown> = {}, actor = members.editor) => {
+        const input = { ...fields, id: uuidV7(), allowance: null, ...more } as Parameters<
+          typeof rules.create
+        >[0]
+        // The job can encounter rules written decades before the run.
+        const writer = new PostgresRecurringRuleRepository(sql, () => new Date(input.startDate))
+        return (await writer.create(input, actor)).rule
+      }
       return { ...members, account, category, fields, rule }
     }
 
