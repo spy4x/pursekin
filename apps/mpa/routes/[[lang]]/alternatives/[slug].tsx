@@ -227,6 +227,7 @@ function AlternativeBody(
                 ),
               })}
             </p>
+            <PostLine path={`${alternativePath(page.slug)}#moving`} posts={posts} />
           </Section>
           <Section id="questions" label={label(`questions`)}>
             <FaqList

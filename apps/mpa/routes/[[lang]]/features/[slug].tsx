@@ -232,6 +232,7 @@ function FeaturePageBody(
                 <p key={index} class="text-pretty">{paragraph}</p>
               ))}
               {feature.visual && <div class="min-w-0">{feature.visual}</div>}
+              <PostLine path={featurePath(page.slug)} posts={posts} />
               <div class="flex flex-wrap gap-x-6">
                 {page.guide && (
                   <a
@@ -254,7 +255,6 @@ function FeaturePageBody(
                   })}
                 </a>
               </div>
-              <PostLine path={featurePath(page.slug)} posts={posts} />
             </Section>
           )}
           {drawn.has(`limits`) && (
