@@ -44,6 +44,10 @@ on your computer, in the repository you deployed from, unless it says the server
    Without the `touch`, the deploy can stop and say that `.env.prod.age` is newer. That file holds
    the settings of pursekin.com, and you need neither the file nor its key.
 
+   If you back up with a tool of your own, a deploy that brings a database migration stops until you
+   confirm that you have a fresh backup.
+   [Using your own backup tool](../backups.md#using-your-own-backup-tool) says how.
+
    Coming from v0.2.0 or older, the deploy stops with `Refusing to start` and names a Postgres 18
    database. The old release keeps running. On the server, in Pursekin's folder, run
    `deno task db:upgrade`, which moves the data to Postgres 19 and starts the new release
@@ -71,11 +75,14 @@ names each one.
 
 ## When something goes wrong
 
-If the deploy stopped before it printed `Switching to the new files`, the server still runs the old
-release. Nothing needs undoing.
+When you deploy v0.3.1 or newer and it stops before it prints `Switching to the new files`, the
+server still runs the old release and nothing needs undoing.
 
-If the new release fails after that, read `deno task compose logs migrate` on the server first. When
-you cannot fix it, go back.
+v0.3.0 and older never print that line. They replace the server's files first, so after a failed
+deploy the server already holds the new release.
+
+If the new release fails after its files are in place, read `deno task compose logs migrate` on the
+server first. When you cannot fix it, go back.
 
 ## Go back to the old release
 
@@ -101,10 +108,9 @@ If the upgrade also moved your data to a newer Postgres, follow
    backup has their access back.
    [What a restore undoes](../restore.md#what-a-restore-undoes) shows how to find them and the
    command to run.
-4. If the server sent newsletters or digests, or took payments, since the backup, read
-   [Reconcile mail](../restore.md#reconcile-mail) and
-   [Recover payments](../restore.md#recover-payments) now. The next step starts the worker, which
-   sends mail.
+4. If the server sent newsletters or digests since the backup, follow
+   [Reconcile mail](../restore.md#reconcile-mail) now. The next step starts the worker, which sends
+   mail.
 5. On your computer, check out the old release and see what its env file needs:
 
    ```sh
@@ -120,6 +126,11 @@ If the upgrade also moved your data to a newer Postgres, follow
    deno task deploy
    ```
 
+   If you use Stripe, run `deno task compose stop worker` on the server at once, then follow
+   [Recover payments](../restore.md#recover-payments) before you start the worker again. Do this only
+   after the deploy: before it, the server still holds the new release, which would change the
+   restored database again.
+
 6. Check that Pursekin answers, as in step 6 of the upgrade. Sign in, since a restore signs everyone
    out, and look at your latest transactions. When all is right, delete the database that Restore
    set aside, `<db>_before_restore`.
@@ -130,9 +141,12 @@ This is for an upgrade in which you ran `deno task db:upgrade`, such as v0.2.0 t
 backup: the old Postgres still has its own copy of your data, from the moment of `db:upgrade`.
 **Everything written since then is lost.**
 
-1. Note whom you blocked, or gave a lower role, since the upgrade. The old copy does not know about
-   it.
-2. On the server, in Pursekin's folder, stop the app. If the old release is v0.2.0 or older, also
+1. On the server, in Pursekin's folder, check that `.volumes/postgres18` still exists. Without it
+   the old release starts with an empty database, so stop here if it is gone.
+2. Note every change to access since the upgrade: people blocked, given a lower role or removed from
+   a household, changed passwords, and devices signed out. The old copy knows none of it, so those
+   people and devices can get in again as soon as the old release starts.
+3. Stop the app. If the old release is v0.2.0 or older, also
    delete `package.json`. Those releases do not use it, and with it their build fails with
    `The lockfile is out of date`:
 
@@ -141,10 +155,12 @@ backup: the old Postgres still has its own copy of your data, from the moment of
    rm package.json
    ```
 
-3. On your computer, check out and deploy the old release, as in step 5 above.
-4. On the server, run `deno task compose restart kv`. Then block those people again in the admin app
-   at once: until you do, they can sign in.
-5. Check that Pursekin answers and that your latest transactions from before the upgrade are there.
+4. On your computer, check out and deploy the old release, as in step 5 above. It starts the worker,
+   so mail that was sent since the upgrade can go out again. If you use Stripe, recover the payments
+   made since the upgrade as that step describes.
+5. On the server, run `deno task compose restart kv`. Then repeat every change from your list at
+   once: until you do, those people and devices can get in.
+6. Check that Pursekin answers and that your latest transactions from before the upgrade are there.
 
 To upgrade again later, first read
 [Upgrading again after a rollback](../postgres-upgrade.md#upgrading-again-after-a-rollback).
