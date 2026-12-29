@@ -1069,7 +1069,7 @@ export default {
   "ImportHistory.title": "الاستيراد من تطبيق آخر",
   "ImportHistory.apps": "ارفع ملف التصدير من أحد هذه التطبيقات:",
   "ImportHistory.exportFirefly": "تصدير المعاملات بصيغة CSV",
-  "ImportHistory.exportYnab": "السجل بصيغة CSV، أو ملف zip من «Export budget»",
+  "ImportHistory.exportYnab": "السجل بصيغة CSV أو TSV، أو ملف zip من «Export Plan»",
   "ImportHistory.exportActual": "ملف zip من «Export data»",
   "ImportHistory.exportCsv": "التصدير بصيغة CSV",
   "ImportHistory.currency": "عملة ملف التصدير",

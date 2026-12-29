@@ -245,7 +245,7 @@ export default {
     "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, bekommst du mindestens 90 Tage vorher eine E-Mail und kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um.",
   "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
   "PricingFaq.switchAnswer":
-    "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
+    "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und verlängert sich nicht. Ist eine Abo-Zahlung bereits fehlgeschlagen, kann Stripe bis dahin weiter versuchen, sie einzuziehen. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
   "Founding.month": "{price} im Monat",
   "Founding.year": "{price} im Jahr",
   "Founding.memberMonth": "{price} pro Mitglied und Monat",
@@ -1034,7 +1034,7 @@ export default {
   "AlternativeYnab.better":
     "Wenn du in einer Währung budgetierst und die automatische Synchronisierung mit der Bank nutzt, bleib bei <ynab>YNAB</ynab>. Für ein anderes kostenloses Budget, das du selbst hosten kannst, sieh dir <actual>Actual Budget</actual> an. Suchst du ein Open-Source-Tool, das wie Pursekin aufgebaut ist, kommt <sure>Sure</sure> am nächsten: ebenfalls AGPL-3.0 und mit Docker selbst gehostet.",
   "AlternativeYnab.moving":
-    "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
+    "Deine Historie aus YNAB kannst du mitnehmen. Exportiere in YNAB dein Budget als ZIP-Datei oder ein Register als CSV- oder TSV-Datei. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch: Deine Konten, Kategorien und Umbuchungen kommen mit. Ein YNAB-Export nennt keine Währung, darum fragt der Import nach einer; bleibt das Feld leer, gilt die Hauptwährung deines Haushalts. <import>Mehr zum Import deiner Historie</import>.",
   "AlternativeYnab.currenciesQuestion":
     "Sehe ich, anders als bei YNAB, eine Gesamtsumme über alle Währungen?",
   "AlternativeYnab.currenciesAnswer":

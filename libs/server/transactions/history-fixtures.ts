@@ -134,7 +134,7 @@ export function ynabCsv(outflow = `$12.34`, inflow = `$1,500.00`): Uint8Array {
   )
 }
 
-/** YNAB's "Export budget" zip around `register`, with its plan beside it as YNAB writes it. */
+/** YNAB's "Export Plan" zip around `register`, with its plan beside it as YNAB writes it. */
 export function ynabZip(register: Uint8Array = ynabCsv()): Uint8Array {
   return zipSync({
     "Home as of 2024-03-20 Plan.csv": encode(`"Month","Category"\n`),

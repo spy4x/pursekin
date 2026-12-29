@@ -242,7 +242,7 @@ export default {
     "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda. Os membros e o registro de atividade não vão junto.",
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
-    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
+    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é renovada. Se um pagamento da assinatura já tinha falhado, a Stripe ainda pode tentar cobrá-lo até lá. O que você já pagou pela assinatura não é descontado do preço.",
   "Founding.month": "{price} por mês",
   "Founding.year": "{price} por ano",
   "Founding.memberMonth": "{price} por membro por mês",
@@ -1026,7 +1026,7 @@ export default {
   "AlternativeYnab.better":
     "Se você faz seu orçamento em uma só moeda e usa a sincronização automática com o banco, fique no <ynab>YNAB</ynab>. Para outro orçamento grátis e hospedado por você, veja o <actual>Actual Budget</actual>. Se você quer um app de código aberto no formato do Pursekin, o mais próximo é o <sure>Sure</sure>: também AGPL-3.0 e hospedado por você com Docker.",
   "AlternativeYnab.moving":
-    "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
+    "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV ou TSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
   "AlternativeYnab.currenciesQuestion":
     "Dá para ver um total único de todas as moedas, ao contrário do YNAB?",
   "AlternativeYnab.currenciesAnswer":

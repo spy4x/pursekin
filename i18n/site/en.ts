@@ -232,7 +232,7 @@ export default {
     "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version. Members and the activity log do not move.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
-    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
+    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and does not renew. If a subscription payment had already failed, Stripe may still try to collect it until then. What you already paid for the subscription is not taken off the price.",
   "Founding.month": "{price} a month",
   "Founding.year": "{price} a year",
   "Founding.memberMonth": "{price} per member a month",
@@ -1015,7 +1015,7 @@ export default {
   "AlternativeYnab.better":
     "If you budget in one currency and rely on automatic bank sync, stay on <ynab>YNAB</ynab>. For another free budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
-    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
+    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV or TSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Can I see one total across currencies, unlike in YNAB?",
   "AlternativeYnab.currenciesAnswer":
     "Yes. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for. YNAB keeps one currency per plan.",

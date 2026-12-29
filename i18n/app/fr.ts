@@ -935,7 +935,7 @@ export default {
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
   "ImportHistory.exportFirefly": "son export des opérations en CSV",
-  "ImportHistory.exportYnab": "son registre en CSV, ou le zip « Export budget »",
+  "ImportHistory.exportYnab": "son registre en CSV ou TSV, ou le zip « Export Plan »",
   "ImportHistory.exportActual": "le zip « Export data »",
   "ImportHistory.exportCsv": "son export CSV",
   "ImportHistory.currency": "Devise de l'export",
