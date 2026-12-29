@@ -30,6 +30,7 @@ import { PostgresImportRepository } from "@server/imports/postgres-import-reposi
 import { starterDataJob } from "@server/jobs/starter-data.ts"
 import { SKIP_SAVED_BEFORE } from "@server/transactions/statement-import.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
+import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
 import {
   actualZip,
   FIREFLY_ROWS,
@@ -515,5 +516,75 @@ Deno.test("history imports: the cleanup keeps an expired account an entry or a t
     expect(removed).toBe(1)
     expect(await storedAccounts(sql, first)).toEqual([[`Checking`, false]])
     expect(await storedAccounts(sql, second)).toEqual([[`Checking`, false], [`Savings`, false]])
+  })
+})
+
+/** The export's entry and transfer, restored through the repositories as the household's owner. */
+async function restorers(sql: postgres.Sql, h: Household) {
+  const [entry] = await sql<{ id: string }[]>`
+    SELECT id FROM transactions WHERE group_id = ${h.groupId}
+  `
+  const [transfer] = await sql<{ id: string }[]>`
+    SELECT id FROM transfers WHERE group_id = ${h.groupId}
+  `
+  const restore = { groupId: h.groupId, allowance: null, accountAllowance: null }
+  return {
+    entry: (more: { groupId?: string; accountAllowance?: number } = {}, userId = h.userId) =>
+      new PostgresTransactionRepository(sql).restore({ ...restore, id: entry.id, ...more }, userId),
+    transfer: (more: { accountAllowance?: number } = {}) =>
+      new PostgresTransferRepository(sql).restore(
+        { ...restore, id: transfer.id, ...more },
+        h.userId,
+      ),
+  }
+}
+
+Deno.test("history imports: restoring an undone import's entry brings back its account, and no other", async () => {
+  await withSchema(async (sql) => {
+    const { h, records } = await undoneImport(sql)
+    const restored = await (await restorers(sql, h)).entry()
+
+    expect(restored).toMatchObject({ accountId: records.checking, deletedAt: null })
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, true], [`Savings`, false]])
+  })
+})
+
+Deno.test("history imports: restoring an undone import's transfer brings back both of its accounts", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    await (await restorers(sql, h)).transfer()
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, true], [`Savings`, true]])
+  })
+})
+
+Deno.test("history imports: a restore whose accounts pass the plan's account cap is refused whole", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const restore = await restorers(sql, h)
+    const refusal = { name: `PlanError`, entitlement: `maxAccounts` }
+
+    await expect(restore.entry({ accountAllowance: 0 })).rejects.toMatchObject(refusal)
+    // One of the two accounts fits, so the first comes back before the second is refused.
+    await expect(restore.transfer({ accountAllowance: 1 })).rejects.toMatchObject(refusal)
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, false], [`Savings`, false]])
+    expect(await snapshot(sql, h.groupId)).toMatchObject({ entries: [], transfers: [] })
+  })
+})
+
+Deno.test("history imports: a person of another household restores neither the entry nor its account", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const other = await household(sql)
+    const restore = await restorers(sql, h)
+
+    await expect(restore.entry({ groupId: other.groupId }, other.userId)).rejects.toMatchObject({
+      code: `TRANSACTION_NOT_FOUND`,
+    })
+    await expect(restore.entry({}, other.userId)).rejects.toThrow()
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, false], [`Savings`, false]])
+    expect((await snapshot(sql, h.groupId)).entries).toEqual([])
   })
 })

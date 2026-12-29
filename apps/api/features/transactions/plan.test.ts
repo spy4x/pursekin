@@ -53,13 +53,24 @@ function repository() {
   })
 }
 
-function stack(plan: string, billingEnabled = true, transactions = repository()) {
+/** Pursekin's plans, each with `maxAccounts` accounts. */
+function withAccountCap(maxAccounts: number) {
+  return PLANS.map((plan) => ({
+    ...plan,
+    entitlements: {
+      ...plan.entitlements,
+      limits: { ...plan.entitlements.limits, maxAccounts },
+    },
+  }))
+}
+
+function stack(plan: string, billingEnabled = true, transactions = repository(), plans = PLANS) {
   const groups = { roleOf: () => Promise.resolve(GroupRole.OWNER) }
   const dependencies = { transactions, groups, now: () => new Date("2026-11-05T12:00:00Z") }
   const commands = new CommandBus()
   commands.use(createEntitlementGate({
     billingEnabled,
-    plans: PLANS,
+    plans,
     planOf: () => Promise.resolve(plan),
     roleOf: () => Promise.resolve(GroupRole.OWNER),
     usage: testUsage({ maxTransactions: (group) => transactions.count(group) }),
@@ -117,6 +128,22 @@ describe("entries under Pursekin's plans", () => {
     const s = stack(FREE_PLAN_ID, false)
     for (let entry = 0; entry < 3; entry++) await s.commands.execute(createCommand())
     expect(await s.transactions.count(groupId)).toBe(3)
+  })
+
+  it("hands a restore the plan's account cap too, since it may bring back the entry's account", async () => {
+    const transactions = repository()
+    const seen: (number | null)[] = []
+    const restore = transactions.restore.bind(transactions)
+    transactions.restore = (input, actorId) => {
+      seen.push(input.accountAllowance)
+      return restore(input, actorId)
+    }
+    const s = stack(PRO_PLAN_ID, true, transactions, withAccountCap(5))
+    const id = await s.existing()
+    await s.commands.execute(new TransactionDeleteCommand({ actor, groupId, id, version: 1 }))
+    await s.commands.execute(new TransactionRestoreCommand({ actor, groupId, id }))
+
+    expect(seen).toEqual([5])
   })
 
   it("fails closed when a create or a restore reaches its handler without the entitlement gate", async () => {

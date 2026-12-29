@@ -221,7 +221,7 @@ for (const change of ["removal", "demotion"] as const) {
           ? transactions.update({ ...at, ...fields, memo: "Late" }, editor)
           : write === "delete"
           ? transactions.delete(at, editor)
-          : transactions.restore({ groupId, id, allowance: null }, editor)
+          : transactions.restore({ groupId, id, allowance: null, accountAllowance: null }, editor)
         const outcome = writing.then(() => null, (error) => error)
 
         expect(await stillWaiting(outcome)).toBe(true)
@@ -288,7 +288,7 @@ for (const change of ["removal", "demotion"] as const) {
           ? transfers.update({ ...at, ...fields, memo: "Late" }, editor)
           : write === "delete"
           ? transfers.delete(at, editor)
-          : transfers.restore({ groupId, id, allowance: null }, editor)
+          : transfers.restore({ groupId, id, allowance: null, accountAllowance: null }, editor)
         const outcome = writing.then(() => null, (error) => error)
 
         expect(await stillWaiting(outcome)).toBe(true)
