@@ -544,11 +544,12 @@ Undo deletes the batch's positions; nothing restores them.
 ## The app history kind
 
 Pursekin's `app-history` kind (`libs/server/transactions/history-import.ts`) brings a household's
-history over from another finance app: Firefly III's transactions CSV, YNAB's register (the CSV, or
-the "Export budget" zip), Actual Budget's "Export data" zip, and the CSV exports of the phone apps
-Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statements` reads the
-file, at most 5 MiB and 20,000 rows. The app comes from the bytes, never the file name: a zip, or
-two header columns only that app's export has together.
+history over from another finance app: Firefly III's transactions CSV, YNAB's register (the CSV, the
+tab-separated TSV that YNAB writes for a currency with a decimal comma, or the "Export Plan" zip),
+Actual Budget's "Export data" zip, and the CSV exports of the phone apps Wallet by BudgetBakers,
+Toshl, Spendee, Cashew and Zenmoney. `@spy4x/bank-statements` reads the file, at most 5 MiB and
+20,000 rows. The app comes from the bytes, never the file name: a zip, or two header columns only
+that app's export has together.
 
 The screen is "Import from another app" (`libs/ui/imports/history-import.tsx`): it lists the eight
 apps above the picker, each with the export to make in it (the browser never translates the app
