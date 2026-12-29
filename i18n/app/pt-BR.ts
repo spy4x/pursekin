@@ -4432,6 +4432,7 @@ export default {
   "RecurringMessages.interval": "Digite um número inteiro de 1 a {max}.",
   "RecurringMessages.weekdays": "Escolha pelo menos um dia.",
   "RecurringMessages.startDate": "Escolha uma data de início.",
+  "RecurringMessages.startTooOld": "Escolha uma data de início de no máximo 365 dias atrás.",
   "RecurringMessages.leapDay":
     "Um lançamento anual não pode começar em 29 de fevereiro. Escolha 28 de fevereiro ou 1º de março.",
   "RecurringMessages.endDate": "Escolha a última data.",

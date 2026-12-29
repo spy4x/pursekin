@@ -61,7 +61,8 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
   const writable = membership ? canWrite(membership.role) : false
-  const today = todayInTz(groupTimeZone(membership ?? {}))
+  const timeZone = groupTimeZone(membership ?? {})
+  const today = todayInTz(timeZone)
   const rulesReady = store.groupId.value === groupId && !store.loading.value
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
   const entriesReady = transactionsStore.groupId.value === groupId &&
@@ -108,7 +109,10 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
 
   async function save() {
     if (!value || !groupId) return
-    const found = recurringErrors(value, { accounts, categories })
+    const found = recurringErrors(value, { accounts, categories }, {
+      today: todayInTz(timeZone),
+      existingStartDate: rule?.startDate,
+    })
     setErrors(found)
     setPlan(null)
     if (hasRecurringErrors(found)) return

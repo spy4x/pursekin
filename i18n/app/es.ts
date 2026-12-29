@@ -4462,6 +4462,7 @@ export default {
   "RecurringMessages.interval": "Escribe un número entero del 1 al {max}.",
   "RecurringMessages.weekdays": "Elige al menos un día.",
   "RecurringMessages.startDate": "Elige una fecha de inicio.",
+  "RecurringMessages.startTooOld": "Elige una fecha de inicio de hace 365 días o menos.",
   "RecurringMessages.leapDay":
     "Un movimiento anual no puede empezar el 29 de febrero. Elige el 28 de febrero o el 1 de marzo.",
   "RecurringMessages.endDate": "Elige la última fecha.",

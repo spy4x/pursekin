@@ -3625,6 +3625,7 @@ export default {
   "RecurringMessages.interval": "请输入 1 到 {max} 之间的整数。",
   "RecurringMessages.weekdays": "请至少选择一天。",
   "RecurringMessages.startDate": "请选择开始日期。",
+  "RecurringMessages.startTooOld": "请选择距今不超过 365 天的开始日期。",
   "RecurringMessages.leapDay":
     "每年重复的交易不能从 2 月 29 日开始。请选择 2 月 28 日或 3 月 1 日。",
   "RecurringMessages.endDate": "请选择最后日期。",

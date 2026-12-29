@@ -342,11 +342,48 @@ describe("recurringRequest", () => {
 })
 
 describe("recurringErrors", () => {
+  for (
+    const [name, startDate, existingStartDate, expected] of [
+      [
+        "rejects a new start 366 days ago",
+        "2025-12-31",
+        undefined,
+        "RecurringMessages.startTooOld",
+      ],
+      [
+        "rejects a changed start 366 days ago",
+        "2025-12-31",
+        "2025-01-01",
+        "RecurringMessages.startTooOld",
+      ],
+      ["allows exactly 365 days ago", "2026-01-01", undefined, null],
+      ["allows an unchanged older start", "2025-01-01", "2025-01-01", null],
+      ["allows a future start", "2027-01-02", undefined, null],
+      ["asks for a missing start first", "", undefined, "RecurringMessages.startDate"],
+      ["flags an annual leap day first", "2024-02-29", undefined, "RecurringMessages.leapDay"],
+    ] as const
+  ) {
+    it(name, () => {
+      const errors = recurringErrors({ ...value, freq: RruleFreq.Yearly, startDate }, {
+        accounts: [euros],
+        categories: [housing],
+      }, {
+        today: "2027-01-01",
+        existingStartDate,
+      })
+      expect(errors.startDate).toBe(expected)
+    })
+  }
+
   const errorsOf = (rule: RecurringEditorValue) =>
     recurringErrors(rule, { accounts: [euros], categories: [housing, sport] })
 
   it("finds nothing wrong with a complete rule", () => {
     expect(errorsOf(value)).toEqual(NO_RECURRING_ERRORS)
+  })
+
+  it("leaves start age unchecked without a household date", () => {
+    expect(errorsOf({ ...value, startDate: "2000-01-01" }).startDate).toBe(null)
   })
 
   it("asks for a category when none is chosen, it was deleted, or it does not fit the kind", () => {
