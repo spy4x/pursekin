@@ -79,8 +79,8 @@ const EXACT: HouseholdTotal = {
 }
 
 /** The card body for `data`, drawn and read as a person reads it. */
-function card(data: AccountWidgetResult) {
-  const drawing = ACCOUNT_WIDGET_VIEWS[ACCOUNT_WIDGET_IDS.balances].draw(data, CONTEXT)
+function card(data: AccountWidgetResult, context = CONTEXT) {
+  const drawing = ACCOUNT_WIDGET_VIEWS[ACCOUNT_WIDGET_IDS.balances].draw(data, context)
   expect(drawing.status).toBe("ready")
   const html = renderToString(
     <FormatContext.Provider value={FORMAT}>
@@ -152,6 +152,25 @@ describe(`the overview's "How much do we have?" widget`, () => {
       "Coin prices of 5 Nov 2026. Data provided by CoinGecko.",
     )
     expect(c.rows).toEqual([["Wallet", "BTC 0.50000000"]])
+  })
+
+  it("gives the range row the newest rate its total used, and still names the oldest itself", () => {
+    const { rateDate } = ACCOUNT_WIDGET_VIEWS[ACCOUNT_WIDGET_IDS.balances]
+    const total = { ...EXACT, rateDate: "2026-11-06", newestRateDate: "2026-11-09" }
+    const data = { accounts: [account("Travel", "USD", 170_000)], total }
+
+    expect(rateDate!(data)).toBe("2026-11-09")
+    expect(card(data, { ...CONTEXT, sharedRateDate: "2026-11-06" }).line("accounts-total-rates"))
+      .toBe("At the exchange rates of 6 Nov 2026")
+
+    // Coin and position prices are not exchange rates, and no figure needs no date.
+    const priced = { ...EXACT, coinPriceDate: "2026-11-09", priceDate: "2026-11-09" }
+    expect(rateDate!({ ...data, total: priced })).toBeNull()
+    expect(rateDate!({ ...data, total: { ...total, amount: null, tooLarge: true } })).toBeNull()
+    expect(rateDate!({ ...data, accounts: [] })).toBeNull()
+    // A copy the device kept before the total had its newest date.
+    const { newestRateDate: _, ...kept } = total
+    expect(rateDate!({ ...data, total: kept })).toBe("2026-11-06")
   })
 
   it("names a currency left out of the total, still lists its account, and shows no figure when none converted", () => {
