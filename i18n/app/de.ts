@@ -508,7 +508,7 @@ export default {
     "one": "und {count} weiteres",
     "other": "und {count} weitere",
   },
-  "GroupImport.planTitle": "Diese Datei ist zu groß für den Tarif einer neuen Gruppe",
+  "GroupImport.planTitle": "Diese Datei überschreitet das Limit für neue Gruppen",
   "GroupImport.plan": {
     "one":
       "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} Notiz erlaubt. Diese Datei enthält {notes}.",
@@ -547,9 +547,9 @@ export default {
   },
   "GroupImport.planRecurringRules": {
     "one":
-      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} wiederkehrende Buchung erlaubt. Diese Datei enthält mehr.",
+      "Eine neue Gruppe kann höchstens {count} wiederkehrende Buchung enthalten. Diese Datei enthält mehr.",
     "other":
-      "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {count} wiederkehrende Buchungen erlaubt. Diese Datei enthält mehr.",
+      "Eine neue Gruppe kann höchstens {count} wiederkehrende Buchungen enthalten. Diese Datei enthält mehr.",
   },
   "GroupImport.planStorage":
     "Eine neue Gruppe startet im kostenlosen Tarif, der höchstens {size} MB an Dateien erlaubt. Diese Datei enthält mehr.",

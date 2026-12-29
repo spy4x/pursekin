@@ -328,6 +328,31 @@ describe("GroupImportScreen", () => {
     expect(has("[data-e2e=group-import-choose-another]")).toBe(true)
   })
 
+  it("shows the repeating entry cap without blaming a plan for either upgrade state", async () => {
+    await mount(<GroupImportScreen {...defaults} />)
+    const cases = [
+      [1000, false, "1,000 repeating entries"],
+      [1000, true, "1,000 repeating entries"],
+      [1, true, "1 repeating entry"],
+      [0, false, "0 repeating entries"],
+    ] as const
+    for (const [limit, canUpgrade, entries] of cases) {
+      const refusal = {
+        code: "PLAN_LIMIT_REACHED",
+        entitlement: "maxRecurringRules",
+        limit,
+        canUpgrade,
+      } as const
+      await rerender(
+        <GroupImportScreen {...defaults} state={{ step: "plan", refusal, notes: 0 }} />,
+      )
+      expect(find("[data-e2e=plan-refusal]").textContent).toBe(
+        "This file exceeds a new group’s limit" +
+          `A new group can have up to ${entries}. This file holds more.`,
+      )
+    }
+  })
+
   it("names the limit that refused a file when it is not the note limit", async () => {
     const sentences = {
       maxMembers: [1, "up to 1 member. This file holds more."],
@@ -336,7 +361,6 @@ describe("GroupImportScreen", () => {
       maxAccounts: [1, "up to 1 account. This file holds more."],
       maxCategories: [2, "up to 2 categories. This file holds more."],
       maxTransactions: [3, "up to 3 entries and transfers. This file holds more."],
-      maxRecurringRules: [1, "up to 1 repeating entry. This file holds more."],
     } as const
     await mount(<GroupImportScreen {...defaults} />)
     for (const [entitlement, [limit, sentence]] of Object.entries(sentences)) {
