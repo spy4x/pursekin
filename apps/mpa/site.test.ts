@@ -1231,8 +1231,9 @@ describe("the public website", () => {
     for (
       const fact of [
         `until its import is saved or fails. Then the file is deleted.`,
-        `by the nightly cleanup once it is a day old, so within two days of the upload`,
-        `its first 20 rows as Pursekin read them`,
+        `Cancel import`,
+        `The first 20 rows, as Pursekin read them, are kept only as long as the file.`,
+        `Saved statement layouts`,
         `It is deleted with its household, or with the member who uploaded it.`,
         `the bank's own reference for that payment and which import it came from`,
         `The payee memory: for each payee`,
