@@ -55,7 +55,8 @@ between two accounts in the same currency.
   can a viewer.<!-- cloud --> On the cloud, the household needs a plan.<!-- /cloud -->
 
 Moving from another app? On the Accounts page, open **More actions** and choose **Import from
-another app…** instead. It reads the exports of Firefly III, YNAB, Actual Budget and others.
+another app…** instead. [Import from another app](import-from-another-app.md) lists the apps and the
+file to export from each.
 
 ## Next
 

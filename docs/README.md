@@ -181,7 +181,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   and the owner's decisions.
 - Using Pursekin, also on pursekin.com/docs, for people who use the app: [first
   steps](pursekin/first-steps.md), [accounts and currencies](pursekin/accounts.md), [importing a
-  bank statement](pursekin/import-statement.md), [transfers](pursekin/transfers.md),
+  bank statement](pursekin/import-statement.md), [importing from another
+  app](pursekin/import-from-another-app.md), [transfers](pursekin/transfers.md),
   [budgets](pursekin/household-budgets.md), [sharing a household](pursekin/share-household.md),
   [the Telegram bot](pursekin/telegram-expenses.md), and [exporting and
   leaving](pursekin/export-and-leave.md). Their pictures come from

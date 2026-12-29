@@ -13,6 +13,9 @@ import exchangeRates from "../../docs/pursekin/exchange-rates.md" with { type: "
 import exportAndLeave from "../../docs/pursekin/export-and-leave.md" with { type: "text" }
 import firstSteps from "../../docs/pursekin/first-steps.md" with { type: "text" }
 import householdBudgets from "../../docs/pursekin/household-budgets.md" with { type: "text" }
+import importFromAnotherApp from "../../docs/pursekin/import-from-another-app.md" with {
+  type: "text",
+}
 import importStatement from "../../docs/pursekin/import-statement.md" with { type: "text" }
 import selfHost from "../../docs/pursekin/self-host.md" with { type: "text" }
 import shareHousehold from "../../docs/pursekin/share-household.md" with { type: "text" }
@@ -72,6 +75,12 @@ export const PUBLISHED_DOCS: readonly PublishedDocGroup[] = [
         slug: `import-statement`,
         text: importStatement,
         summary: `Bring in the file from your bank, check the rows, undo it if needed.`,
+      },
+      {
+        file: `docs/pursekin/import-from-another-app.md`,
+        slug: `import-from-another-app`,
+        text: importFromAnotherApp,
+        summary: `Bring your history over from YNAB, Firefly III, Actual Budget and others.`,
       },
       {
         file: `docs/pursekin/transfers.md`,

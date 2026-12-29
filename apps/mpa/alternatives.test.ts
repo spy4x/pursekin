@@ -437,7 +437,11 @@ describe("the comparison pages", () => {
         const label = `${language} ${page.slug}`
         const { html } = await get(alternativePath(page.slug, language))
         const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
-        const link = `href="${featurePath(`import`, language)}#faq-history"`
+        // The guide is written in English only, so the other languages open their own import page.
+        const target = language === `en`
+          ? `/docs/import-from-another-app#which-file-to-export`
+          : `${featurePath(`import`, language)}#faq-history`
+        const link = `href="${target}"`
         const importable = ({ name }: { name: string }) => HISTORY_APPS.includes(name)
 
         expect(moving, label).toBeDefined()
