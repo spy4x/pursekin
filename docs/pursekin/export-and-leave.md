@@ -20,9 +20,11 @@ Only the group's owner can do this.<!-- cloud --> It works without a plan too.<!
    positions, entries, repeating entries, transfers, categories, tags, budgets and goals, but
    without its members, its activity log or anything you deleted. Every entry then shows the person
    who imported the file as the one who added it.<!-- cloud -->
-   On app.pursekin.com you can open and export it without a plan; adding anything new needs one.<!-- /cloud -->
+   On app.pursekin.com you can open and export it without a plan; adding anything new needs
+  one.<!-- /cloud -->
 
-![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all data](/shots/help-export.webp)
+![Part of the group's More actions menu: Export as JSON, Export as spreadsheets and Move all
+data](/shots/help-export.webp)
 
 **Check the size of the JSON file before you delete a household.** An import takes a file of up to
 5 MB. If yours is larger, Pursekin cannot take it back, so keep the household.
@@ -58,8 +60,8 @@ export what you have, but you can't add anything. The
 
 - **Leave a household you don't own.** Open the group, then **More actions**, then **Leave group**.
   What you added stays there.
-- **Hand it to your partner.** The owner chooses **Transfer ownership** in the same menu.<!-- cloud --> An active
-  plan has to be cancelled first.<!-- /cloud -->
+- **Hand it to your partner.** The owner chooses **Transfer ownership** in the same
+  menu.<!-- cloud --> An active plan has to be cancelled first.<!-- /cloud -->
 - **Delete the household.** The owner chooses **Delete group**. It can be restored for 30 days,
   under **All groups**.
 - **Delete your account.** Open your profile, then **Delete account**, and press **Delete**. Your
