@@ -17,7 +17,7 @@ import { CHANGES_WINDOW_MAX } from "@domain/groups"
  * when guest accounts are off (docs/guests.md); "Try it now" shows otherwise. `signUp` is the
  * API's `SIGN_UP` (docs/deploy.md, "Who may sign up"): `invite` exactly, as the API reads it, means
  * only invited people sign up and no guests; any other value, or none, means `open`. `site` is the
- * public website's host (`MPA_DOMAIN`), whose legal pages the line under "Try it now" links to.
+ * public website's host (`MPA_DOMAIN`), which sign-up links to.
  * `offlineWindow` is how many of a group's newest notes a device keeps (`SPA_OFFLINE_WINDOW`,
  * docs/offline-data.md): a positive integer up to the server's cap, and `0`, which is every
  * note, for anything else (a warning for a value that is set).
@@ -92,7 +92,10 @@ export type RuntimeConfig = typeof RuntimeConfigSchema.infer
 /** Used when the file is missing or invalid: no error tracker, no environment label. */
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {}
 
-/** Whether billing is on, as `readBillingSetup` reads it: development alone defaults to `fake`. */
+/**
+ * Whether this server sells plans, matching the API's `readBillingSetup`: development alone
+ * defaults to the fake provider.
+ */
 export function billingOn(config: Pick<RuntimeConfig, `billingProvider` | `env`>): boolean {
   const provider = config.billingProvider || (config.env === `dev` ? `fake` : `off`)
   return provider === `stripe` || provider === `fake`
@@ -108,5 +111,8 @@ export async function loadRuntimeConfig(fetcher?: typeof fetch): Promise<Runtime
     defaults: DEFAULT_RUNTIME_CONFIG,
     fetcher,
   })
-  return config.referrals && !billingOn(config) ? { ...config, referrals: false } : config
+  if (config.referrals && !billingOn(config)) {
+    return { ...config, referrals: false }
+  }
+  return config
 }

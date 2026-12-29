@@ -6,7 +6,6 @@ import {
   currencyDecimals,
   currencyOptions,
   type ExchangeRate,
-  formatMoney,
   moneyDecimalString,
   parseMoney,
   sumMoney,
@@ -15,6 +14,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { Field } from "@spy4x/preact-ui/field"
 import { Input, Select } from "@spy4x/preact-ui/input"
 import { type FigureFrame, figureTranslator, PostFigure } from "../../components/post-figure.tsx"
+import { sitePrice } from "../../site-price.ts"
 
 /** The decimals a typed rate may have, enough for a yen or a dong priced in dollars. */
 const RATE_DECIMALS = 8
@@ -286,7 +286,7 @@ export function edit(state: State, change: Partial<Fields>, language: string): S
 
 /** An amount in words' form: `$1,800`, and its decimals only when it has some. */
 function money(amount: number, currency: string, language: string): string {
-  return formatMoney(amount, currency, language, { trailingZeroDisplay: `stripIfInteger` })
+  return sitePrice(amount, currency, language, { trailingZeroDisplay: `stripIfInteger` })
 }
 
 /** The RSS feed's sentence: the post's month split both ways. */

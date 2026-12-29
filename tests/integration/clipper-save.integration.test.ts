@@ -28,6 +28,7 @@ import { createRecurringRuleCreateHandler } from "../../apps/api/features/recurr
 import { createRecurringTokenResource } from "../../apps/api/features/recurring/token-resource.ts"
 import { createTransactionCreateHandler } from "../../apps/api/features/transactions/handlers.ts"
 import { createTransactionsTokenResource } from "../../apps/api/features/transactions/token-resource.ts"
+import { OpenReads } from "../../apps/api/middlewares/open-reads.ts"
 import { createTokenApiRoute } from "../../apps/api/routes/token-api.ts"
 import { createApiTokens } from "../../apps/api/services/api-tokens.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
@@ -113,6 +114,7 @@ async function buildApp(sql: postgres.Sql) {
       limitByToken: passThrough,
       auditRefusal: (c, tokenId, reason) => tokens.auditRefusal(c, tokenId, reason),
       countCall: () => Promise.resolve(),
+      openReads: new OpenReads(),
       reportError: (_c, error) => {
         throw error
       },

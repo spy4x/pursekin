@@ -496,7 +496,11 @@ Deno.test("a visitor's sample groups on another day's population are written onl
 })
 
 Deno.test("sample groups whose members all have accounts keep every author as drawn", () => {
-  for (const group of fakeWorkspace(7, NOW)) expect(withStandIns(group, () => true)).toEqual(group)
+  for (let seed = 1; seed <= 300; seed++) {
+    for (const group of fakeWorkspace(seed, NOW)) {
+      expect(withStandIns(group, () => true)).toEqual(group)
+    }
+  }
 })
 
 /** Every group of the population and of a visitor's sample groups, on each of `seeds`, at `now`. */

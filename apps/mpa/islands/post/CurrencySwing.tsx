@@ -3,7 +3,6 @@ import { useMemo, useState } from "preact/hooks"
 import {
   convertMoney,
   currencyDecimals,
-  formatMoney,
   moneyDecimalString,
   parseMoney,
   sumMoney,
@@ -11,8 +10,8 @@ import {
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { Field } from "@spy4x/preact-ui/field"
 import { Input } from "@spy4x/preact-ui/input"
-import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
 import { type FigureFrame, figureTranslator, PostFigure } from "../../components/post-figure.tsx"
+import { sitePrice } from "../../site-price.ts"
 
 /** The decimals a typed rate may have: 1.15 dollars for one euro is held as 11500. */
 const RATE_DECIMALS = 4
@@ -151,12 +150,12 @@ function plainNumber(units: number, decimals: number, language: string): string 
 
 /** The RSS feed's sentence: both totals at the post's two rates. */
 export function fallback(_props: Record<string, never>, t: Translator<string>): string {
-  const dollars = (amount: number) => formatMoney(amount, `USD`, t.language)
+  const dollars = (amount: number) => sitePrice(amount, `USD`, t.language)
   const oneEuro = 10 ** currencyDecimals(`EUR`)
   const { before, after } = swing(START)!
   return t.t(`PostFigure.CurrencySwing.fallback`, {
     dollars: dollars(START.dollars),
-    euros: formatMoney(START.euros, `EUR`, t.language),
+    euros: sitePrice(START.euros, `EUR`, t.language),
     rateBefore: dollars(inDollars(oneEuro, START.rateBefore)!),
     rateAfter: dollars(inDollars(oneEuro, START.rateAfter)!),
     before: dollars(before),
@@ -167,7 +166,7 @@ export function fallback(_props: Record<string, never>, t: Translator<string>): 
 /** The sentence under the totals: why they moved or stayed, or what to type in an invalid field. */
 export function sentence({ shown, valid }: State, t: Translator<string>): string {
   if (!valid) return t.t(`PostFigure.CurrencySwing.invalid`)
-  const amount = formatMoney(Math.abs(shown.change), `USD`, t.language)
+  const amount = sitePrice(Math.abs(shown.change), `USD`, t.language)
   switch (shown.verdict) {
     case `up`:
       return t.t(`PostFigure.CurrencySwing.up`, { amount })
@@ -205,11 +204,11 @@ function RateTable({ t }: { t: Translator<string> }): JSX.Element {
             <tr key={units} class="border-t border-subtle">
               <th scope="row" class={cell}>{rate(units)}</th>
               <td class={cell}>
-                {formatMoney(inDollars(START.euros, units)!, `USD`, t.language)}
+                {sitePrice(inDollars(START.euros, units)!, `USD`, t.language)}
               </td>
-              <td class={cell}>{formatMoney(after, `USD`, t.language)}</td>
+              <td class={cell}>{sitePrice(after, `USD`, t.language)}</td>
               <td class={cell}>
-                {formatMoney(change, `USD`, t.language, { signDisplay: `exceptZero` })}
+                {sitePrice(change, `USD`, t.language, { signDisplay: `exceptZero` })}
               </td>
             </tr>
           )
@@ -251,17 +250,12 @@ export default function CurrencySwing({ figure }: { figure: FigureFrame }): JSX.
       </Field>
     )
   }
-  const money = (label: string, amount: number, tone?: `signed`) => (
+  const dollars = (amount: number) => sitePrice(amount, `USD`, language)
+  const money = (label: string, amount: string, tone = ``) => (
     <div class="flex min-w-0 flex-col gap-1">
       <dt class="text-sm text-muted">{label}</dt>
       <dd class="text-xl font-semibold wrap-anywhere text-foreground group-data-stale:text-muted">
-        <MoneyDisplay
-          amount={amount}
-          currency="USD"
-          locale={language}
-          tone={tone}
-          class="group-data-stale:text-muted"
-        />
+        <span class={`tabular-nums ${tone} group-data-stale:text-muted`}>{amount}</span>
       </dd>
     </div>
   )
@@ -283,9 +277,13 @@ export default function CurrencySwing({ figure }: { figure: FigureFrame }): JSX.
     >
       <div class="@container">
         <dl class="group grid grid-cols-2 gap-4 @md:grid-cols-3" data-stale={!valid || undefined}>
-          {money(t.t(`PostFigure.CurrencySwing.totalBefore`), shown.before)}
-          {money(t.t(`PostFigure.CurrencySwing.totalAfter`), shown.after)}
-          {money(t.t(`PostFigure.CurrencySwing.change`), shown.change, `signed`)}
+          {money(t.t(`PostFigure.CurrencySwing.totalBefore`), dollars(shown.before))}
+          {money(t.t(`PostFigure.CurrencySwing.totalAfter`), dollars(shown.after))}
+          {money(
+            t.t(`PostFigure.CurrencySwing.change`),
+            sitePrice(shown.change, `USD`, language, { signDisplay: `exceptZero` }),
+            shown.change < 0 ? `text-danger` : shown.change > 0 ? `text-success` : undefined,
+          )}
         </dl>
         {/* Room for the longest sentence, so the fields below stay put when it changes. */}
         <p

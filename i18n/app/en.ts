@@ -1369,6 +1369,8 @@ export default {
   "OnboardingCard.noteText": "The welcome note is ours. Write one of your own.",
   "OnboardingCard.noteAction": "Write a note",
   "OnboardingCard.inviteTitle": "Invite someone to your group",
+  "OnboardingCard.inviteDemoTitle":
+    "Invite someone to your group. Your sample group already has members.",
   "OnboardingCard.inviteText": "They'll see the same notes live, with the role you give them.",
   "OnboardingCard.inviteTextPlain":
     "They'll see the group's changes live, with the role you give them.",
@@ -1546,6 +1548,8 @@ export default {
   "GuestScreens.offText": "Trying the app without an account isn't available here.",
   "GuestScreens.terms":
     "By continuing you agree to the <terms>terms</terms> and <privacy>privacy notice</privacy>.",
+  "GuestScreens.termsForBoth":
+    "By trying the app or creating an account, you agree to the <terms>terms</terms> and <privacy>privacy notice</privacy>.",
   "GuestScreens.privacyOnly":
     "Read the <privacy>privacy notice</privacy> to see how your data is used.",
   "GuestScreens.tryNow": "Try it now",
@@ -1835,6 +1839,8 @@ export default {
   "Notes.deletedLoading": "Loading deleted notes…",
   "Notes.deletedEmpty": "No deleted notes",
   "Notes.loading": "Loading notes…",
+  "Notes.offlineUnavailable": "Notes aren’t available offline yet",
+  "Notes.offlineHint": "Go online to load this group’s notes on this device.",
   "Notes.empty": "No notes yet",
   "Notes.emptyHint": "Notes you write here are shared with everyone in {group}.",
   "Notes.tickToMove": "Select the notes to move",
@@ -3080,7 +3086,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Want a copy first? <link>Download your data</link>.",
   "AccountDelete.deleteHidden": "Delete<hidden> my account</hidden>",
-  "AccountDelete.checking": "Checking your groups…",
+  "AccountDelete.checking": "Checking your account…",
   "AccountDelete.explain": {
     "one":
       "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} day. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
@@ -3088,8 +3094,12 @@ export default {
       "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} days. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
   },
   "AccountDelete.deleting": "Deleting…",
-  "AccountDelete.blocked":
-    "You own groups that other people still use or pay for. Sort out each one first, then come back.",
+  "AccountDelete.blocked": "Before you can delete your account, resolve each item below.",
+  "AccountDelete.personalPlan": "Your personal plan",
+  "AccountDelete.personalSubscription": "Cancel your personal plan first.",
+  "AccountDelete.personalEnding":
+    "Your plan is cancelled but runs until {day}. Wait for it to end.",
+  "AccountDelete.personalEndingPeriod": "Your plan is cancelled. Wait for the paid period to end.",
   "ApprovalPage.pageTitle": "Connect {app} · {product}",
   "ApprovalPage.title": "Connect {app} to {product}?",
   "ApprovalPage.selfNamed":
@@ -3211,6 +3221,8 @@ export default {
   "AuthScreen.lostDevice": "Lost your device? <link>Back to sign in</link>",
   "AuthScreen.sending": "Sending…",
   "AuthScreen.orCreate": "or create an account",
+  "AuthScreen.price": "Recording in a new household needs a paid plan.",
+  "AuthScreen.seePricing": "See pricing",
   "AuthScreen.createAccount": "Create account",
   "AuthScreen.connectSignIn": "Sign in to continue connecting the app.",
   "AuthScreen.connectSignUp": "Create an account to continue connecting the app.",

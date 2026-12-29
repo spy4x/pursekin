@@ -1475,6 +1475,8 @@ export default {
   "OnboardingCard.noteText": "La note de bienvenue vient de nous. Écrivez la vôtre.",
   "OnboardingCard.noteAction": "Écrire une note",
   "OnboardingCard.inviteTitle": "Invitez quelqu’un dans votre groupe",
+  "OnboardingCard.inviteDemoTitle":
+    "Invitez quelqu’un dans votre groupe. Votre groupe d’exemple compte déjà des membres.",
   "OnboardingCard.inviteText":
     "Cette personne verra les mêmes notes en direct, avec le rôle que vous lui donnez.",
   "OnboardingCard.inviteTextPlain":
@@ -1675,6 +1677,8 @@ export default {
   "GuestScreens.offText": "Ici, il n’est pas possible d’essayer l’application sans vous inscrire.",
   "GuestScreens.terms":
     "En continuant, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
+  "GuestScreens.termsForBoth":
+    "En essayant l’application ou en créant un compte, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
   "GuestScreens.privacyOnly":
     "Lisez la <privacy>politique de confidentialité</privacy> pour savoir comment vos données sont utilisées.",
   "GuestScreens.tryNow": "Essayer maintenant",
@@ -2002,6 +2006,9 @@ export default {
   "Notes.deletedLoading": "Chargement des notes supprimées…",
   "Notes.deletedEmpty": "Aucune note supprimée",
   "Notes.loading": "Chargement des notes…",
+  "Notes.offlineUnavailable": "Les notes ne sont pas encore disponibles hors ligne",
+  "Notes.offlineHint":
+    "Connectez-vous à Internet pour charger les notes de ce groupe sur cet appareil.",
   "Notes.empty": "Aucune note pour l’instant",
   "Notes.emptyHint":
     "Les notes que vous écrivez ici sont partagées avec tous les membres de {group}.",
@@ -3094,7 +3101,7 @@ export default {
   "AccountDelete.copyFirst":
     "Vous voulez d’abord une copie ? <link>Téléchargez vos données</link>.",
   "AccountDelete.deleteHidden": "Supprimer<hidden> mon compte utilisateur</hidden>",
-  "AccountDelete.checking": "Vérification de vos groupes…",
+  "AccountDelete.checking": "Vérification de votre compte utilisateur…",
   "AccountDelete.explain": {
     "one":
       "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jour. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
@@ -3105,7 +3112,13 @@ export default {
   },
   "AccountDelete.deleting": "Suppression…",
   "AccountDelete.blocked":
-    "Vous êtes propriétaire de groupes que d’autres personnes utilisent ou paient encore. Réglez d’abord la situation de chacun, puis revenez.",
+    "Avant de supprimer votre compte utilisateur, réglez chaque point ci-dessous.",
+  "AccountDelete.personalPlan": "Votre forfait personnel",
+  "AccountDelete.personalSubscription": "Résiliez d’abord votre forfait personnel.",
+  "AccountDelete.personalEnding":
+    "Votre forfait est résilié mais reste actif jusqu’au {day}. Attendez qu’il prenne fin.",
+  "AccountDelete.personalEndingPeriod":
+    "Votre forfait est résilié. Attendez la fin de la période payée.",
   "ApprovalPage.pageTitle": "Associer {app} · {product}",
   "ApprovalPage.title": "Associer {app} à {product} ?",
   "ApprovalPage.selfNamed":
@@ -3241,6 +3254,9 @@ export default {
   "AuthScreen.lostDevice": "Appareil perdu ? <link>Retour à la connexion</link>",
   "AuthScreen.sending": "Envoi…",
   "AuthScreen.orCreate": "ou créez un compte",
+  "AuthScreen.price":
+    "Pour enregistrer des opérations dans un nouveau foyer, il faut un forfait payant.",
+  "AuthScreen.seePricing": "Voir les tarifs",
   "AuthScreen.createAccount": "Créer un compte",
   "AuthScreen.connectSignIn": "Connectez-vous pour continuer à associer l’application.",
   "AuthScreen.connectSignUp": "Créez un compte pour continuer à associer l’application.",

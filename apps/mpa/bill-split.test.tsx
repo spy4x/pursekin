@@ -405,6 +405,15 @@ describe(`BillSplit`, () => {
     expect(shares(`ar`)).toContain(`>\u061c60%<`)
   })
 
+  it(`writes every Arabic amount with its currency sign beside US`, () => {
+    const figure = { id: `x`, language: `ar`, messages: figureCatalog(`ar`) }
+    const arabic = renderToString(<BillSplit {...START} figure={figure} />)
+
+    expect(arabic).toContain(`\u200f1,800 US$\u200e`)
+    expect(arabic).not.toMatch(/US\$(?!\u200e)/)
+    expect(fallback(START, siteTranslator(`ar`))).not.toMatch(/US\$(?!\u200e)/)
+  })
+
   it(`tells the feed both ways of splitting`, () => {
     expect(fallback(START, siteTranslator(`en`))).toBe(
       `With take-home pay of $4,200 and $2,800 and $3,000 of shared costs, splitting by income ` +

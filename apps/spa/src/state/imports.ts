@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals"
 import type { ColumnMap } from "@spy4x/preact-ui/import-mapper"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { ReadRefused } from "@spy4x/realtime/read-cache"
 import {
   type ImportCheckResult,
   type ImportChoices,
@@ -11,13 +12,10 @@ import {
 import { GUEST_REFUSAL_CODE } from "@domain/identity"
 import type { ErrorAnswer, Message } from "@ui/shell/message.ts"
 import { apiFetch } from "./api.ts"
+import { isBusy, whileBusy } from "./while-busy.ts"
 
 /** How long after a column change the check runs, so a run of changes costs one check. */
 export const IMPORT_CHECK_DELAY_MS = 400
-/** How long to wait when another device's check of the same import runs (429 `IMPORT_BUSY`). */
-export const IMPORT_BUSY_RETRY_MS = 1_000
-/** How often a busy import is checked again before the page gives up. */
-export const IMPORT_BUSY_RETRIES = 5
 
 /** One call's outcome: the data, or the refusal. `status` 0 means no answer: the network. */
 export type ImportsResult<T> = { ok: true; data: T } | {
@@ -195,6 +193,10 @@ export function createImportsStore(
   let recentReads = 0
   /** Bumped by every open and close, so a late answer for another import is dropped. */
   let opened = 0
+  /** The `opened` of the read in flight or waiting, or `null`; one import has one read at a time. */
+  let readRunning: number | null = null
+  /** Whether a read was asked for while that one ran, so one more follows its answer. */
+  let readAgain = false
   let checks = 0
   let pendingCheck: number | null = null
   /** The `opened` of the check in flight, or `null`; one import has one check at a time. */
@@ -249,21 +251,53 @@ export function createImportsStore(
     const group = groupId.value
     const id = openId
     if (group === null || id === null) return
+    if (readRunning === opened) {
+      readAgain = true
+      return
+    }
     const mine = opened
-    const result = await transport.get(group, id)
-    if (mine !== opened) return
-    if (result.ok) show(result.data)
-    // While a cancel waits for its answer, the import being gone is that cancel's doing.
-    else if (result.status === 404 && !cancelling.value) gone.value = true
+    readRunning = mine
+    do {
+      const result = await patiently(() => {
+        readAgain = false
+        return transport.get(group, id)
+      })
+      if (mine !== opened) return
+      if (result?.ok) show(result.data)
+      // While a cancel waits for its answer, the import being gone is that cancel's doing.
+      else if (result?.status === 404 && !cancelling.value) gone.value = true
+    } while (readAgain)
+    readRunning = null
+  }
+
+  /**
+   * What `ask` answers, asked again after a short wait while the server is busy (429). `null` when
+   * it stays busy, or once the page has left the import.
+   */
+  async function patiently<T>(
+    ask: () => Promise<ImportsResult<T>>,
+  ): Promise<ImportsResult<T> | null> {
+    const mine = opened
+    try {
+      return await whileBusy(async () => {
+        if (mine !== opened) return null
+        const result = await ask()
+        if (!result.ok && result.status === 429) throw new ReadRefused(result.error, 429)
+        return result
+      })
+    } catch (error) {
+      if (isBusy(error)) return null
+      throw error
+    }
   }
 
   /**
    * Checks the open import under the current mapping, one check at a time: the API refuses a
    * second check of an import while one runs (429). A change while one runs waits for its answer,
    * drops it as stale and sends one more check with the latest mapping. Another device's check
-   * refuses this one too: it is sent again a moment later, `retries` times at most.
+   * refuses this one too: `patiently` sends it again.
    */
-  async function runCheck(retries = IMPORT_BUSY_RETRIES): Promise<void> {
+  async function runCheck(): Promise<void> {
     const group = groupId.value
     const id = openId
     if (group === null || id === null) return
@@ -274,26 +308,20 @@ export function createImportsStore(
     const mine = ++checks
     const run = opened
     checkRunning = run
-    checkAgain = false
     checking.value = true
-    const result = await transport.check(group, id, sent(mapping.value))
+    const result = await patiently(() => {
+      checkAgain = false
+      return transport.check(group, id, sent(mapping.value))
+    })
     if (checkRunning === run) checkRunning = null
     if (mine !== checks) return
     if (checkAgain) {
       void runCheck()
       return
     }
-    if (!result.ok && result.status === 429 && retries > 0) {
-      cancelCheck()
-      pendingCheck = timer.set(() => {
-        pendingCheck = null
-        void runCheck(retries - 1)
-      }, IMPORT_BUSY_RETRY_MS)
-      return
-    }
     checking.value = false
-    if (result.ok) check.value = result.data
-    else if (result.status === 409 || result.status === 404) refused(result)
+    if (result?.ok) check.value = result.data
+    else if (result?.status === 409 || result?.status === 404) refused(result)
   }
 
   function cancelCheck(): void {

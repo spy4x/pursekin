@@ -166,6 +166,25 @@ describe(`CurrencySwing`, () => {
     ])
   })
 
+  it(`writes every Arabic amount with the currency on one side, the signed ones too`, () => {
+    const figure = { ...FIGURE, language: `ar`, messages: figureCatalog(`ar`) }
+    const arabic = renderToString(<CurrencySwing figure={figure} />)
+
+    expect(texts(arabic, `dd`)).toEqual([
+      `\u200f6,200.00\u00a0US$\u200e`,
+      `\u200f6,300.00\u00a0US$\u200e`,
+      `\u200f\u200e+100.00\u200f\u00a0US$\u200e`,
+    ])
+    expect(arabic).not.toMatch(/US\$(?!\u200e)/)
+    expect(fallback({}, siteTranslator(`ar`))).not.toMatch(/US\$(?!\u200e)/)
+  })
+
+  it(`colours a rise and a fall, and leaves the totals plain`, () => {
+    expect(html).toMatch(/text-success[^>]*>\+\$100\.00/)
+    expect(html.match(/<dd[\s\S]*?<\/dd>/g)!.join(``).match(/text-(success|danger)/g))
+      .toHaveLength(1)
+  })
+
   it(`tells the feed both totals and both rates`, () => {
     expect(fallback({}, siteTranslator(`en`))).toBe(
       `With $4,000.00 and €2,000.00, a euro going from $1.10 to $1.15 moves your total from ` +

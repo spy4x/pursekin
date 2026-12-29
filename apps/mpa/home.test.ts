@@ -261,11 +261,12 @@ describe(`the home page`, () => {
     }
   })
 
-  it(`keeps a price left to right in Arabic`, async () => {
+  it(`writes the Arabic price as the plan cards do, its currency sign beside US`, async () => {
     const hero = heroOf(await home({ language: `ar` }))
 
     expect(textOf(hero)).toContain(siteTranslator(`ar`).t(`HomeHero.title`))
-    expect(hero).toMatch(/\u2066[^\u2069]*\d[^\u2069]*\u2069/)
+    expect(hero).toMatch(/\u200f\d+\u00a0US\$\u200e/)
+    expect(hero).not.toMatch(/\u2066[^\u2069]*US\$/)
   })
 
   it(`reads the Arabic definition right to left inside the hero's sentence`, () => {

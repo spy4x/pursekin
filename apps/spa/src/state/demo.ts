@@ -1,5 +1,4 @@
 import { signal } from "@preact/signals"
-import type { TryLegalLinks } from "@ui/auth/guest-screens.tsx"
 import { benchmarkLocalData } from "../modules.ts"
 import type { RuntimeConfig, SignUpMode } from "../runtime-config.ts"
 
@@ -46,9 +45,13 @@ export function guestsOffered(config: Pick<RuntimeConfig, `guest` | `signUp`>): 
 
 /**
  * The public website's origin, such as `https://www.example.com`, from `/config.json`'s `site`
- * (`MPA_DOMAIN`), or `null` without a website.
+ * (`MPA_DOMAIN`), or `null` without a website. Sign-up links to its terms, privacy notice and
+ * pricing page.
  */
 export const siteOrigin = signal<string | null>(null)
+
+/** Whether this server sells plans (`billingOn`), so sign-up says what an account costs. */
+export const billingMode = signal(false)
 
 /**
  * The website's origin from its host and the environment: plain HTTP only in development, as the
@@ -62,13 +65,4 @@ export function siteOriginOf(site: string | undefined, env: string | undefined):
   } catch (_invalid) {
     return null
   }
-}
-
-/** The website's legal pages for the line under "Try it now", or `null` without a website. */
-export const legalPages = signal<TryLegalLinks | null>(null)
-
-/** The website has terms only when it sells something, so `terms` is `null` without billing. */
-export function legalLinks(site: string | null, billing: boolean): TryLegalLinks | null {
-  if (!site) return null
-  return { terms: billing ? `${site}/terms` : null, privacy: `${site}/privacy` }
 }

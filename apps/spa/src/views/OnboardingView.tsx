@@ -49,6 +49,7 @@ export function OnboardingView(
   return (
     <OnboardingCard
       steps={demoMode.value ? { ...status.steps, memberInvited: true } : status.steps}
+      demo={demoMode.value}
       groupId={groupId}
       navigate={navigate}
       guest={isGuestSession()}
