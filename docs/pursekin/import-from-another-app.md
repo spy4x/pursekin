@@ -55,7 +55,8 @@ The other six apps name a currency on every row, and Pursekin uses that one.
 
 ## What is skipped or left out
 
-Under **Check the rows**, a skipped row shows its reason:
+**Check the rows** lists each row once, with its date, amount, category, payee and account.
+**New:** marks an account or category Pursekin will create. A skipped row shows its reason:
 
 - **Saved before**: the household already has the same entry, so you can import a file twice, or
   two files that overlap, without doubles.
@@ -63,7 +64,8 @@ Under **Check the rows**, a skipped row shows its reason:
   Rename one of the two and import again.
 - **Both sides are the same account**: the file uses two names for one account.
 
-A row Pursekin can't read, or one with an amount of zero, is not imported either.
+A row Pursekin can't read, or one with an amount of zero, is not imported either. These are listed
+below the others, under **Rows with a problem**, with their line in your file and the reason.
 
 Some things don't come over at all:
 
