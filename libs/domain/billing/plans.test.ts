@@ -15,6 +15,7 @@ import {
   PRO_PLAN_ID,
   type StoredSubscription,
   toGroupBilling,
+  toPlanRefusal,
   UNLIMITED,
 } from "./+lib.ts"
 
@@ -93,6 +94,27 @@ describe("Pursekin's plans", () => {
       null,
     ])
   })
+
+  for (const [max, cap] of [[null, 1000], [2000, 1000], [1000, 1000], [10, 10], [0, 0]] as const) {
+    it(`caps repeating entries at ${cap} when the plan limit is ${max}`, () => {
+      if (cap > 0) assertRoomFor("maxRecurringRules", max, cap - 1, GroupRole.EDITOR)
+      for (const [used, role] of [[cap, GroupRole.OWNER], [cap + 1, GroupRole.EDITOR]] as const) {
+        try {
+          assertRoomFor("maxRecurringRules", max, used, role)
+          throw new Error(`Expected refusal at ${used} repeating entries`)
+        } catch (error) {
+          if (!(error instanceof PlanError)) throw error
+          expect(toPlanRefusal(error)).toEqual({
+            code: "PLAN_LIMIT_REACHED",
+            entitlement: "maxRecurringRules",
+            limit: cap,
+            canUpgrade: role === GroupRole.OWNER,
+          })
+          if (cap === 1000) expect(error.message).toMatch(/1,?000 repeating entries/)
+        }
+      }
+    })
+  }
 
   it("lets a household without the plan add nothing", () => {
     expect(freePlanAllowsNothing(PLANS)).toBe(true)

@@ -479,7 +479,7 @@ describe("billing domain", () => {
     expect(refusal(GroupRole.ADMIN)?.canUpgrade).toBe(false)
   })
 
-  it("refuses one more once the count reaches the cap, and never caps a null limit", () => {
+  it("caps notes only when the plan sets a limit", () => {
     expect(() => assertRoomFor("maxNotes", 10, 9, GroupRole.EDITOR)).not.toThrow()
     expect(() => assertRoomFor("maxNotes", null, 1_000_000, GroupRole.EDITOR)).not.toThrow()
     for (const used of [10, 25]) {
