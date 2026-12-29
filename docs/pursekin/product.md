@@ -97,9 +97,9 @@ natural-language entry, and MCP tools for Pursekin's own records
 
 ### Turn the founding price on
 
-1. In Stripe, in live mode, add two recurring prices in US dollars to the existing Household product:
-   $3.00 a month and $30.00 a year, both with tax behaviour **inclusive**. Leave them out of the
-   customer portal.
+1. In Stripe, in live mode, add two recurring prices in US dollars to the existing Household
+   product: $3.00 a month and $30.00 a year, both with tax behaviour **inclusive**. Leave them out
+   of the customer portal.
 2. In `infra/envs/.env.prod.age`, set `STRIPE_PRICE_PRO_FOUNDING` to the monthly price's id and
    `STRIPE_PRICE_PRO_FOUNDING_YEARLY` to the yearly one's.
 3. In `libs/domain/billing/plans.ts`, add this line to the Household plan:
