@@ -4,7 +4,7 @@ import type { JSX } from "preact"
 import type { Context } from "@spy4x/preact-server"
 import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { IconArrowRight, IconArrowUpRight } from "@spy4x/preact-icons"
+import { IconArrowUpRight } from "@spy4x/preact-icons"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
@@ -13,8 +13,9 @@ import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { ALTERNATIVES } from "../../../alternatives-data.ts"
+import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
-import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
+import { HEADING, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { PostLine } from "../../../components/post-line.tsx"
@@ -193,10 +194,9 @@ function FeaturePageBody(
             {inlineText(page.answer)}
           </p>
           <p>
-            <a href={demo} rel="nofollow" class={LINK} data-e2e="feature-page-demo">
-              {t.t(page.demoLookOnly ? `FeaturePage.demoLook` : `FeaturePage.demo`)}{" "}
-              <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
+            <ArrowLink href={demo} rel="nofollow" data-e2e="feature-page-demo">
+              {t.t(page.demoLookOnly ? `FeaturePage.demoLook` : `FeaturePage.demo`)}
+            </ArrowLink>
           </p>
           {comparison && (
             <p class="text-pretty text-muted" data-e2e="feature-page-comparison">
@@ -235,13 +235,12 @@ function FeaturePageBody(
               <PostLine path={featurePath(page.slug)} posts={posts} />
               <div class="flex flex-wrap gap-x-6">
                 {page.guide && (
-                  <a
+                  <ArrowLink
                     href={page.guide.startsWith(`/`) ? href(page.guide) : page.guide}
-                    class={LINK}
                     data-e2e="feature-page-guide"
                   >
-                    {t.t(`FeaturePage.guide`)} <IconArrowRight class="size-4" aria-hidden="true" />
-                  </a>
+                    {t.t(`FeaturePage.guide`)}
+                  </ArrowLink>
                 )}
                 <a
                   href={code}
@@ -309,9 +308,9 @@ function OtherFeatures({ current }: { current: string }): JSX.Element {
           ))}
         </div>
         <p class="flex flex-wrap gap-x-6">
-          <a href={href(`/features`)} class={LINK} data-e2e="feature-page-all">
-            {t.t(`FeaturePage.all`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
+          <ArrowLink href={href(`/features`)} data-e2e="feature-page-all">
+            {t.t(`FeaturePage.all`)}
+          </ArrowLink>
         </p>
       </div>
     </Band>
