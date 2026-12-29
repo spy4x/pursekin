@@ -2699,7 +2699,8 @@ export default {
     "{kind} does not take {currency}, so the currency was cleared. Choose one again.",
   "AccountEditor.currency": "Currency",
   "AccountEditor.startingBalance": "Starting balance",
-  "AccountEditor.startingBalanceHint": "What the account held when you start tracking it.",
+  "AccountEditor.startingBalanceHint":
+    "What the account held when you start tracking it. If you import a statement, use the balance from before its first transaction.",
   "AccountEditor.liabilityHint": "What you owe is a negative amount, like −1,200.",
   "AccountEditor.chooseCurrencyFirst": "Choose a currency first.",
   "AccountEditor.amountInvalid": "Type an amount, like 12.34.",

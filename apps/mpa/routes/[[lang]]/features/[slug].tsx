@@ -194,7 +194,8 @@ function FeaturePageBody(
           </p>
           <p>
             <a href={demo} rel="nofollow" class={LINK} data-e2e="feature-page-demo">
-              {t.t(`FeaturePage.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
+              {t.t(page.demoLookOnly ? `FeaturePage.demoLook` : `FeaturePage.demo`)}{" "}
+              <IconArrowRight class="size-4" aria-hidden="true" />
             </a>
           </p>
           {comparison && (
