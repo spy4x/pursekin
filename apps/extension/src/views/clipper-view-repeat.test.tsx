@@ -49,7 +49,7 @@ describe("ClipperView on a subscription's page", () => {
     await popup()
     await choose(`euro`)
     await press(`transaction-save`)
-    expect(added(sent)[0].body).toMatchObject({ accountId: `euro`, currency: `EUR` })
+    expect(added(sent)).toMatchObject([{ body: { accountId: `euro`, currency: `EUR` } }])
   })
 
   it(`keeps the person's currency edit over the page and the next account`, async () => {
