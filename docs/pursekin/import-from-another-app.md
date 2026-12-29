@@ -61,7 +61,7 @@ Under **Check the rows**, a skipped row shows its reason:
   two files that overlap, without doubles.
 - **The account is in EUR, the row in USD**: an account of that name exists in another currency.
   Rename one of the two and import again.
-- **Both sides are the same account**: a transfer that goes nowhere.
+- **Both sides are the same account**: the file uses two names for one account.
 
 A row Pursekin can't read, or one with an amount of zero, is not imported either.
 
@@ -76,7 +76,7 @@ Some things don't come over at all:
 
 Two accounts with the same name in the file become one, so rename one in the other app first. An
 entry without a category goes to **Uncategorized**. From any app but Firefly III, every new
-account starts as a bank account, a loan or a house too. Edit the account to change its **Kind**.
+account starts as a bank account, even a loan or a house. Edit the account to change its **Kind**.
 
 ## An example, from file to undo
 
@@ -93,7 +93,8 @@ This small YNAB file has four rows, in US dollars:
 4. Pursekin has matched the columns already, so leave them and go down to **Check the rows**. It
    says **3 to import · 0 skipped**, because the transfer's two rows became one. **New: Checking**
    and **New: Savings** are accounts the import will create. A name without **New** is an account
-   you have.
+   you have. **Currency** says **Empty** because the file names none. Pursekin uses the one you
+   chose in step 2.
 
    ![The first row of the example: an entry of 15 March 2024 for minus 12.34, going to a
    new account called Checking](/shots/help-import-from-another-app.webp)
@@ -117,11 +118,13 @@ income of $7.00 to Checking by hand, undo removes Savings and leaves Checking wi
 
 - **"The file is not a … export Pursekin can read".** Check that you took the export named in the
   table. A file you opened and saved in a spreadsheet may have changed.
-- **A balance is off after a Zenmoney, Spendee or Cashew import.** Look at the transfers first. One
-  that lost a fee on the way arrives with only the amount sent, and two made at the same moment can
-  be mixed up. Correct them by hand.
+- **A balance is off after a Zenmoney import.** Look at the transfers first. One that lost a fee on
+  the way arrives with only the amount sent. Correct it by hand.
+- **A Spendee or Cashew transfer looks different.** One that lost a fee arrives as an expense and an
+  income, and transfers made at the same moment can be matched to the wrong partner. The balances
+  stay right.
 - **YNAB gave you `.tsv` files.** It does that for currencies written with a decimal comma, and
-  Pursekin can't read them.
+  Pursekin can't read them yet.
 - **Every date in the file is on day 12 or earlier.** Then 03/04 could be two different days, and
   Pursekin refuses a file with such short dates. Export a longer period.
 

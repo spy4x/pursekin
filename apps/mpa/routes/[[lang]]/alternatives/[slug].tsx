@@ -133,7 +133,7 @@ function AlternativeBody(
     posts: State[`blogPosts`]
   },
 ): JSX.Element {
-  const { t, href, rich } = useSite()
+  const { t, language, href, rich } = useSite()
   const format = useFormat().utc()
   const label = (id: (typeof SECTIONS)[number][0]) =>
     (id === `moving` && page.movingTitle) ||
@@ -219,7 +219,9 @@ function AlternativeBody(
               {rich(page.moving, {
                 import: (text) => (
                   <a
-                    href={`${href(featurePath(`import`))}#faq-history`}
+                    href={language === `en`
+                      ? href(`/docs/import-from-another-app#which-file-to-export`)
+                      : `${href(featurePath(`import`))}#faq-history`}
                     class="font-medium text-primary underline underline-offset-4"
                   >
                     {text}
