@@ -71,7 +71,7 @@ export const handler = define.handlers({
           signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
           billing={ctx.state.billing}
           payOnce={page.payOnce === true && ctx.state.lifetime !== undefined}
-          live={ctx.state.livePosts}
+          posts={ctx.state.blogPosts}
         />
       </SiteFrame>,
     )
@@ -124,13 +124,13 @@ const SECTIONS = [
  * steps. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AlternativeBody(
-  { page, demo, signUp, billing, payOnce, live }: {
+  { page, demo, signUp, billing, payOnce, posts }: {
     page: Alternative
     demo: string
     signUp?: string
     billing: boolean
     payOnce: boolean
-    live: State[`livePosts`]
+    posts: State[`blogPosts`]
   },
 ): JSX.Element {
   const { t, href, rich } = useSite()
@@ -212,7 +212,7 @@ function AlternativeBody(
                 ),
               )}
             </p>
-            <PostLine path={alternativePath(page.slug)} live={live} />
+            <PostLine path={alternativePath(page.slug)} posts={posts} />
           </Section>
           <Section id="moving" label={label(`moving`)}>
             <p class="text-pretty">

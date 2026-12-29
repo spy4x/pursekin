@@ -1,7 +1,9 @@
 import type { JSX } from "preact"
+import { type Language, LANGUAGES } from "@domain/identity"
 import { postAddress } from "../blog.ts"
 import { localePath } from "../languages.ts"
 import { useSite } from "../use-site.tsx"
+import type { State } from "../utils.ts"
 
 /** One sentence that sends a reader of a page to a blog post: `link` is the linked part. */
 interface PostLine {
@@ -221,27 +223,81 @@ export const POST_LINES = {
   },
 } as const satisfies Readonly<Record<string, PostLine>>
 
+/** A guide's slug in each language. */
+type Editions = Readonly<Record<Language, string>>
+
+/** The slugs of a guide whose translations add their language to the slug of its `original`. */
+function editions(slug: string, original: Language = `en`): Editions {
+  return Object.fromEntries(
+    LANGUAGES.map((language) => [
+      language,
+      language === original ? slug : `${slug}-${language.toLowerCase()}`,
+    ]),
+  ) as Record<Language, string>
+}
+
+const SELF_HOSTED = editions(`best-self-hosted-budget-apps`)
+
 /**
- * The line of the page at `path` ({@link POST_LINES}), or nothing: for a page without one, and
- * unless `live` (`State.livePosts`) holds the post in the page's own language. So a page never links
- * to a post in another language, nor to one the website's blog lacks.
+ * The pages that name a guide by its own title, in each language given here, where
+ * {@link POST_LINES} has no line for the page. A page's second place for a line has its address
+ * with the section's id, such as `/for/couples#ours-mine-yours`.
+ */
+const GUIDES: Readonly<Record<string, Partial<Editions>>> = {
+  "/alternatives": SELF_HOSTED,
+  "/alternatives/firefly-iii-vs-actual-budget-vs-sure": SELF_HOSTED,
+  "/alternatives/actual-budget": { de: SELF_HOSTED.de },
+  "/alternatives/ynab-multiple-currencies": editions(`does-ynab-support-multiple-currencies`),
+  "/alternatives/zenmoney-alternative": editions(`kak-perenesti-dannye-iz-dzen-mani`, `ru`),
+  "/features/transfers": {
+    en: `how-to-track-atm-withdrawals-in-a-budget`,
+    ru: `kak-vesti-uchet-nalichnyh-deneg`,
+    es: `control-de-gastos-en-efectivo-retiros-cajero`,
+    de: `haushaltsbuch-bargeld-abheben`,
+    "pt-BR": `como-anotar-gastos-em-dinheiro-saque`,
+    ar: `tasjil-almasarif-sahb-naqdi`,
+    fr: `suivre-depenses-en-especes-retrait-budget`,
+    ja: `kakeibo-atm-hikidashi`,
+    "zh-CN": `qu-qian-zenme-jizhang`,
+  },
+  "/for/couples#ours-mine-yours": {
+    en: `share-a-budget-without-sharing-every-transaction`,
+    ru: `sovmestnyy-byudzhet-i-lichnye-raskhody`,
+    es: `como-llevar-las-cuentas-en-pareja-sin-compartirlo-todo`,
+    de: `gemeinsames-haushaltsbuch-ohne-alles-zu-teilen`,
+    "pt-BR": `como-organizar-as-financas-do-casal-sem-mostrar-tudo`,
+    ar: `mizaniyat-alusra-wa-khususiyat-almasarif`,
+    fr: `budget-commun-en-couple-sans-tout-montrer`,
+    ja: `kakeibo-fufu-kyoyu-betsu-saifu`,
+    "zh-CN": `fuqi-jizhang-bu-gongkai-mei-yi-bi`,
+  },
+}
+
+/** What stands between a label and what it names, where that is not a colon and a space. */
+const COLON: Partial<Record<Language, string>> = { fr: `\u00a0: `, ja: `：`, "zh-CN": `：` }
+
+/**
+ * The line of the page at `path` ({@link POST_LINES}, else {@link GUIDES}), or nothing: for a page
+ * without one, and unless `posts` (`State.blogPosts`, the live posts in the page's own language)
+ * holds the post. So a page never links to a post in another language, nor to one the website's
+ * blog lacks.
  */
 export function PostLine(
-  { path, live }: { path: string; live: ReadonlySet<string> | undefined },
+  { path, posts }: { path: string; posts: State[`blogPosts`] },
 ): JSX.Element | null {
-  const { language } = useSite()
+  const { language, t } = useSite()
   const line = (POST_LINES as Readonly<Record<string, PostLine>>)[localePath(language, path)]
-  if (!line) return null
-  const address = postAddress({ language, slug: line.slug })
-  if (!live?.has(address)) return null
+  const slug = line?.slug ?? GUIDES[path]?.[language]
+  const post = posts?.find((post) => post.slug === slug)
+  if (!post) return null
   return (
     <p class="text-pretty" data-e2e="post-line">
-      {line.before}
-      {line.after ? `` : ` `}
-      <a href={address} class="font-medium text-primary underline underline-offset-4">
-        {line.link}
+      {line ? line.before : t.t(`HomeBlog.title`)}
+      {line ? (line.after ? `` : ` `) : COLON[language] ?? `: `}
+      <a href={postAddress(post)} class="font-medium text-primary underline underline-offset-4">
+        {line ? line.link : post.title}
       </a>
-      {line.after ?? (line.link.endsWith(`?`) ? `` : `.`)}
+      {line && (line.after ?? (line.link.endsWith(`?`) ? `` : `.`))}
     </p>
   )
 }

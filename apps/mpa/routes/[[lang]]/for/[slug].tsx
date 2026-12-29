@@ -66,7 +66,7 @@ export const handler = define.handlers({
           page={page}
           demo={demoHref(ctx.state)}
           signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
-          live={ctx.state.livePosts}
+          posts={ctx.state.blogPosts}
         />
       </SiteFrame>,
     )
@@ -138,11 +138,11 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
  * creation. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
 function AudienceBody(
-  { page, demo, signUp, live }: {
+  { page, demo, signUp, posts }: {
     page: AudiencePage
     demo: string
     signUp?: string
-    live: State[`livePosts`]
+    posts: State[`blogPosts`]
   },
 ): JSX.Element {
   const { t, href, rich } = useSite()
@@ -204,10 +204,11 @@ function AudienceBody(
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="how" label={t.t(`FeaturePage.how`)}>
             {page.how.map((paragraph) => <p key={paragraph} class="text-pretty">{paragraph}</p>)}
-            <PostLine path={audiencePath(page.slug)} live={live} />
+            <PostLine path={audiencePath(page.slug)} posts={posts} />
           </Section>
           <Section id={page.block.id} label={page.block.title}>
             <Block block={page.block} />
+            <PostLine path={`${audiencePath(page.slug)}#${page.block.id}`} posts={posts} />
           </Section>
           <Section id="limits" label={t.t(`AudiencePage.limits`)}>
             <ul class="list-disc space-y-1 ps-4" data-e2e="audience-limits">
