@@ -422,7 +422,7 @@ async function drainJobs(
     null,
     0,
     true,
-    (userId) => seedWorkspace(sql, userId, dataSeed, new Date(), files),
+    (userId) => seedWorkspace(sql, userId, dataSeed, NOW, files),
   )
   // One batch at a time, until every queued job ran: the population queues theirs too.
   for (;;) {
@@ -1186,7 +1186,7 @@ Deno.test("the demo's and a visitor's households repeat rent and a subscription 
     const userId = await signUpVisitor(sql, "visitor@example.net")
     await drainJobs(sql)
     const population = fakeDemoData(OPTIONS.dataSeed, NOW).groups
-    const sample = fakeWorkspace(OPTIONS.dataSeed)
+    const sample = fakeWorkspace(OPTIONS.dataSeed, NOW)
     const rules = await sql<
       {
         group: string
