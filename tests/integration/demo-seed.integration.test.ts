@@ -147,10 +147,10 @@ const STALE_TEMPLATE_MS = 2 * 60 * 60_000
 /** The starting points several tests share, each built once by the real function. */
 const FIXTURES = {
   seeded: async (sql: postgres.Sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)).toBe(true)
+    expect(await seedDemo(sql, OPTIONS)).toBe(true)
   },
   seededDev: async (sql: postgres.Sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, DEV_OPTIONS)).toBe(true)
+    expect(await seedDemo(sql, DEV_OPTIONS)).toBe(true)
   },
   resetPlain: (sql: postgres.Sql) =>
     resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY),
@@ -929,12 +929,11 @@ Deno.test("the demo household's spreadsheets hold its accounts, categories, budg
 
 Deno.test("the demo seed run again writes nothing but the administrator's role", async () => {
   await withSnapshot("seededDev", async (sql) => {
-    const db = new AppDbBase({ sql })
     const seeded = await count(sql)
     await sql`UPDATE users SET role = ${UserRole.VIEWER}`
     await sql`UPDATE auth_keys SET proven_at = NULL WHERE email = ${DEV_ADMIN_EMAIL}`
 
-    expect(await seedDemo(db, sql, DEV_OPTIONS)).toBe(false)
+    expect(await seedDemo(sql, DEV_OPTIONS)).toBe(false)
 
     expect(await count(sql)).toEqual(seeded)
     const admin = await accountOf(sql, DEV_ADMIN_EMAIL)
@@ -945,7 +944,7 @@ Deno.test("the demo seed run again writes nothing but the administrator's role",
 
 Deno.test("the sample groups tell the person's open pages once, after the write is saved", async () => {
   await withSchema(async (sql) => {
-    await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
+    await seedDemo(sql, OPTIONS)
     const userId = await signUpVisitor(sql, "visitor@example.net")
     const markerId = userId + 1_000_000
     const told: Promise<number>[] = []
@@ -986,7 +985,7 @@ Deno.test("the sample groups tell the person's open pages once, after the write 
 
 Deno.test("a sample group write that fails halfway leaves nothing, and the next try writes it all", async () => {
   await withSchema(async (sql) => {
-    await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
+    await seedDemo(sql, OPTIONS)
     const userId = await signUpVisitor(sql, "visitor@example.net")
     const broken = { ...fakeFiles(), put: () => Promise.reject(new Error("storage is down")) }
 
@@ -1287,7 +1286,7 @@ Deno.test("a visitor gets tags and notes in the group they own when its partner 
   // fake-data.test.ts.
   for (const today of [18]) {
     await withSchema(async (sql) => {
-      await seedDemo(new AppDbBase({ sql }), sql, { ...OPTIONS, dataSeed: today })
+      await seedDemo(sql, { ...OPTIONS, dataSeed: today })
       const userId = await signUpVisitor(sql, "late@example.net")
       await drainJobs(sql, today + 1)
 
@@ -1306,7 +1305,7 @@ Deno.test("the demo seed fails when sign-up refuses an account that does not exi
     // Longer than the password hasher takes, so sign-up answers `null` as for a taken address.
     const refused = { ...OPTIONS, adminPassword: "x".repeat(100_000) }
 
-    await expect(seedDemo(new AppDbBase({ sql }), sql, refused)).rejects.toThrow(SeedRefusedError)
+    await expect(seedDemo(sql, refused)).rejects.toThrow(SeedRefusedError)
 
     expect((await count(sql)).users).toBe(0)
   })
@@ -1496,7 +1495,7 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     ])
 
     // The next seed writes the sample rates fresh, next to the real ones.
-    await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
+    await seedDemo(sql, OPTIONS)
     const [{ after }] = await sql<{ after: number }[]>`SELECT min(id) AS after FROM users`
     expect(after).toBeGreaterThan(before)
     const reseeded = await rateRows()
@@ -1646,7 +1645,7 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
 Deno.test("an operator account left in the demo makes the worker seed it again", async () => {
   await withSchema(async (sql) => {
     // What a development seed of the same day leaves: the population and an administrator.
-    await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, dataSeed: 20261020 })
+    await seedDemo(sql, { ...DEV_OPTIONS, dataSeed: 20261020 })
     expect(await isDemoSeeded(sql, DAY)).toBe(false)
 
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
@@ -1847,7 +1846,7 @@ Deno.test("what a visitor can start with a seeded address between the wipe and t
     }
 
     await createAdmin(db, sql, PEPPER, PASSWORD)
-    expect(await seedDemo(db, sql, options)).toBe(true)
+    expect(await seedDemo(sql, options)).toBe(true)
 
     // The day's population and the private administrator are there, so the worker is done.
     await sql`INSERT INTO demo_seeds (data_seed) VALUES (${options.dataSeed})`
@@ -1967,7 +1966,7 @@ Deno.test("the seeds' audit rows are never after now and have ids in the order o
   // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now.
   for (const now of [new Date("2026-10-23T12:00:00Z"), new Date("2026-10-27T18:25:59Z")]) {
     await withSchema(async (sql) => {
-      await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, now })
+      await seedDemo(sql, { ...DEV_OPTIONS, now })
       for (const table of ["audit_events", "auth_audits"]) {
         const [{ latest }] = await sql<{ latest: Date }[]>`
           SELECT max(created_at) AS latest FROM ${sql(table)}
@@ -2122,7 +2121,7 @@ const NO_NOTES = { notes: 0, tags: 0, noteTags: 0, attachments: 0, imports: 0, a
 
 Deno.test("with notes off, the demo seed writes every person and group but no notes, tags or attachments", async () => {
   await withSchema(async (sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, notes: NOTES_OFF }))
+    expect(await seedDemo(sql, { ...DEV_OPTIONS, notes: NOTES_OFF }))
       .toBe(true)
 
     expect(await notesRows(sql)).toEqual(NO_NOTES)
@@ -2163,8 +2162,7 @@ Deno.test("with notes off, the demo seed writes every person and group but no no
 
 Deno.test("with notes off, a visitor's sample groups have members but no notes, tags or files", async () => {
   await withSchema(async (sql) => {
-    const db = new AppDbBase({ sql })
-    await seedDemo(db, sql, { ...OPTIONS, notes: NOTES_OFF })
+    await seedDemo(sql, { ...OPTIONS, notes: NOTES_OFF })
     const userId = await signUpVisitor(sql, "visitor@example.net")
     const files = fakeFiles()
 

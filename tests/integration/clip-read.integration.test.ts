@@ -17,6 +17,7 @@ import { createSessionGate } from "../../apps/api/cqrs/session-gate.ts"
 import { tokenMessagesOf } from "../../apps/api/cqrs/token-scope.ts"
 import { createClipReadHandler } from "../../apps/api/features/clips/handlers.ts"
 import { createClipsTokenResource } from "../../apps/api/features/clips/token-resource.ts"
+import { OpenReads } from "../../apps/api/middlewares/open-reads.ts"
 import { createTokenApiRoute } from "../../apps/api/routes/token-api.ts"
 import { createApiTokens } from "../../apps/api/services/api-tokens.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
@@ -110,6 +111,7 @@ function buildApp(sql: postgres.Sql, env: Record<string, string> = {}) {
       limitByToken: passThrough,
       auditRefusal: (c, tokenId, reason) => tokens.auditRefusal(c, tokenId, reason),
       countCall: () => Promise.resolve(),
+      openReads: new OpenReads(),
       reportError: (_c, error) => {
         throw error
       },

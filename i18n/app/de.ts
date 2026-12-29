@@ -1373,6 +1373,8 @@ export default {
   "OnboardingCard.noteText": "Die Willkommensnotiz ist von uns. Schreib jetzt eine eigene.",
   "OnboardingCard.noteAction": "Notiz schreiben",
   "OnboardingCard.inviteTitle": "Lade jemanden in deine Gruppe ein",
+  "OnboardingCard.inviteDemoTitle":
+    "Lade jemanden in deine Gruppe ein. Deine Beispielgruppe hat schon Mitglieder.",
   "OnboardingCard.inviteText":
     "Die Person sieht dieselben Notizen live, mit der Rolle, die du ihr gibst.",
   "OnboardingCard.inviteTextPlain":
@@ -1565,6 +1567,8 @@ export default {
   "GuestScreens.offText": "Ohne Benutzerkonto ausprobieren geht hier nicht.",
   "GuestScreens.terms":
     "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
+  "GuestScreens.termsForBoth":
+    "Wenn du die App ausprobierst oder ein Benutzerkonto erstellst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <privacy>Datenschutzerklärung</privacy> zu.",
   "GuestScreens.privacyOnly":
     "Wie deine Daten verwendet werden, steht in der <privacy>Datenschutzerklärung</privacy>.",
   "GuestScreens.tryNow": "Jetzt ausprobieren",
@@ -1872,6 +1876,8 @@ export default {
   "Notes.deletedLoading": "Gelöschte Notizen werden geladen …",
   "Notes.deletedEmpty": "Keine gelöschten Notizen",
   "Notes.loading": "Notizen werden geladen …",
+  "Notes.offlineUnavailable": "Notizen sind offline noch nicht verfügbar",
+  "Notes.offlineHint": "Geh online, um die Notizen dieser Gruppe auf dieses Gerät zu laden.",
   "Notes.empty": "Noch keine Notizen",
   "Notes.emptyHint": "Notizen, die du hier schreibst, sehen alle in {group}.",
   "Notes.tickToMove": "Wähle die Notizen zum Verschieben aus",
@@ -2921,7 +2927,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Willst du vorher eine Kopie? <link>Lade deine Daten herunter</link>.",
   "AccountDelete.deleteHidden": "Löschen<hidden>: mein Benutzerkonto</hidden>",
-  "AccountDelete.checking": "Deine Gruppen werden geprüft …",
+  "AccountDelete.checking": "Dein Benutzerkonto wird geprüft …",
   "AccountDelete.explain": {
     "one":
       "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tag endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Notizen, die du in Gruppen anderer geschrieben hast, bleiben dort und werden „Gelöschter Nutzer“ zugeordnet.",
@@ -2929,8 +2935,13 @@ export default {
       "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tagen endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Notizen, die du in Gruppen anderer geschrieben hast, bleiben dort und werden „Gelöschter Nutzer“ zugeordnet.",
   },
   "AccountDelete.deleting": "Wird gelöscht …",
-  "AccountDelete.blocked":
-    "Dir gehören Gruppen, die andere noch nutzen oder für die noch bezahlt wird. Kläre zuerst jede davon und komm dann zurück.",
+  "AccountDelete.blocked": "Kläre die folgenden Punkte, bevor du dein Benutzerkonto löschst.",
+  "AccountDelete.personalPlan": "Dein persönlicher Tarif",
+  "AccountDelete.personalSubscription": "Kündige zuerst deinen persönlichen Tarif.",
+  "AccountDelete.personalEnding":
+    "Dein Tarif ist gekündigt, läuft aber noch bis {day}. Warte, bis er endet.",
+  "AccountDelete.personalEndingPeriod":
+    "Dein Tarif ist gekündigt. Warte, bis der bezahlte Zeitraum endet.",
   "ApprovalPage.pageTitle": "{app} verbinden · {product}",
   "ApprovalPage.title": "{app} mit {product} verbinden?",
   "ApprovalPage.selfNamed":
@@ -3066,6 +3077,8 @@ export default {
   "AuthScreen.lostDevice": "Gerät verloren? <link>Zurück zur Anmeldung</link>",
   "AuthScreen.sending": "Wird gesendet …",
   "AuthScreen.orCreate": "oder ein Benutzerkonto erstellen",
+  "AuthScreen.price": "Du startest im kostenlosen Tarif.",
+  "AuthScreen.seePricing": "Preise ansehen",
   "AuthScreen.createAccount": "Benutzerkonto erstellen",
   "AuthScreen.connectSignIn": "Melde dich an, um die App weiter zu verbinden.",
   "AuthScreen.connectSignUp": "Erstelle ein Konto, um die App weiter zu verbinden.",

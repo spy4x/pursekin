@@ -10,6 +10,7 @@ import { TAGS_COLLECTION } from "./tags-collection.ts"
 import { databasePrefix, type NoteEntry, type NotePayload, type NotesCache } from "./notes-cache.ts"
 import { aggregateCollection, aggregateOps } from "./aggregate-collection.ts"
 import { type DeviceCopy, pullOrKeep, withHiddenTags } from "./device-copy.ts"
+import { whileBusy } from "../state/while-busy.ts"
 import { NOTE_TAG_MAX } from "@domain/notes"
 
 /**
@@ -102,7 +103,7 @@ export function notesCollection(
 /** What the notes dependencies need of the running layer. */
 export interface NotesLayer {
   /** The pull that brings a group's copy up to date, and the drop for a group refused. */
-  copy: Pick<DeviceCopy, "pull" | "drop">
+  copy: Pick<DeviceCopy, "pull" | "drop" | "cursor">
   /** The device's copy of the notes. */
   cache: NotesCache
   /** The queue of note writes and its overlay. */
@@ -145,9 +146,14 @@ export function offlineNotes(
     async fetchPage(groupId, _cursor, deleted, allowCached = true): Promise<NotePage> {
       const layer = current()
       // The deleted notes are read from the server only: the device keeps no copy of them.
-      if (!layer || deleted) return await online.fetchPage(groupId, _cursor, deleted)
-      await pullOrKeep(layer, groupId, allowCached)
-      return { notes: await ops.list(layer, groupId), nextCursor: null }
+      if (!layer || deleted) {
+        return await whileBusy(() => online.fetchPage(groupId, _cursor, deleted))
+      }
+      const pulled = await pullOrKeep(layer, groupId, allowCached)
+      const notes = await ops.list(layer, groupId)
+      const offlineUnavailable = !pulled && notes.length === 0 &&
+        await layer.copy.cursor(groupId) === undefined
+      return { notes, nextCursor: null, offlineUnavailable }
     },
     async get(groupId, id, allowCached = true) {
       const layer = current()

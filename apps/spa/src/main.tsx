@@ -15,13 +15,12 @@ import { readRentInDemo } from "./guest-task.ts"
 import { themeStore } from "./state/theme.ts"
 import { startBotCheck } from "./state/bot-check.ts"
 import {
+  billingMode,
   demoMode,
   demoSignUpUrl,
   devBuild,
   guestMode,
   guestsOffered,
-  legalLinks,
-  legalPages,
   signUpMode,
   siteOrigin,
   siteOriginOf,
@@ -50,7 +49,7 @@ devBuild.value = import.meta.env.DEV === true
 signUpMode.value = config.signUp ?? `open`
 guestMode.value = guestsOffered(config)
 siteOrigin.value = siteOriginOf(config.site, config.env)
-legalPages.value = legalLinks(siteOrigin.value, billingOn(config))
+billingMode.value = billingOn(config)
 // Cloudflare Turnstile on the forms that mail a typed address, when a site key is set.
 startBotCheck(config.turnstileSiteKey)
 

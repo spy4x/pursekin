@@ -168,6 +168,16 @@ describe("first-steps card", () => {
     expect(control("Add account").getAttribute("href")).toBe("/accounts/new")
   })
 
+  it("omits the sample group explanation for an open demo invite and a real completed invite", async () => {
+    const { update } = await mount({ demo: true })
+    expect(stepLines()[3]).toContain("To do: Invite someone to your group")
+    expect(stepLines()[3]).not.toContain("sample group")
+
+    await update({ demo: false, steps: { ...NONE, memberInvited: true } })
+    expect(stepLines()[3]).toContain("Done: Invite someone to your group")
+    expect(stepLines()[3]).not.toContain("sample group")
+  })
+
   it("draws its action as a secondary button, so the page header keeps the one filled button", async () => {
     await mount()
 

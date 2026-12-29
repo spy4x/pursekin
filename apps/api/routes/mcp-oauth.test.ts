@@ -3,6 +3,7 @@ import { expect } from "@std/expect"
 import { Hono } from "hono"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import type { APIContext } from "../_types.ts"
+import { OpenReads } from "../middlewares/open-reads.ts"
 import { createMcpOAuth, type McpOAuthOptions } from "./mcp-oauth.ts"
 import { createTokenApiRoute, type TokenApiDependencies } from "./token-api.ts"
 
@@ -24,6 +25,7 @@ function mounted(notes: NotesSetup): Hono<APIContext> {
       authenticateGrant: () => Promise.resolve(null),
       limitByIp: pass,
       limitByToken: pass,
+      openReads: new OpenReads(),
       resourceMetadataUrl: oauth.resourceMetadataUrl,
     } as unknown as TokenApiDependencies,
     [],

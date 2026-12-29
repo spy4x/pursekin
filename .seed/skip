@@ -8,6 +8,7 @@ AGENTS.seed.md
 CLAUDE.md
 apps/mpa/admin-modules.test.ts
 apps/mpa/admin-modules.ts
+tests/admin-modules.test.ts
 apps/mpa/admin-video.ts
 apps/mpa/components/admin-video.tsx
 apps/mpa/components/compare-alternatives.tsx

@@ -76,6 +76,7 @@ import { roles } from "./memory-notes.ts"
 import { buildAuthData } from "./fake-auth.ts"
 import { apiError } from "./api-error.ts"
 import type { APIContext } from "../_types.ts"
+import { OpenReads } from "../middlewares/open-reads.ts"
 import { createTokenRateLimits } from "../middlewares/token-rate-limits.ts"
 import { createTokenApiRoute } from "../routes/token-api.ts"
 
@@ -453,6 +454,7 @@ export async function buildFinanceApp(
     limitByToken: limits.byToken,
     auditRefusal: () => Promise.resolve(),
     countCall: () => Promise.resolve(),
+    openReads: new OpenReads(),
     reportError: (_c, error) => {
       throw error
     },

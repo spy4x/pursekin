@@ -30,6 +30,7 @@ import {
   type TagsCache,
 } from "./tags-cache.ts"
 import { type TagsCollection, tagsCollection } from "./tags-collection.ts"
+import { whileBusy } from "../state/while-busy.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { TagItem } from "../state/tags.ts"
 import type { TransactionItem } from "../state/transactions.ts"
@@ -372,9 +373,11 @@ export function startOffline(
   const device = deviceCopy({
     copy: storage.openCopy(userId),
     fetch: (groupId, after, { full }) =>
-      transport.calls.query(
-        "group.changes",
-        full && window > 0 ? { groupId, after, window } : { groupId, after },
+      whileBusy(() =>
+        transport.calls.query(
+          "group.changes",
+          full && window > 0 ? { groupId, after, window } : { groupId, after },
+        )
       ),
     lock,
   })

@@ -1432,6 +1432,8 @@ export default {
   "OnboardingCard.noteText": "A nota de boas-vindas é nossa. Agora escreva uma sua.",
   "OnboardingCard.noteAction": "Escrever uma nota",
   "OnboardingCard.inviteTitle": "Convide alguém para o seu grupo",
+  "OnboardingCard.inviteDemoTitle":
+    "Convide alguém para o seu grupo. Seu grupo de exemplo já tem membros.",
   "OnboardingCard.inviteText":
     "A pessoa vê as mesmas notas em tempo real, com a função que você der a ela.",
   "OnboardingCard.inviteTextPlain":
@@ -1628,6 +1630,8 @@ export default {
   "GuestScreens.offText": "Aqui não dá para experimentar o app sem criar conta.",
   "GuestScreens.terms":
     "Ao continuar, você aceita os <terms>termos de uso</terms> e o <privacy>aviso de privacidade</privacy>.",
+  "GuestScreens.termsForBoth":
+    "Ao experimentar o app ou criar uma conta, você aceita os <terms>termos de uso</terms> e o <privacy>aviso de privacidade</privacy>.",
   "GuestScreens.privacyOnly":
     "Leia o <privacy>aviso de privacidade</privacy> para saber como seus dados são usados.",
   "GuestScreens.tryNow": "Experimentar agora",
@@ -1939,6 +1943,9 @@ export default {
   "Notes.deletedLoading": "Carregando as notas excluídas…",
   "Notes.deletedEmpty": "Nenhuma nota excluída",
   "Notes.loading": "Carregando as notas…",
+  "Notes.offlineUnavailable": "As notas ainda não estão disponíveis offline",
+  "Notes.offlineHint":
+    "Conecte-se à internet para carregar as notas deste grupo neste dispositivo.",
   "Notes.empty": "Nenhuma nota ainda",
   "Notes.emptyHint": "As notas que você escreve aqui são compartilhadas com todos em {group}.",
   "Notes.tickToMove": "Selecione as notas que quer mover",
@@ -2998,7 +3005,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Quer uma cópia antes? <link>Baixe seus dados</link>.",
   "AccountDelete.deleteHidden": "Excluir<hidden> minha conta de usuário</hidden>",
-  "AccountDelete.checking": "Verificando seus grupos…",
+  "AccountDelete.checking": "Verificando sua conta de usuário…",
   "AccountDelete.explain": {
     "one":
       "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
@@ -3008,8 +3015,12 @@ export default {
       "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
   },
   "AccountDelete.deleting": "Excluindo…",
-  "AccountDelete.blocked":
-    "Você é dono de grupos que outras pessoas ainda usam ou pagam. Resolva cada um deles primeiro e depois volte aqui.",
+  "AccountDelete.blocked": "Antes de excluir sua conta de usuário, resolva cada item abaixo.",
+  "AccountDelete.personalPlan": "Seu plano pessoal",
+  "AccountDelete.personalSubscription": "Cancele primeiro seu plano pessoal.",
+  "AccountDelete.personalEnding":
+    "Seu plano foi cancelado, mas continua ativo até {day}. Aguarde o fim do plano.",
+  "AccountDelete.personalEndingPeriod": "Seu plano foi cancelado. Aguarde o fim do período pago.",
   "ApprovalPage.pageTitle": "Conectar {app} · {product}",
   "ApprovalPage.title": "Conectar {app} a {product}?",
   "ApprovalPage.selfNamed":
@@ -3133,6 +3144,8 @@ export default {
   "AuthScreen.lostDevice": "Perdeu seu dispositivo? <link>Voltar para o login</link>",
   "AuthScreen.sending": "Enviando…",
   "AuthScreen.orCreate": "ou crie uma conta",
+  "AuthScreen.price": "Você começa no plano gratuito.",
+  "AuthScreen.seePricing": "Ver preços",
   "AuthScreen.createAccount": "Criar conta",
   "AuthScreen.connectSignIn": "Entre para continuar conectando o app.",
   "AuthScreen.connectSignUp": "Crie uma conta para continuar conectando o app.",

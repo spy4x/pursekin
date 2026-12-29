@@ -8,6 +8,7 @@ import { CLIP_TEXT_MAX_CHARS, ClipReadCommand } from "@domain/transactions"
 import { readAiSetup } from "@server/money/ai-setup.ts"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { tokenMessagesOf } from "../../cqrs/token-scope.ts"
+import { OpenReads } from "../../middlewares/open-reads.ts"
 import { createTokenApiRoute } from "../../routes/token-api.ts"
 import type { APIContext } from "../../_types.ts"
 import {
@@ -107,6 +108,7 @@ function buildApp(options: AppOptions = {}) {
     limitByToken: (_c, next) => next(),
     auditRefusal: () => Promise.resolve(),
     countCall: () => Promise.resolve(),
+    openReads: new OpenReads(),
     reportError: () => {},
   }, resources)
   const app = new Hono<APIContext>().basePath(`/api`)

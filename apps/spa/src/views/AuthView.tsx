@@ -22,9 +22,12 @@ import { readAppNext, useApprovalReturn } from "../state/approval-return.ts"
 import { SIGN_UP_OFFLINE } from "@ui/auth/sign-up-code-screen.tsx"
 import {
   BOT_CHECK_ACTIONS,
+  type Language,
   OAUTH_NOTICE_PARAM,
   oauthNotice,
   type OAuthProviderId,
+  siteLanguage,
+  sitePath,
 } from "@domain/identity"
 import { botCheckProps, refuseBotCheck } from "../state/bot-check.ts"
 import {
@@ -41,7 +44,8 @@ import { listProviders } from "../state/sign-in-methods.ts"
 import { lastSignIn, lastSignInHint } from "../state/last-sign-in.ts"
 import { takeHandedOffAddress } from "../state/address-handoff.ts"
 import { sessionState } from "../state/session.ts"
-import { demoMode, guestMode, legalPages, signUpMode } from "../state/demo.ts"
+import { billingMode, demoMode, guestMode, signUpMode, siteOrigin } from "../state/demo.ts"
+import { sellingOn } from "../native-app.ts"
 import { appSignInAvailable, startAppSignIn, takeAppSignInRefusal } from "../app-sign-in.ts"
 
 /** How long an autofill passkey request waits before it starts again with a fresh challenge. */
@@ -275,6 +279,10 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
     navigate(withNext(SCREEN_PATHS.signInCode, next))
   }
 
+  /** A page of the website in the reader's language, or the main one where it has no such page. */
+  const site = (path: string) =>
+    `${siteOrigin.value}${sitePath(siteLanguage(t.language as Language), path)}`
+
   return (
     <AuthScreen
       screen={screen}
@@ -293,7 +301,13 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
       demo={demoMode.value}
       guest={guestMode.value}
       inviteOnly={signUpMode.value === `invite`}
-      legal={legalPages.value}
+      // The website has terms only when it sells something.
+      legal={siteOrigin.value
+        ? { terms: billingMode.value ? site(`/terms`) : null, privacy: site(`/privacy`) }
+        : null}
+      price={billingMode.value && sellingOn()
+        ? { href: siteOrigin.value && site(`/pricing`) }
+        : null}
       onForgetLastSignIn={() => {
         lastSignIn.forget()
         setLast(null)

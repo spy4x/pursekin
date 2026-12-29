@@ -1664,6 +1664,7 @@ export default {
   "OnboardingCard.noteText": "ملاحظة الترحيب كتبناها نحن. اكتب واحدة خاصة بك.",
   "OnboardingCard.noteAction": "كتابة ملاحظة",
   "OnboardingCard.inviteTitle": "ادعُ شخصًا إلى مجموعتك",
+  "OnboardingCard.inviteDemoTitle": "ادعُ شخصًا إلى مجموعتك. تضمّ مجموعتك التجريبية أعضاء بالفعل.",
   "OnboardingCard.inviteText": "سيرى الملاحظات نفسها مباشرة، بالدور الذي تمنحه إياه.",
   "OnboardingCard.inviteTextPlain": "سيرى تغييرات المجموعة مباشرة، بالدور الذي تمنحه إياه.",
   "OnboardingCard.inviteAction": "دعوة شخص",
@@ -1855,6 +1856,8 @@ export default {
   "GuestScreens.offText": "تجربة التطبيق دون حساب مستخدم غير متاحة هنا.",
   "GuestScreens.terms":
     "بالمتابعة، أنت توافق على <terms>الشروط</terms> و<privacy>إشعار الخصوصية</privacy>.",
+  "GuestScreens.termsForBoth":
+    "بتجربة التطبيق أو إنشاء حساب، أنت توافق على <terms>الشروط</terms> و<privacy>إشعار الخصوصية</privacy>.",
   "GuestScreens.privacyOnly": "اقرأ <privacy>إشعار الخصوصية</privacy> لتعرف كيف تُستخدم بياناتك.",
   "GuestScreens.tryNow": "جرّبه الآن",
   "GuestScreens.tryLine": "لا حاجة إلى حساب مستخدم. أضف طريقة تسجيل دخول لاحقًا لتحتفظ بعملك.",
@@ -2187,6 +2190,8 @@ export default {
   "Notes.deletedLoading": "جارٍ تحميل الملاحظات المحذوفة…",
   "Notes.deletedEmpty": "لا ملاحظات محذوفة",
   "Notes.loading": "جارٍ تحميل الملاحظات…",
+  "Notes.offlineUnavailable": "الملاحظات غير متاحة بلا اتصال بعد",
+  "Notes.offlineHint": "اتصل بالإنترنت لتحميل ملاحظات هذه المجموعة على هذا الجهاز.",
   "Notes.empty": "لا ملاحظات بعد",
   "Notes.emptyHint": "الملاحظات التي تكتبها هنا يراها كل أعضاء {group}.",
   "Notes.tickToMove": "حدّد الملاحظات التي تريد نقلها",
@@ -3269,7 +3274,7 @@ export default {
   },
   "AccountDelete.copyFirst": "تريد نسخة أولًا؟ <link>نزّل بياناتك</link>.",
   "AccountDelete.deleteHidden": "حذف<hidden> حساب المستخدم الخاص بي</hidden>",
-  "AccountDelete.checking": "جارٍ التحقق من مجموعاتك…",
+  "AccountDelete.checking": "جارٍ التحقق من حساب المستخدم الخاص بك…",
   "AccountDelete.explain": {
     "zero":
       "سيُسجَّل خروجك من كل الأجهزة فورًا، ويُحذف حساب المستخدم الخاص بك والمجموعات التي تستخدمها وحدك نهائيًا. الملاحظات التي كتبتها في مجموعات الآخرين تبقى هناك، منسوبةً إلى «مستخدم محذوف».",
@@ -3285,8 +3290,11 @@ export default {
       "سيُسجَّل خروجك من كل الأجهزة فورًا. يُحذف حساب المستخدم الخاص بك والمجموعات التي تستخدمها وحدك نهائيًا بعد {count} يوم، وإن سجّلت الدخول قبل ذلك يُستعاد حسابك. الملاحظات التي كتبتها في مجموعات الآخرين تبقى هناك، منسوبةً إلى «مستخدم محذوف».",
   },
   "AccountDelete.deleting": "جارٍ الحذف…",
-  "AccountDelete.blocked":
-    "أنت تملك مجموعات ما زال آخرون يستخدمونها أو يدفعون مقابلها. عالج كل واحدة منها أولًا، ثم عُد إلى هنا.",
+  "AccountDelete.blocked": "قبل حذف حساب المستخدم الخاص بك، عالج كل بند أدناه.",
+  "AccountDelete.personalPlan": "خطتك الشخصية",
+  "AccountDelete.personalSubscription": "ألغِ خطتك الشخصية أولًا.",
+  "AccountDelete.personalEnding": "أُلغيت خطتك لكنها تستمر حتى {day}. انتظر حتى تنتهي.",
+  "AccountDelete.personalEndingPeriod": "أُلغيت خطتك. انتظر حتى تنتهي الفترة المدفوعة.",
   "ApprovalPage.pageTitle": "توصيل {app} · {product}",
   "ApprovalPage.title": "هل تريد توصيل {app} بـ {product}؟",
   "ApprovalPage.selfNamed": "يسمّي التطبيق نفسه «<name>{selfName}</name>». لم نتحقق من هذا الاسم.",
@@ -3404,6 +3412,8 @@ export default {
   "AuthScreen.lostDevice": "فقدت جهازك؟ <link>العودة إلى تسجيل الدخول</link>",
   "AuthScreen.sending": "جارٍ الإرسال…",
   "AuthScreen.orCreate": "أو أنشئ حسابًا",
+  "AuthScreen.price": "تبدأ على الخطة المجانية.",
+  "AuthScreen.seePricing": "عرض الأسعار",
   "AuthScreen.createAccount": "إنشاء حساب",
   "AuthScreen.connectSignIn": "سجّل الدخول لمتابعة توصيل التطبيق.",
   "AuthScreen.connectSignUp": "أنشئ حسابًا لمتابعة توصيل التطبيق.",
