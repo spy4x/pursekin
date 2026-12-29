@@ -71,9 +71,10 @@ export what you have, but you can't add anything. The
 - **There is no export in the menu.** You are not the owner. Ask them, or download your own data.
 - **"You're offline".** You need a connection: the file is made on the server.
 - **Your account can't be deleted.** You own a group that other people still use<!-- cloud -->, or
-  one with a paid plan<!-- /cloud -->.
-  The page names it. Remove the people or hand it over.<!-- cloud --> If it has a paid
-  plan, cancel the plan and wait until it ends.<!-- /cloud -->
+  one with a subscription that has not ended<!-- /cloud -->.
+  The page names it. Remove the people or hand it over.<!-- cloud --> If it has a
+  subscription, cancel it and wait until it ends. A plan paid for once does not stop the
+  deletion.<!-- /cloud -->
 - **"Leave group" or "Delete group" is off.** It is your only group: delete your account instead, or
   make another group first.<!-- cloud --> "Delete group" is also off while the group's plan is
   active: cancel the plan first.<!-- /cloud -->
