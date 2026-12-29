@@ -8,6 +8,7 @@ import type { APIContext } from "../../_types.ts"
 import { buildAuthData } from "../../_testing/fake-auth.ts"
 import { API_URL, sameOriginHeaders, WEB_APP_URL } from "../../_testing/mutation-requests.ts"
 import { createCallRoute } from "../../routes/call.ts"
+import { OpenUploads } from "../../middlewares/open-uploads.ts"
 import { toRequestError } from "../../services/realtime.ts"
 import { mountFeatureRoutes } from "../feature-routes.ts"
 import { notesFeatureRoute } from "./routes.ts"
@@ -52,6 +53,8 @@ function routesApp(setup: NotesSetup) {
     expectedOrigin: WEB_APP_URL,
     notes: setup,
     remindGuest: (userId) => dependencies.noteCreated(userId),
+    uploads: new OpenUploads(),
+    isGuest: () => Promise.resolve(false),
   }, [notesFeatureRoute])
   return { app, dispatched }
 }

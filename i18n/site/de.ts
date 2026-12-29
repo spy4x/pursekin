@@ -244,6 +244,14 @@ export default {
   "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
   "PricingFaq.switchAnswer":
     "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
+  "Founding.month": "{price} im Monat",
+  "Founding.year": "{price} im Jahr",
+  "Founding.memberMonth": "{price} pro Mitglied und Monat",
+  "Founding.memberYear": "{price} pro Mitglied und Jahr",
+  "Founding.either": "{month} oder {year}",
+  "Founding.faqQuestion": "Was ist der Gründerpreis?",
+  "Founding.faqAnswer":
+    "Die ersten {places} zahlenden Haushalte zahlen {price} statt {regular}. Sie behalten diesen Preis, solange ihr Abo läuft. Er endet für immer, wenn das Abo endet oder sie zwischen monatlich und jährlich wechseln. Die Zahl der freien Plätze ist echt. Eine offene Zahlung hält einen Platz {minutes} Minuten lang frei, deshalb kann die Zahl wieder steigen.",
   "Pricing.title": "Pursekin-Preise: Cloud {monthly} im Monat, selbst hosten gratis",
   "Pricing.titleOnce": "Pursekin-Preise: {monthly} im Monat oder einmalig zahlen",
   "Pricing.description":

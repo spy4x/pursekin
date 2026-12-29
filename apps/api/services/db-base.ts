@@ -20,44 +20,34 @@ import { PostgresGroupPorter } from "@server/groups/postgres-group-porter.ts"
 import { notePortable } from "@server/notes/note-portable.ts"
 import { PostgresFoundingPlaces } from "@server/billing/founding-places.ts"
 import { tagPortable } from "@server/tags/tag-portable.ts"
-import { householdPortable } from "@server/money/household-portable.ts"
+import { FINANCE_PORTABLES } from "./finance-portables.ts"
 import { importMovable } from "@server/imports/import-movable.ts"
 import { noteMovable } from "@server/notes/note-movable.ts"
 import { tagMovable } from "@server/tags/tag-movable.ts"
 import { PostgresTagRepository } from "@server/tags/postgres-tag-repository.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { accountMovable } from "@server/accounts/account-movable.ts"
-import { accountPortable } from "@server/accounts/account-portable.ts"
-import { positionPortable } from "@server/positions/position-portable.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
 import { PostgresRecurringRuleRepository } from "@server/recurring/postgres-recurring-rule-repository.ts"
 import { recurringRuleMovable } from "@server/recurring/recurring-rule-movable.ts"
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
-import { recurringRulePortable } from "@server/recurring/recurring-rule-portable.ts"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
 import { PostgresBudgetMessageRepository } from "@server/budgets/postgres-budget-message-repository.ts"
 import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
-import { budgetPortables } from "@server/budgets/budget-portable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
 import { positionMovable } from "@server/positions/position-movable.ts"
 import { PostgresPositionRepository } from "@server/positions/postgres-position-repository.ts"
 import { goalChanges } from "@server/goals/goal-changes.ts"
 import { goalMovable } from "@server/goals/goal-movable.ts"
-import { goalPortable } from "@server/goals/goal-portable.ts"
 import { categoryMovable } from "@server/categories/category-movable.ts"
-import { categoryPortable } from "@server/categories/category-portable.ts"
 import { transactionMovable } from "@server/transactions/transaction-movable.ts"
 import { transactionTagMovable } from "@server/transactions/transaction-tag-movable.ts"
 import { payeeMemoryMovable } from "@server/transactions/payee-memory-movable.ts"
-import { payeeMemoryPortable } from "@server/transactions/payee-memory-portable.ts"
 import { statementFormatMovable } from "@server/transactions/statement-format-movable.ts"
-import { statementFormatPortable } from "@server/transactions/statement-format-portable.ts"
 import { transferMovable } from "@server/transfers/transfer-movable.ts"
-import { transferPortable } from "@server/transfers/transfer-portable.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
-import { transactionPortable } from "@server/transactions/transaction-portable.ts"
 import { transferChanges } from "@server/transfers/transfer-changes.ts"
 import { PostgresBillReminderRepository } from "@server/money/postgres-bill-reminder-repository.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
@@ -104,10 +94,12 @@ import {
   preferencesAccess,
   pushTokensAccess,
   signInCodeAccess,
+  signInReviewAccess,
   signUpRequestAccess,
   type UserTotp,
   userTotpAccess,
   weeklyDigestAccess,
+  withoutReviewTime,
 } from "./db-account.ts"
 import {
   adminApiTokensAccess,
@@ -157,17 +149,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
 export const PORTABLE_AGGREGATES: readonly PortableAggregate[] = [
   tagPortable,
   notePortable,
-  accountPortable,
-  positionPortable,
-  categoryPortable,
-  payeeMemoryPortable,
-  statementFormatPortable,
-  ...budgetPortables,
-  goalPortable,
-  recurringRulePortable,
-  transactionPortable,
-  transferPortable,
-  householdPortable,
+  ...FINANCE_PORTABLES,
 ]
 
 /** `aggregates` as the notes switch leaves them: with the notes off, without `notesOwn`. */
@@ -525,6 +507,11 @@ export class AppDbBase extends DbServiceBase {
     return passkeysAccess(this.sql)
   }
 
+  /** The review of a person's other ways in after a password reset. Built per access, like `group`. */
+  get signInReview() {
+    return signInReviewAccess(this.sql)
+  }
+
   /**
    * The mail that tells a person a sign-in method was linked or unlinked
    * (`@server/jobs/sign-in-method-mail.ts`). Built per access, like `group`: `queue` belongs inside
@@ -710,23 +697,34 @@ export class AppDbBase extends DbServiceBase {
   }
 
   get user() {
-    const cache = this.userCache
+    const cache: RowCache<User> = {
+      wrap: (id, compute) =>
+        this.userCache.wrap(id, async () => withoutReviewTime(await compute())),
+      set: (id, row) => this.userCache.set(id, withoutReviewTime(row)),
+      delete: (id) => this.userCache.delete(id),
+    }
     const cached = this.buildMethods<User, UserBase, Partial<UserBase>>(`users`, cache)
     const fresh = this.buildMethods<User, UserBase, Partial<UserBase>>(`users`, noCache)
+    /** The row methods answer every column; this one takes the time of the last reset off. */
+    const shown =
+      <P, R extends User | null | undefined>(run: (params: P) => Promise<R>) =>
+      async (params: P): Promise<R> => withoutReviewTime(await run(params))
     return {
-      ...cached,
+      updateOne: shown(cached.updateOne),
+      deleteOne: shown(cached.deleteOne),
+      undeleteOne: shown(cached.undeleteOne),
       /**
        * One row straight from Postgres. Everything that decides authentication or a role reads
        * through this (`mfa`, `role`): Valkey is a separate service that another process may be able
        * to write to, so what it holds must never decide who is allowed in. It costs one indexed
        * query by primary key per call.
        */
-      findOne: fresh.findOne,
+      findOne: shown(fresh.findOne),
       /**
        * The same row through the Valkey cache, up to 30 days old or forged. For display only:
        * never let `mfa` or `role` from this row decide anything.
        */
-      findOneCached: cached.findOne,
+      findOneCached: shown(cached.findOne),
       /**
        * Turns two-factor off, on a row waiting to be deleted too: `updateOne` skips a deleted row,
        * and a password reset during the wait must still reach it, or no sign-in could restore it.
@@ -738,13 +736,15 @@ export class AppDbBase extends DbServiceBase {
         `
       },
       /** Creates the profile row of a new auth user; `users.id` is the auth user's id. */
-      createForAuthUser: (id: number, data: UserBase): Promise<User> =>
-        this.createOne<User>(
-          cache,
-          this.sql<User[]>`
-            INSERT INTO users ${this.sql(this.sanitize({ id, ...data }))}
-            RETURNING *
-          `,
+      createForAuthUser: async (id: number, data: UserBase): Promise<User> =>
+        withoutReviewTime(
+          await this.createOne<User>(
+            cache,
+            this.sql<User[]>`
+              INSERT INTO users ${this.sql(this.sanitize({ id, ...data }))}
+              RETURNING *
+            `,
+          ),
         ),
     }
   }
