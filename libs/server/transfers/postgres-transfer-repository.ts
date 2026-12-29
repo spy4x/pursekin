@@ -30,6 +30,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
+import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { countPlanTransactions } from "@server/transactions/plan-count.ts"
 import { asPool } from "../db/as-pool.ts"
@@ -291,17 +292,18 @@ export class PostgresTransferRepository implements TransferRepository {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
       const repository = new PostgresTransferRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
-      const [row] = await transaction<{ id: string }[]>`
+      const [row] = await transaction<{ from: string; to: string }[]>`
         UPDATE transfers
         SET deleted_at = NULL,
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
-        RETURNING id
+        RETURNING from_account_id AS "from", to_account_id AS "to"
       `
       if (!row) throw new TransferError("TRANSFER_NOT_FOUND", "Transfer not found")
       await repository.assertRoom(input.groupId, input.allowance, role)
+      await restoreNamedAccounts(transaction, input, [row.from, row.to], actorId)
       return await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.restored)
     })
   }

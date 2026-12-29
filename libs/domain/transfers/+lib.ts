@@ -434,6 +434,8 @@ export class TransferRestoreCommand
   __resultType?: { transfer: Transfer }
   /** The household's plan cap (`maxTransactions`), set by the entitlement gate. */
   allowance?: number | null
+  /** Every cap of the household's plan, set by the gate: a restore may bring back accounts too. */
+  allowances?: Readonly<Record<string, number | null>>
   constructor(public data: TransferRestorePayload) {}
 }
 
@@ -554,7 +556,13 @@ export interface TransferDeleteInput extends TransferInputBase {
   expectedVersion: number
 }
 
-export interface TransferRestoreInput extends TransferInputBase, TransferAllowance {}
+export interface TransferRestoreInput extends TransferInputBase, TransferAllowance {
+  /**
+   * The household's plan cap on accounts, `null` for none: the restore also brings back a deleted
+   * account that the transfer names, as undoing an import leaves one.
+   */
+  accountAllowance: number | null
+}
 
 /**
  * Where transfers are kept. Every write checks the actor's role again on the locked membership row
@@ -595,7 +603,10 @@ export interface TransferRepository {
   update(input: TransferUpdateInput, actorId: number): Promise<Transfer>
   /** Throws `TRANSFER_NOT_FOUND` or {@link TransferVersionConflictError}. */
   delete(input: TransferDeleteInput, actorId: number): Promise<Transfer>
-  /** Throws `TRANSFER_NOT_FOUND` for a transfer that is not deleted, or a `PlanError`. */
+  /**
+   * Brings back the transfer, and each of its accounts that is deleted. Throws `TRANSFER_NOT_FOUND`
+   * for a transfer that is not deleted, a `PlanError`, or an account restore's refusals.
+   */
   restore(input: TransferRestoreInput, actorId: number): Promise<Transfer>
 }
 // #endregion Ports

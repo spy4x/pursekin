@@ -50,7 +50,12 @@ Deno.test("trash and restore keep receipts, removal and purge queue only deleted
     await transactions.delete({ groupId, id, expectedVersion: 1 }, owner)
     expect(await receipts(id)).toEqual(["a", "b", "c"])
     expect(await queued()).toEqual([])
-    const restored = await transactions.restore({ groupId, id, allowance: null }, owner)
+    const restored = await transactions.restore({
+      groupId,
+      id,
+      allowance: null,
+      accountAllowance: null,
+    }, owner)
     expect(await receipts(id)).toEqual(["a", "b", "c"])
     expect(await queued()).toEqual([])
 

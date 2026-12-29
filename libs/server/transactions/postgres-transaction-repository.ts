@@ -38,6 +38,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
+import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
@@ -465,7 +466,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       // Restored by hand, the entry no longer waits on the import that replaced it, so a later
       // delete by hand is not undone by that import's Undo.
-      const [row] = await transaction<{ id: string }[]>`
+      const [row] = await transaction<{ accountId: string }[]>`
         UPDATE transactions
         SET deleted_at = NULL,
             version = version + 1,
@@ -473,10 +474,11 @@ export class PostgresTransactionRepository implements TransactionRepository {
             updated_at = CURRENT_TIMESTAMP,
             replaced_by_import_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
-        RETURNING id
+        RETURNING account_id AS "accountId"
       `
       if (!row) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
       await repository.assertRoom(input.groupId, input.allowance, role)
+      await restoreNamedAccounts(transaction, input, [row.accountId], actorId)
       return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.restored)
     })
   }

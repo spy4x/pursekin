@@ -587,7 +587,9 @@ another app".
   by name in any case; else one account is created per name, in the currency of its first row,
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
   an expense category is a refund); else one is created per name and kind. An entry without a
-  category goes to "Uncategorized". The review suggests each row's `accountId`, `toAccountId` and
+  category goes to "Uncategorized". A matched category that an import's undo archived becomes active
+  again with the save, and counts towards the caps as a new one does; one that a person archived
+  stays archived. The review suggests each row's `accountId`, `toAccountId` and
   `categoryId`, or `new`.
 - **Review.** A row is skipped as "Saved before" when a live entry or transfer has its accounts,
   date, amounts and memo, each stored one matching one row. A row in another currency than its
@@ -604,7 +606,8 @@ another app".
   that the household used since (an entry or transfer outside the batch, a budget, a recurring
   rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
   matches what it removed: it says the entries were removed and the accounts and categories used
-  since stay.
+  since stay. Restoring a removed entry or transfer also restores the accounts it names, within the
+  plan's account cap.
 
 An export leaves both new columns out; a move between households keeps them.
 

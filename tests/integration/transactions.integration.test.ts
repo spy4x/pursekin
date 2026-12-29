@@ -139,7 +139,7 @@ Deno.test("entries against Postgres", async (t) => {
         await transactions.update({ ...fields, memo: "Lunch", expectedVersion: 1 }, h.editor)
         await transactions.delete({ groupId: h.groupId, id, expectedVersion: 2 }, h.editor)
         const restored = await transactions.restore(
-          { groupId: h.groupId, id, allowance: null },
+          { groupId: h.groupId, id, allowance: null, accountAllowance: null },
           h.owner,
         )
 
@@ -575,7 +575,12 @@ Deno.test("entries against Postgres", async (t) => {
         const second = await h.entry({ allowance: 1 })
         expect(
           await refusal(
-            transactions.restore({ groupId: h.groupId, id: first.id, allowance: 1 }, h.owner),
+            transactions.restore({
+              groupId: h.groupId,
+              id: first.id,
+              allowance: 1,
+              accountAllowance: null,
+            }, h.owner),
           ),
         ).toBeInstanceOf(PlanError)
         expect(await transactions.count(h.groupId)).toBe(1)
@@ -758,7 +763,7 @@ Deno.test("an entry's tags against Postgres", async (t) => {
         expect((await transactions.listDeleted(h.groupId, 10))[0].tagIds).toEqual([h.trip])
 
         const restored = await transactions.restore(
-          { groupId: h.groupId, id: created.id, allowance: null },
+          { groupId: h.groupId, id: created.id, allowance: null, accountAllowance: null },
           h.owner,
         )
         expect(restored.tagIds).toEqual([h.trip])
