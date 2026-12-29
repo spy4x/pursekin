@@ -266,12 +266,10 @@ describe("the audience pages", () => {
     }
   })
 
-  it("isolates the price in Arabic, so the currency sign stays beside its number", async () => {
-    const plan = PLANS.find(({ yearlyAmount }) => yearlyAmount)!
-    const { html: arabic } = await get(`/ar/for/couples`)
-    expect(arabic).toContain(`\u2066${planPrice(plan.amount, `USD`, `ar`)}\u2069`)
-    const { html: english } = await get(`/for/couples`)
-    expect(english).not.toContain(`\u2066`)
+  it("writes the price in Arabic as the plan cards do, its currency sign beside US", async () => {
+    const { html } = await get(`/ar/for/couples`)
+    expect(html).toContain(`\u200f4\u00a0US$\u200e`)
+    expect(html).not.toMatch(/\u2066[^\u2069]*US\$/)
   })
 
   it("leaves the prices of every left-to-right language exactly as formatted", () => {

@@ -274,6 +274,17 @@ describe(`the website while the plan has a founding rate`, () => {
     }
   })
 
+  it(`writes every Arabic price in one order, in the sentences as in the cards`, async () => {
+    for (const path of PRICE_PAGES.map((page) => localePath(`ar`, page))) {
+      const { html } = await visit(path, offering(offer(63)))
+      const prices = html.match(/\u2066?\u200f\d+\u00a0US\$\u200e?/g)!
+
+      expect(new Set(prices), path).toEqual(
+        new Set([3, 4, 30, 40, 149].map((price) => `\u200f${price}\u00a0US$\u200e`)),
+      )
+    }
+  })
+
   it(`answers "What is the founding price?" on /pricing`, async () => {
     const text = textOf((await visit(`/pricing`, offering(offer(63)))).html)
 
