@@ -925,7 +925,7 @@ export default {
   "FeaturePageImport.summary":
     "Trae un extracto bancario, revisa cada fila y deshazlo en un solo paso.",
   "FeaturePageImport.how1":
-    "Elige la cuenta del extracto, una categoría para el dinero que sale y otra para el que entra. Pursekin lee en el archivo la fecha, el importe, el beneficiario, el concepto y la referencia del banco. Si no conoce el CSV de tu banco, te pregunta qué es cada columna. Cada fila muestra si se importará o se saltará.",
+    "Elige la cuenta del extracto, una categoría para el dinero que sale y otra para el que entra. Pursekin lee en el archivo la fecha, el importe, el beneficiario, el concepto y la referencia del banco. Si no conoce el CSV de tu banco, te pregunta qué es cada columna. Cada fila que se salta muestra el motivo.",
   "FeaturePageImport.how2":
     "Una fila toma la categoría que elegiste la última vez para su beneficiario o, si no, la que indicaste para el dinero que sale o entra. Si otra de tus cuentas tiene el importe contrario en la misma moneda con 3 días de diferencia como mucho, la fila se propone como transferencia, para que el dinero cuente una sola vez. Al importar, las filas se guardan juntas, y Deshacer la importación las quita juntas.",
   "FeaturePageImport.duplicatesQuestion":
@@ -1004,7 +1004,7 @@ export default {
   "Alternative.better": "Cuándo te conviene otra herramienta",
   "Alternative.moving": "Cómo pasarte desde {name}",
   "Alternative.importPlan":
-    "En la nube de Pursekin, esta importación necesita un plan de pago; en tu propio servidor, ninguno.",
+    "En la nube de Pursekin, importar desde otra app necesita un plan de pago; en tu propio servidor, ninguno.",
   "Alternative.next": "Prueba Pursekin",
   "Alternative.demo": "Probar la demo",
   "Alternative.selfHost": "Leer la guía para alojarlo tú",
@@ -1471,7 +1471,7 @@ export default {
     "Exporta antes de quitar una conexión bancaria en Spendee: <removal>al quitarla se borran sus carteras y movimientos</removal> para siempre.",
   "AlternativeSpendee.stepExport": "Exporta tus carteras de Spendee",
   "AlternativeSpendee.stepExportText":
-    "En la app de Spendee del móvil, abre Más, toca Exportar y elige todas las carteras, luego <export>«Últimos días 365», o «Todo historial» si pagas Spendee</export>, y luego CSV, no Excel. El archivo llega por correo. Lo que sea anterior al archivo se queda solo en Spendee. Dos carteras con el mismo nombre se convierten en una sola cuenta, así que cámbiale antes el nombre a una.",
+    "Si dos carteras tienen el mismo nombre, cámbiale primero el nombre a una; si no, se convierten en una sola cuenta. En la app de Spendee del móvil, abre Más, toca Exportar y elige todas las carteras, luego <export>«Últimos días 365», o «Todo historial» si pagas Spendee</export>, y luego CSV, no Excel. El archivo llega por correo. Lo que sea anterior al archivo se queda solo en Spendee.",
   "AlternativeSpendee.stepImport": "Importa el archivo en Pursekin",
   "AlternativeSpendee.stepImportText":
     "En la página Cuentas, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo. Revisa las filas y luego impórtalas. Cada cartera se convierte en una cuenta en su propia moneda, con sus categorías y transferencias. <import>Más sobre cómo importar tu historial</import>.",

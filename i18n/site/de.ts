@@ -925,7 +925,7 @@ export default {
   "FeaturePageImport.summary":
     "Kontoauszug einlesen, jede Zeile prüfen und alles in einem Schritt rückgängig machen.",
   "FeaturePageImport.how1":
-    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz aus der Datei. Kennt es die CSV-Datei deiner Bank nicht, fragt es dich, was in welcher Spalte steht. Jede Zeile zeigt, ob sie importiert oder übersprungen wird.",
+    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz aus der Datei. Kennt es die CSV-Datei deiner Bank nicht, fragt es dich, was in welcher Spalte steht. Bei jeder übersprungenen Zeile steht der Grund.",
   "FeaturePageImport.how2":
     "Eine Zeile bekommt die Kategorie, die du zuletzt für ihren Empfänger gewählt hast, sonst die für Geld raus oder rein. Steht in einem anderen deiner Konten derselbe Betrag mit umgekehrtem Vorzeichen in derselben Währung, höchstens 3 Tage entfernt, wird die Zeile als Umbuchung vorgeschlagen, damit das Geld nur einmal zählt. Der Import speichert alle Zeilen zusammen, Import rückgängig machen entfernt sie zusammen.",
   "FeaturePageImport.duplicatesQuestion":
@@ -1003,7 +1003,7 @@ export default {
   "Alternative.better": "Wann ein anderes Tool besser passt",
   "Alternative.moving": "Umstieg von {name}",
   "Alternative.importPlan":
-    "In der Cloud von Pursekin brauchst du für diesen Import einen kostenpflichtigen Tarif, auf deinem eigenen Server keinen.",
+    "In der Cloud von Pursekin brauchst du für den Import aus einer anderen App einen kostenpflichtigen Tarif, auf deinem eigenen Server keinen.",
   "Alternative.next": "Pursekin ausprobieren",
   "Alternative.demo": "Demo ausprobieren",
   "Alternative.selfHost": "Anleitung zum Selbsthosten lesen",
@@ -1470,7 +1470,7 @@ export default {
     "Exportiere, bevor du in Spendee eine Bankverbindung entfernst: <removal>Beim Entfernen werden ihre Wallets und Buchungen gelöscht</removal>, und zwar endgültig.",
   "AlternativeSpendee.stepExport": "Exportiere deine Wallets aus Spendee",
   "AlternativeSpendee.stepExportText":
-    "Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder, wenn du für Spendee zahlst, Gesamte Historie</export>, dann CSV, nicht Excel. Die Datei kommt per E-Mail. Was älter ist als die Datei, bleibt nur in Spendee. Zwei Wallets mit demselben Namen werden zu einem Konto, also benenne vorher eines um.",
+    "Haben zwei Wallets denselben Namen, benenne zuerst eines um, sonst werden sie zu einem Konto. Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder, wenn du für Spendee zahlst, Gesamte Historie</export>, dann CSV, nicht Excel. Die Datei kommt per E-Mail. Was älter ist als die Datei, bleibt nur in Spendee.",
   "AlternativeSpendee.stepImport": "Importiere die Datei in Pursekin",
   "AlternativeSpendee.stepImportText":
     "Öffne auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Prüfe die Zeilen und importiere sie dann. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. <import>Mehr zum Import deiner Historie</import>.",

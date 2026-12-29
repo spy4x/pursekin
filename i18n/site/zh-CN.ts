@@ -824,7 +824,7 @@ export default {
     "可以。打开一个账户，选择“导入对账单”，再选中银行导出的文件。Pursekin 会为每一行建议分类，并找出转到你其他账户的转账；保存之前，你会逐行核对。",
   "FeaturePageImport.summary": "导入银行对账单，逐行核对，一步撤销。",
   "FeaturePageImport.how1":
-    "选择对账单所属的账户，再分别选一个支出分类和一个收入分类。Pursekin 从文件中读取日期、金额、收款方、备注和银行流水号。如果它不认识你银行的 CSV，会问你每一列是什么。每一行都会显示将被导入还是跳过。",
+    "选择对账单所属的账户，再分别选一个支出分类和一个收入分类。Pursekin 从文件中读取日期、金额、收款方、备注和银行流水号。如果它不认识你银行的 CSV，会问你每一列是什么。每个被跳过的行都会显示原因。",
   "FeaturePageImport.how2":
     "每一行会沿用你上次为这个收款方选的分类，没有的话就用你为支出或收入选的分类。如果你的另一个账户在 3 天内有同币种、金额相反的一笔，这一行会被建议为转账，这样这笔钱只算一次。导入时所有行一起保存，“撤销导入”时一起移除。",
   "FeaturePageImport.duplicatesQuestion": "同一份对账单导入两次会重复吗？",
@@ -893,7 +893,8 @@ export default {
   "Alternative.caption": "Pursekin 与 {name} 对比",
   "Alternative.better": "什么时候另一款工具更合适",
   "Alternative.moving": "从 {name} 迁移",
-  "Alternative.importPlan": "在 Pursekin 云端，这项导入需要付费套餐；在你自己的服务器上则不需要。",
+  "Alternative.importPlan":
+    "在 Pursekin 云端，从其他应用导入需要付费套餐；在你自己的服务器上则不需要。",
   "Alternative.next": "试试 Pursekin",
   "Alternative.demo": "试用演示版",
   "Alternative.selfHost": "阅读自托管指南",
@@ -1331,7 +1332,7 @@ export default {
     "在 Spendee 中断开银行连接之前，请先导出：<removal>断开后，那家银行的钱包和交易会被删除</removal>，无法恢复。",
   "AlternativeSpendee.stepExport": "从 Spendee 导出你的钱包",
   "AlternativeSpendee.stepExportText":
-    "在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），如果你为 Spendee 付费，可选全部历史（All History）</export>，格式选 CSV，不要选 Excel。文件会发到你的邮箱。比文件更早的记录只留在 Spendee 里。两个同名的钱包会合并成一个账户，所以请先给其中一个改名。",
+    "如果有两个同名的钱包，请先给其中一个改名，否则它们会合并成一个账户。在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），如果你为 Spendee 付费，可选全部历史（All History）</export>，格式选 CSV，不要选 Excel。文件会发到你的邮箱。比文件更早的记录只留在 Spendee 里。",
   "AlternativeSpendee.stepImport": "把文件导入 Pursekin",
   "AlternativeSpendee.stepImportText":
     "在账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。检查各行，然后导入。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。<import>进一步了解如何导入历史记录</import>。",

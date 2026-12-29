@@ -937,7 +937,7 @@ export default {
   "FeaturePageImport.summary":
     "Importez un relevé bancaire, vérifiez chaque ligne et annulez le tout en une fois.",
   "FeaturePageImport.how1":
-    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit dans le fichier la date, le montant, le bénéficiaire, le libellé et la référence bancaire. S’il ne connaît pas le CSV de votre banque, il vous demande à quoi correspond chaque colonne. Chaque ligne indique si elle sera importée ou ignorée.",
+    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit dans le fichier la date, le montant, le bénéficiaire, le libellé et la référence bancaire. S’il ne connaît pas le CSV de votre banque, il vous demande à quoi correspond chaque colonne. Chaque ligne ignorée indique pourquoi.",
   "FeaturePageImport.how2":
     "Une ligne reprend la catégorie que vous avez choisie la dernière fois pour son bénéficiaire, sinon celle choisie pour l’argent qui sort ou qui entre. Quand un autre de vos comptes a le montant opposé dans la même devise à 3 jours près, la ligne est proposée comme virement, pour que l’argent ne compte qu’une fois. L’import enregistre les lignes ensemble, et Annuler l’import les retire ensemble.",
   "FeaturePageImport.duplicatesQuestion":
@@ -1016,7 +1016,7 @@ export default {
   "Alternative.better": "Quand un autre outil convient mieux",
   "Alternative.moving": "Migrer depuis {name}",
   "Alternative.importPlan":
-    "Sur le cloud Pursekin, cet import demande un forfait payant ; sur votre propre serveur, aucun.",
+    "Sur le cloud Pursekin, l’import depuis une autre appli demande un forfait payant ; sur votre propre serveur, aucun.",
   "Alternative.next": "Essayez Pursekin",
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
@@ -1489,7 +1489,7 @@ export default {
     "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon.",
   "AlternativeSpendee.stepExport": "Exportez vos portefeuilles depuis Spendee",
   "AlternativeSpendee.stepExportText":
-    "Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire si vous payez Spendee</export>, puis CSV, pas Excel. Le fichier arrive par e-mail. Ce qui est plus ancien que le fichier reste seulement dans Spendee. Deux portefeuilles du même nom deviennent un seul compte : renommez-en un avant.",
+    "Si deux portefeuilles portent le même nom, renommez-en d’abord un, sinon ils deviennent un seul compte. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire si vous payez Spendee</export>, puis CSV, pas Excel. Le fichier arrive par e-mail. Ce qui est plus ancien que le fichier reste seulement dans Spendee.",
   "AlternativeSpendee.stepImport": "Importez le fichier dans Pursekin",
   "AlternativeSpendee.stepImportText":
     "Sur la page Comptes, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Vérifiez les lignes, puis importez-les. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. <import>En savoir plus sur l’import de votre historique</import>.",

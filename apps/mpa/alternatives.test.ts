@@ -553,6 +553,13 @@ describe("the comparison pages", () => {
             t.t(`AlternativeSpendee.${key}`)
           ),
         )
+        const items = moving.match(/<li[\s\S]*?<\/li>/g) ?? []
+        for (
+          const [index, key] of [`stepExport`, `stepImport`, `stepBalances`, `stepClose`].entries()
+        ) {
+          const text = t.t(`AlternativeSpendee.${key}Text`)
+          expect(items[index], `${label} ${key}`).toContain(text.split(`<`)[0].slice(0, 40))
+        }
         const plan = moving.indexOf(`data-e2e="alternative-import-plan"`)
         expect(plan, label).toBeGreaterThan(moving.indexOf(`disconnect-bank-account`))
         expect(moving.indexOf(`<ol`), label).toBeGreaterThan(plan)

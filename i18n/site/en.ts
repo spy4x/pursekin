@@ -908,7 +908,7 @@ export default {
   "FeaturePageImport.summary":
     "Bring in a bank statement, check every row, and undo it in one step.",
   "FeaturePageImport.how1":
-    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the date, the amount, the payee, the memo and the bank's reference from the file. If it doesn't know your bank's CSV, it asks you which column is which. Every row shows whether it will be imported or skipped.",
+    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the date, the amount, the payee, the memo and the bank's reference from the file. If it doesn't know your bank's CSV, it asks you which column is which. Every skipped row shows why.",
   "FeaturePageImport.how2":
     "A row takes the category you last chose for its payee, or else the one you picked for money out or in. When another of your accounts has the opposite amount in the same currency within 3 days, the row is proposed as a transfer, so the money counts once. Import saves the rows together, and Undo import removes them together.",
   "FeaturePageImport.duplicatesQuestion":
@@ -985,7 +985,7 @@ export default {
   "Alternative.better": "When another tool fits better",
   "Alternative.moving": "Moving from {name}",
   "Alternative.importPlan":
-    "On Pursekin's cloud, this import needs a paid plan; on your own server it needs none.",
+    "On Pursekin's cloud, importing from another app needs a paid plan; on your own server it needs none.",
   "Alternative.next": "Try Pursekin",
   "Alternative.demo": "Try the demo",
   "Alternative.selfHost": "Read the self-hosting guide",
@@ -1440,7 +1440,7 @@ export default {
     "Export before you remove a bank connection in Spendee: <removal>removing it deletes its wallets and transactions</removal> for good.",
   "AlternativeSpendee.stepExport": "Export your wallets from Spendee",
   "AlternativeSpendee.stepExportText":
-    "In Spendee's phone app, open More, tap Export and choose All Accounts, then <export>Last 365 days, or All History if you pay Spendee</export>, then CSV, not Excel. The file comes by email. Anything older than the file stays only in Spendee. Two wallets with the same name become one account, so rename one first.",
+    "If two wallets have the same name, rename one first, or they become one account. In Spendee's phone app, open More, tap Export and choose All Accounts, then <export>Last 365 days, or All History if you pay Spendee</export>, then CSV, not Excel. The file comes by email. Anything older than the file stays only in Spendee.",
   "AlternativeSpendee.stepImport": "Import the file into Pursekin",
   "AlternativeSpendee.stepImportText":
     "On the Accounts page, open the three-dot menu, choose Import from another app and upload the file. Check the rows, then import them. Each wallet becomes an account in its own currency, with its categories and transfers. <import>More about importing your history</import>.",

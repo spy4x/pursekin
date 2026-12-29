@@ -37,7 +37,7 @@ Alternative.caption	139895913ee31a74
 Alternative.checked	353da3537bb1c5c5
 Alternative.demo	6e5fe4ca7c07142f
 Alternative.glance	46b396c85919af7d
-Alternative.importPlan	8c1e4598ff61d887
+Alternative.importPlan	856e0da7872acbef
 Alternative.moving	d41832db4c3e9003
 Alternative.next	db1007ee494e5b5f
 Alternative.selfHost	e0960e5c3a8ed983
@@ -337,7 +337,7 @@ AlternativeSpendee.stepBalancesText	af876fc7df2db871
 AlternativeSpendee.stepClose	61d346b387f9c685
 AlternativeSpendee.stepCloseText	58200ee045a24540
 AlternativeSpendee.stepExport	b2714f1b8a4aa2dd
-AlternativeSpendee.stepExportText	2d8b6d60a0731af8
+AlternativeSpendee.stepExportText	f5973a586544a23b
 AlternativeSpendee.stepImport	c922fe4dfba9d734
 AlternativeSpendee.stepImportText	d534bce909c6e76c
 AlternativeSpendee.title	59f3af4b0312c578
@@ -813,7 +813,7 @@ FeaturePageImport.h1	20be783701a76e4f
 FeaturePageImport.historyAnswer	1dc27d169d05d0c5
 FeaturePageImport.historyAnswerSelfHosted	b78f34a0e9129c14
 FeaturePageImport.historyQuestion	de4d19d940d459ea
-FeaturePageImport.how1	3155bfa22ac762fc
+FeaturePageImport.how1	5e469900119933f2
 FeaturePageImport.how2	76b0ec16a01ed5a9
 FeaturePageImport.name	853fdb47fa9fcee7
 FeaturePageImport.pdfAnswer	b8332874ba5bbfca
