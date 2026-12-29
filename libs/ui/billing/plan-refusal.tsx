@@ -110,6 +110,33 @@ const NONE_KEYS: Partial<Record<FeatureKey | LimitKey, RefusalKeys>> = {
   maxRecurringRules: NO_PLAN_KEYS,
 } satisfies Record<LimitKey, RefusalKeys>
 
+/**
+ * What a refusal says when the group still has room, only not for everything an uploaded file
+ * brings. A limit without an entry says what it says when it is used up.
+ */
+const TOO_MANY_KEYS: Partial<Record<LimitKey, RefusalKeys>> = {
+  maxNotes: {
+    named: `PlanRefusalNotice.tooManyNotesTitle`,
+    unnamed: `PlanRefusalNotice.tooManyNotesTitleUnnamed`,
+    message: `PlanRefusalNotice.tooManyNotesText`,
+  },
+  maxTransactions: {
+    named: `PlanRefusalNotice.tooManyTransactionsTitle`,
+    unnamed: `PlanRefusalNotice.tooManyTransactionsTitleUnnamed`,
+    message: `PlanRefusalNotice.tooManyTransactionsText`,
+  },
+  maxAccounts: {
+    named: `PlanRefusalNotice.tooManyAccountsTitle`,
+    unnamed: `PlanRefusalNotice.tooManyAccountsTitleUnnamed`,
+    message: `PlanRefusalNotice.tooManyAccountsText`,
+  },
+  maxCategories: {
+    named: `PlanRefusalNotice.tooManyCategoriesTitle`,
+    unnamed: `PlanRefusalNotice.tooManyCategoriesTitleUnnamed`,
+    message: `PlanRefusalNotice.tooManyCategoriesText`,
+  },
+}
+
 export interface PlanRefusalNoticeProps {
   groupId: string
   /** The refusal the API sent with its 402, or the socket with its `forbidden`. */
@@ -124,6 +151,14 @@ export interface PlanRefusalNoticeProps {
    * caller draws it in a `role="status"` region that is on the page before it, which announces it.
    */
   advance?: boolean
+  /**
+   * The refusal is about an uploaded file. `tooMany` when the group has room for some of its rows;
+   * `kept` says until when the file waits, after the text. Where the screens may not sell, only the
+   * title and `kept` are said.
+   */
+  file?: { tooMany?: boolean; kept?: string }
+  /** The device has no network, so the Billing tab cannot be opened: its button is left out. */
+  offline?: boolean
   navigate?: Navigate
 }
 
@@ -135,7 +170,7 @@ export interface PlanRefusalNoticeProps {
  * one.
  */
 export function PlanRefusalNotice(
-  { groupId, refusal, groupName, advance = false, navigate }: PlanRefusalNoticeProps,
+  { groupId, refusal, groupName, advance = false, file, offline, navigate }: PlanRefusalNoticeProps,
 ): JSX.Element {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -144,7 +179,8 @@ export function PlanRefusalNotice(
   const t = useAppText()
   // A cap of 0 means the plan allows none of it. Only the owner can choose another plan.
   const none = refusal.limit === 0 ? NONE_KEYS[refusal.entitlement] : undefined
-  const keys = none ?? REFUSAL_KEYS[refusal.entitlement]
+  const tooMany = file?.tooMany ? TOO_MANY_KEYS[refusal.entitlement as LimitKey] : undefined
+  const keys = none ?? tooMany ?? REFUSAL_KEYS[refusal.entitlement]
   const title = groupName === undefined
     ? t.t(keys.unnamed)
     : t.t(keys.named, { group: isolate(groupName) })
@@ -152,8 +188,8 @@ export function PlanRefusalNotice(
   const householdCap = refusal.entitlement === `maxRecurringRules` && (refusal.limit ?? 0) > 0
   const selling = useSelling() && !householdCap
   // Where the screens may not sell, "Choose a plan" is left out, as are the button and the ask.
-  const message = none
-    ? selling ? t.t(none.message) : null
+  const message = !selling && (none || file)
+    ? null
     : t.t(keys.message, { count: refusal.limit ?? 0 })
   return (
     <div
@@ -165,7 +201,7 @@ export function PlanRefusalNotice(
       <Notice
         tone="warning"
         title={title}
-        action={selling && refusal.canUpgrade && (
+        action={selling && refusal.canUpgrade && !offline && (
           <Button
             href={GROUP_PATHS.billing(groupId)}
             navigate={navigate}
@@ -181,6 +217,9 @@ export function PlanRefusalNotice(
             {!none && `${message} `}
             {t.t(`PlanRefusalNotice.askOwner`)}
           </span>
+        )}
+        {file?.kept && (
+          <span class="mt-1 block text-pretty" data-e2e="plan-refusal-kept">{file.kept}</span>
         )}
       </Notice>
     </div>
