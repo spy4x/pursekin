@@ -105,6 +105,9 @@ export function assertFeature(
   )
 }
 
+// Bound the recurring work one household can add even on an unlimited plan.
+const MAX_RECURRING_RULES = 1_000
+
 /**
  * Throws {@link PlanError} unless one more fits under the cap: `used` is the count before the write,
  * and `max` is the plan's cap (`null` for none). A group already over its cap, after a downgrade,
@@ -116,13 +119,17 @@ export function assertRoomFor(
   used: number,
   role: GroupRole,
 ): void {
-  if (max === null || used < max) return
+  const householdCap = limit === "maxRecurringRules" && (max === null || max >= MAX_RECURRING_RULES)
+  const cap = householdCap ? MAX_RECURRING_RULES : max
+  if (cap === null || used < cap) return
   throw new PlanError(
     "PLAN_LIMIT_REACHED",
     limit,
-    max,
+    cap,
     canManageBilling(role),
-    "The group has reached its plan's limit",
+    householdCap
+      ? `A household can have up to ${cap} repeating entries.`
+      : "The group has reached its plan's limit",
   )
 }
 
