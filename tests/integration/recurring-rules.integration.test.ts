@@ -44,7 +44,8 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
   await withSchema(async (sql) => {
     const accounts = new PostgresAccountRepository(sql)
     const categories = new PostgresCategoryRepository(sql)
-    const rules = new PostgresRecurringRuleRepository(sql)
+    // March 1 in Tokyo, still February 28 in UTC.
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-02-28T16:00:00Z`))
 
     /** A household with one USD account and a Rent expense category, made by its owner. */
     async function household() {
@@ -93,6 +94,57 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
         )).rule
       return { ...members, account, rent, fields, rule }
     }
+
+    for (const operation of [`create`, `update`]) {
+      await t.step(
+        `${operation} allows 365 household days back and refuses 366 without writing`,
+        async () => {
+          const h = await household()
+          await sql`UPDATE groups SET time_zone = 'Asia/Tokyo' WHERE id = ${h.groupId}`
+          const id = uuidV7()
+          const fields = { ...h.fields, id, allowance: null }
+          const original = operation === `update`
+            ? (await rules.create(fields, h.owner)).rule
+            : null
+          const write = (startDate: string) =>
+            original
+              ? rules.update({ ...fields, startDate, expectedVersion: 1 }, h.owner)
+              : rules.create({ ...fields, startDate }, h.owner).then(({ rule }) => rule)
+          const before = await nextSequence(sql, h.groupId)
+          await expect(write(`2026-02-28`)).rejects.toMatchObject({
+            code: `INVALID_REQUEST`,
+            fields: { startDate: { code: `invalid` } },
+          })
+          expect(await rules.get(h.groupId, id)).toEqual(original)
+          expect(await nextSequence(sql, h.groupId)).toBe(before)
+          expect((await write(`2026-03-01`)).startDate).toBe(`2026-03-01`)
+        },
+      )
+    }
+
+    await t.step(`aging preserves retries, conflicts and edits that keep the start`, async () => {
+      const h = await household()
+      const input = { ...h.fields, id: uuidV7(), allowance: null, startDate: `2027-04-01` }
+      const { rule } = await rules.create(input, h.owner)
+      const later = new PostgresRecurringRuleRepository(sql, () => new Date(`2029-01-01`))
+      const before = await nextSequence(sql, h.groupId)
+      expect(await later.create(input, h.owner)).toEqual({ rule, created: false })
+      expect(await codeOf(later.create({ ...input, memo: `Changed` }, h.owner)))
+        .toBe(`ID_ALREADY_EXISTS`)
+      const edit = { ...input, memo: `Changed`, expectedVersion: 1 }
+      expect(
+        await codeOf(
+          later.update({ ...edit, expectedVersion: 2, startDate: `2027-05-01` }, h.owner),
+        ),
+      )
+        .toBe(`VERSION_CONFLICT`)
+      expect(await nextSequence(sql, h.groupId)).toBe(before)
+      expect(await later.update(edit, h.owner)).toMatchObject({ memo: `Changed`, version: 2 })
+      for (const [index, startDate] of [`2028-12-01`, `2029-02-01`].entries()) {
+        expect(await later.update({ ...edit, startDate, expectedVersion: index + 2 }, h.owner))
+          .toMatchObject({ startDate })
+      }
+    })
 
     await t.step(
       `every rule write moves the household's sequence once and leaves its outbox row; a retry and a second skip write nothing`,
