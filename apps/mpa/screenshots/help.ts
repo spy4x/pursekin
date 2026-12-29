@@ -26,7 +26,7 @@ const SHOTS = new URL(`../static/shots`, import.meta.url).pathname
 /** The computer's window the page's steps are followed in. */
 const WINDOW = { width: 1100, height: 1000 }
 /** The window a picture is taken in: so narrow that a phone does not shrink the app's text. */
-const NARROW = { width: 300, height: 2600 }
+const NARROW = { width: 300, height: 3600 }
 /** The backdrop around the app, in CSS pixels. */
 const BACKDROP = 13
 /** Every picture's width in its own pixels. The website never draws one wider than that. */
@@ -75,6 +75,15 @@ function statement(now: Date): string {
   return [`Date,Payee,Amount`, ...rows.map(([ago, who, sum]) => `${day(ago)},${who},${sum}`)]
     .join(`\n`)
 }
+
+/** The YNAB register of the import guide's example (docs/pursekin/import-from-another-app.md). */
+const YNAB_REGISTER = [
+  `Account,Date,Payee,Category Group/Category,Category Group,Category,Memo,Outflow,Inflow`,
+  `Checking,03/15/2024,Cafe,Food: Eating out,Food,Eating out,,$12.34,$0.00`,
+  `Checking,03/16/2024,Transfer : Savings,,,,,$100.00,$0.00`,
+  `Savings,03/16/2024,Transfer : Checking,,,,,$0.00,$100.00`,
+  `Checking,03/17/2024,Employer,Inflow: Ready to Assign,Inflow,Ready to Assign,,$0.00,"$1,500.00"`,
+].join(`\n`)
 
 const HELP_SHOTS: HelpShot[] = [
   {
@@ -131,6 +140,30 @@ const HELP_SHOTS: HelpShot[] = [
       const row = review.locator(`[data-e2e=import-review-row]`).first()
       await expectTexts(row, [`City Supermarket`, `Category`])
       return [row.getByText(`Amount`, { exact: true }), row.getByRole(`combobox`)]
+    },
+  },
+  {
+    name: `help-import-from-another-app`,
+    async open(page) {
+      await page.goto(`/accounts`)
+      await button(page.getByRole(`main`), `More actions`).click()
+      await page.getByRole(`menuitem`, { name: `Import from another app…` }).click()
+      await page.getByLabel(`Currency of the export`).fill(`USD`)
+      await page.getByRole(`option`, { name: /USD/ }).first().click()
+      await page.getByText(`Choose a file`).waitFor()
+      await page.locator(`input[type=file]`).first().setInputFiles({
+        name: `register.csv`,
+        mimeType: `text/csv`,
+        buffer: Buffer.from(YNAB_REGISTER),
+      })
+      const review = page.locator(`[data-e2e=import-review]`)
+      await review.waitFor()
+      // The rows are cards there, and a table in the computer's window.
+      await page.setViewportSize(NARROW)
+      const row = review.locator(`[data-e2e=import-review-row]`).first()
+      await expectTexts(review, [`3 to import`, `New: Savings`])
+      await expectTexts(row, [`-12.34`, `New: Checking`])
+      return [row.getByText(`Kind`, { exact: true }), row.getByText(`New: Checking`)]
     },
   },
   {

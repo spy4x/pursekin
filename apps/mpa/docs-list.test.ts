@@ -12,7 +12,7 @@ describe(`the help pages for people who use Pursekin`, () => {
   const help = PUBLISHED_DOCS.find((group) => group.title === `Using Pursekin`)?.docs ?? []
 
   it(`each draw a picture that the website has, with words for who can't see it`, async () => {
-    expect(help).toHaveLength(8)
+    expect(help).toHaveLength(9)
     for (const { file, text } of help) {
       const pictures = picturesOf(text)
       expect(pictures.length, file).toBeGreaterThan(0)
