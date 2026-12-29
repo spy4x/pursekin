@@ -281,7 +281,9 @@ Deno.test("statement read: an XML file with a DTD is refused", async () => {
 Deno.test("statement check: a row in another currency than the account's is refused", () => {
   const { result, values } = check([[`2026-01-02`, `10.00`, `USD`, ``, `Cafe`, ``]])
   expect(values).toEqual([])
-  expect(result.rows[0].errors).toEqual([`The statement is in USD, but the account is in EUR.`])
+  expect(result.rows[0].errors).toEqual([
+    { code: `accountCurrency`, values: { held: `EUR`, stated: `USD` } },
+  ])
 })
 
 Deno.test("statement check: a QIF amount takes the account's decimals, and digits it lacks are refused", async () => {
@@ -301,7 +303,10 @@ Deno.test("statement check: a QIF amount takes the account's decimals, and digit
     reference: null,
     payee: `Shop`,
   }])
-  expect(yen.result.rows[0]).toEqual({ row: 1, errors: [`The amount is not a sum in JPY.`] })
+  expect(yen.result.rows[0]).toEqual({
+    row: 1,
+    errors: [{ code: `amountInvalid`, values: { field: `amount`, currency: `JPY` } }],
+  })
 })
 
 Deno.test("statement check: payee and memo join on one line, the payee is kept on one line, and a zero, a bad date or a long reference is refused", () => {
@@ -322,10 +327,10 @@ Deno.test("statement check: payee and memo join on one line, the payee is kept o
     },
   ])
   expect(result.rows.map((row) => row.errors)).toEqual([
-    [`An entry of zero cannot be saved.`],
-    [`The date is not a date like 2026-01-31.`],
-    [`The reference is longer than 255 characters.`],
-    [`The payee or memo holds control or invisible characters.`],
+    [{ code: `amountZero` }],
+    [{ code: `dateInvalid` }],
+    [{ code: `fieldTooLong`, values: { field: `reference`, max: 255 } }],
+    [{ code: `fieldUnsafe`, values: { field: `payee` } }],
   ])
 })
 
