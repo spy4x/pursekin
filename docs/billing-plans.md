@@ -159,15 +159,18 @@ says what it needs, and the plan answers.
 | `maxAccounts`    | 0    | no cap    | An account is created or restored, or imported with a file   |
 | `maxCategories`  | 0    | no cap    | A category is created or unarchived, or imported with a file |
 | `maxTransactions` | 0   | no cap    | An entry or a transfer is created, restored, moved in or imported with a file; both count |
-| `maxRecurringRules` | 0 | no cap    | A repeating entry's rule is created or restored, or imported with a file |
+| `maxRecurringRules` | 0 | 1,000 live rules | A repeating entry's rule is created, restored, moved in or imported with a file |
 
 When the caller supplies the owner's live personal plan id as the fourth argument to
 `entitlementsOf` and `attachmentRulesOf`, the group gets each feature either plan includes and the
 higher of each limit, file size and file count per record. An uncapped limit on either plan wins.
 An unknown or group plan id for the owner adds nothing. The group's own plan stays the same.
-With billing off both ids are ignored, all features are available and only Free's file rules apply.
+With billing off both ids are ignored, all features are available and Free's file rules apply.
 
-A limit of `null` means no cap. Each plan also has `attachments` rules for one file and one record
+A limit of `null` means no plan cap. Every household still has a ceiling of 1,000 live repeating
+rules, even with billing off. A lower plan limit takes precedence. Deleted rules do not count.
+
+Each plan also has `attachments` rules for one file and one record
 (`maxFileBytes` 2 MiB, `maxPerRecord` 10 on both plans). They are not sold by a plan, so they hold
 with billing off too ([Limits](attachments-and-pictures.md#limits)).
 

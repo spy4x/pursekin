@@ -16,7 +16,7 @@ import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts
  *
  * Rules, accounts and categories move in separate statements, so this one defers the rules'
  * account and category keys to the move's commit (migration `2026_12_19_0001`) and must run before
- * the accounts and categories move. The target's plan cap, `maxRecurringRules`, counts its live
+ * the accounts and categories move. The household ceiling and any lower plan cap count live
  * rules after the move, under the lock on the target that a rule write there waits for; a move
  * that passes it is refused whole with `PLAN_LIMIT_REACHED`.
  */
@@ -42,7 +42,7 @@ export async function moveAllRecurringRuleRows(
     RETURNING deleted_at IS NULL AS live
   `
   const allowance = context.allowances.maxRecurringRules ?? null
-  if (allowance !== null && moved.some((row) => row.live)) {
+  if (moved.some((row) => row.live)) {
     const [{ count }] = await transaction<{ count: number }[]>`
       SELECT count(*)::int AS count FROM recurring_rules
       WHERE group_id = ${toGroupId} AND deleted_at IS NULL

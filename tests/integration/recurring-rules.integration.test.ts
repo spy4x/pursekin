@@ -281,6 +281,35 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
       },
     )
 
+    for (const operation of [`create`, `restore`]) {
+      await t.step(`${operation} stops at 1,000 live rules without a plan limit`, async () => {
+        const h = await household()
+        const groupId = h.groupId
+        const { id } = await h.rule()
+        await rules.delete({ groupId, id, expectedVersion: 1 }, h.owner)
+        await sql`
+          INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount, currency,
+            memo, rrule, start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id)
+          SELECT uuidv7(), group_id, account_id, category_id, kind, amount, currency, memo, rrule,
+            start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id
+          FROM recurring_rules CROSS JOIN generate_series(1, 999) WHERE id = ${id}
+        `
+        const last = await h.rule()
+        const before = await nextSequence(sql, groupId)
+        const restore = () => rules.restore({ groupId, id, allowance: null }, h.owner)
+        expect(await refusal(operation === `create` ? h.rule() : restore())).toMatchObject({
+          code: `PLAN_LIMIT_REACHED`,
+          entitlement: `maxRecurringRules`,
+          limit: 1000,
+        })
+        expect(await rules.count(groupId)).toBe(1000)
+        expect(await nextSequence(sql, groupId)).toBe(before)
+        await rules.delete({ groupId, id: last.id, expectedVersion: 1 }, h.owner)
+        await restore()
+        expect(await rules.count(groupId)).toBe(1000)
+      })
+    }
+
     await t.step(
       `locks an account's currency while a live or trashed rule names it, and frees it once purged`,
       async () => {

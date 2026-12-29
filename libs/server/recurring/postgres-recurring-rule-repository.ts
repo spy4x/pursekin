@@ -293,16 +293,14 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
   }
 
   /**
-   * Refuses a write that just added a live rule to a household past its plan's `allowance`. It runs
-   * after the write, under the lock on the household that every other rule write takes. No cap
-   * needs no count.
+   * Checks the household ceiling and any lower plan limit under the household lock.
+   * The count already includes the new or restored rule.
    */
   private async assertRoom(
     groupId: string,
     allowance: number | null,
     role: GroupRole,
   ): Promise<void> {
-    if (allowance === null) return
     assertRoomFor(`maxRecurringRules`, allowance, (await this.count(groupId)) - 1, role)
   }
 
