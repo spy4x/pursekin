@@ -44,6 +44,21 @@ function siteWith(slugs: string[], language = `en`) {
 
 /** Reads the post lines of a page while the blog's API lists `live` as its posts. */
 async function siteWithPosts(live: { slug: string; language: string; title: string }[]) {
+  const html = await pagesWithPosts(live)
+  return async (path: string) => postLines(await html(path))
+}
+
+/** The post lines in `html`, each as its text and where it links to. */
+function postLines(html: string) {
+  return [...html.matchAll(/<p\b[^>]*data-e2e="post-line"[^>]*>([\s\S]*?)<\/p>/g)]
+    .map(([, line]) => ({
+      text: line.replace(/<[^>]*>/g, ``),
+      href: line.match(/href="([^"]*)"/)?.[1],
+    }))
+}
+
+/** Reads the HTML of a page while the blog's API lists `live` as its posts. */
+async function pagesWithPosts(live: { slug: string; language: string; title: string }[]) {
   const posts = live.map(({ slug, language, title }) => ({
     slug,
     language,
@@ -66,19 +81,13 @@ async function siteWithPosts(live: { slug: string; language: string; title: stri
     .get(`{/:lang}?/features/:slug`, feature.GET!)
     .get(`{/:lang}?/for/:slug`, audience.GET!)
     .handler()
-  /** The page's post lines, each as its text and where it links to. */
   return async (path: string) => {
     const response = await handler(
       new Request(`${site}${path}`, { headers: { accept: `text/html` } }),
       info,
     )
     expect(response.status).toBe(200)
-    const html = await response.text()
-    return [...html.matchAll(/<p\b[^>]*data-e2e="post-line"[^>]*>([\s\S]*?)<\/p>/g)]
-      .map(([, line]) => ({
-        text: line.replace(/<[^>]*>/g, ``),
-        href: line.match(/href="([^"]*)"/)?.[1],
-      }))
+    return await response.text()
   }
 }
 
@@ -386,9 +395,12 @@ const GUIDE_PLACEMENTS: [path: string, original: string, languages: readonly Lan
     SELF_HOSTED,
     TRANSLATED.filter((language) => language !== `de`),
   ],
-  [`/alternatives/actual-budget`, SELF_HOSTED, [`de`]],
+  [`/alternatives/actual-budget`, SELF_HOSTED, TRANSLATED],
   [`/alternatives/zenmoney-alternative`, ZENMONEY, EVERY_LANGUAGE],
   [`/features/transfers`, WITHDRAWALS, EVERY_LANGUAGE],
+  [`/features/multi-currency`, YNAB, TRANSLATED],
+  [`/features/budgets`, ENVELOPES, TRANSLATED.filter((language) => language !== `ru`)],
+  [`/features/self-hosting`, SELF_HOSTED, TRANSLATED.filter((language) => language !== `de`)],
   [`/for/couples`, SHARED_BUDGET, EVERY_LANGUAGE],
 ]
 
@@ -473,5 +485,26 @@ describe(`the lines that name a guide by its title`, () => {
     expect(await hrefs(`/de/alternatives`)).toEqual([`/de/blog/${FINANZGURU}`])
     expect(await hrefs(`/de/alternatives/firefly-iii-vs-actual-budget-vs-sure`))
       .toEqual([`/de/blog/${HAUSHALTSBUCH}`])
+    expect(await hrefs(`/de/features/self-hosting`)).toEqual([`/de/blog/${HAUSHALTSBUCH}`])
+    expect(await hrefs(`/ru/features/budgets`)).toEqual([`/ru/blog/${FAMILY_BUDGET}`])
+  })
+
+  it(`come before the link to the code on every feature page that has one`, async () => {
+    const html = await pagesWithPosts(seedPosts)
+    for (const slug of [`multi-currency`, `budgets`, `self-hosting`, `telegram-bot`, `transfers`]) {
+      const page = await html(`/de/features/${slug}`)
+      const line = page.indexOf(`data-e2e="post-line"`)
+      expect({ slug, line: line > 0, first: line < page.indexOf(`data-e2e="feature-page-code"`) })
+        .toEqual({ slug, line: true, first: true })
+    }
+  })
+
+  it(`link the guide on leaving Zenmoney from the section on moving over`, async () => {
+    const html = await pagesWithPosts(seedPosts)
+    const page = await html(`/ru/alternatives/zenmoney-alternative`)
+    const moving = page.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0] ?? ``
+
+    expect(postLines(moving).map(({ href }) => href)).toEqual([`/ru/blog/${ZENMONEY}`])
+    expect(postLines(page)).toHaveLength(1)
   })
 })

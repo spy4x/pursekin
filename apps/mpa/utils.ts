@@ -63,7 +63,8 @@ export interface State {
   blogLanguages?: ReadonlySet<Language>
   /**
    * The live posts in the page's language, newest first (`blogLinkMiddleware`): the home page shows
-   * the first of them. Missing counts as none.
+   * the first of them, and `PostLine` links one from a page only while it is here. Missing counts
+   * as none.
    */
   blogPosts?: readonly PublicBlogPostSummary[]
   /**

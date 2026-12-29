@@ -237,18 +237,22 @@ function editions(slug: string, original: Language = `en`): Editions {
 }
 
 const SELF_HOSTED = editions(`best-self-hosted-budget-apps`)
+const YNAB_CURRENCIES = editions(`does-ynab-support-multiple-currencies`)
 
 /**
- * The pages that name a guide by its own title, in each language given here, where
- * {@link POST_LINES} has no line for the page. A page's second place for a line has its address
- * with the section's id, such as `/for/couples#ours-mine-yours`.
+ * The pages that name a guide by its own title, in every language the site serves, where
+ * {@link POST_LINES} has no line for the page. A line in another section than the page's usual one
+ * has the section's id in its address, such as `/for/couples#ours-mine-yours`.
  */
-const GUIDES: Readonly<Record<string, Partial<Editions>>> = {
+const GUIDES: Readonly<Record<string, Editions>> = {
   "/alternatives": SELF_HOSTED,
   "/alternatives/firefly-iii-vs-actual-budget-vs-sure": SELF_HOSTED,
-  "/alternatives/actual-budget": { de: SELF_HOSTED.de },
-  "/alternatives/ynab-multiple-currencies": editions(`does-ynab-support-multiple-currencies`),
-  "/alternatives/zenmoney-alternative": editions(`kak-perenesti-dannye-iz-dzen-mani`, `ru`),
+  "/alternatives/actual-budget": SELF_HOSTED,
+  "/alternatives/ynab-multiple-currencies": YNAB_CURRENCIES,
+  "/alternatives/zenmoney-alternative#moving": editions(`kak-perenesti-dannye-iz-dzen-mani`, `ru`),
+  "/features/budgets": editions(`envelope-vs-zero-based-budgeting`),
+  "/features/multi-currency": YNAB_CURRENCIES,
+  "/features/self-hosting": SELF_HOSTED,
   "/features/transfers": {
     en: `how-to-track-atm-withdrawals-in-a-budget`,
     ru: `kak-vesti-uchet-nalichnyh-deneg`,
