@@ -403,7 +403,7 @@ describe(`the website while the plan has no founding rate`, () => {
     expect(text).toContain(`If the price changes, I email you at least 30 days before`)
     expect(text).toContain(`$40 today, then $40 every year until you cancel. A yearly plan`)
     expect(text).toContain(`$4 today, then $4 every month until you cancel. A monthly plan`)
-    expect(xml).toMatch(/\/terms<\/loc>\s*<lastmod>2026-12-28/)
+    expect(xml).toMatch(/\/terms<\/loc>\s*<lastmod>2026-12-29/)
   })
 })
 

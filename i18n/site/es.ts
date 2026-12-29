@@ -1862,7 +1862,7 @@ export default {
   "AboutCloses.export":
     "La persona propietaria del hogar puede exportarlo a un archivo en cualquier momento.",
   "AboutCloses.import":
-    "Puedes importar ese archivo en Pursekin en tu propio servidor. Se crea un hogar nuevo con tus cuentas, movimientos, presupuestos y metas de ahorro. Los miembros, el registro de actividad y lo que hayas eliminado no se trasladan, y cada movimiento aparece como añadido por la persona que importó el archivo. <guide>Mira todo lo que se traslada</guide>",
+    "Puedes importar ese archivo en Pursekin en tu propio servidor. Se crea un hogar nuevo con tus cuentas, movimientos, presupuestos y metas de ahorro. Los miembros, el registro de actividad y todo lo eliminado no se trasladan, y cada movimiento aparece como añadido por la persona que importó el archivo. <guide>Mira todo lo que se traslada</guide>",
   "AboutCloses.code":
     "El código es público con la licencia AGPL-3.0, así que puedes seguir usando Pursekin sin mí.",
   "AboutCloses.notice":

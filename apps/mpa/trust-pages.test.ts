@@ -369,7 +369,7 @@ describe(`the about page`, () => {
       const promise = siteTranslator(language).parts(`AboutCloses.import`)[0]
       const item = closes.match(/<li>[\s\S]*?<\/li>/g)!
         .find((item) => textOf(item).includes(textOf(String(promise)).trim()))
-      const guide = localePath(language, `/docs/export-and-leave`)
+      const guide = localePath(language, `/docs/export-and-leave#export-the-household`)
 
       expect(hrefs(item ?? ``), `${language}: ${textOf(closes)}`).toEqual([guide])
     }

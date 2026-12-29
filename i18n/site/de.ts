@@ -1869,7 +1869,7 @@ export default {
   "AboutCloses.export":
     "Wem der Haushalt gehört, der kann ihn jederzeit in eine Datei exportieren.",
   "AboutCloses.import":
-    "Diese Datei kannst du in Pursekin auf deinem eigenen Server importieren. Dort entsteht ein neuer Haushalt mit deinen Konten, Buchungen, Budgets und Sparzielen. Mitglieder, Aktivitätsprotokoll und alles Gelöschte ziehen nicht mit um, und bei jeder Buchung steht danach, dass sie von der Person stammt, die die Datei importiert hat. <guide>Was alles mit umzieht</guide>",
+    "Diese Datei kannst du in Pursekin auf deinem eigenen Server importieren. Dort entsteht ein neuer Haushalt mit deinen Konten, Buchungen, Budgets und Sparzielen. Mitglieder, Aktivitätsprotokoll und alles Gelöschte ziehen nicht mit um, und jede Buchung wird danach als hinzugefügt von der Person angezeigt, die die Datei importiert hat. <guide>Was alles mit umzieht</guide>",
   "AboutCloses.code":
     "Der Code ist unter der Lizenz AGPL-3.0 öffentlich, du kannst Pursekin also auch ohne mich weiter nutzen.",
   "AboutCloses.notice":

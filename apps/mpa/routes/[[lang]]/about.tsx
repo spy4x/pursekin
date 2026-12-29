@@ -152,7 +152,7 @@ function IfItCloses(): JSX.Element {
               {rich(`AboutCloses.import`, {
                 guide: (text) => (
                   <a
-                    href={href(`${DOCS_PATH}/export-and-leave`)}
+                    href={href(`${DOCS_PATH}/export-and-leave#export-the-household`)}
                     class="text-primary underline"
                   >
                     {text}

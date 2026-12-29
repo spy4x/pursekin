@@ -32,7 +32,7 @@ export const TERMS_HEAD = {
   title: `Terms: price, renewal and refunds`,
   description: `What Pursekin's cloud costs, how renewal, cancelling and the 30-day money-back ` +
     `guarantee work, and what Pursekin is not: financial advice.`,
-  updated: `2026-12-28`,
+  updated: `2026-12-29`,
 } as const
 
 /**
@@ -215,7 +215,7 @@ export default define.page(function Terms({ state }) {
       <p>
         If I decide to close the cloud, I email you at least {CLOSING_NOTICE_DAYS}{" "}
         days before. The lifetime plan ends with it. You can export your data and import it into the
-        self-hosted version, which is free.
+        self-hosted version, which is free. Members and the activity log do not move.
       </p>
       <p>
         If you already subscribe when you pay once, your subscription ends at the end of the current

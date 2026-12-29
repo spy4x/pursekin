@@ -1510,7 +1510,7 @@ export default {
     "يحسب Pursekin كل رقم بنفسه، ولا يفعل النموذج سوى اختيار ما يستحق التنبيه وصياغته",
   "FeatureAiReview.fact4":
     "على خادمك، تعمل المراجعة بمفتاحك لدى OpenAI أو DeepSeek أو Gemini، أو بنموذج محلي عبر Ollama",
-  "FeatureAiReview.notYetCloud": "مراجعات الذكاء الاصطناعي على سحابة Pursekin وفي النسخة التجريبية",
+  "FeatureAiReview.notYetCloud": "مراجعات الذكاء الاصطناعي على سحابة Pursekin وفي العرض التجريبي",
   "FeatureAiReview.code": "اقرأ شيفرة التحليلات",
   "FeatureMultiCurrency.nav": "العملات",
   "FeatureMultiCurrency.title": "عملات كثيرة، ومجموع واحد",
