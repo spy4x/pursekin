@@ -8,10 +8,10 @@
  *   soft-deleted person is hidden from every group query and refused by sign-in, except that a
  *   group's members list shows them, and its owner or an admin may remove them.
  * - **What stops it.** A group the person owns that other active people still use, and any group
- *   of theirs whose subscription is not cancelled: deleting it would drop the others' content or
+ *   of theirs whose subscription has not ended: deleting it would drop the others' content or
  *   leave the provider charging a card nobody can reach. The person hands the group over, removes
- *   the members or cancels the plan first. The same check runs again under row locks inside the
- *   request, and once more before the delete for good.
+ *   the members, or cancels the plan and waits until it ends. The same check runs again under row
+ *   locks inside the request, and once more before the delete for good.
  * - **The delete for good.** First hands each group of theirs that sits in the bin and has another
  *   admin to that admin ({@link handOverBinnedGroups}), so its members keep it. Then removes the
  *   person's other owned groups (their rows, members, billing and invitations go with them), their
