@@ -20,6 +20,7 @@ import {
   RecurringPauseReason,
   type RecurringRule,
   type RecurringRuleRequestFields,
+  recurringStartTooOld,
   upcomingDates,
 } from "@domain/recurring"
 import { categoryFitsKind, type EntryAmountField, TransactionKind } from "@domain/transactions"
@@ -205,6 +206,7 @@ export function recurringErrors(
     accounts: readonly Pick<TransactionAccount, `id` | `currency`>[]
     categories: readonly Pick<TransactionCategory, `id` | `kind`>[]
   },
+  dates?: { today: string; existingStartDate?: string },
 ): RecurringEditorErrors {
   const errors = { ...NO_RECURRING_ERRORS }
   if (value.amount === null || value.amount <= 0) errors.amount = `RecurringMessages.amount`
@@ -234,6 +236,8 @@ export function recurringErrors(
   if (!value.startDate) errors.startDate = `RecurringMessages.startDate`
   else if (value.freq === RruleFreq.Yearly && value.startDate.endsWith(`-02-29`)) {
     errors.startDate = `RecurringMessages.leapDay`
+  } else if (dates && recurringStartTooOld(value.startDate, dates.today, dates.existingStartDate)) {
+    errors.startDate = `RecurringMessages.startTooOld`
   }
   if (value.end === RepeatEnd.ON_DATE) {
     if (!value.endDate) errors.endDate = `RecurringMessages.endDate`

@@ -3969,6 +3969,7 @@ export default {
   "RecurringMessages.interval": "1から{max}までの整数を入力してください。",
   "RecurringMessages.weekdays": "曜日を1つ以上選んでください。",
   "RecurringMessages.startDate": "開始日を選んでください。",
+  "RecurringMessages.startTooOld": "開始日は今日から365日前以降の日付を選んでください。",
   "RecurringMessages.leapDay":
     "毎年の取引は2月29日に開始できません。2月28日か3月1日を選んでください。",
   "RecurringMessages.endDate": "最終日を選んでください。",
