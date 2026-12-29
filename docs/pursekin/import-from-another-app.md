@@ -25,7 +25,7 @@ Pursekin recognizes the app from what is in the file, so the file's name doesn't
 | App | Export to use | What to choose |
 | --- | --- | --- |
 | Firefly III | [All transactions][firefly], a `.csv` | Nothing |
-| YNAB | [Export Plan][ynab], the `.csv` or `.zip` with the register | The currency, in Pursekin |
+| YNAB | [Export Plan][ynab], the `.csv`, `.tsv` or `.zip` with the register | The currency, in Pursekin |
 | Actual Budget | [Export data][actual], a `.zip` you leave packed | The currency, in Pursekin |
 | Wallet by BudgetBakers | [Export to CSV][wallet], a paid feature | Android: include transfers |
 | Toshl | [Data export][toshl], a `.csv` | The whole time span |
@@ -33,7 +33,8 @@ Pursekin recognizes the app from what is in the file, so the file's name doesn't
 | Cashew | [Export CSV File][cashew], a `.csv` | All accounts, all dates |
 | Zenmoney | [Export transactions to CSV](https://support.zenmoney.ru/knowledge-bases/2/articles/51-oshibki-sinhronizatsii-prilozheniya-s-serverom), a `.csv` | Nothing |
 
-YNAB exports two files. The register is the one with the transactions.
+YNAB exports two files. The register is the one with the transactions. For a currency written with a
+decimal comma, such as the euro, YNAB makes `.tsv` files instead of `.csv`. Pursekin reads both.
 
 The names of the other apps' buttons come from their own help pages, read on 29 December 2026. They
 may have changed since.
@@ -125,8 +126,6 @@ income of $7.00 to Checking by hand, undo removes Savings and leaves Checking wi
 - **A Spendee or Cashew transfer looks different.** One that lost a fee arrives as an expense and an
   income, and transfers made at the same moment can be matched to the wrong partner. The balances
   stay right.
-- **YNAB gave you `.tsv` files.** It does that for currencies written with a decimal comma, and
-  Pursekin can't read them yet.
 - **Every date in the file is on day 12 or earlier.** Then 03/04 could be two different days, and
   Pursekin refuses a file with such short dates. Export a longer period.
 

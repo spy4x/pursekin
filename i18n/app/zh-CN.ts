@@ -660,7 +660,7 @@ export default {
   "ImportHistory.title": "从其他应用导入",
   "ImportHistory.apps": "上传以下任一应用的导出文件：",
   "ImportHistory.exportFirefly": "交易的 CSV 导出文件",
-  "ImportHistory.exportYnab": "交易登记的 CSV，或“Export budget”导出的 zip 文件",
+  "ImportHistory.exportYnab": "交易登记的 CSV 或 TSV，或“Export Plan”导出的 zip 文件",
   "ImportHistory.exportActual": "“Export data”导出的 zip 文件",
   "ImportHistory.exportCsv": "CSV 导出文件",
   "ImportHistory.currency": "导出文件的货币",

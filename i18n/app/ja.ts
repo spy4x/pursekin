@@ -732,7 +732,7 @@ export default {
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
   "ImportHistory.exportFirefly": "取引の CSV エクスポート",
-  "ImportHistory.exportYnab": "レジスターの CSV、または「Export budget」の zip",
+  "ImportHistory.exportYnab": "レジスターの CSV か TSV、または「Export Plan」の zip",
   "ImportHistory.exportActual": "「Export data」の zip",
   "ImportHistory.exportCsv": "CSV エクスポート",
   "ImportHistory.currency": "エクスポートの通貨",
