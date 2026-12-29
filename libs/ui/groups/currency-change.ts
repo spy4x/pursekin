@@ -1,8 +1,7 @@
 import { useState } from "preact/hooks"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
-import { amountDecimals } from "@domain/money"
-import { balanceInCurrency } from "../accounts/account-editor-screen.tsx"
+import { amountDecimals, balanceInCurrency } from "@domain/money"
 import { useAppText } from "../shell/i18n.ts"
 
 /**

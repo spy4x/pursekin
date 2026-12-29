@@ -24,6 +24,7 @@ import type { PlanRefusal } from "@domain/billing"
 import { CategoryKind } from "@domain/categories"
 import { amountDecimals, COINS } from "@domain/money"
 import {
+  type EntryAmountField,
   TRANSACTION_AMOUNT_MAX,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
@@ -32,6 +33,7 @@ import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "../notes/notes-s
 import { FORM_WIDTH } from "../notes/tag-editor-screen.tsx"
 import {
   categoryLabel,
+  clearedAmountHint,
   EntryAmount,
   type TransactionAccount,
   type TransactionCategory,
@@ -46,10 +48,8 @@ import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
 import { NoteTags, TagChips, type TagRow } from "../notes/tag-parts.tsx"
 
 /** What the editor's fields show: what the person typed, or the entry as saved. */
-export interface TransactionEditorValue {
+export interface TransactionEditorValue extends EntryAmountField {
   kind: TransactionKind
-  /** Positive, in `currency`'s smallest unit; `null` while empty. */
-  amount: number | null
   currency: string | null
   /** What the account was charged, when the currencies differ and the person typed it. */
   accountAmount: number | null
@@ -63,7 +63,7 @@ export interface TransactionEditorValue {
    * The split: empty when the entry is not split, else every part, positive, in `currency`. The
    * first part's category is the entry's `categoryId`, which the screen shows in its place.
    */
-  parts: { categoryId: string | null; amount: number | null }[]
+  parts: (EntryAmountField & { categoryId: string | null })[]
 }
 
 /** The editor's errors, per field and for the form. */
@@ -237,6 +237,7 @@ function Editor(props: Shown): JSX.Element {
   const change = (next: Partial<TransactionEditorValue>) => props.onChange?.(next)
   const account = props.accounts.find((candidate) => candidate.id === value.accountId)
   const accountCurrency = account?.currency ?? null
+  const emptyHint = value.amount === null ? t.t(`TransactionEditor.amountHint`) : undefined
   const converted = value.currency !== null && accountCurrency !== null &&
     value.currency !== accountCurrency
   const options = useMemo(() => currencyOptions(t.language, COINS), [t.language])
@@ -433,7 +434,7 @@ function Editor(props: Shown): JSX.Element {
                 id="transaction-amount"
                 label={t.t(`TransactionEditor.amount`)}
                 error={messageText(t, errors.amount)}
-                hint={value.amount === null ? t.t(`TransactionEditor.amountHint`) : undefined}
+                {...clearedAmountHint(t, locale, value, value.currency, emptyHint)}
                 required
               >
                 {(wiring) => (
