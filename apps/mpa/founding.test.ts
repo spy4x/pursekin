@@ -118,7 +118,7 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 async function visit(
   path: string,
   answer: (signal: AbortSignal) => Promise<Response>,
-  { now = LIFETIME_STAYS, billing = true } = {},
+  { now = LIFETIME_STAYS, billing = true, products = PRODUCTS } = {},
 ) {
   let asked = 0
   const api = (input: string | URL | Request, init?: RequestInit) => {
@@ -133,7 +133,7 @@ async function visit(
     webAppOrigin: SITE,
     apiOrigin: `https://app.example.com`,
     billing,
-    products: billing ? PRODUCTS : [],
+    products: billing ? products : [],
   }
   const get = new App<State>()
     .use(pageMiddleware(config, api, () => true))
@@ -197,8 +197,8 @@ describe(`the website while the plan has a founding rate`, () => {
     })
 
     it(`names no other subscription price in the text around the cards of ${path}`, async () => {
-      for (const now of [LIFETIME_ENDS, LIFETIME_STAYS]) {
-        const { html } = await visit(path, offering(offer(63)), { now })
+      for (const plans of [{ now: LIFETIME_ENDS }, { now: LIFETIME_STAYS }, { products: [] }]) {
+        const { html } = await visit(path, offering(offer(63)), plans)
         const text = textOf(html).replaceAll(/regular price \$\d+/g, ``)
           .replace(`instead of $4 a month or $40 a year`, ``)
         const main = text.slice(text.indexOf(`Skip to`))
