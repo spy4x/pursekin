@@ -159,9 +159,9 @@ async function axeViolations(page: Page): Promise<string[]> {
 }
 
 /** Expects every row's cells inside the list, and nothing on the page to scroll sideways. */
-async function expectReadable(page: Page, headers: readonly string[]): Promise<void> {
+async function expectReadable(page: Page, headers: readonly string[], count = 2): Promise<void> {
   const rows = page.locator("[data-e2e=import-review-row]")
-  await expect(rows).toHaveCount(2)
+  await expect(rows).toHaveCount(count)
   await expect(page.getByRole("columnheader")).toHaveText([...headers])
   const sideways = await page.evaluate(() =>
     [document.scrollingElement!, ...document.querySelectorAll("main *")]
@@ -187,7 +187,7 @@ async function expectReadable(page: Page, headers: readonly string[]): Promise<v
   }
 }
 
-test.describe("checking an import on a phone", () => {
+test.describe("checking an import on a phone and wider", () => {
   test("a person reads every row of a YNAB, a Firefly III and a statement file without scrolling sideways", async ({ page, request }) => {
     test.setTimeout(180_000)
     const email = `e2e-import-check-${uuidV7().slice(-8)}@example.com`
@@ -240,6 +240,17 @@ test.describe("checking an import on a phone", () => {
           await page.setViewportSize({ width: 390, height: 844 })
         })
       }
+      await test.step("the next statement repeats two saved rows and adds one", async () => {
+        const { path, name } = files[2]
+        const added = `2026-02-03,${LONG_PAYEE} ${REFERENCE},-1000000.00,EUR,265432.11\n`
+        await upload(page, path, name, STATEMENT + added)
+        // The new row has a category to choose, next to the saved rows' reasons.
+        await expect(page.locator("[data-e2e=import-review-row] select")).toHaveCount(1)
+        for (const width of [390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 900 })
+          await expectReadable(page, ["Line", "Date", "Amount", "Category", "Memo", "Status"], 3)
+        }
+      })
     } finally {
       const response = await request.post(`${apiBase}/api/test/cleanup-user`, {
         data: { login: email },

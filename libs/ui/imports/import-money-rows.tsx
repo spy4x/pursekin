@@ -154,8 +154,9 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               <td class={second ? `max-sm:col-span-2` : OWN_LINE}>
                 {controls.length > 0
                   ? (
-                    // From `sm`, a select is as wide as its longest value, up to 14 rem.
-                    <div class="flex flex-col gap-1 sm:[&_select]:w-auto sm:[&_select]:max-w-56">
+                    // From `sm`, a select is as wide as its longest value, up to 9 rem, so a
+                    // tablet has room for the status too; from `lg`, up to 14 rem.
+                    <div class="flex flex-col gap-1 sm:[&_select]:w-auto sm:[&_select]:max-w-36 lg:[&_select]:max-w-56">
                       {controls}
                     </div>
                   )
