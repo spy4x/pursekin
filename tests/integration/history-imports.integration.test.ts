@@ -108,7 +108,7 @@ function handlers(sql: postgres.Sql) {
       (await sql<{ role: GroupRole }[]>`
         SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
       `)[0]?.role ?? null,
-    imports: new PostgresImportRepository(sql, KINDS),
+    imports: new PostgresImportRepository(sql, KINDS, NO_BILLING),
     kinds: KINDS,
     readLimit: importReadLimit(),
   }

@@ -613,6 +613,7 @@ export default {
   "Import.recent": "Vos imports récents",
   "Import.statusReading": "Lecture",
   "Import.statusReady": "Colonnes à associer",
+  "Import.statusRefused": "Pas encore importé",
   "Import.statusFailed": "Échec",
   "Import.statusNeedsInput": "Attend votre réponse",
   "Import.statusCommitting": "Import en cours",
@@ -689,6 +690,10 @@ export default {
   "Import.undone": "Import annulé",
   "Import.gone": "Cet import n’existe plus",
   "Import.goneText": "Un fichier jamais importé est supprimé au bout d’un jour.",
+  "Import.keptUntil": "Votre fichier et vos choix sont conservés jusqu’au {time}.",
+  "WaitingImport.title": "Votre import vous attend",
+  "WaitingImport.text": "{file} est prêt à être importé.",
+  "WaitingImport.open": "Reprendre l’import",
   "Import.viewer":
     "Vous êtes lecteur dans {group}. Demandez le rôle d’éditeur à un administrateur ou au propriétaire.",
   "Import.offline": "Vous êtes hors ligne. Il faut une connexion pour importer un fichier.",
@@ -1591,6 +1596,15 @@ export default {
       "Son forfait autorise jusqu’à {count} comptes. Les comptes existants restent lisibles et modifiables.",
     "other":
       "Son forfait autorise jusqu’à {count} comptes. Les comptes existants restent lisibles et modifiables.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Ce fichier contient plus de notes que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Ce fichier contient plus de notes que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "Le forfait autorise jusqu’à {count} note. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} notes. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} notes. Rien n’a été importé.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "Son forfait autorise jusqu’à {count} membre.",
@@ -4232,6 +4246,33 @@ export default {
       "Son forfait autorise jusqu’à {count} opérations. Les opérations existantes restent lisibles, modifiables et supprimables.",
     "other":
       "Son forfait autorise jusqu’à {count} opérations. Les opérations existantes restent lisibles, modifiables et supprimables.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Ce fichier contient plus d’opérations que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Ce fichier contient plus d’opérations que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "Le forfait autorise jusqu’à {count} opération. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} opérations. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} opérations. Rien n’a été importé.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Ce fichier contient plus de comptes que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Ce fichier contient plus de comptes que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "Le forfait autorise jusqu’à {count} compte. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} comptes. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} comptes. Rien n’a été importé.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Ce fichier contient plus de catégories que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Ce fichier contient plus de catégories que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "Le forfait autorise jusqu’à {count} catégorie. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} catégories. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} catégories. Rien n’a été importé.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} a atteint la limite d’opérations récurrentes",
   "PlanRefusalNotice.recurringTitleUnnamed": "Limite d’opérations récurrentes atteinte",

@@ -440,8 +440,8 @@ price shows, and writes `phone-<n>-<screen>.png` here. Look at every picture bef
 ### App access
 
 All or some functionality is restricted: everything needs an account.
-Before submitting, the owner creates an account for Play's reviewers on app.pursekin.com and puts its
-email and password in Play Console, "App access", with this note:
+Before submitting, the owner creates an account for Play's reviewers on app.pursekin.com and puts
+its email and password in Play Console, "App access", with this note:
 
 ```text
 Sign in with the email and password above. The account belongs to a household with sample accounts and transactions. No other step is needed.
@@ -527,7 +527,7 @@ shared.
 | Photos and videos: Photos                    | Yes       | Optional             | App functionality                           | A profile picture, and pictures a household uploads (`#stores`, `#who-sees`).                                                                                                                        |
 | Photos and videos: Videos                    | No        |                      |                                             | The app accepts no videos.                                                                                                                                                                            |
 | Audio                                        | No        |                      |                                             | The app records no sound.                                                                                                                                                                             |
-| Files and docs                               | Yes       | Optional             | App functionality                           | A bank statement a person uploads, deleted once its import is saved or within two days (`#stores`, "Imports"), and files a household uploads.                                                         |
+| Files and docs                               | Yes       | Optional             | App functionality                           | A bank statement a person uploads, deleted once its import is saved or cancelled, else by a nightly cleanup (`#stores`, "Imports"), and files a household uploads.                                                         |
 | Calendar, Contacts                           | No        |                      |                                             | The app reads neither.                                                                                                                                                                                |
 | App activity: App interactions               | Yes       | Required             | App functionality, Fraud prevention, security and compliance | Each sign-in with time, IP address and user agent, the devices signed in, and the household's activity log of who changed what (`#stores`).                                                 |
 | App activity: In-app search history          | No        |                      |                                             | Search runs on the phone, in the app's local copy; what is typed is never sent (`#cookies`).                                                                                                          |
@@ -540,7 +540,8 @@ shared.
 
 Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
 sample with every letter and digit outside the header row replaced, only after a person sees it and
-sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data type.
+sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data
+type.
 
 ## Before the first upload
 

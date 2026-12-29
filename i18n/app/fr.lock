@@ -1693,6 +1693,7 @@ Import.goneText	5d7bc8a7981ef66d
 Import.importAnother	60850b365662615c
 Import.keep	e06eac7e7960029a
 Import.keepLine	3e6c41d964119bc8
+Import.keptUntil	4f795046c8fec28e
 Import.leave	5d542ffb50e11423
 Import.leftOut	6fba46c222136d08
 Import.line	d7852cd0d2453e8c
@@ -1722,6 +1723,7 @@ Import.statusFailed	031a8f0f659df890
 Import.statusNeedsInput	b677d376cb8f6983
 Import.statusReading	463816d07097e1a7
 Import.statusReady	ff5726a3168b4412
+Import.statusRefused	a05409ab6f752433
 Import.statusUndone	dcccf568dff915d9
 Import.title	2cff9baabf56ca00
 Import.toImport	54a2a9c35d9743c6
@@ -2391,6 +2393,18 @@ PlanRefusalNotice.rolesTitle	1bf105c29eef4b3b
 PlanRefusalNotice.storageText	4e96693ef78ba54f
 PlanRefusalNotice.storageTitle	6c8ba2393aae3283
 PlanRefusalNotice.storageTitleUnnamed	9915cbb5cb27175c
+PlanRefusalNotice.tooManyAccountsText	858c8ce1640552a5
+PlanRefusalNotice.tooManyAccountsTitle	ef27dab582192ea9
+PlanRefusalNotice.tooManyAccountsTitleUnnamed	d7424c210cd28d42
+PlanRefusalNotice.tooManyCategoriesText	a7726420b96fb240
+PlanRefusalNotice.tooManyCategoriesTitle	3023c7acdd7da72b
+PlanRefusalNotice.tooManyCategoriesTitleUnnamed	30f7c21238c3b947
+PlanRefusalNotice.tooManyNotesText	6f3e606e386236d2
+PlanRefusalNotice.tooManyNotesTitle	29f10abbaa924f12
+PlanRefusalNotice.tooManyNotesTitleUnnamed	dcd26fba8ba53b8c
+PlanRefusalNotice.tooManyTransactionsText	4f17d7832ed22c18
+PlanRefusalNotice.tooManyTransactionsTitle	bf010795fd599c1c
+PlanRefusalNotice.tooManyTransactionsTitleUnnamed	a0a81784638afc0a
 PlanRefusalNotice.transactionsText	30d0e99accbc7a95
 PlanRefusalNotice.transactionsTitle	3e9f6829c645102e
 PlanRefusalNotice.transactionsTitleUnnamed	2dbd3b61bb6f87e5
@@ -3319,3 +3333,6 @@ UndoToast.deletedUntitled	749d488eaedd15b3
 UndoToast.keyHint	316e656da381105d
 UndoToast.title	81f7d1888d5a03be
 UndoToast.undo	a8283ade31856f71
+WaitingImport.open	7fc3896d2c01a6bc
+WaitingImport.text	c0777a0599a51c62
+WaitingImport.title	e406f3fde4a10227
