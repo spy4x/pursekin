@@ -297,6 +297,15 @@ describe(`the website while the plan has a founding rate`, () => {
     )
   })
 
+  it(`puts a space after a Japanese price inside a sentence, and none before a word`, async () => {
+    const { html } = await visit(`/ja/pricing`, offering(offer(63)), { now: LIFETIME_ENDS })
+
+    expect(textOf(html)).toContain(
+      `通常月額 $4 または年額 $40 のところ、月額 $3 または年額 $30 です。`,
+    )
+    expect(textOf(html)).toContain(`までは一括 $99、その後は $149 です。`)
+  })
+
   it(`answers "What is the founding price?" on /pricing`, async () => {
     const text = textOf((await visit(`/pricing`, offering(offer(63)))).html)
 
