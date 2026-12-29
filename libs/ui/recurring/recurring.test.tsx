@@ -13,7 +13,7 @@ import { RruleFreq } from "@spy4x/time/rrule"
 import rruleWords from "@spy4x/time/rrule-words/en"
 import { CategoryKind } from "@domain/categories"
 import { RecurringPauseReason } from "@domain/recurring"
-import { TransactionKind } from "@domain/transactions"
+import { entryChange, TransactionKind } from "@domain/transactions"
 import app from "@i18n/app/en.ts"
 import {
   LAST_DAY,
@@ -459,6 +459,22 @@ describe("RecurringEditorScreen", () => {
       />,
     )
     expect(text("[data-e2e=recurring-sentence] p")).toBe("Monthly on the last day, 12 times")
+  })
+
+  it(`explains the repeating amount cleared by picking a yen account`, async () => {
+    const current = { ...value, currency: `USD`, amount: 1001 }
+    const changed = entryChange(current, { accountId: `yen` }, {
+      accountCurrency: (id) => id === `yen` ? `JPY` : `USD`,
+      categoryKind: () => undefined,
+    })
+    await mount(<RecurringEditorScreen {...editor} value={changed} />)
+    expect(find(`#recurring-amount`).getAttribute(`aria-describedby`)).toContain(
+      `recurring-amount-hint`,
+    )
+    expect(text(`#recurring-amount-hint`)).toContain(`does not fit JPY`)
+    const references = { accountCurrency: () => `JPY`, categoryKind: () => undefined }
+    expect(entryChange(changed, { amount: 10 }, references).clearedAmount).toBeUndefined()
+    expect(entryChange(changed, { currency: `BHD` }, references).clearedAmount).toBeUndefined()
   })
 
   it("moves focus to the first field a refused save newly names", async () => {

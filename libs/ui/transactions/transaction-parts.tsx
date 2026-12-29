@@ -3,8 +3,30 @@ import { isolate } from "@spy4x/preact-ui/bdi"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { CategoryKind } from "@domain/categories"
-import type { TransactionKind } from "@domain/transactions"
+import type { EntryAmountField, TransactionKind } from "@domain/transactions"
+import { formatMoney } from "@spy4x/platform/universal/money-core"
 import { amountDecimals } from "@domain/money"
+
+/** The old amount stays with its field even when another split row is removed. */
+export function clearedAmountHint(
+  t: Translator<string>,
+  locale: string,
+  field: EntryAmountField,
+  currency: string | null,
+) {
+  const old = field.clearedAmount
+  if (!old || !currency) return undefined
+  return (
+    <span aria-live="polite">
+      {t.t(`MoneyField.amountCleared`, {
+        amount: formatMoney(old.amount, old.currency, locale, {
+          decimals: amountDecimals(old.currency),
+        }),
+        currency,
+      })}
+    </span>
+  )
+}
 
 /** One entry as the transaction screens show it: the stored fields plus the names they point at. */
 export interface TransactionRow {

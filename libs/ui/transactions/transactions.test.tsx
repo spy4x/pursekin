@@ -11,7 +11,7 @@ import { render, type VNode } from "preact"
 import { useState } from "preact/hooks"
 import { act } from "preact/test-utils"
 import { CategoryKind } from "@domain/categories"
-import { TransactionKind } from "@domain/transactions"
+import { entryChange, TransactionKind } from "@domain/transactions"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { createFormatters } from "@spy4x/time/format"
 import { TransactionsScreen, type TransactionsScreenProps } from "./transactions-screen.tsx"
@@ -1043,6 +1043,34 @@ describe("TransactionEditorScreen, split into parts", () => {
       </FormatContext.Provider>,
     )
   const left = () => text(document.querySelector("[data-e2e=transaction-parts-left]"))
+
+  it(`explains a cleared total and split only under their own inputs`, async () => {
+    const current = split([part(coffee.id, 401), part(food.id, 600)], {
+      amount: 1001,
+      currency: `USD`,
+    })
+    const value = entryChange(current, { currency: `JPY` }, {
+      accountCurrency: () => `USD`,
+      categoryKind: () => undefined,
+    })
+    const changes: Partial<TransactionEditorScreenProps["value"]>[] = []
+    await mountSplit(value.parts, { value, onChange: (next) => changes.push(next) })
+    for (
+      const [id, amount] of [[`transaction-amount`, `10.01`], [`transaction-part-amount-0`, `4.01`]]
+    ) {
+      const hint = `${id}-hint`
+      expect(document.getElementById(id)!.getAttribute(`aria-describedby`)).toContain(hint)
+      expect(text(document.getElementById(hint))).toContain(`does not fit JPY`)
+      expect(text(document.getElementById(hint))).toContain(amount)
+    }
+    expect(document.body.textContent?.match(/does not fit/g)).toHaveLength(2)
+    const input = document.querySelector<HTMLInputElement>(`#transaction-part-amount-0`)!
+    await act(() => {
+      input.value = `4`
+      input.dispatchEvent(new window.Event(`input`, { bubbles: true }) as unknown as Event)
+    })
+    expect(changes.at(-1)?.parts).toEqual([part(coffee.id, 4), part(food.id, 6)])
+  })
 
   it("shows the create page with no parts, and one Split button as its only addition", async () => {
     await mount(<TransactionEditorScreen {...editorDefaults} />)

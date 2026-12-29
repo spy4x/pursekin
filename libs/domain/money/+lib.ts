@@ -66,6 +66,24 @@ export function amountDecimals(code: string): number {
 }
 
 /**
+ * A form amount moved to currency `to`: the same amount the person sees, in `to`'s smallest
+ * unit, so 12.00 USD (1200) is 12 JPY. `undefined` when `to` cannot hold it exactly (12.34 USD in
+ * JPY) or it grows past the largest amount; rounding would change the amount without a word.
+ * Without a currency the field shows nothing, so clearing the currency clears the amount too.
+ */
+export function balanceInCurrency(
+  amount: number | null,
+  from: string | null,
+  to: string | null,
+): number | null | undefined {
+  if (to === null) return null
+  if (amount === null || from === null) return amount
+  const shift = amountDecimals(to) - amountDecimals(from)
+  const scaled = shift >= 0 ? amount * 10 ** shift : amount / 10 ** -shift
+  return Number.isSafeInteger(scaled) ? scaled : undefined
+}
+
+/**
  * `convertMoney` with each side's decimals from `amountDecimals`, so a coin is scaled by its own 8
  * decimals and not by `Intl`'s guess of 2, which would put 0.5 BTC a million times off.
  */

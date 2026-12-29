@@ -24,7 +24,7 @@ import {
   AccountKind,
   isValuedKind,
 } from "@domain/accounts"
-import { amountDecimals, COINS, isCoin } from "@domain/money"
+import { amountDecimals, balanceInCurrency, COINS, isCoin } from "@domain/money"
 import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "../notes/notes-screen.tsx"
 import { type AccountRow, BalanceTooLarge, kindName, kindOptions } from "./account-parts.tsx"
 import { FORM_WIDTH } from "../notes/tag-editor-screen.tsx"
@@ -45,24 +45,6 @@ export interface AccountFormValue {
   startingBalance: number | null
   /** The person's other words for it, which search matches too. */
   aliases: string[]
-}
-
-/**
- * The starting balance moved to currency `to`: the same amount the person sees, in `to`'s smallest
- * unit, so 12.00 USD (1200) is 12 JPY. `undefined` when `to` cannot hold it exactly (12.34 USD in
- * JPY) or it grows past the largest amount; rounding would change the amount without a word.
- * Without a currency the field shows nothing, so clearing the currency clears the amount too.
- */
-export function balanceInCurrency(
-  amount: number | null,
-  from: string | null,
-  to: string | null,
-): number | null | undefined {
-  if (to === null) return null
-  if (amount === null || from === null) return amount
-  const shift = amountDecimals(to) - amountDecimals(from)
-  const scaled = shift >= 0 ? amount * 10 ** shift : amount / 10 ** -shift
-  return Number.isSafeInteger(scaled) && Math.abs(scaled) <= ACCOUNT_AMOUNT_MAX ? scaled : undefined
 }
 
 /** The errors of the account editor: per field, and for the form as a whole. */

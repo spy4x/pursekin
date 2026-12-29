@@ -267,7 +267,12 @@ describe("where a new entry starts", () => {
 })
 
 describe(`an entry form's change`, () => {
-  const currencies: Record<string, string> = { euros: `EUR`, dollars: `USD`, pounds: `GBP` }
+  const currencies: Record<string, string> = {
+    euros: `EUR`,
+    dollars: `USD`,
+    pounds: `GBP`,
+    yen: `JPY`,
+  }
   const kinds: Record<string, CategoryKind> = {
     food: CategoryKind.EXPENSE,
     salary: CategoryKind.INCOME,
@@ -282,9 +287,57 @@ describe(`an entry form's change`, () => {
     currency: `EUR` as string | null,
     accountAmount: null as number | null,
     categoryId: `salary` as string | null,
+    amount: 10000 as number | null,
     memo: `Pay`,
   }
   const converted: typeof income = { ...income, currency: `USD`, accountAmount: 900 }
+
+  const dollars = { ...income, accountId: `dollars`, currency: `USD` }
+  const parts = [{ amount: 4000 }, { amount: 6000 }]
+
+  for (const change of [{ currency: `JPY` }, { accountId: `yen` }]) {
+    it(`keeps 100.00 USD as 100 JPY when changing the ${change.currency ? "currency" : "account"}`, () => {
+      const changed = entryChange({ ...dollars, parts }, change, references)
+      expect(changed.amount).toBe(100)
+      expect(changed.parts).toEqual([{ amount: 40 }, { amount: 60 }])
+      expect(changed.parts.reduce((sum, part) => sum + part.amount, 0)).toBe(changed.amount)
+    })
+  }
+
+  it(`keeps yen in cents and cents in thousandths`, () => {
+    const yen = { ...income, currency: `JPY`, amount: 5000 }
+    expect(entryChange(yen, { currency: `USD` }, references).amount).toBe(500000)
+    expect(entryChange({ ...dollars, amount: 1234 }, { currency: `BHD` }, references).amount).toBe(
+      12340,
+    )
+  })
+
+  it(`clears only amounts that would lose precision or overflow`, () => {
+    const current = { ...dollars, amount: 10001, parts: [{ amount: 4001 }, { amount: 6000 }] }
+    const changed = entryChange(current, { currency: `JPY` }, references)
+    expect(changed.amount).toBeNull()
+    expect(changed.parts.map((part) => part.amount)).toEqual([null, 60])
+    expect(
+      entryChange({ ...dollars, amount: Number.MAX_SAFE_INTEGER }, { currency: `BHD` }, references)
+        .amount,
+    ).toBeNull()
+  })
+
+  it(`clears hidden amounts when currency is removed and leaves empty fields alone`, () => {
+    const cleared = entryChange({ ...income, parts }, { currency: null }, references)
+    expect(cleared.amount).toBeNull()
+    expect(cleared.parts).toEqual([{ amount: null }, { amount: null }])
+    expect(entryChange(cleared, { currency: `JPY` }, references)).toEqual({
+      ...cleared,
+      currency: `JPY`,
+    })
+  })
+
+  it(`keeps an override and takes supplied amounts in the new units`, () => {
+    expect(entryChange(converted, { accountId: `yen` }, references).amount).toBe(10000)
+    const next = { currency: `JPY`, amount: 100, parts: [{ amount: 40 }, { amount: 60 }] }
+    expect(entryChange({ ...dollars, parts }, next, references)).toEqual({ ...dollars, ...next })
+  })
 
   it(`keeps a category that fits the new kind`, () => {
     const current = { ...income, categoryId: `food` }
