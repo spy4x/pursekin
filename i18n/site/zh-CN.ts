@@ -893,6 +893,7 @@ export default {
   "Alternative.caption": "Pursekin 与 {name} 对比",
   "Alternative.better": "什么时候另一款工具更合适",
   "Alternative.moving": "从 {name} 迁移",
+  "Alternative.importPlan": "在 Pursekin 云端，这项导入需要付费套餐；在你自己的服务器上则不需要。",
   "Alternative.next": "试试 Pursekin",
   "Alternative.demo": "试用演示版",
   "Alternative.selfHost": "阅读自托管指南",
@@ -1327,7 +1328,19 @@ export default {
   "AlternativeSpendee.better":
     "如果你想让付款自动从银行同步过来，就继续用 <spendee>Spendee</spendee>：在美国，带这项功能的 Premium 方案每年 $35.99。它在 App Store 和 Google Play 都有应用，你还可以只和伴侣共享一个钱包，其余的留给自己。如果你只记现金支出，免费方案也许就够了。",
   "AlternativeSpendee.moving":
-    "在 Spendee 中断开银行连接之前，请先导出：<removal>断开后，那家银行的钱包和交易会被删除</removal>，无法恢复。在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），付费方案可选全部历史（All History）</export>，格式选 CSV。文件会发到你的邮箱。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。标签、预算和初始余额不会带过来，所以每个钱包最初有多少钱要自己填写。<import>进一步了解如何导入历史记录</import>。",
+    "在 Spendee 中断开银行连接之前，请先导出：<removal>断开后，那家银行的钱包和交易会被删除</removal>，无法恢复。",
+  "AlternativeSpendee.stepExport": "从 Spendee 导出你的钱包",
+  "AlternativeSpendee.stepExportText":
+    "在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），如果你为 Spendee 付费，可选全部历史（All History）</export>，格式选 CSV，不要选 Excel。文件会发到你的邮箱。比文件更早的记录只留在 Spendee 里。两个同名的钱包会合并成一个账户，所以请先给其中一个改名。",
+  "AlternativeSpendee.stepImport": "把文件导入 Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "在账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。检查各行，然后导入。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。<import>进一步了解如何导入历史记录</import>。",
+  "AlternativeSpendee.stepBalances": "补上初始余额",
+  "AlternativeSpendee.stepBalancesText":
+    "文件里没有标签、预算和初始余额。逐个编辑账户，填写文件中第一笔交易之前钱包里有多少钱。",
+  "AlternativeSpendee.stepClose": "核对余额，再告别 Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "把每个账户和它在 Spendee 里的钱包核对一遍。等余额一致，而且你不再需要比文件更早的记录，再断开银行连接或注销 Spendee。",
   "AlternativeSpendee.freeQuestion": "Spendee 是免费的吗？",
   "AlternativeSpendee.freeAnswer":
     "部分免费。免费方案有一个手动填写的现金钱包和一个总预算。更多钱包、分类预算和共享钱包需要 Plus，银行连接和小票扫描需要 Premium。",

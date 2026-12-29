@@ -92,6 +92,25 @@ export const SPENDEE_ALTERNATIVE: Alternative = {
   betterLinks: { spendee: SPENDEE.site },
   moving: `AlternativeSpendee.moving`,
   movingLinks: { export: SPENDEE.exporting, removal: SPENDEE.removal },
+  steps: [
+    {
+      title: `AlternativeSpendee.stepExport`,
+      text: `AlternativeSpendee.stepExportText`,
+    },
+    {
+      title: `AlternativeSpendee.stepImport`,
+      text: `AlternativeSpendee.stepImportText`,
+    },
+    {
+      title: `AlternativeSpendee.stepBalances`,
+      text: `AlternativeSpendee.stepBalancesText`,
+    },
+    {
+      title: `AlternativeSpendee.stepClose`,
+      text: `AlternativeSpendee.stepCloseText`,
+    },
+  ],
+  importable: true,
   questions: [
     {
       id: `faq-free`,

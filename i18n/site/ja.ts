@@ -968,6 +968,8 @@ export default {
   "Alternative.caption": "Pursekin と {name} の比較",
   "Alternative.better": "他のツールのほうが合う場合",
   "Alternative.moving": "{name} からの移行",
+  "Alternative.importPlan":
+    "Pursekin のクラウド版では、このインポートに有料プランが必要です。自分のサーバーなら必要ありません。",
   "Alternative.next": "Pursekin を試す",
   "Alternative.demo": "デモを試す",
   "Alternative.selfHost": "セルフホストのガイドを読む",
@@ -1423,7 +1425,19 @@ export default {
   "AlternativeSpendee.better":
     "支払いを銀行から自動で取り込みたいなら、<spendee>Spendee</spendee> を使い続けてください。米国では Premium プランが年 $35.99 で対応しています。アプリは App Store と Google Play にあり、1 つのウォレットだけをパートナーと共有して、残りは自分だけで使うこともできます。現金の支出を記録するだけなら、無料プランで足りるかもしれません。",
   "AlternativeSpendee.moving":
-    "Spendee で銀行連携を解除する前に、エクスポートしてください。<removal>解除すると、その銀行のウォレットと取引は削除され</removal>、元に戻せません。スマホの Spendee で「その他」を開いて「エクスポート」をタップし、「すべてのウォレット」、<export>「過去365日間」（有料プランなら「全ての履歴」）</export>、CSV の順に選びます。ファイルはメールで届きます。次に Pursekin の口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。ウォレットはそれぞれの通貨の口座になり、カテゴリと振替もいっしょに取り込まれます。ラベル、予算、最初の残高は引き継がれないので、各ウォレットに最初にあった金額は自分で入力してください。<import>履歴のインポートについて詳しく見る</import>。",
+    "Spendee で銀行連携を解除する前に、エクスポートしてください。<removal>解除すると、その銀行のウォレットと取引は削除され</removal>、元に戻せません。",
+  "AlternativeSpendee.stepExport": "Spendee からウォレットをエクスポートする",
+  "AlternativeSpendee.stepExportText":
+    "スマホの Spendee で「その他」を開いて「エクスポート」をタップし、「すべてのウォレット」、<export>「過去365日間」（Spendee に課金しているなら「全ての履歴」）</export>、CSV（Excel ではなく）の順に選びます。ファイルはメールで届きます。ファイルより古い記録は Spendee にしか残りません。同じ名前のウォレットが 2 つあると 1 つの口座にまとまるので、先に片方の名前を変えてください。",
+  "AlternativeSpendee.stepImport": "ファイルを Pursekin にインポートする",
+  "AlternativeSpendee.stepImportText":
+    "口座のページで三点メニューを開き、「ほかのアプリからインポート」を選んでファイルをアップロードします。行を確認してからインポートしてください。ウォレットはそれぞれの通貨の口座になり、カテゴリと振替もいっしょに取り込まれます。<import>履歴のインポートについて詳しく見る</import>。",
+  "AlternativeSpendee.stepBalances": "開始残高を入力する",
+  "AlternativeSpendee.stepBalancesText":
+    "ラベル、予算、開始残高はファイルに含まれません。口座を 1 つずつ編集し、ファイルの最初の取引より前にウォレットにあった金額を入力してください。",
+  "AlternativeSpendee.stepClose": "残高を見比べてから Spendee をやめる",
+  "AlternativeSpendee.stepCloseText":
+    "各口座を Spendee のウォレットと見比べます。銀行連携の解除や Spendee の退会は、残高が一致し、ファイルより古い記録が必要なくなってからにしてください。",
   "AlternativeSpendee.freeQuestion": "Spendee は無料で使えますか？",
   "AlternativeSpendee.freeAnswer":
     "一部は無料です。無料プランで使えるのは、手で入力する現金ウォレット 1 つと、全体の予算 1 つです。ウォレットの追加、カテゴリ別の予算、共有ウォレットには Plus が、銀行連携とレシートの読み取りには Premium が必要です。",

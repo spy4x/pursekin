@@ -1015,6 +1015,8 @@ export default {
   "Alternative.caption": "Pursekin et {name}, côte à côte",
   "Alternative.better": "Quand un autre outil convient mieux",
   "Alternative.moving": "Migrer depuis {name}",
+  "Alternative.importPlan":
+    "Sur le cloud Pursekin, cet import demande un forfait payant ; sur votre propre serveur, aucun.",
   "Alternative.next": "Essayez Pursekin",
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
@@ -1484,7 +1486,19 @@ export default {
   "AlternativeSpendee.better":
     "Si vous voulez que les paiements arrivent tout seuls depuis votre banque, restez sur <spendee>Spendee</spendee> : son offre Premium le fait pour $35,99 par an aux États-Unis. Vous avez aussi des applis sur l’App Store et Google Play, et vous pouvez partager un portefeuille avec votre moitié et garder les autres pour vous. Si vous notez seulement vos dépenses en espèces, l’offre gratuite peut suffire.",
   "AlternativeSpendee.moving":
-    "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire avec une offre payante</export>, puis CSV. Le fichier arrive par e-mail. Ensuite, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. Les étiquettes, les budgets et les soldes de départ ne suivent pas : saisissez vous-même ce que contenait chaque portefeuille au début. <import>En savoir plus sur l’import de votre historique</import>.",
+    "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon.",
+  "AlternativeSpendee.stepExport": "Exportez vos portefeuilles depuis Spendee",
+  "AlternativeSpendee.stepExportText":
+    "Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire si vous payez Spendee</export>, puis CSV, pas Excel. Le fichier arrive par e-mail. Ce qui est plus ancien que le fichier reste seulement dans Spendee. Deux portefeuilles du même nom deviennent un seul compte : renommez-en un avant.",
+  "AlternativeSpendee.stepImport": "Importez le fichier dans Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "Sur la page Comptes, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Vérifiez les lignes, puis importez-les. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. <import>En savoir plus sur l’import de votre historique</import>.",
+  "AlternativeSpendee.stepBalances": "Ajoutez les soldes initiaux",
+  "AlternativeSpendee.stepBalancesText":
+    "Les étiquettes, les budgets et les soldes initiaux ne sont pas dans le fichier. Modifiez chaque compte et saisissez ce que contenait le portefeuille avant la première opération du fichier.",
+  "AlternativeSpendee.stepClose": "Comparez les soldes, puis quittez Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "Comparez chaque compte à son portefeuille dans Spendee. Ne supprimez les connexions bancaires ou votre compte Spendee que lorsque les soldes concordent et que vous n’avez besoin de rien de plus ancien que le fichier.",
   "AlternativeSpendee.freeQuestion": "Spendee est-il gratuit ?",
   "AlternativeSpendee.freeAnswer":
     "En partie. L’offre gratuite comprend un portefeuille d’espèces à remplir à la main et un budget total. Pour d’autres portefeuilles, des budgets par catégorie et des portefeuilles partagés, il faut Plus. La connexion bancaire et le scan de reçus demandent Premium.",

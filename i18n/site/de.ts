@@ -1002,6 +1002,8 @@ export default {
   "Alternative.caption": "Pursekin und {name} im Vergleich",
   "Alternative.better": "Wann ein anderes Tool besser passt",
   "Alternative.moving": "Umstieg von {name}",
+  "Alternative.importPlan":
+    "In der Cloud von Pursekin brauchst du für diesen Import einen kostenpflichtigen Tarif, auf deinem eigenen Server keinen.",
   "Alternative.next": "Pursekin ausprobieren",
   "Alternative.demo": "Demo ausprobieren",
   "Alternative.selfHost": "Anleitung zum Selbsthosten lesen",
@@ -1465,7 +1467,19 @@ export default {
   "AlternativeSpendee.better":
     "Wenn Zahlungen von selbst aus deiner Bank kommen sollen, bleib bei <spendee>Spendee</spendee>: Der Tarif Premium macht das in den USA für $35,99 im Jahr. Dazu gibt es Apps im App Store und bei Google Play, und du kannst ein Wallet mit deinem Partner oder deiner Partnerin teilen und die anderen für dich behalten. Wenn du nur Bargeldausgaben notierst, reicht dir vielleicht der kostenlose Tarif.",
   "AlternativeSpendee.moving":
-    "Exportiere, bevor du in Spendee eine Bankverbindung entfernst: <removal>Beim Entfernen werden ihre Wallets und Buchungen gelöscht</removal>, und zwar endgültig. Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder mit kostenpflichtigem Tarif Gesamte Historie</export>, dann CSV. Die Datei kommt per E-Mail. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. Labels, Budgets und Anfangssalden kommen nicht mit: Trag selbst ein, was am Anfang in jedem Wallet war. <import>Mehr zum Import deiner Historie</import>.",
+    "Exportiere, bevor du in Spendee eine Bankverbindung entfernst: <removal>Beim Entfernen werden ihre Wallets und Buchungen gelöscht</removal>, und zwar endgültig.",
+  "AlternativeSpendee.stepExport": "Exportiere deine Wallets aus Spendee",
+  "AlternativeSpendee.stepExportText":
+    "Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder, wenn du für Spendee zahlst, Gesamte Historie</export>, dann CSV, nicht Excel. Die Datei kommt per E-Mail. Was älter ist als die Datei, bleibt nur in Spendee. Zwei Wallets mit demselben Namen werden zu einem Konto, also benenne vorher eines um.",
+  "AlternativeSpendee.stepImport": "Importiere die Datei in Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "Öffne auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Prüfe die Zeilen und importiere sie dann. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. <import>Mehr zum Import deiner Historie</import>.",
+  "AlternativeSpendee.stepBalances": "Trag die Anfangsbestände ein",
+  "AlternativeSpendee.stepBalancesText":
+    "Labels, Budgets und Anfangsbestände stehen nicht in der Datei. Bearbeite jedes Konto und trag ein, was vor der ersten Buchung der Datei im Wallet war.",
+  "AlternativeSpendee.stepClose": "Vergleiche die Salden und verlass dann Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "Vergleiche jedes Konto mit seinem Wallet in Spendee. Entferne Bankverbindungen oder lösche dein Spendee-Konto erst, wenn alles übereinstimmt und du nichts mehr brauchst, was älter ist als die Datei.",
   "AlternativeSpendee.freeQuestion": "Ist Spendee kostenlos?",
   "AlternativeSpendee.freeAnswer":
     "Teilweise. Der kostenlose Tarif hat ein Bargeld-Wallet, das du von Hand füllst, und ein Gesamtbudget. Weitere Wallets, Budgets je Kategorie und geteilte Wallets gibt es ab Plus. Für die Bankverbindung und das Scannen von Belegen brauchst du Premium.",
