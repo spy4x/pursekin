@@ -4075,6 +4075,13 @@ export default {
     "other":
       "O plano permite até {count} lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} atingiu o limite de lançamentos recorrentes",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Limite de lançamentos recorrentes atingido",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Esta família pode ter até {count} lançamento recorrente.",
+    "many": "Esta família pode ter até {count} lançamentos recorrentes.",
+    "other": "Esta família pode ter até {count} lançamentos recorrentes.",
+  },
   "Frame.transactions": "Lançamentos",
   "Search.newTransaction": "Novo lançamento",
   "Search.openTransactions": "Ir para lançamentos",

@@ -3303,6 +3303,11 @@ export default {
   "PlanRefusalNotice.transactionsText": {
     "other": "其方案最多允许 {count} 笔交易。现有交易仍可查看、编辑和删除。",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} 的定期交易数量已达上限",
+  "PlanRefusalNotice.recurringTitleUnnamed": "定期交易数量已达上限",
+  "PlanRefusalNotice.recurringText": {
+    "other": "此家庭最多可有 {count} 笔定期交易。",
+  },
   "Frame.transactions": "交易",
   "Search.newTransaction": "新建交易",
   "Search.openTransactions": "前往交易",

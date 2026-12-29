@@ -4217,6 +4217,13 @@ export default {
     "other":
       "Son forfait autorise jusqu’à {count} opérations. Les opérations existantes restent lisibles, modifiables et supprimables.",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} a atteint la limite d’opérations récurrentes",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Limite d’opérations récurrentes atteinte",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Ce foyer peut avoir jusqu’à {count} opération récurrente.",
+    "many": "Ce foyer peut avoir jusqu’à {count} opérations récurrentes.",
+    "other": "Ce foyer peut avoir jusqu’à {count} opérations récurrentes.",
+  },
   "Frame.transactions": "Opérations",
   "Search.newTransaction": "Nouvelle opération",
   "Search.openTransactions": "Aller aux opérations",

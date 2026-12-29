@@ -72,8 +72,11 @@ const REFUSAL_KEYS: Record<FeatureKey | LimitKey, RefusalKeys> = {
   },
   // Only the paid plan sets a budget, so the refusal asks for a plan, as a cap of 0 does.
   budgets: NO_PLAN_KEYS,
-  // Sold at 0 or with no cap, so the refusal asks for a plan too.
-  maxRecurringRules: NO_PLAN_KEYS,
+  maxRecurringRules: {
+    named: `PlanRefusalNotice.recurringTitle`,
+    unnamed: `PlanRefusalNotice.recurringTitleUnnamed`,
+    message: `PlanRefusalNotice.recurringText`,
+  },
 }
 
 /**
@@ -145,7 +148,9 @@ export function PlanRefusalNotice(
   const title = groupName === undefined
     ? t.t(keys.unnamed)
     : t.t(keys.named, { group: isolate(groupName) })
-  const selling = useSelling()
+  // The household cap applies even without billing. A different plan cannot raise it.
+  const householdCap = refusal.entitlement === `maxRecurringRules` && (refusal.limit ?? 0) > 0
+  const selling = useSelling() && !householdCap
   // Where the screens may not sell, "Choose a plan" is left out, as are the button and the ask.
   const message = none
     ? selling ? t.t(none.message) : null
