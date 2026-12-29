@@ -97,7 +97,8 @@ async function assertWriterNow(
  * {@link accountBalance}).
  * An account's currency is fixed once an entry, a transfer or a repeating entry names it, live or
  * in the trash (R10), and an account an entry or a transfer names, live or in the trash, is
- * archived rather than deleted.
+ * archived rather than deleted. Only undoing an import deletes accounts that its own entries, now in
+ * the trash, still name; restoring one of those restores its account.
  */
 export class PostgresAccountRepository implements AccountRepository {
   private readonly sql: postgres.Sql

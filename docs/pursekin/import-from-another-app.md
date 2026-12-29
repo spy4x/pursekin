@@ -109,7 +109,8 @@ This small YNAB file has four rows, in US dollars:
 **Undo removes** the import's entries and transfers. They move to the deleted transactions, where
 you can restore them for 30 days. That list shows only the latest 200, so after undoing a larger
 import, import the file again instead. The accounts it created are deleted, and its categories are
-archived.
+archived. Restoring an entry or transfer brings its accounts back too. Importing the file again
+makes the categories it uses active again, except one you archived yourself.
 
 **Undo keeps** everything you had before, and each new account or category you have used since: in
 an entry of your own, a budget or a recurring payment, for example. In this example, after adding an
