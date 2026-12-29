@@ -2,15 +2,16 @@
 
 > Also on the website: [pursekin.com/docs/upgrade](https://pursekin.com/docs/upgrade).
 
-Move a self-hosted Pursekin to a newer release, keeping the household's records. Run every command on
-your computer, in the repository you deployed from, unless it says the server.
+Move a self-hosted Pursekin to a newer release, keeping the household's records. Run every command
+on your computer, in the repository you deployed from, unless it says the server.
 
 **You need** a server set up as [Self-host Pursekin](self-host.md) says, with
 [backups](backups.md) on.
 
 ## Upgrade
 
-1. Read what changed since your release, at [pursekin.com/changelog](https://pursekin.com/changelog).
+1. Read what changed since your release, at
+   [pursekin.com/changelog](https://pursekin.com/changelog).
 2. Back up now, on the server, in Pursekin's folder, and wait for the line `Backup done.`:
 
    ```sh
@@ -31,11 +32,22 @@ your computer, in the repository you deployed from, unless it says the server.
    git diff v0.1.0 v0.2.0 -- infra/envs/.env.example
    ```
 
-5. Deploy:
+   Keep the variables the new example no longer has: the old release needs them if you go back.
+
+5. Mark your env file as checked, then deploy:
 
    ```sh
+   touch infra/envs/.env.prod
    deno task deploy
    ```
+
+   Without the `touch`, the deploy can stop and say that `.env.prod.age` is newer. That file holds
+   the settings of pursekin.com, and you need neither the file nor its key.
+
+   Coming from v0.2.0 or older, the deploy stops with `Refusing to start` and names a Postgres 18
+   database. The old release keeps running. On the server, in Pursekin's folder, run
+   `deno task db:upgrade`, which moves the data to Postgres 19 and starts the new release
+   ([what it does](../postgres-upgrade.md)).
 
 6. Check that Pursekin answers. It must print `"status":"ok"` and `200`:
 
@@ -59,12 +71,85 @@ names each one.
 
 ## When something goes wrong
 
-Going back to the old release does not undo a migration. When the new release fails after its
-migrations ran, restore the backup from step 2 as [Restore from a backup](../restore.md#restore)
-says, then deploy the old tag. In the restore's first step, stop `pgbouncer` too: while it runs,
-it holds the database open, and the rename in the second step fails with "being accessed by other
-users". [Deploy an update](../deploy-updates.md) has the details of every deploy and of rolling
-back.
+If the deploy stopped before it printed `Switching to the new files`, the server still runs the old
+release. Nothing needs undoing.
+
+If the new release fails after that, read `deno task compose logs migrate` on the server first. When
+you cannot fix it, go back.
+
+## Go back to the old release
+
+The old release cannot run on a database the new one has migrated, so your backup from before the
+upgrade has to go back first. **Everything written since that backup is lost.**
+
+If the upgrade also moved your data to a newer Postgres, follow
+[the other way back](#go-back-after-a-postgres-upgrade) instead.
+
+1. On the server, in Pursekin's folder, follow [Restore](../restore.md#restore), steps 1 to 5. In
+   step 4, choose the newest backup made before the deploy. Later ones can already hold the new
+   release's migrations. For a copy your own tool made, follow
+   [its steps](../restore.md#from-a-copy-made-by-another-tool) 1 to 3 instead.
+2. Stop there, and do not go on to the `migrate` command in Restore. The server still holds the new
+   release's files, so `compose run --rm migrate` or `compose up` would migrate the restored
+   database again. Only restart the cache:
+
+   ```sh
+   deno task compose restart kv
+   ```
+
+3. Block people again before the app starts. Anyone you blocked, or gave a lower role, after the
+   backup has their access back.
+   [What a restore undoes](../restore.md#what-a-restore-undoes) shows how to find them and the
+   command to run.
+4. If the server sent newsletters or digests, or took payments, since the backup, read
+   [Reconcile mail](../restore.md#reconcile-mail) and
+   [Recover payments](../restore.md#recover-payments) now. The next step starts the worker, which
+   sends mail.
+5. On your computer, check out the old release and see what its env file needs:
+
+   ```sh
+   git switch --detach v0.1.0
+   git diff v0.2.0 v0.1.0 -- infra/envs/.env.example
+   ```
+
+   Put back any variable you removed for the upgrade. Then deploy, which starts the old release on
+   the restored database:
+
+   ```sh
+   touch infra/envs/.env.prod
+   deno task deploy
+   ```
+
+6. Check that Pursekin answers, as in step 6 of the upgrade. Sign in, since a restore signs everyone
+   out, and look at your latest transactions. When all is right, delete the database that Restore
+   set aside, `<db>_before_restore`.
+
+## Go back after a Postgres upgrade
+
+This is for an upgrade in which you ran `deno task db:upgrade`, such as v0.2.0 to v0.3.0. Restore no
+backup: the old Postgres still has its own copy of your data, from the moment of `db:upgrade`.
+**Everything written since then is lost.**
+
+1. Note whom you blocked, or gave a lower role, since the upgrade. The old copy does not know about
+   it.
+2. On the server, in Pursekin's folder, stop the app. If the old release is v0.2.0 or older, also
+   delete `package.json`. Those releases do not use it, and with it their build fails with
+   `The lockfile is out of date`:
+
+   ```sh
+   deno task compose stop api worker
+   rm package.json
+   ```
+
+3. On your computer, check out and deploy the old release, as in step 5 above.
+4. On the server, run `deno task compose restart kv`. Then block those people again in the admin app
+   at once: until you do, they can sign in.
+5. Check that Pursekin answers and that your latest transactions from before the upgrade are there.
+
+To upgrade again later, first read
+[Upgrading again after a rollback](../postgres-upgrade.md#upgrading-again-after-a-rollback).
+
+[Deploy an update](../deploy-updates.md) has the details of every deploy.
 
 ## Next
 
