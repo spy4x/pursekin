@@ -18,22 +18,23 @@ The SPA's two pages name no kind, so a product's kind reuses them:
 - `/imports/:importId` follows the import through its steps. While it is ready, the person matches
   columns to fields, unless the kind sets the columns itself (`moneyDetails` below); every change
   checks all the rows again 400 ms later. One check runs at a time: a change while one runs waits
-  for its answer, drops it and checks again with the latest mapping. "Rows with a problem" lists
-  the refused rows once, under the rows a save can write: the first 100 by line, then "and N more".
-  A kind with a `line` field gives the line of the person's own file; else rows are counted as a
-  spreadsheet counts them (the header is line 1). The count above, "N of M rows can be imported.",
-  links there. When a new version of Pursekin no longer reads the stored file with the match it has,
-  the check answers 400 though every required field is matched: the page then offers "Choose
-  another file" and "Cancel import" in place of the rows. The save button names the count of
-  rows a save writes. A ready import, and one that asks the person for something, offers "Cancel
-  import" behind a confirmation: it deletes the import with its file and returns to the kind's
-  picker. A saved import offers the kind's list and an undo behind a confirmation. After a reload
-  the page shows the mapping, choices and kept rows of the last save asked for, from the import's
-  `preview`.
+  for its answer, drops it and checks again with the latest mapping. For a `moneyDetails` kind,
+  "Rows with a problem" lists every refused row once, under the rows a save can write: the first 100
+  by line, then "and N more"; the count above, "N of M rows can be imported.", links there. Any
+  other kind lists the refused rows past the preview under "Further down the file". A kind with a
+  `line` field gives the line of the person's own file; else rows are counted as a spreadsheet
+  counts them (the header is line 1). When a new version of Pursekin no longer reads the stored file
+  with the match it has, the check answers 400 though every required field is matched: the page then
+  offers "Choose another file" and "Cancel import" in place of the rows. The save button names the
+  count of rows a save writes. A ready import, and one that asks the person for something, offers
+  "Cancel import" behind a confirmation: it deletes the import with its file and returns to the
+  kind's picker. A saved import offers the kind's list and an undo behind a confirmation. After a
+  reload the page shows the mapping, choices and kept rows of the last save asked for, from the
+  import's `preview`.
 
 What both pages say when the group's plan has no room is under "Plan limits" below.
 
-A kind's `ImportKindView` may add three parts. The notes kind adds neither, yet its server review
+A kind's `ImportKindView` may add three parts. The notes kind adds none, yet its server review
 shows the "Check the rows" section below, with no choice fields:
 
 - **`options`** draws the kind's own form above the picker, such as the account a statement
