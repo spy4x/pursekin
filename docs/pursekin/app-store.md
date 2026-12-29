@@ -610,7 +610,7 @@ The app opens app.pursekin.com in a web view, so it is the same service people u
 The delete path is the SPA's: Profile, "Delete account" (`/profile/danger-zone`,
 `libs/ui/account-delete.tsx`), with its 7-day grace (`ACCOUNT_DELETION_GRACE_DAYS` in
 `libs/domain/identity/+lib.ts`). It refuses while the person owns a household that other people use,
-or one whose subscription is not cancelled (`libs/server/auth/account-deletion.ts`). So the
+or one whose subscription has not ended yet (`libs/server/auth/account-deletion.ts`). So the
 reviewer's household has no other members and no subscription. A household with no plan can add
 nothing ([docs/billing-plans.md](../billing-plans.md)), so an operator gives it a paid plan as a
 gift instead (`POST /admin/billing/:groupId/gift`,

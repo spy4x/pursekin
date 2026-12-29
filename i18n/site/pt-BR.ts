@@ -242,7 +242,7 @@ export default {
     "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda. Os membros e o registro de atividade não vão junto.",
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
-    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
+    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é renovada. Se um pagamento da assinatura já tinha falhado, a Stripe ainda pode tentar cobrá-lo até lá. O que você já pagou pela assinatura não é descontado do preço.",
   "Founding.month": "{price} por mês",
   "Founding.year": "{price} por ano",
   "Founding.memberMonth": "{price} por membro por mês",

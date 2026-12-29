@@ -240,7 +240,7 @@ export default {
     "Pagas una sola vez y un hogar de hasta {members} personas tiene el plan Household mientras la nube de Pursekin siga en marcha. No se refiere a tu vida ni a un número fijo de años. Si algún día la nube cierra, recibirás un correo al menos 90 días antes, y puedes exportar tus datos e importarlos en la versión gratuita que alojas tú. Los miembros y el registro de actividad no se trasladan.",
   "PricingFaq.switchQuestion": "Ya tengo una suscripción. ¿Puedo pasar al pago único?",
   "PricingFaq.switchAnswer":
-    "Sí. El propietario del hogar paga una sola vez en la pestaña «Facturación». La suscripción termina sola al final del periodo en curso y no se vuelve a cobrar. Lo que ya pagaste por la suscripción no se descuenta del precio.",
+    "Sí. El propietario del hogar paga una sola vez en la pestaña «Facturación». La suscripción termina sola al final del periodo en curso y no se renueva. Si un pago de la suscripción ya había fallado, Stripe puede seguir intentando cobrarlo hasta ese momento. Lo que ya pagaste por la suscripción no se descuenta del precio.",
   "Founding.month": "{price} al mes",
   "Founding.year": "{price} al año",
   "Founding.memberMonth": "{price} por miembro al mes",

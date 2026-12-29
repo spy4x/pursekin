@@ -232,7 +232,7 @@ export default {
     "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version. Members and the activity log do not move.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
-    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
+    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and does not renew. If a subscription payment had already failed, Stripe may still try to collect it until then. What you already paid for the subscription is not taken off the price.",
   "Founding.month": "{price} a month",
   "Founding.year": "{price} a year",
   "Founding.memberMonth": "{price} per member a month",

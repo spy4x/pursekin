@@ -343,8 +343,10 @@ export default define.page(function Privacy({ state }) {
       <p>
         You can correct anything you entered in the app itself. You can delete your account from
         your profile; it asks for your password, and for your authenticator code if you turned that
-        on. A household you own that other people still use, or a paid plan that is not cancelled,
-        stops the deletion until you hand the household over or cancel the plan.
+        on. Three things stop the deletion. If other people still use a household you own, hand it
+        over first. If its subscription renews, cancel it first. If you have cancelled the
+        subscription, wait until the period you paid for ends. A plan you paid for once does not
+        stop the deletion, and it is deleted with the household.
       </p>
       <p>
         Without the app, write to <a href="mailto:privacy@pursekin.com">privacy@pursekin.com</a>
