@@ -1362,6 +1362,60 @@ export default {
     "CoinKeeper مجاني حتى 10 فئات. وتكلّف خطة Platinum ‏1490 ₽ سنويًا، وPlatinum PLUS ‏3990 ₽ سنويًا، ويمكن دفع كلٍّ منهما شهريًا أو مرة واحدة. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0، وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper مجاني حتى 10 فئات. وتكلّف خطة Platinum ‏1490 ₽ سنويًا، وPlatinum PLUS ‏3990 ₽ سنويًا، ويمكن دفع كلٍّ منهما شهريًا أو مرة واحدة. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0.",
+  "AlternativeSpendee.title": "بديل Spendee لميزانية الأسرة",
+  "AlternativeSpendee.description":
+    "مقارنة بين Spendee وPursekin: ربط البنك والتطبيقات والميزانية المشتركة والعملات والإيصالات والسعر، بمعلومات موثقة ومؤرخة.",
+  "AlternativeSpendee.h1": "ما البديل المناسب لتطبيق Spendee لميزانية الأسرة؟",
+  "AlternativeSpendee.answer":
+    "ابقَ على Spendee إذا أردت ربط بنكك، أو تطبيقًا من App Store أو Google Play، أو خطة مجانية تسجّل فيها مصاريفك النقدية بنفسك. واختر Pursekin إذا أرادت أسرتك ميزانية واحدة يراها الجميع، أو كنتم تفضّلون استيراد كشوف الحساب على ربط البنك، أو أردتم تطبيق مصاريف مفتوح المصدر على خادمكم الخاص. ويمكن أن ينتقل سجلك من Spendee معك.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee: أكثر من 9000 بنك، في خطة Premium. ويقرأ Pursekin ملف كشف الحساب الذي تنزّله من بنكك.",
+  "AlternativeSpendee.rowReceipts": "يملأ بيانات المعاملة من صورة الإيصال",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee: في خطة Premium.",
+  "AlternativeSpendee.rowSharing": "تختار الحسابات التي تشاركها",
+  "AlternativeSpendee.rowSharingNote":
+    "يتيح Spendee مشاركة كل محفظة على حدة في خططه المدفوعة، لكن ليس محفظة مرتبطة ببنك. وفي Pursekin يرى كل فرد في الأسرة جميع حساباتها.",
+  "AlternativeSpendee.rowBudget": "ميزانية واحدة للأسرة كلها",
+  "AlternativeSpendee.rowBudgetNote":
+    "في Spendee يضع كل شخص ميزانياته بنفسه ولا يراها غيره، حتى لو كانت لمحفظة مشتركة.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee: في خططه المدفوعة. أما الخطة المجانية ففيها محفظة نقدية واحدة.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin: مجاني للاستضافة الذاتية، وتكلّف السحابة ⁦$40⁩ سنويًا شاملة الضريبة. وSpendee أرخص في الولايات المتحدة: خطة Plus بسعر ⁦$27.99⁩ سنويًا، وPremium بسعر ⁦$35.99⁩.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin: مجاني للاستضافة الذاتية. Spendee في الولايات المتحدة: خطة Plus بسعر ⁦$27.99⁩ سنويًا، وPremium بسعر ⁦$35.99⁩.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin بترخيص AGPL-3.0. وتمنع شروط Spendee تفكيك شيفرة تطبيقه.",
+  "AlternativeSpendee.sourcePricing": "أسعار Spendee",
+  "AlternativeSpendee.sourceFeatures": "ميزات Spendee",
+  "AlternativeSpendee.sourceReceipts": "مساعدة Spendee: مسح الإيصالات",
+  "AlternativeSpendee.sourceSharing": "مساعدة Spendee: المحافظ المشتركة",
+  "AlternativeSpendee.sourceBudgets": "مساعدة Spendee: مشاركة الميزانيات",
+  "AlternativeSpendee.sourceCurrencies": "مساعدة Spendee: أسعار الصرف",
+  "AlternativeSpendee.sourceTerms": "شروط استخدام Spendee",
+  "AlternativeSpendee.method":
+    "كل معلومة عن Spendee مأخوذة من موقعه أو مركز المساعدة أو شروط الاستخدام الخاصة به، ومربوطة في صفها. ولا تذكر صفوف Pursekin إلا ما يعمل في التطبيق اليوم. نعيد التحقق من كل صف كل ثلاثة أشهر، ولا نغيّر التاريخ إلا حينها. هل لاحظت معلومة قديمة؟ راسلنا على <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "يناسب Pursekin أسرة تخطط لأموالها معًا، بعملة واحدة أو بعدة عملات. لا يرتبط بالبنوك، ولا يمسح الإيصالات، وليس في المتاجر بعد. والمال الذي تريد أن تتابعه وحدك يحتاج إلى أسرة منفصلة في التطبيق.",
+  "AlternativeSpendee.better":
+    "إذا أردت أن تصل مدفوعاتك من بنكك تلقائيًا، فابقَ على <spendee>Spendee</spendee>: خطة Premium تفعل ذلك مقابل ⁦$35.99⁩ سنويًا في الولايات المتحدة. وتطبيقاته موجودة في App Store وGoogle Play، ويمكنك أن تشارك محفظة واحدة مع شريك حياتك وتُبقي الباقي لنفسك. وإذا كنت تسجّل المصاريف النقدية فقط، فقد تكفيك خطته المجانية.",
+  "AlternativeSpendee.moving":
+    "صدِّر سجلك قبل أن تزيل ربط أي بنك في Spendee: <removal>إزالة الربط تحذف محافظ ذلك البنك ومعاملاته</removal> نهائيًا. في تطبيق Spendee على هاتفك، افتح More ثم اضغط Export، واختر كل المحافظ (All Accounts)، ثم <export>آخر 365 يومًا (Last 365 days)، أو السجل الكامل (All History) في خطة مدفوعة</export>، ثم CSV. يصلك الملف بالبريد الإلكتروني. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف. تصبح كل محفظة حسابًا بعملتها، مع فئاتها وتحويلاتها. أما الوسوم والميزانيات والأرصدة الافتتاحية فلا تنتقل، فأدخل بنفسك ما كان في كل محفظة عند البداية. <import>المزيد عن استيراد سجلك المالي</import>.",
+  "AlternativeSpendee.freeQuestion": "هل تطبيق Spendee مجاني؟",
+  "AlternativeSpendee.freeAnswer":
+    "جزئيًا. في الخطة المجانية محفظة نقدية واحدة تملؤها يدويًا وميزانية إجمالية واحدة. وتحتاج المحافظ الإضافية وميزانيات الفئات والمحافظ المشتركة إلى خطة Plus، ويحتاج ربط البنك ومسح الإيصالات إلى خطة Premium.",
+  "AlternativeSpendee.payQuestion": "هل على شريك حياتي أن يدفع أيضًا؟",
+  "AlternativeSpendee.payAnswer":
+    "لا، في كلا التطبيقين. في Spendee يحتاج مالك المحفظة المشتركة وحده إلى خطة مدفوعة، ويمكن للضيوف البقاء على الخطة المجانية. وفي Pursekin تغطي خطة واحدة أسرة من ستة أشخاص على الأكثر، لكل منهم حساب دخول خاص به. والأسرة الثانية، للمال الذي تفصله، تحتاج إلى خطة أخرى.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "لا، في كلا التطبيقين. في Spendee يحتاج مالك المحفظة المشتركة وحده إلى خطة مدفوعة، ويمكن للضيوف البقاء على الخطة المجانية. وعلى خادم Pursekin الخاص بك لا يدفع أحد، ولكل شخص حساب دخول خاص به.",
+  "AlternativeSpendee.transfersQuestion": "هل تبقى تحويلاتي في Spendee تحويلات بعد الاستيراد؟",
+  "AlternativeSpendee.transfersAnswer":
+    "معظمها نعم. التحويل بين محفظتين من محافظك يصبح تحويلًا واحدًا في Pursekin، بالمبلغين معًا إذا اختلفت العملتان. وإذا كان في الملف نصفه فقط، أو اختلف المبلغان بسبب رسوم، فإنه يصل كمصروف أو دخل أو كليهما. وقد تُقرَن التحويلات التي تمت في اللحظة نفسها بالطرف الخطأ. وفي كل الأحوال تبقى الأرصدة صحيحة.",
+  "AlternativeSpendee.costAnswer":
+    "لدى Spendee خطة مجانية. في الولايات المتحدة تبلغ تكلفة خطة Plus ‏⁦$27.99⁩ سنويًا، وPremium ‏⁦$35.99⁩، وتختلف الأسعار في البلدان الأخرى. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0. وتبلغ تكلفة سحابته ⁦$40⁩ سنويًا لكل أسرة، شاملة الضريبة. وهذا أكثر من Spendee Premium، ولا توجد خطة مجانية لتسجيل حساباتك فيها.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "لدى Spendee خطة مجانية. في الولايات المتحدة تبلغ تكلفة خطة Plus ‏⁦$27.99⁩ سنويًا، وPremium ‏⁦$35.99⁩، وتختلف الأسعار في البلدان الأخرى. وPursekin مجاني للاستضافة الذاتية بترخيص AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III أم Actual Budget أم Sure",
   "AlternativeFireflyActualSure.description":
     "مقارنة Firefly III وActual Budget وSure مع Pursekin: العملات، وتسجيل دخول كل فرد في الأسرة، والمزامنة مع البنك، والاستيراد، بمعلومات موثّقة ومؤرّخة.",

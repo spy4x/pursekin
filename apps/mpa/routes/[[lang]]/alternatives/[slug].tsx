@@ -141,6 +141,8 @@ function AlternativeBody(
   const external = (link: string) => (text: string) => (
     <a href={link} class="font-medium text-primary underline underline-offset-4">{text}</a>
   )
+  const externals = (links: Readonly<Record<string, string>>) =>
+    Object.fromEntries(Object.entries(links).map(([tag, link]) => [tag, external(link)]))
   return (
     <>
       <article
@@ -205,18 +207,14 @@ function AlternativeBody(
           </Section>
           <Section id="better" label={label(`better`)}>
             <p class="text-pretty" data-e2e="alternative-better">
-              {rich(
-                page.better,
-                Object.fromEntries(
-                  Object.entries(page.betterLinks).map(([tag, link]) => [tag, external(link)]),
-                ),
-              )}
+              {rich(page.better, externals(page.betterLinks))}
             </p>
             <PostLine path={alternativePath(page.slug)} posts={posts} />
           </Section>
           <Section id="moving" label={label(`moving`)}>
             <p class="text-pretty">
               {rich(page.moving, {
+                ...externals(page.movingLinks ?? {}),
                 import: (text) => (
                   <a
                     href={language === `en`

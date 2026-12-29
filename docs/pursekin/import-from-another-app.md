@@ -29,7 +29,7 @@ Pursekin recognizes the app from what is in the file, so the file's name doesn't
 | Actual Budget | [Export data][actual], a `.zip` you leave packed | The currency, in Pursekin |
 | Wallet by BudgetBakers | [Export to CSV][wallet], a paid feature | Android: include transfers |
 | Toshl | [Data export][toshl], a `.csv` | The whole time span |
-| Spendee | Its transactions as a `.csv`, not Excel | Nothing |
+| Spendee | Its transactions as a `.csv`, not Excel | All accounts; the last 365 days, or all history if you pay Spendee; CSV |
 | Cashew | [Export CSV File][cashew], a `.csv` | All accounts, all dates |
 | Zenmoney | [Export transactions to CSV](https://support.zenmoney.ru/knowledge-bases/2/articles/51-oshibki-sinhronizatsii-prilozheniya-s-serverom), a `.csv` | Nothing |
 
