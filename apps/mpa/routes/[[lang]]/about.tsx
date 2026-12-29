@@ -95,7 +95,12 @@ function FirstVersion({ live }: { live: State[`livePosts`] }): JSX.Element {
         {live?.has(address) && (
           <ArrowLink href={address} hrefLang={address === original ? `en` : language}>
             {t.t(`AboutFirst.link`)}
-            {address !== local && <span lang="en">({languageName(`en`)})</span>}
+            {address !== local && (
+              <>
+                {` `}
+                <span lang="en">({languageName(`en`)})</span>
+              </>
+            )}
           </ArrowLink>
         )}
       </div>

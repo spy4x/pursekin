@@ -3,7 +3,6 @@
 import type { JSX } from "preact"
 import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { IconArrowRight } from "@spy4x/preact-icons"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { ComparisonTable } from "@spy4x/preact-ui/comparison-table"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
@@ -12,9 +11,10 @@ import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
+import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
-import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
+import { HEADING, Section } from "../../../components/page-section.tsx"
 import { PostLine } from "../../../components/post-line.tsx"
 import {
   type Alternative,
@@ -299,27 +299,24 @@ function NextSteps(
         <h2 id="next-steps-title" class={HEADING}>{t.t(`Alternative.next`)}</h2>
         <p class="flex flex-wrap gap-x-6">
           {signUp && (
-            <a
+            <ArrowLink
               href={signUp}
-              class={LINK}
               data-e2e="alternative-signup"
               data-umami-event="sign-up"
               data-umami-event-from={`alternative-${page.slug}`}
             >
-              {t.t(`PricingHousehold.action`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
+              {t.t(`PricingHousehold.action`)}
+            </ArrowLink>
           )}
           {payOnce && (
-            <a href={href(`/pricing`)} class={LINK} data-e2e="pay-once">
-              {t.t(`PricingHousehold.payOnce`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
+            <ArrowLink href={href(`/pricing`)} data-e2e="pay-once">
+              {t.t(`PricingHousehold.payOnce`)}
+            </ArrowLink>
           )}
-          <a href={demo} rel="nofollow" class={LINK} data-e2e="alternative-band-demo">
-            {t.t(`Alternative.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
-          <a href={href(SELF_HOST_GUIDE)} class={LINK}>
-            {t.t(`Alternative.selfHost`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
+          <ArrowLink href={demo} rel="nofollow" data-e2e="alternative-band-demo">
+            {t.t(`Alternative.demo`)}
+          </ArrowLink>
+          <ArrowLink href={href(SELF_HOST_GUIDE)}>{t.t(`Alternative.selfHost`)}</ArrowLink>
         </p>
         <div class="grid gap-6 lg:grid-cols-2">
           {features.map((feature) => (
@@ -336,9 +333,9 @@ function NextSteps(
           ))}
         </div>
         <p>
-          <a href={href(`/alternatives`)} class={LINK} data-e2e="alternative-all">
-            {t.t(`Alternative.all`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
+          <ArrowLink href={href(`/alternatives`)} data-e2e="alternative-all">
+            {t.t(`Alternative.all`)}
+          </ArrowLink>
         </p>
       </div>
     </Band>

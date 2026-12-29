@@ -174,7 +174,8 @@ describe("the feature pages", () => {
     const lookOnly = [`households`, `telegram-bot`, `import`, `no-bank-login`, `self-hosting`]
     for (const page of FEATURE_PAGES) {
       const { html } = await get(`/features/${page.slug}`)
-      const link = html.match(/data-e2e="feature-page-demo"[^>]*>([^<]*)</)?.[1].trim()
+      const link = html.match(/data-e2e="feature-page-demo"[^>]*>([\s\S]*?)<\/a>/)?.[1]
+        .replace(/<[^>]*>/g, ``).trim()
 
       expect(link, page.slug).toBe(
         lookOnly.includes(page.slug)

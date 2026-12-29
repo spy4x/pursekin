@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import type { PublicBlogPostSummary } from "@domain/blog"
 import type { PublicContactLink } from "@domain/contact-links"
-import { IconArrowDownTray, IconArrowRight, IconPlus, IconTelegram } from "@spy4x/preact-icons"
+import { IconArrowDownTray, IconPlus, IconTelegram } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
@@ -233,15 +233,14 @@ function Hero(
           {state.founding && t.t(`HomeHero.priceFounding`, { places: state.founding.places })}
         </p>
       )}
-      <a
+      <ArrowLink
         href={href(SELF_HOST_GUIDE)}
-        class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
         data-e2e="home-self-host"
         data-umami-event="self-host"
         data-umami-event-from="hero"
       >
-        {t.t(`HomeHero.selfHost`)} <IconArrowRight class="size-4" />
-      </a>
+        {t.t(`HomeHero.selfHost`)}
+      </ArrowLink>
     </PageHero>
   )
 }
@@ -302,12 +301,7 @@ function Rows({ tone }: { tone: BandTone }): JSX.Element {
             </div>
           }
         />
-        <a
-          href={href(`/features`)}
-          class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
-        >
-          {t.t(`HomeRows.all`)} <IconArrowRight class="size-4" />
-        </a>
+        <ArrowLink href={href(`/features`)}>{t.t(`HomeRows.all`)}</ArrowLink>
       </div>
     </Band>
   )
@@ -463,12 +457,7 @@ function Posts(
             image: listCoverImage(post),
           }))}
         />
-        <a
-          href={href(BLOG_PATH)}
-          class="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary hover:underline"
-        >
-          {t.t(`Blog.allPosts`)} <IconArrowRight class="size-4" />
-        </a>
+        <ArrowLink href={href(BLOG_PATH)}>{t.t(`Blog.allPosts`)}</ArrowLink>
       </div>
     </Band>
   )
