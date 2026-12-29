@@ -11,7 +11,8 @@ import {
   CategoryKind,
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
-import type { GroupRole } from "@domain/groups"
+import { UNLIMITED } from "@domain/billing"
+import { GroupRole } from "@domain/groups"
 import type { Actor } from "@domain/identity"
 import { TransactionKind } from "@domain/transactions"
 import {
@@ -25,6 +26,7 @@ import {
 } from "@domain/imports"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { purgeDeletedAccounts } from "@server/accounts/purge-deleted-accounts.ts"
+import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover.ts"
 import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { starterDataJob } from "@server/jobs/starter-data.ts"
@@ -48,7 +50,7 @@ import {
   importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import type { APIContext } from "../../apps/api/_types.ts"
-import { AppDbBase } from "../../apps/api/services/db-base.ts"
+import { AppDbBase, MOVABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
 import { withSchema } from "./group-team.ts"
 
@@ -586,5 +588,53 @@ Deno.test("history imports: a person of another household restores neither the e
 
     expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, false], [`Savings`, false]])
     expect((await snapshot(sql, h.groupId)).entries).toEqual([])
+  })
+})
+
+Deno.test("history imports: moving a household's data after an undo takes along the deleted accounts its rows name", async () => {
+  await withSchema(async (sql) => {
+    const { h, records } = await undoneImport(sql)
+    const target = await household(sql)
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role)
+      VALUES (${target.groupId}, ${h.userId}, ${GroupRole.EDITOR})
+    `
+    // The two households share the starter categories' names, which the move would refuse.
+    await sql`UPDATE categories SET name = 'Moved ' || name WHERE group_id = ${h.groupId}`
+    // Savings held an investment when the import was undone; Unused is deleted and nothing names it.
+    await sql`
+      INSERT INTO account_positions (
+        id, group_id, account_id, ticker, quantity, currency, change_sequence
+      ) VALUES (${uuidV7()}, ${h.groupId}, ${records.savings}, 'VTI', 1, 'USD', 1)
+    `
+    const deleted = { kind: AccountKind.BANK, currency: `USD`, deleted_at: new Date() }
+    const [card, unused] = [`Card`, `Unused`].map((name) => (
+      { ...deleted, id: uuidV7(), group_id: h.groupId, name, change_sequence: 1 }
+    ))
+    await sql`INSERT INTO accounts ${sql([card, unused])}`
+    // The entry names Card alone, the transfer the other two, so each kind of row is looked at.
+    await sql`UPDATE transactions SET account_id = ${card.id} WHERE group_id = ${h.groupId}`
+
+    const { counts } = await new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES).moveAll(
+      { fromGroupId: h.groupId, toGroupId: target.groupId },
+      h.userId,
+      { ...UNLIMITED.limits, maxAccounts: 0 },
+    )
+
+    // Only a live account counts, so the target's cap of none is not passed.
+    expect(counts).toMatchObject({ transactions: 1, transfers: 1, accounts: 0, positions: 1 })
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Unused`, false]])
+    expect(await storedAccounts(sql, target.groupId)).toEqual([
+      [`Card`, false],
+      [`Checking`, false],
+      [`Savings`, false],
+    ])
+
+    await (await restorers(sql, { ...h, groupId: target.groupId })).transfer()
+    expect(await storedAccounts(sql, target.groupId)).toEqual([
+      [`Card`, false],
+      [`Checking`, true],
+      [`Savings`, true],
+    ])
   })
 })
