@@ -3629,6 +3629,11 @@ export default {
     "other":
       "このプランで記録できる取引は{count}件までです。既存の取引は引き続き閲覧、編集、削除できます。",
   },
+  "PlanRefusalNotice.recurringTitle": "{group}の定期取引が上限に達しました",
+  "PlanRefusalNotice.recurringTitleUnnamed": "定期取引が上限に達しました",
+  "PlanRefusalNotice.recurringText": {
+    "other": "この世帯では定期取引を{count}件まで登録できます。",
+  },
   "Frame.transactions": "取引",
   "Search.newTransaction": "新しい取引",
   "Search.openTransactions": "取引へ移動",

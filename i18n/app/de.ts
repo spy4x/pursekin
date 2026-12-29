@@ -3974,6 +3974,12 @@ export default {
     "other":
       "Ihr Tarif erlaubt bis zu {count} Buchungen. Bestehende Buchungen lassen sich weiter lesen, bearbeiten und löschen.",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} hat das Limit für wiederkehrende Buchungen erreicht",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Limit für wiederkehrende Buchungen erreicht",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Dieser Haushalt kann bis zu {count} wiederkehrende Buchung haben.",
+    "other": "Dieser Haushalt kann bis zu {count} wiederkehrende Buchungen haben.",
+  },
   "Frame.transactions": "Buchungen",
   "Search.newTransaction": "Neue Buchung",
   "Search.openTransactions": "Zu den Buchungen",

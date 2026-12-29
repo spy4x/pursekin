@@ -4105,6 +4105,13 @@ export default {
     "other":
       "Su plan permite hasta {count} movimientos. Los movimientos existentes se pueden leer, editar y eliminar.",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} alcanzó el límite de movimientos recurrentes",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Se alcanzó el límite de movimientos recurrentes",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Este hogar puede tener hasta {count} movimiento recurrente.",
+    "many": "Este hogar puede tener hasta {count} movimientos recurrentes.",
+    "other": "Este hogar puede tener hasta {count} movimientos recurrentes.",
+  },
   "Frame.transactions": "Movimientos",
   "Search.newTransaction": "Nuevo movimiento",
   "Search.openTransactions": "Ir a movimientos",

@@ -4272,6 +4272,14 @@ export default {
     "other":
       "Тариф группы позволяет до {count} операции. Существующие операции можно читать, менять и удалять.",
   },
+  "PlanRefusalNotice.recurringTitle": "В группе «{group}» достигнут лимит регулярных операций",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Достигнут лимит регулярных операций",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Лимит для этой семьи — {count} регулярная операция.",
+    "few": "Лимит для этой семьи — {count} регулярные операции.",
+    "many": "Лимит для этой семьи — {count} регулярных операций.",
+    "other": "Лимит для этой семьи — {count} регулярной операции.",
+  },
   "Frame.transactions": "Операции",
   "Search.newTransaction": "Новая операция",
   "Search.openTransactions": "Перейти к операциям",

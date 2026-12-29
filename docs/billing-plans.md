@@ -237,9 +237,10 @@ A plan refusal is **402 Payment Required**, so a client can tell it from a role 
 
 `reason` is `PLAN_FEATURE_MISSING` or `PLAN_LIMIT_REACHED`. `canUpgrade` is true only for the owner,
 who alone can change the plan. The socket answers the same ([api-errors.md](api-errors.md)). In the
-SPA, `PlanRefusalNotice` gives the owner a link to the Billing tab and tells anyone else to ask the
-owner. At a cap of 0 it says the group's plan does not include the thing, never that the group has
-no paid plan, since a paid plan may set that cap too.
+SPA, where selling is enabled, `PlanRefusalNotice` links the owner to Billing and tells anyone else
+to ask the owner. A zero repeating entry limit follows this plan flow. A positive repeating entry
+limit is the household cap, which applies even with billing off. The notice shows the count without
+an upgrade prompt because changing plans cannot raise that cap.
 
 The billing read includes `membersUsed` for every member when the effective plan caps members.
 It counts the owner and excludes pending invitations. With no cap or billing off it is `null`.

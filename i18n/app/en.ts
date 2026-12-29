@@ -3751,6 +3751,12 @@ export default {
     "other":
       "Its plan allows up to {count} transactions. Existing transactions stay readable, editable and deletable.",
   },
+  "PlanRefusalNotice.recurringTitle": "{group} has reached its repeating entry limit",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Repeating entry limit reached",
+  "PlanRefusalNotice.recurringText": {
+    "one": "This household can have up to {count} repeating entry.",
+    "other": "This household can have up to {count} repeating entries.",
+  },
   "Frame.transactions": "Transactions",
   "Search.newTransaction": "New transaction",
   "Search.openTransactions": "Go to transactions",
