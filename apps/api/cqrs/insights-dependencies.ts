@@ -1,6 +1,7 @@
 import { preferencesDefinition } from "@domain/identity"
 import type { InsightsHandlerDependencies } from "../features/insights/handlers.ts"
 import { createBudgetMonthHandler } from "../features/budgets/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import {
   PostgresAiReviewCounter,
   PostgresInsightsSource,
@@ -19,7 +20,7 @@ const budgetMonthHandler = createBudgetMonthHandler(budgetDependencies)
  */
 export const insightsDependencies: InsightsHandlerDependencies = {
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
   settings: db.householdSettings,
   ai: config.ai,

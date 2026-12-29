@@ -1,4 +1,5 @@
 import type { GoalHandlerDependencies } from "../features/goals/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { db } from "../services/db.ts"
 
 /**
@@ -9,7 +10,7 @@ import { db } from "../services/db.ts"
 export const goalDependencies: GoalHandlerDependencies = {
   goals: db.goal,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
   settings: db.householdSettings,
 }

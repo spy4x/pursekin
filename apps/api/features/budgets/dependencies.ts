@@ -1,4 +1,5 @@
 import type { GroupRole } from "@domain/groups"
+import { memberRole } from "@server/groups/member-role.ts"
 import type { AppDbBase } from "../../services/db-base.ts"
 import type { BudgetHandlerDependencies } from "./handlers.ts"
 
@@ -23,8 +24,7 @@ export function budgetDependenciesFor(db: BudgetDb): BudgetHandlerDependencies {
   return {
     budgets: db.budget,
     groups: {
-      roleOf: async (groupId, userId) =>
-        (await db.group.getForMember(groupId, userId))?.role ?? null,
+      roleOf: memberRole(db.group),
     },
     settings: db.householdSettings,
     ledger: (groupId, currency, from, to) => db.transaction.ledger(groupId, currency, from, to),
