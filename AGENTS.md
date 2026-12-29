@@ -129,12 +129,19 @@ panel), on the homelab's `mini` server (the owner's workstation) next to Seed, b
 Traefik and the Pangolin tunnel. Its env file is `infra/envs/.env.prod.age`. Since 2026-11-30
 Woodpecker no longer deploys (`.woodpecker/deploy.yml` is paused): CI gets no SSH key to the
 workstation. So the agent that merges deploys `main` by hand from a clean checkout of it: `deno task
-deploy`, then `deno task deploy infra/envs/.env.demo`. A merge is not done until both deploys
-finished without error and the push pipeline is green; a red deploy is fixed before the next merge.
-A release (a `v*` tag on `main`, which publishes the images: [docs/releases.md](docs/releases.md))
-is cut with each monthly "What's new in Pursekin" post, and at once for a security fix. Self-hosters
-install the newest tag ([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's
-example tag moves with each release.
+deploy`, then `deno task deploy infra/envs/.env.demo`. When a database migration is pending, both
+stop, because the homelab makes Pursekin's backups and the deploy cannot check them. Check that the
+newest file in `~/sync/backups/financy/snapshots`, the homelab's backup of Pursekin, is less than 30
+hours old. Take a fresh `pg_dump` of the production database
+([docs/backups.md](docs/backups.md#using-your-own-backup-tool)) and keep it outside the checkout,
+readable only by you, because it holds everyone's data; delete it once the deploy works. Then run
+both again with `--allow-no-backup`, and never add the flag before doing both. A merge is not done
+until both deploys finished without error and the push pipeline is green; a red deploy is fixed
+before the next merge. A release (a `v*` tag on `main`, which publishes the images:
+[docs/releases.md](docs/releases.md)) is cut with each monthly "What's new in Pursekin" post, and at
+once for a security fix. Self-hosters install the newest tag
+([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's example tag moves with
+each release.
 
 The public demo runs at demo.pursekin.com on the same server as a project of its own,
 `pursekin-demo`, with its own database and its own env file, `infra/envs/.env.demo.age`, which
