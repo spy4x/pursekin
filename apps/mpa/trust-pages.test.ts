@@ -361,6 +361,20 @@ describe(`the about page`, () => {
     expect(textOf(await body(await website({ products: PRODUCTS }), `/about`))).toContain(once)
   })
 
+  it(`links the guide on what moves in the same item as the import promise, in every language`, async () => {
+    const get = await website()
+    for (const language of SITE_LANGUAGES) {
+      const closes = (await body(get, localePath(language, `/about`)))
+        .match(/<section[^>]* id="if-it-closes"[\s\S]*?<\/section>/)![0]
+      const promise = siteTranslator(language).parts(`AboutCloses.import`)[0]
+      const item = closes.match(/<li>[\s\S]*?<\/li>/g)!
+        .find((item) => textOf(item).includes(textOf(String(promise)).trim()))
+      const guide = localePath(language, `/docs/export-and-leave`)
+
+      expect(hrefs(item ?? ``), `${language}: ${textOf(closes)}`).toEqual([guide])
+    }
+  })
+
   it(`promises the notice before the cloud closes that the terms promise`, async () => {
     const get = await website()
     const notice = /close the cloud, I (?:will )?email you at least (\d+) days before/

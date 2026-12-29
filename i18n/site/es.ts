@@ -187,7 +187,7 @@ export default {
     "Las personas que invites. Sin anuncios, y tus datos nunca se venden. No hay cifrado de extremo a extremo: el servidor lee tus datos para calcular los totales.",
   "HomeTrust.leaveTitle": "Puedes irte",
   "HomeTrust.leaveText":
-    "La persona propietaria del hogar puede exportarlo a un archivo en cualquier momento e importarlo en su propio servidor.",
+    "La persona propietaria del hogar puede exportarlo a un archivo en cualquier momento e importarlo en su propio servidor, sin los miembros ni el registro de actividad.",
   "HomeTrust.stopTitle": "Si Pursekin cierra",
   "HomeTrust.stopText": "El código es público, así que puedes seguir usándolo en tu servidor.",
   "HomeBlog.title": "Del blog",
@@ -212,7 +212,7 @@ export default {
     "Todavía no está en el App Store ni en Google Play. Puedes instalar Pursekin desde el navegador del móvil, y se abre sin conexión.",
   "HomeFaq.stopQuestion": "¿Qué pasa con mis datos si dejo de pagar?",
   "HomeFaq.stopAnswer":
-    "Se quedan. Todos en el hogar conservan el acceso que tenían, y el propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros, fijar límites de presupuesto o subir el rol de un miembro, necesitas volver a tener el plan. También puedes llevar tu hogar a tu propio servidor.",
+    "Se quedan. Todos en el hogar conservan el acceso que tenían, y el propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros, fijar límites de presupuesto o subir el rol de un miembro, necesitas volver a tener el plan. También puedes llevar tu hogar a tu propio servidor, sin los miembros ni el registro de actividad.",
   "HomeHero.github": "Sigue el desarrollo en GitHub",
   "HomeHero.status":
     "Ya funciona y puedes usarlo, en la nube o en tu propio servidor. Actualizado el {date}. <status>Cómo va</status>",
@@ -237,7 +237,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "¿Qué significa «de por vida»?",
   "PricingFaq.lifetimeAnswer":
-    "Pagas una sola vez y un hogar de hasta {members} personas tiene el plan Household mientras la nube de Pursekin siga en marcha. No se refiere a tu vida ni a un número fijo de años. Si algún día la nube cierra, recibirás un correo al menos 90 días antes, y puedes exportar tus datos e importarlos en la versión gratuita que alojas tú.",
+    "Pagas una sola vez y un hogar de hasta {members} personas tiene el plan Household mientras la nube de Pursekin siga en marcha. No se refiere a tu vida ni a un número fijo de años. Si algún día la nube cierra, recibirás un correo al menos 90 días antes, y puedes exportar tus datos e importarlos en la versión gratuita que alojas tú. Los miembros y el registro de actividad no se trasladan.",
   "PricingFaq.switchQuestion": "Ya tengo una suscripción. ¿Puedo pasar al pago único?",
   "PricingFaq.switchAnswer":
     "Sí. El propietario del hogar paga una sola vez en la pestaña «Facturación». La suscripción termina sola al final del periodo en curso y no se vuelve a cobrar. Lo que ya pagaste por la suscripción no se descuenta del precio.",
@@ -314,7 +314,8 @@ export default {
   "PricingPromise.keepText":
     "Todos conservan el acceso que tenían, y el propietario puede exportarlo todo en cualquier momento. No puedes añadir cuentas, movimientos, transferencias, categorías ni movimientos recurrentes, invitar miembros, fijar límites de presupuesto ni subir el rol de un miembro hasta que vuelvas a pagar.",
   "PricingPromise.moveTitle": "Pásate a tu propio servidor",
-  "PricingPromise.moveText": "Exporta tu hogar e impórtalo en tu propio servidor.",
+  "PricingPromise.moveText":
+    "Exporta tu hogar e impórtalo en tu propio servidor. Los miembros y el registro de actividad no se trasladan.",
   "PricingFaq.trialQuestion": "¿Hay una prueba gratis?",
   "PricingFaq.trialAnswer":
     "No. Primero creas la cuenta de usuario y después eliges un plan y pagas. Si Pursekin no es para ti, escribe a {email} en los {days} días siguientes a tu primer pago y te devolvemos todo. Si prefieres no pagar nada, alójalo tú gratis.",
@@ -328,7 +329,7 @@ export default {
     "Si tienes una suscripción y dejas de pagar, tus datos se quedan. Todos en el hogar conservan el acceso que tenían: pueden abrirlos, y editar o eliminar lo que su rol permite. El propietario puede exportarlos en cualquier momento. Para añadir cuentas, movimientos, transferencias, categorías o movimientos recurrentes, invitar miembros, fijar límites de presupuesto y subir el rol de un miembro hace falta volver a tener el plan. Si pagaste una sola vez, no hay nada más que pagar.",
   "PricingFaq.moveQuestion": "¿Puedo pasar de la nube a mi propio servidor?",
   "PricingFaq.moveAnswer":
-    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",
+    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo. Los miembros y el registro de actividad no se trasladan, así que tendrás que volver a invitar a cada persona.",
   "PricingFaq.selfQuestion": "¿A la versión autoalojada le falta algo?",
   "PricingFaq.selfAnswer":
     "No. Es el mismo código, sin límite de miembros. El servidor y sus actualizaciones los gestionas tú.",
@@ -366,7 +367,7 @@ export default {
   "FeatureExport.nav": "Exportación",
   "FeatureExport.title": "Tus datos se van contigo",
   "FeatureExport.lead":
-    "El propietario puede exportar un hogar a un archivo JSON abierto en cualquier momento e importarlo en su propio servidor. También puede descargarlo como hojas de cálculo: un ZIP de archivos CSV para una app de hojas de cálculo o para contabilidad, con los encabezados en su idioma.",
+    "El propietario puede exportar un hogar a un archivo JSON abierto en cualquier momento e importarlo en su propio servidor, sin los miembros ni el registro de actividad. También puede descargarlo como hojas de cálculo: un ZIP de archivos CSV para una app de hojas de cálculo o para contabilidad, con los encabezados en su idioma.",
   "FeatureExport.fact1":
     "Se comprueba todo el archivo antes de escribir nada, y luego se importa en un solo paso",
   "FeatureExport.fact2":
@@ -766,7 +767,7 @@ export default {
   "FeaturePageSelfHosting.moveQuestion":
     "¿Puedo pasar mi hogar de pursekin.com a mi propio servidor?",
   "FeaturePageSelfHosting.moveAnswer":
-    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",
+    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo. Los miembros y el registro de actividad no se trasladan, así que tendrás que volver a invitar a cada persona.",
   "FeaturePageSelfHosting.backupQuestion":
     "¿Pursekin puede hacer copias de seguridad de mi servidor?",
   "FeaturePageSelfHosting.backupAnswer":
@@ -1772,7 +1773,7 @@ export default {
     "Las que quieras: en tu propio servidor, Pursekin no tiene límite de miembros.",
   "AudienceFamilies.q4": "¿Puedo pasar nuestro hogar de la nube de Pursekin a mi propio servidor?",
   "AudienceFamilies.a4":
-    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo.",
+    "Sí. El propietario del hogar lo exporta a un archivo, y tú importas ese archivo en tu servidor como un hogar nuevo. Los miembros y el registro de actividad no se trasladan, así que tendrás que volver a invitar a cada persona.",
   "AudienceFamilies.alt":
     "Pantalla de miembros de Pursekin con personas adultas de ejemplo, cada una con su rol.",
   "AudienceFamilies.caption":
@@ -1860,7 +1861,8 @@ export default {
   "AboutCloses.intro": "No tienes que esperar a ese día para tener una salida:",
   "AboutCloses.export":
     "La persona propietaria del hogar puede exportarlo a un archivo en cualquier momento.",
-  "AboutCloses.import": "Puedes importar ese archivo en Pursekin en tu propio servidor.",
+  "AboutCloses.import":
+    "Puedes importar ese archivo en Pursekin en tu propio servidor. Se crea un hogar nuevo con tus cuentas, movimientos, presupuestos y metas de ahorro. Los miembros, el registro de actividad y lo que hayas eliminado no se trasladan, y cada movimiento aparece como añadido por la persona que importó el archivo. <guide>Mira todo lo que se traslada</guide>",
   "AboutCloses.code":
     "El código es público con la licencia AGPL-3.0, así que puedes seguir usando Pursekin sin mí.",
   "AboutCloses.notice":

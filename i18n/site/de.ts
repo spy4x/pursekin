@@ -194,7 +194,7 @@ export default {
     "Die Menschen, die du einlädst. Keine Werbung, und deine Daten werden nie verkauft. Sie sind nicht Ende-zu-Ende-verschlüsselt: Der Server liest sie, um deine Summen zu berechnen.",
   "HomeTrust.leaveTitle": "Du kannst jederzeit gehen",
   "HomeTrust.leaveText":
-    "Wem der Haushalt gehört, der kann ihn jederzeit in eine Datei exportieren und auf dem eigenen Server importieren.",
+    "Wem der Haushalt gehört, der kann ihn jederzeit in eine Datei exportieren und auf dem eigenen Server importieren, allerdings ohne Mitglieder und Aktivitätsprotokoll.",
   "HomeTrust.stopTitle": "Falls Pursekin endet",
   "HomeTrust.stopText": "Der Code ist öffentlich, du kannst es also selbst weiterbetreiben.",
   "HomeBlog.title": "Aus dem Blog",
@@ -219,7 +219,7 @@ export default {
     "Noch nicht im App Store oder bei Google Play. Du kannst Pursekin aus dem Browser deines Handys installieren, und es öffnet sich auch ohne Verbindung.",
   "HomeFaq.stopQuestion": "Was passiert mit meinen Daten, wenn ich nicht mehr zahle?",
   "HomeFaq.stopAnswer":
-    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen oder einem Mitglied eine höhere Rolle zu geben, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen.",
+    "Sie bleiben. Alle im Haushalt behalten den Zugriff, den sie hatten, und der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen oder einem Mitglied eine höhere Rolle zu geben, brauchst du wieder den Tarif. Du kannst deinen Haushalt auch auf deinen eigenen Server umziehen, allerdings ohne Mitglieder und Aktivitätsprotokoll.",
   "HomeHero.github": "Die Entwicklung auf GitHub verfolgen",
   "HomeHero.status":
     "Läuft und ist nutzbar, in der Cloud oder auf deinem eigenen Server. Stand: {date}. <status>Zum aktuellen Stand</status>",
@@ -242,7 +242,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "Was heißt „Lifetime“?",
   "PricingFaq.lifetimeAnswer":
-    "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, bekommst du mindestens 90 Tage vorher eine E-Mail und kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren.",
+    "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, bekommst du mindestens 90 Tage vorher eine E-Mail und kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um.",
   "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
   "PricingFaq.switchAnswer":
     "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
@@ -319,7 +319,7 @@ export default {
     "Alle behalten den Zugriff, den sie hatten, und der Inhaber kann jederzeit alles exportieren. Erst wenn du wieder zahlst, kannst du Konten, Buchungen, Umbuchungen, Kategorien und wiederkehrende Einträge anlegen, Mitglieder einladen, Budgetlimits setzen und einem Mitglied eine höhere Rolle geben.",
   "PricingPromise.moveTitle": "Auf den eigenen Server umziehen",
   "PricingPromise.moveText":
-    "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server.",
+    "Exportiere deinen Haushalt und importiere ihn auf deinem eigenen Server. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um.",
   "PricingFaq.trialQuestion": "Gibt es eine kostenlose Testphase?",
   "PricingFaq.trialAnswer":
     "Nein. Du legst erst dein Benutzerkonto an, dann wählst du einen Tarif und zahlst. Passt Pursekin nicht zu dir, schreib innerhalb von {days} Tagen nach deiner ersten Zahlung an {email}, und du bekommst alles erstattet. Wenn du gar nichts zahlen willst, hoste Pursekin kostenlos selbst.",
@@ -333,7 +333,7 @@ export default {
     "Wenn du ein Abo hast und nicht mehr zahlst, bleiben deine Daten. Alle im Haushalt behalten den Zugriff, den sie hatten: Sie können die Daten öffnen und bearbeiten oder löschen, was ihre Rolle erlaubt. Der Inhaber kann sie jederzeit exportieren. Um Konten, Buchungen, Umbuchungen, Kategorien oder wiederkehrende Einträge anzulegen, Mitglieder einzuladen, Budgetlimits zu setzen und einem Mitglied eine höhere Rolle zu geben, braucht ihr den Tarif wieder. Wenn du einmalig gezahlt hast, fällt nichts mehr an.",
   "PricingFaq.moveQuestion": "Kann ich von der Cloud auf meinen eigenen Server umziehen?",
   "PricingFaq.moveAnswer":
-    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
+    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um, du lädst die Personen also neu ein.",
   "PricingFaq.selfQuestion": "Fehlt der selbst gehosteten Version etwas?",
   "PricingFaq.selfAnswer":
     "Nein. Es ist derselbe Code, ohne Grenze bei den Mitgliedern. Den Server und seine Updates betreibst du selbst.",
@@ -370,7 +370,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Deine Daten gehen mit dir",
   "FeatureExport.lead":
-    "Wer Inhaber ist, kann einen Haushalt jederzeit in eine offene JSON-Datei exportieren und auf dem eigenen Server importieren. Außerdem lässt er sich als Tabellen herunterladen: eine ZIP-Datei mit CSV-Dateien für Tabellen-Apps oder die Buchhaltung, mit Spaltenüberschriften in der eigenen Sprache.",
+    "Wer Inhaber ist, kann einen Haushalt jederzeit in eine offene JSON-Datei exportieren und auf dem eigenen Server importieren, allerdings ohne Mitglieder und Aktivitätsprotokoll. Außerdem lässt er sich als Tabellen herunterladen: eine ZIP-Datei mit CSV-Dateien für Tabellen-Apps oder die Buchhaltung, mit Spaltenüberschriften in der eigenen Sprache.",
   "FeatureExport.fact1":
     "Die ganze Datei wird geprüft, bevor etwas gespeichert wird, und dann in einem Schritt importiert",
   "FeatureExport.fact2":
@@ -764,7 +764,7 @@ export default {
   "FeaturePageSelfHosting.moveQuestion":
     "Kann ich meinen Haushalt von pursekin.com auf meinen eigenen Server umziehen?",
   "FeaturePageSelfHosting.moveAnswer":
-    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
+    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um, du lädst die Personen also neu ein.",
   "FeaturePageSelfHosting.backupQuestion": "Kann Pursekin meinen Server sichern?",
   "FeaturePageSelfHosting.backupAnswer":
     "Ja. Schalte das tägliche Backup ein, dann sichert es alle 24 Stunden die Daten und Dateien deines Haushalts verschlüsselt auf einem Speicher außerhalb des Servers. Die Backup-Anleitung führt dich auch durch eine Test-Wiederherstellung.",
@@ -1776,7 +1776,7 @@ export default {
   "AudienceFamilies.q4":
     "Kann ich unseren Haushalt aus der Pursekin-Cloud auf meinen eigenen Server umziehen?",
   "AudienceFamilies.a4":
-    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt.",
+    "Ja. Der Inhaber des Haushalts exportiert ihn in eine Datei, und du importierst diese Datei auf deinem Server als neuen Haushalt. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um, du lädst die Personen also neu ein.",
   "AudienceFamilies.alt":
     "Die Mitgliederansicht von Pursekin mit erwachsenen Beispielpersonen, jede mit einer Rolle.",
   "AudienceFamilies.caption":
@@ -1868,7 +1868,8 @@ export default {
   "AboutCloses.intro": "Einen Ausweg hast du schon heute, nicht erst an diesem Tag:",
   "AboutCloses.export":
     "Wem der Haushalt gehört, der kann ihn jederzeit in eine Datei exportieren.",
-  "AboutCloses.import": "Diese Datei kannst du in Pursekin auf deinem eigenen Server importieren.",
+  "AboutCloses.import":
+    "Diese Datei kannst du in Pursekin auf deinem eigenen Server importieren. Dort entsteht ein neuer Haushalt mit deinen Konten, Buchungen, Budgets und Sparzielen. Mitglieder, Aktivitätsprotokoll und alles Gelöschte ziehen nicht mit um, und bei jeder Buchung steht danach, dass sie von der Person stammt, die die Datei importiert hat. <guide>Was alles mit umzieht</guide>",
   "AboutCloses.code":
     "Der Code ist unter der Lizenz AGPL-3.0 öffentlich, du kannst Pursekin also auch ohne mich weiter nutzen.",
   "AboutCloses.notice":

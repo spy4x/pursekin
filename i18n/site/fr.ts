@@ -192,7 +192,7 @@ export default {
     "Les personnes que vous invitez. Pas de publicité, et vos données ne sont jamais vendues. Elles ne sont pas chiffrées de bout en bout : le serveur les lit pour calculer vos totaux.",
   "HomeTrust.leaveTitle": "Vous pouvez partir",
   "HomeTrust.leaveText":
-    "La personne propriétaire du foyer peut l’exporter dans un fichier à tout moment et l’importer sur son propre serveur.",
+    "La personne propriétaire du foyer peut l’exporter dans un fichier à tout moment et l’importer sur son propre serveur, mais sans les membres ni le journal d’activité.",
   "HomeTrust.stopTitle": "Si Pursekin s’arrête",
   "HomeTrust.stopText": "Le code est public : vous pouvez continuer à le faire tourner vous-même.",
   "HomeBlog.title": "Sur le blog",
@@ -217,7 +217,7 @@ export default {
     "Pas encore sur l’App Store ni sur Google Play. Vous pouvez installer Pursekin depuis le navigateur de votre téléphone, et il s’ouvre sans connexion.",
   "HomeFaq.stopQuestion": "Que deviennent mes données si j’arrête de payer ?",
   "HomeFaq.stopAnswer":
-    "Elles restent. Chaque membre du foyer garde l’accès qu’il avait, et le propriétaire peut les exporter à tout moment. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres, fixer des limites de budget ou donner à un membre un rôle plus élevé, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur.",
+    "Elles restent. Chaque membre du foyer garde l’accès qu’il avait, et le propriétaire peut les exporter à tout moment. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres, fixer des limites de budget ou donner à un membre un rôle plus élevé, il faut reprendre le forfait. Vous pouvez aussi déplacer votre foyer sur votre propre serveur, mais sans les membres ni le journal d’activité.",
   "HomeHero.github": "Suivre le développement sur GitHub",
   "HomeHero.status":
     "En ligne et utilisable, dans le cloud ou sur votre propre serveur. Mis à jour le {date}. <status>Où ça en est</status>",
@@ -242,7 +242,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "Que veut dire « à vie » ?",
   "PricingFaq.lifetimeAnswer":
-    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, vous recevez un e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même.",
+    "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, vous recevez un e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même. Les membres et le journal d’activité ne sont pas transférés.",
   "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
   "PricingFaq.switchAnswer":
     "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
@@ -318,7 +318,8 @@ export default {
   "PricingPromise.keepText":
     "Chacun garde l’accès qu’il avait, et le propriétaire peut tout exporter à tout moment. Ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres, fixer des limites de budget et donner à un membre un rôle plus élevé redevient possible dès que vous payez à nouveau.",
   "PricingPromise.moveTitle": "Passez sur votre propre serveur",
-  "PricingPromise.moveText": "Exportez votre foyer et importez-le sur votre propre serveur.",
+  "PricingPromise.moveText":
+    "Exportez votre foyer et importez-le sur votre propre serveur. Les membres et le journal d’activité ne sont pas transférés.",
   "PricingFaq.trialQuestion": "Y a-t-il un essai gratuit ?",
   "PricingFaq.trialAnswer":
     "Non. Vous créez d’abord votre compte utilisateur, puis vous choisissez un forfait et vous payez. Si Pursekin ne vous convient pas, écrivez à {email} dans les {days} jours suivant votre premier paiement pour être remboursé en totalité. Si vous préférez ne rien payer du tout, hébergez-le vous-même gratuitement.",
@@ -332,7 +333,7 @@ export default {
     "Si vous avez un abonnement et arrêtez de payer, vos données restent. Chaque membre du foyer garde l’accès qu’il avait : il peut les ouvrir, et modifier ou supprimer ce que son rôle permet. Le propriétaire peut les exporter à tout moment. Pour ajouter des comptes, des opérations, des virements, des catégories ou des opérations récurrentes, inviter des membres, fixer des limites de budget et donner à un membre un rôle plus élevé, il faut reprendre le forfait. Si vous avez payé une seule fois, il n’y a plus rien à payer.",
   "PricingFaq.moveQuestion": "Puis-je passer du cloud à mon propre serveur ?",
   "PricingFaq.moveAnswer":
-    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",
+    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer. Les membres et le journal d’activité ne sont pas transférés : il faudra réinviter chaque personne.",
   "PricingFaq.selfQuestion": "Manque-t-il quelque chose à la version auto-hébergée ?",
   "PricingFaq.selfAnswer":
     "Non. C’est le même code, sans limite de membres. Vous gérez vous-même le serveur et ses mises à jour.",
@@ -370,7 +371,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Vos données partent avec vous",
   "FeatureExport.lead":
-    "Le propriétaire peut à tout moment exporter un foyer dans un fichier JSON ouvert, et l’importer sur son propre serveur. Il peut aussi le télécharger en feuilles de calcul : un ZIP de fichiers CSV pour un tableur ou un comptable, avec les en-têtes dans sa langue.",
+    "Le propriétaire peut à tout moment exporter un foyer dans un fichier JSON ouvert, et l’importer sur son propre serveur, mais sans les membres ni le journal d’activité. Il peut aussi le télécharger en feuilles de calcul : un ZIP de fichiers CSV pour un tableur ou un comptable, avec les en-têtes dans sa langue.",
   "FeatureExport.fact1":
     "Tout le fichier est vérifié avant la moindre écriture, puis importé en une seule étape",
   "FeatureExport.fact2":
@@ -774,7 +775,7 @@ export default {
   "FeaturePageSelfHosting.moveQuestion":
     "Puis-je déplacer mon foyer de pursekin.com vers mon propre serveur ?",
   "FeaturePageSelfHosting.moveAnswer":
-    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme nouveau foyer.",
+    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme nouveau foyer. Les membres et le journal d’activité ne sont pas transférés : il faudra réinviter chaque personne.",
   "FeaturePageSelfHosting.backupQuestion": "Pursekin peut-il sauvegarder mon serveur ?",
   "FeaturePageSelfHosting.backupAnswer":
     "Oui. Activez la sauvegarde quotidienne : toutes les 24 heures, elle enregistre les données et les fichiers de votre foyer, chiffrés, sur un stockage hors du serveur. Le guide de sauvegarde vous accompagne aussi dans un test de restauration.",
@@ -1793,7 +1794,7 @@ export default {
     "Autant que vous voulez : sur votre propre serveur, Pursekin n’a aucune limite de membres.",
   "AudienceFamilies.q4": "Puis-je déplacer notre foyer du cloud Pursekin vers mon propre serveur ?",
   "AudienceFamilies.a4":
-    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer.",
+    "Oui. Le propriétaire du foyer l’exporte dans un fichier, et vous importez ce fichier sur votre serveur comme un nouveau foyer. Les membres et le journal d’activité ne sont pas transférés : il faudra réinviter chaque personne.",
   "AudienceFamilies.alt":
     "L’écran des membres de Pursekin avec des adultes d’exemple, chacun avec son rôle.",
   "AudienceFamilies.caption": "Données d’exemple. Chacun a son propre identifiant et son rôle.",
@@ -1882,7 +1883,8 @@ export default {
   "AboutCloses.intro": "Vous n’avez pas besoin d’attendre ce jour pour avoir une sortie :",
   "AboutCloses.export":
     "La personne propriétaire du foyer peut l’exporter dans un fichier à tout moment.",
-  "AboutCloses.import": "Vous pouvez importer ce fichier dans Pursekin sur votre propre serveur.",
+  "AboutCloses.import":
+    "Vous pouvez importer ce fichier dans Pursekin sur votre propre serveur. Vous obtenez un nouveau foyer avec vos comptes, opérations, budgets et objectifs d’épargne. Les membres, le journal d’activité et tout ce qui a été supprimé ne sont pas transférés, et chaque opération apparaît comme ajoutée par la personne qui a importé le fichier. <guide>Voir tout ce qui est transféré</guide>",
   "AboutCloses.code":
     "Le code est public sous la licence AGPL-3.0 : vous pouvez continuer à utiliser Pursekin sans moi.",
   "AboutCloses.notice":

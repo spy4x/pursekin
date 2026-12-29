@@ -181,7 +181,7 @@ export default {
     "The people you invite. No ads, and your data is never sold. It is not end-to-end encrypted: the server reads your data to add up your totals.",
   "HomeTrust.leaveTitle": "You can leave",
   "HomeTrust.leaveText":
-    "The household's owner can export it to a file at any time and import it on your own server.",
+    "The household's owner can export it to a file at any time and import it on your own server, without its members and activity log.",
   "HomeTrust.stopTitle": "If Pursekin stops",
   "HomeTrust.stopText": "The code is public, so you can keep running it yourself.",
   "HomeBlog.title": "From the blog",
@@ -206,7 +206,7 @@ export default {
     "Not in the App Store or Google Play yet. You can install Pursekin from your phone's browser, and it opens without a connection.",
   "HomeFaq.stopQuestion": "What happens to my data if I stop paying?",
   "HomeFaq.stopAnswer":
-    "It stays. Everyone in the household keeps the access they had, and the owner can export it at any time. To add accounts, transactions, transfers, categories or repeating entries, invite members, set budget limits or raise a member's role, you need the plan again. You can also move your household to your own server.",
+    "It stays. Everyone in the household keeps the access they had, and the owner can export it at any time. To add accounts, transactions, transfers, categories or repeating entries, invite members, set budget limits or raise a member's role, you need the plan again. You can also move your household to your own server, without its members and activity log.",
   "HomeHero.github": "Follow the build on GitHub",
   "HomeHero.status":
     "Live and ready to use, in the cloud or on your own server. Updated {date}. <status>Where it stands</status>",
@@ -229,7 +229,7 @@ export default {
   },
   "PricingFaq.lifetimeQuestion": "What does “lifetime” mean?",
   "PricingFaq.lifetimeAnswer":
-    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version.",
+    "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version. Members and the activity log do not move.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
     "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
@@ -303,7 +303,8 @@ export default {
   "PricingPromise.keepText":
     "Everyone keeps the access they had, and the owner can export everything at any time. You cannot add accounts, transactions, transfers, categories or repeating entries, invite members, set budget limits or raise a member's role until you pay again.",
   "PricingPromise.moveTitle": "Move to your own server",
-  "PricingPromise.moveText": "Export your household and import it on your own server.",
+  "PricingPromise.moveText":
+    "Export your household and import it on your own server. Members and the activity log do not move.",
   "PricingFaq.trialQuestion": "Is there a free trial?",
   "PricingFaq.trialAnswer":
     "No. You choose a plan and pay after you create your account. If Pursekin is not right for you, email {email} within {days} days of your first payment for a full refund. If you would rather not pay at all, self-host it for free.",
@@ -317,7 +318,7 @@ export default {
     "If you subscribe and stop paying, your data stays. Everyone in the household keeps the access they had: they can open it, and edit or delete what their role allows. The owner can export it at any time. Adding accounts, transactions, transfers, categories or repeating entries, inviting members, setting budget limits and raising a member's role need the plan again. If you paid once, there is nothing more to pay.",
   "PricingFaq.moveQuestion": "Can I move from the cloud to my own server?",
   "PricingFaq.moveAnswer":
-    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
+    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household. Members and the activity log do not move, so you invite people again.",
   "PricingFaq.selfQuestion": "Is the self-hosted version missing anything?",
   "PricingFaq.selfAnswer":
     "No. It is the same code with no limit on members. You run the server and its updates yourself.",
@@ -364,7 +365,7 @@ export default {
   "FeatureExport.nav": "Export",
   "FeatureExport.title": "Your data leaves with you",
   "FeatureExport.lead":
-    "The owner can export a household to an open JSON file at any time, and import it into your own server. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
+    "The owner can export a household to an open JSON file at any time, and import it into your own server, without its members and activity log. They can also download it as spreadsheets: a ZIP of CSV files for a spreadsheet app or an accountant, with the headings in their language.",
   "FeatureExport.fact1":
     "The whole file is checked before anything is written, then imported in one step",
   "FeatureExport.fact2":
@@ -753,7 +754,7 @@ export default {
   "FeaturePageSelfHosting.moveQuestion":
     "Can I move my household from pursekin.com to my own server?",
   "FeaturePageSelfHosting.moveAnswer":
-    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
+    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household. Members and the activity log do not move, so you invite people again.",
   "FeaturePageSelfHosting.backupQuestion": "Can Pursekin back up my server?",
   "FeaturePageSelfHosting.backupAnswer":
     "Yes. Turn on the daily backup, and every 24 hours it saves your household's records and files, encrypted, to storage outside the server. The backup guide also walks you through a test restore.",
@@ -1718,7 +1719,7 @@ export default {
     "As many as you like: Pursekin has no member limit on your own server.",
   "AudienceFamilies.q4": "Can I move our household from the Pursekin cloud to my own server?",
   "AudienceFamilies.a4":
-    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household.",
+    "Yes. The household's owner exports it to a file, and you import that file on your server as a new household. Members and the activity log do not move, so you invite people again.",
   "AudienceFamilies.alt": "Pursekin's members screen with sample adults, each with a role.",
   "AudienceFamilies.caption": "Sample data. Each person has their own login and role.",
   "AudienceFamilies.cloudLimit": "The Pursekin cloud allows up to {members} members per household.",
@@ -1801,7 +1802,8 @@ export default {
   "AboutCloses.title": "What happens to your data if the cloud closes",
   "AboutCloses.intro": "You do not have to wait for that day to have a way out:",
   "AboutCloses.export": "The household's owner can export it to a file at any time.",
-  "AboutCloses.import": "You can import that file into Pursekin on your own server.",
+  "AboutCloses.import":
+    "You can import that file into Pursekin on your own server. That makes a new household with your accounts, transactions, budgets and savings goals. Its members, its activity log and anything deleted do not move, and every transaction then shows the person who imported the file as the one who added it. <guide>See everything that moves</guide>",
   "AboutCloses.code":
     "The code is public under the AGPL-3.0 licence, so you can keep using Pursekin without me.",
   "AboutCloses.notice":
