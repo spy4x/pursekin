@@ -228,8 +228,9 @@ function Hero(
           {state.lifetime
             ? t.t(`HomeHero.priceOnce`, lifetimeValues(state.lifetime, language, founding))
             : t.t(`HomeHero.price`, householdValues(language, founding))}
-          {state.founding &&
-            ` ${t.t(`HomeHero.priceFounding`, { places: state.founding.places })}`}
+          {/* Japanese and Chinese put no space after a full stop. */}
+          {state.founding && language !== `ja` && language !== `zh-CN` && ` `}
+          {state.founding && t.t(`HomeHero.priceFounding`, { places: state.founding.places })}
         </p>
       )}
       <a

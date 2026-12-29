@@ -55,6 +55,7 @@ and:
   nor in the empty notes list;
 - the budgets page still says that setting limits needs the plan, with no "Open the Billing tab"
   button and no "Ask the owner to upgrade";
+- sign-up says nothing about the price of an account;
 - the create page says nothing about a trial, and the invitation form does not ask for a paid plan
   when it offers viewers only;
 - in account deletion, a group held by its plan is named without a link to its Billing tab;

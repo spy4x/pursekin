@@ -19,6 +19,7 @@ import type { RecurringRuleItem } from "../state/recurring.ts"
 import type { RecurringRulesCache } from "./recurring-rules.ts"
 import { byDate } from "../state/transaction-order.ts"
 import { byCreated } from "../state/recurring-order.ts"
+import { isBusy } from "../state/while-busy.ts"
 
 /**
  * The device's copy of each group's notes, tags, entries, transfers and repeating rules, kept by the
@@ -132,6 +133,7 @@ export function openChangesCopy(userId: number, indexedDB?: IDBFactory): Changes
 export interface DeviceCopy {
   /** Includes copies kept by earlier visits, even before the first pull. */
   groupIds(): Promise<string[]>
+  cursor: ChangesCopy<ChangesRows>["cursor"]
   /** Brings the group's copy up to the server's current sequence. A refusal rejects. */
   pull(groupId: string): Promise<void>
   /** Deletes the group's copy, for a group the person may no longer read. */
@@ -218,6 +220,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
 
   return {
     groupIds: () => copy.groupIds!(),
+    cursor: (groupId) => copy.cursor(groupId),
     async pull(groupId) {
       known.add(groupId)
       await pullGroup(groupId)
@@ -336,22 +339,26 @@ export async function withHiddenTags(
 /**
  * Pulls the group's changes into the device's copy. A refusal (the person left the group, or it is
  * gone) deletes the group's copy, so its notes and tags never come back offline, and rejects. An
- * unreachable server, or a proxy answering for it such as a 502 during a deploy, leaves the copy as
- * it is for the caller to read. A sync must still reject so the same hint can retry.
+ * unreachable server, one that is still busy after the retries (429), or a proxy answering for it
+ * such as a 502 during a deploy, leaves the copy as it is for the caller to read. A sync must still
+ * reject so the same hint can retry. Returns true when the pull succeeded.
  */
 export async function pullOrKeep(
   layer: { copy: Pick<DeviceCopy, "pull" | "drop"> },
   groupId: string,
   allowCached: boolean,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await layer.copy.pull(groupId)
+    return true
   } catch (error) {
     if (isRefusal(error)) {
       await layer.copy.drop(groupId).catch((failure) =>
         console.warn(`The saved copy of group ${groupId} could not be deleted.`, failure)
       )
     }
-    if (!allowCached || (!isUnreachable(error) && !isProxyAnswer(error))) throw error
+    const keeps = isUnreachable(error) || isProxyAnswer(error) || isBusy(error)
+    if (!allowCached || !keeps) throw error
+    return false
   }
 }

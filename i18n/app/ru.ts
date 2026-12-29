@@ -1534,6 +1534,8 @@ export default {
   "OnboardingCard.noteText": "Приветственную заметку написали мы. Теперь ваша очередь.",
   "OnboardingCard.noteAction": "Написать заметку",
   "OnboardingCard.inviteTitle": "Пригласите кого-нибудь в группу",
+  "OnboardingCard.inviteDemoTitle":
+    "Пригласите кого-нибудь в группу. В вашей демо-группе уже есть участники.",
   "OnboardingCard.inviteText":
     "Приглашённые будут видеть те же заметки в реальном времени — с той ролью, которую вы им дадите.",
   "OnboardingCard.inviteTextPlain":
@@ -1738,6 +1740,8 @@ export default {
   "GuestScreens.offText": "Здесь нельзя попробовать приложение без аккаунта.",
   "GuestScreens.terms":
     "Продолжая, вы соглашаетесь с <terms>условиями использования</terms> и <privacy>политикой конфиденциальности</privacy>.",
+  "GuestScreens.termsForBoth":
+    "Пробуя приложение или создавая аккаунт, вы соглашаетесь с <terms>условиями использования</terms> и <privacy>политикой конфиденциальности</privacy>.",
   "GuestScreens.privacyOnly":
     "О том, как используются ваши данные, читайте в <privacy>политике конфиденциальности</privacy>.",
   "GuestScreens.tryNow": "Попробовать",
@@ -2061,6 +2065,9 @@ export default {
   "Notes.deletedLoading": "Загружаем удалённые заметки…",
   "Notes.deletedEmpty": "Удалённых заметок нет",
   "Notes.loading": "Загружаем заметки…",
+  "Notes.offlineUnavailable": "Заметки пока недоступны офлайн",
+  "Notes.offlineHint":
+    "Подключитесь к интернету, чтобы загрузить заметки этой группы на устройство.",
   "Notes.empty": "Заметок пока нет",
   "Notes.emptyHint": "Заметки, которые вы здесь напишете, увидят все в группе {group}.",
   "Notes.tickToMove": "Отметьте заметки для переноса",
@@ -3152,7 +3159,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Хотите сначала сохранить копию? <link>Скачайте свои данные</link>.",
   "AccountDelete.deleteHidden": "Удалить<hidden> мой аккаунт</hidden>",
-  "AccountDelete.checking": "Проверяем ваши группы…",
+  "AccountDelete.checking": "Проверяем ваш аккаунт…",
   "AccountDelete.explain": {
     "one":
       "Вы сразу выйдете из аккаунта на всех устройствах. Аккаунт и группы, которыми пользуетесь только вы, удалятся навсегда через {count} день. Чтобы восстановить аккаунт, войдите до этого срока. Заметки, которые вы писали в чужих группах, останутся там с подписью «Удалённый пользователь».",
@@ -3164,8 +3171,12 @@ export default {
       "Вы сразу выйдете из аккаунта на всех устройствах. Аккаунт и группы, которыми пользуетесь только вы, удалятся навсегда через {count} дня. Чтобы восстановить аккаунт, войдите до этого срока. Заметки, которые вы писали в чужих группах, останутся там с подписью «Удалённый пользователь».",
   },
   "AccountDelete.deleting": "Удаляем…",
-  "AccountDelete.blocked":
-    "У вас есть группы, которыми пользуются или за которые платят другие люди. Сначала разберитесь с каждой из них, а потом возвращайтесь.",
+  "AccountDelete.blocked": "Прежде чем удалить аккаунт, разберитесь с каждым пунктом ниже.",
+  "AccountDelete.personalPlan": "Ваш личный тариф",
+  "AccountDelete.personalSubscription": "Сначала отмените личный тариф.",
+  "AccountDelete.personalEnding":
+    "Ваш тариф отменён, но действует до {day} — дождитесь его окончания.",
+  "AccountDelete.personalEndingPeriod": "Ваш тариф отменён. Дождитесь конца оплаченного периода.",
   "ApprovalPage.pageTitle": "Подключение {app} · {product}",
   "ApprovalPage.title": "Подключить {app} к {product}?",
   "ApprovalPage.selfNamed":
@@ -3293,6 +3304,8 @@ export default {
   "AuthScreen.lostDevice": "Потеряли устройство? <link>Вернуться ко входу</link>",
   "AuthScreen.sending": "Отправляем…",
   "AuthScreen.orCreate": "или создайте аккаунт",
+  "AuthScreen.price": "Чтобы вести учёт в новом домохозяйстве, нужен платный тариф.",
+  "AuthScreen.seePricing": "Посмотреть цены",
   "AuthScreen.createAccount": "Создать аккаунт",
   "AuthScreen.connectSignIn": "Войдите, чтобы продолжить подключение приложения.",
   "AuthScreen.connectSignUp": "Создайте аккаунт, чтобы продолжить подключение приложения.",

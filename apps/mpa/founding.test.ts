@@ -274,6 +274,38 @@ describe(`the website while the plan has a founding rate`, () => {
     }
   })
 
+  it(`writes every Arabic price in one order, in the sentences as in the cards`, async () => {
+    for (const path of PRICE_PAGES.map((page) => localePath(`ar`, page))) {
+      const { html } = await visit(path, offering(offer(63)))
+      const prices = html.match(/\u2066?\u200f\d+\u00a0US\$\u200e?/g)!
+
+      expect(new Set(prices), path).toEqual(
+        new Set([3, 4, 30, 40, 149].map((price) => `\u200f${price}\u00a0US$\u200e`)),
+      )
+    }
+  })
+
+  it(`spaces the Japanese prices of one card alike, and no sentence after its full stop`, async () => {
+    const { html } = await visit(`/ja`, offering(offer(63)))
+    const [card] = cardsOf(html)
+
+    expect(textOf(card)).toContain(`月額 $3`)
+    expect(textOf(card)).toContain(`または年額 $30`)
+    expect(textOf(html)).toContain(`日間の返金保証付き。月額と年額の料金は`)
+    expect(textOf((await visit(`/zh-CN`, offering(offer(63)))).html)).toMatch(
+      /。月付和年付价格适用/,
+    )
+  })
+
+  it(`puts a space after a Japanese price inside a sentence, and none before a word`, async () => {
+    const { html } = await visit(`/ja/pricing`, offering(offer(63)), { now: LIFETIME_ENDS })
+
+    expect(textOf(html)).toContain(
+      `通常月額 $4 または年額 $40 のところ、月額 $3 または年額 $30 です。`,
+    )
+    expect(textOf(html)).toContain(`までは一括 $99、その後は $149 です。`)
+  })
+
   it(`answers "What is the founding price?" on /pricing`, async () => {
     const text = textOf((await visit(`/pricing`, offering(offer(63)))).html)
 

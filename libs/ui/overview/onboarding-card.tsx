@@ -50,6 +50,7 @@ export function onboardingSteps(
   notes = true,
   refused: Partial<PlanRefusals> = {},
   canChooseCurrency = false,
+  demo = false,
 ): OnboardingStep[] {
   const every: OnboardingStep[] = [
     {
@@ -75,7 +76,9 @@ export function onboardingSteps(
     },
     {
       id: "invite",
-      title: t.t(`OnboardingCard.inviteTitle`),
+      title: demo && steps.memberInvited
+        ? t.t(`OnboardingCard.inviteDemoTitle`)
+        : t.t(`OnboardingCard.inviteTitle`),
       description: t.t(notes ? `OnboardingCard.inviteText` : `OnboardingCard.inviteTextPlain`),
       done: steps.memberInvited,
       action: {
@@ -195,6 +198,8 @@ export interface OnboardingCardProps {
   guest?: boolean
   /** The person may change the selected group's main currency, so its step is shown. */
   canChooseCurrency?: boolean
+  /** The public demo: the completed invite step says why it is ticked. */
+  demo?: boolean
   /** Whether the notes example is on; left out, it is. Off, no step or tour stop names notes. */
   notes?: boolean
   /** What the group's plan refuses outright: those steps are left out. Left out, nothing is. */
@@ -241,6 +246,7 @@ export function OnboardingCard(
     navigate,
     guest = false,
     canChooseCurrency = false,
+    demo = false,
     notes = true,
     refused,
     onDismiss,
@@ -278,6 +284,7 @@ export function OnboardingCard(
     notes,
     refused,
     canChooseCurrency,
+    demo,
   )
   const checklist = (
     <OnboardingChecklist

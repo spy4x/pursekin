@@ -46,12 +46,21 @@ describe("the SPA's runtime configuration", () => {
     }
   })
 
-  it("counts billing as on only for a real provider, or by default in development", () => {
-    expect(billingOn({ env: `prod`, billingProvider: `stripe` })).toBe(true)
-    expect(billingOn({ env: `dev`, billingProvider: `` })).toBe(true)
-    expect(billingOn({ env: `prod`, billingProvider: `` })).toBe(false)
-    expect(billingOn({ env: `dev`, billingProvider: `off` })).toBe(false)
-    expect(billingOn({})).toBe(false)
+  it("reads billing as the API does: the fake provider in development, off elsewhere, unless named", () => {
+    for (
+      const [env, billingProvider, expected] of [
+        [`dev`, undefined, true],
+        [`dev`, ``, true],
+        [`dev`, `off`, false],
+        [`prod`, undefined, false],
+        [`prod`, `off`, false],
+        [`prod`, `stripe`, true],
+        [undefined, undefined, false],
+      ] as const
+    ) {
+      expect([env, billingProvider, billingOn({ env, billingProvider })])
+        .toEqual([env, billingProvider, expected])
+    }
   })
 
   it("reads the environment label and the DSN from /config.json", async () => {
