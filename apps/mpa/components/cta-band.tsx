@@ -1,8 +1,9 @@
 import type { JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
-import { IconArrowRight, IconGitHub } from "@spy4x/preact-icons"
+import { IconGitHub } from "@spy4x/preact-icons"
 import { REPOSITORY_URL } from "../brand.ts"
 import { useSite } from "../use-site.tsx"
+import { ArrowLink } from "./arrow-link.tsx"
 import { Band } from "./band.tsx"
 import { SectionIntro } from "./section-intro.tsx"
 
@@ -62,15 +63,14 @@ export function CtaBand(props: CtaBandProps): JSX.Element {
           ? (
             <div class="flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row">
               <div class="flex w-full flex-col sm:w-auto">{github("primary")}</div>
-              <a
+              <ArrowLink
                 href={props.code.href}
-                class="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline"
                 data-e2e="cta-code"
                 data-umami-event="read-code"
                 data-umami-event-from={from}
               >
-                {props.code.label} <IconArrowRight class="size-4" aria-hidden="true" />
-              </a>
+                {props.code.label}
+              </ArrowLink>
             </div>
           )
           : (

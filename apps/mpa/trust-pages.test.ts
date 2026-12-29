@@ -367,7 +367,7 @@ describe(`the about page`, () => {
     expect(hrefs(await story(get, `/pt-BR/about`))).toEqual([`/pt-BR${original}-pt-br`])
     const fallback = await story(get, `/fr/about`)
     expect(hrefs(fallback)).toEqual([original])
-    expect(textOf(fallback)).toContain(`English`)
+    expect(fallback.replace(/<[^>]+>/g, ``)).toMatch(/\S \(English\)/)
   })
 
   it(`names the plan's prices, members and refund days from the catalog in every language`, async () => {

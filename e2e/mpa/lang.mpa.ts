@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import en from "../../i18n/site/en.ts"
 import ru from "../../i18n/site/ru.ts"
@@ -151,3 +151,61 @@ test(`an Arabic page, read right to left, has no accessibility violations`, asyn
   const result = await new AxeBuilder({ page }).analyze()
   expect(result.violations.map((v) => v.id)).toEqual([])
 })
+
+/**
+ * How a link's text and its arrow sit on the page: the text's lines, whether the arrow is on the
+ * last one, the space between the last word and the arrow in reading direction, and the height.
+ */
+function arrowPlace(link: Locator) {
+  return link.evaluate((element) => {
+    const text = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    let last = text.nextNode() as Text
+    while (text.nextNode()) {
+      if ((text.currentNode as Text).data.trim()) last = text.currentNode as Text
+    }
+    const range = element.ownerDocument.createRange()
+    range.selectNodeContents(last)
+    const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+    const word = /\S+\s*$/.exec(last.data)!
+    range.setStart(last, word.index)
+    range.setEnd(last, last.data.trimEnd().length)
+    const end = range.getBoundingClientRect()
+    const arrow = element.querySelector(`svg`)!.getBoundingClientRect()
+    const middle = (arrow.top + arrow.bottom) / 2
+    return {
+      lines,
+      onLastLine: middle > end.top && middle < end.bottom,
+      gap: getComputedStyle(element).direction === `rtl`
+        ? end.left - arrow.right
+        : arrow.left - end.right,
+      height: element.getBoundingClientRect().height,
+    }
+  })
+}
+
+for (const path of [`/ru`, `/ar`]) {
+  test(`${path}: a link is 44 px high on a phone, and its arrow follows its last word when it wraps`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    const link = page.locator(`[data-e2e=home-self-host]`)
+
+    const short = await arrowPlace(link)
+    expect(short.lines).toBe(1)
+    expect(short.height).toBeGreaterThanOrEqual(44)
+    // The text three times over, so it wraps whatever the translation's length.
+    await link.evaluate((element) => {
+      const text = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        .nextNode() as Text
+      text.data = Array(3).fill(text.data.trim()).join(` `)
+    })
+    // Every width, so that one of them has room for the last word but not for the arrow.
+    for (let width = 160; width <= 320; width += 4) {
+      await link.evaluate((element, width) => element.style.maxWidth = `${width}px`, width)
+      const long = await arrowPlace(link)
+      expect(long.lines, `lines at ${width} px`).toBeGreaterThan(1)
+      expect(long.onLastLine, `the arrow is on the last line at ${width} px`).toBe(true)
+      expect(long.gap, `the arrow is after the last word at ${width} px`).toBeGreaterThanOrEqual(0)
+      expect(long.gap, `the arrow is next to the last word at ${width} px`).toBeLessThan(10)
+    }
+  })
+}
