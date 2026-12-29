@@ -146,9 +146,8 @@ backup: the old Postgres still has its own copy of your data, from the moment of
 2. Note every change to access since the upgrade: people blocked, given a lower role or removed from
    a household, changed passwords, and devices signed out. The old copy knows none of it, so those
    people and devices can get in again as soon as the old release starts.
-3. Stop the app. If the old release is v0.2.0 or older, also
-   delete `package.json`. Those releases do not use it, and with it their build fails with
-   `The lockfile is out of date`:
+3. Stop the app. If the old release is v0.2.0 or older, also delete `package.json`. Those releases
+   do not use it, and with it their build fails with `The lockfile is out of date`:
 
    ```sh
    deno task compose stop api worker
@@ -156,10 +155,11 @@ backup: the old Postgres still has its own copy of your data, from the moment of
    ```
 
 4. On your computer, check out and deploy the old release, as in step 5 above. It starts the worker,
-   so mail that was sent since the upgrade can go out again. If you use Stripe, recover the payments
-   made since the upgrade as that step describes.
+   so mail that was sent since the upgrade can go out again. If you use Stripe, run
+   `deno task compose stop worker` on the server at once.
 5. On the server, run `deno task compose restart kv`. Then repeat every change from your list at
-   once: until you do, those people and devices can get in.
+   once: until you do, those people and devices can get in. Then, if you use Stripe, follow Recover
+   payments, as step 5 above describes, before you start the worker again.
 6. Check that Pursekin answers and that your latest transactions from before the upgrade are there.
 
 To upgrade again later, first read
