@@ -22,6 +22,7 @@ import {
   recurringRuleCreatePayloadSchema,
   recurringRuleReferenceProblems,
   recurringRuleUpdatePayloadSchema,
+  recurringStartTooOld,
   skipDate,
   upcomingDates,
 } from "./+lib.ts"
@@ -217,6 +218,46 @@ describe(`who may touch a household's rules`, () => {
       .toBe(`ROLE_INSUFFICIENT`)
     expect(refusalOf(() => assertCanWriteRecurringRules(GroupRole.EDITOR))).toBeUndefined()
     expect(refusalOf(() => assertCanWriteRecurringRules(null))?.code).toBe(`GROUP_NOT_FOUND`)
+  })
+})
+
+describe(`a recurring rule's start date`, () => {
+  const today = `2026-03-01`
+
+  it(`rejects a new start 366 days ago`, () => {
+    expect(recurringStartTooOld(`2025-02-28`, today)).toBe(true)
+  })
+
+  it(`allows a new start exactly 365 days ago`, () => {
+    expect(recurringStartTooOld(`2025-03-01`, today)).toBe(false)
+  })
+
+  it(`allows a more recent start`, () => {
+    expect(recurringStartTooOld(`2025-03-02`, today)).toBe(false)
+  })
+
+  it(`allows a start today`, () => {
+    expect(recurringStartTooOld(today, today)).toBe(false)
+  })
+
+  it(`allows a future start`, () => {
+    expect(recurringStartTooOld(`2026-03-02`, today)).toBe(false)
+  })
+
+  it(`allows an edit that keeps an older start`, () => {
+    expect(recurringStartTooOld(`2020-01-01`, today, `2020-01-01`)).toBe(false)
+  })
+
+  it(`rejects a change to another start over 365 days ago`, () => {
+    expect(recurringStartTooOld(`2021-01-01`, today, `2020-01-01`)).toBe(true)
+  })
+
+  it(`allows a change from an older start to the cutoff`, () => {
+    expect(recurringStartTooOld(`2025-03-01`, today, `2020-01-01`)).toBe(false)
+  })
+
+  it(`counts leap day toward the 365 days`, () => {
+    expect(recurringStartTooOld(`2023-03-01`, `2024-03-01`)).toBe(true)
   })
 })
 
