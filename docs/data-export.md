@@ -46,10 +46,12 @@ The ZIP has three kinds of file:
 A group's owner downloads the group's own spreadsheets apart from this, from the group's "More
 actions" menu: one CSV per aggregate, also in UTF-8 with a byte order mark, its headings in the
 person's language ([Make it exportable](aggregate-lifecycle.md#make-it-exportable)). Pursekin adds
-six:
+seven:
 
 - `accounts.csv`: each live account with its starting balance and its balance today, the one the
   accounts screen shows;
+- `positions.csv`: each live investment position with its account, ticker, exchange, quantity,
+  currency and average cost;
 - `categories.csv`: each category, a subcategory naming its parent;
 - `budgets.csv`: a row per category for each month a limit applies, with the limit and that month's
   spending as the Budgets screen shows them, in the limit's currency. A last column names the
@@ -108,8 +110,12 @@ It holds only what is about the person or made by them, never another person's d
   on, not the log of messages already sent;
 - the savings goals they created in households they still belong to, deleted ones included, never
   the ones others made;
+- the investment positions they created in households they still belong to, deleted ones included,
+  never the ones others made;
 - the payees whose category they chose last when saving a bank statement, in households they
   still belong to;
+- the bank statement formats they saved last in households they still belong to, with the masked
+  sample when AI read the layout;
 - the files they attached in those groups, of every attachment kind: name, type, size, the kind
   and the record's id, never the bytes, the stored key or the record's title;
 - what they did in their groups, without the details that can name other people;
@@ -117,6 +123,7 @@ It holds only what is about the person or made by them, never another person's d
 - their notifications, and their API tokens without the token or its hash;
 - the OAuth clients they approved, listed with the API tokens under the client's id, without the
   client's own tokens;
+- the credentials they created for apps, without the secret or its hash;
 - the subscriptions of groups they own;
 - their own [personal plan](billing.md#personal-plans), without its Stripe ids;
 - the plans an operator gave those groups free: the plan, when it was given, when it ends and when

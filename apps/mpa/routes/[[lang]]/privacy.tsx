@@ -142,13 +142,20 @@ export default define.page(function Privacy({ state }) {
         categories a household has, never their names. They also see how many entries were made
         through the Telegram bot each day, across all households, as counts only. For the AI review,
         they see whether a household has the AI review turned on, how many reviews it asked for each
-        month, and the server's monthly total, as counts only and never the text of a review. They
-        can also open and download a household's uploaded files, and each time they open one, it is
-        recorded. The small image previews in the file list are not recorded. To help with a
-        problem, an operator can open the app as you see it, read-only and for at most 30 minutes;
-        its start and end are recorded. Nobody at NeatSoft looks at a household's accounts or
-        transactions, except when the household asks for help with a problem, or when the law
-        requires it.
+        month, and the server's monthly total, as counts only and never the text of a review.
+      </p>
+      <OperatorCounts />
+      <p>
+        In the admin panel, they can also open and download a household's uploaded files, and each
+        time they open one, it is recorded. The small image previews in the file list are not
+        recorded.
+      </p>
+      <p>
+        To help with a problem, an operator can open the app as you see it, read-only and for at
+        most 30 minutes, with every amount and name in it. Its start and end are recorded, but not
+        what the operator looks at in between, files included. Nobody at NeatSoft looks at a
+        household's accounts or transactions, except when the household asks for help with a
+        problem, or when the law requires it.
       </p>
       <p>
         An app you approve can read what its access allows in the household you chose, and what it
@@ -184,8 +191,8 @@ export default define.page(function Privacy({ state }) {
         </li>
         <li>
           <strong>Exchange-rate sources</strong>: Frankfurter, which publishes the rates of the
-          European Central Bank and other official sources, and a rate provider for the currencies
-          those lack. They receive currency codes and dates, never amounts.
+          European Central Bank and other official sources, and exchangerate-api.com for the
+          currencies those lack. They receive currency codes and dates, never amounts.
         </li>
         {state.analytics && (
           <li>
@@ -327,10 +334,12 @@ export default define.page(function Privacy({ state }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings, sign-in methods and the feedback you sent
-        with any reply to it, and tells you by email and in the app when it is ready. You can ask
-        for one a day. The household's owner can also export all of the household's finances as CSV.
+        of JSON and CSV files, and tells you by email and in the app when it is ready. You can ask
+        for one a day.
       </p>
+      <PersonalExport />
+      <p>The household's owner can also export the household.</p>
+      <HouseholdExport />
       <p>
         You can correct anything you entered in the app itself. You can delete your account from
         your profile; it asks for your password, and for your authenticator code if you turned that
@@ -448,6 +457,17 @@ export default define.page(function Privacy({ state }) {
           29 December 2026: what happens to a household you had already deleted when you delete your
           account.
         </li>
+        <li>
+          29 December 2026: corrections. A deleted goal is removed after 30 days, not kept until its
+          household is deleted. You can cancel an import, which deletes its file at once. The first
+          20 rows of a statement are not kept after its import is saved.
+        </li>
+        <li>
+          29 December 2026: added what this page left out: saved statement layouts, your settings
+          for bill reminders and the budget message, more of what the operators see about a
+          household, what your own download holds, what only the JSON export of a household holds,
+          and the name of the second exchange-rate source.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
@@ -460,6 +480,99 @@ export default define.page(function Privacy({ state }) {
     </LegalPage>
   )
 })
+
+/** What the admin panel shows of a household's finances, on the cloud and on any copy. */
+export function OperatorCounts() {
+  return (
+    <>
+      <p>
+        For each household, the admin panel also shows the operators the following. These lists hold
+        no amounts, no memos and no names of accounts, categories or goals.
+      </p>
+      <ul>
+        <li>Accounts: how many, and in which currencies.</li>
+        <li>
+          Transactions: how many in total and each month, how many have a tag or are split, and the
+          day of the latest one. Transfers: how many in total and each month, and the latest day.
+        </li>
+        <li>
+          Budgets: how many categories have one, the budgeting method and the day of the last
+          change.
+        </li>
+        <li>
+          Savings goals: how many, how many are reached or have a target date, and the day of the
+          last change.
+        </li>
+        <li>
+          Recurring transactions: how many, how many are paused, how many transactions they made and
+          the day of the last change.
+        </li>
+        <li>
+          Who turned on bill reminders or the budget message: the name, the email address, how many
+          days ahead or at which hour, and whether bill reminders also come by email.
+        </li>
+        <li>Invitations, with the email address if one was sent by email.</li>
+        <li>
+          Uploaded files: each file's name, size, date and uploader, and the title of the record it
+          is attached to.
+        </li>
+      </ul>
+    </>
+  )
+}
+
+/** What Download my data holds and leaves out, on the cloud and on any copy. */
+export function PersonalExport() {
+  return (
+    <>
+      <p>The ZIP holds what is about you or was added by you:</p>
+      <ul>
+        <li>
+          Your account: your name, your preferences, your weekly digest setting, your sign-in
+          methods with their email addresses, the devices you signed in on, the record of your
+          sign-ins and account changes, the devices that get your notifications, your linked
+          Telegram account, your API tokens and the apps you approved, and the credentials you
+          created for apps. It never holds a password, a token or a key.
+        </li>
+        <li>
+          What you created in the households you still belong to: the accounts, investment
+          positions, categories, transactions with the parts of split ones, transfers, budgets,
+          savings goals, recurring transactions and tags. It also holds the budgeting method you
+          chose, money you moved between budgets, and the entries in the payee memory and the saved
+          statement layouts that you saved last.
+        </li>
+        <li>
+          Your part in households: each household's name and your role in it, what you did in a
+          household, the invitations you sent, without the address, or accepted, your bill reminder
+          and budget message settings, and each import you started in the households you still
+          belong to, without the file or its rows.
+        </li>
+        <li>
+          The rest: your notifications in the app, the feedback you sent and the replies to it, your
+          newsletter subscriptions, the titles of blog posts you wrote, your earlier downloads, the
+          plans of the households you own, your own plan and plans you got as a gift.
+        </li>
+      </ul>
+      <p>
+        What other members added, your profile picture, your blog comments and your one-time
+        purchases are not in the ZIP.
+      </p>
+    </>
+  )
+}
+
+/** What each form of the household export holds, on the cloud and on any copy. */
+export function HouseholdExport() {
+  return (
+    <p>
+      The household export comes as CSV files or as one JSON file. The CSV files hold the accounts,
+      investment positions, categories, budgets, savings goals, transactions and transfers. Only the
+      JSON file also holds the household's name and other details, the list of tags, the payee
+      memory, the saved statement layouts, the budgeting method, money moved between budgets, the
+      recurring transactions' schedules, the base currency and the AI review switch.
+    </p>
+  )
+}
 
 /** What the software keeps, on the cloud and on any copy. `approval` is who publishes feedback. */
 export function StoredData({ approval = `I approve` }: { approval?: string }) {
@@ -506,6 +619,12 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           zone. It is kept until you turn it off or delete your account.
         </li>
         <li>
+          Your bill reminder and budget message settings, for each household where you turn them on:
+          how many days before a bill you are reminded and whether by email too, and the hour of the
+          budget message. They are kept until you turn them off, leave the household or delete your
+          account. A record of what was sent is kept for about 30 days.
+        </li>
+        <li>
           Feedback you send from the app: the message, the rating if you give one, and the page you
           sent it from, stored with your account. Ticking "You may quote me on the website" is
           optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
@@ -541,7 +660,8 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
         <li>Categories, monthly budgets and recurring transactions.</li>
         <li>
           Savings goals: the name, the target, the amount saved so far, the currency, the target
-          date and who added it. A deleted goal is kept until its household is deleted.
+          date and who added it. A deleted goal is kept for 30 days so it can be restored, then
+          removed for good.
         </li>
         <li>
           Investment positions: the ticker, the exchange, the quantity, the currency, the average
@@ -553,17 +673,27 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
       <ul>
         <li>
           A bank statement you upload, until its import is saved or fails. Then the file is deleted.
-          A file whose import is never saved is deleted, with everything read from it, by the
-          nightly cleanup once it is a day old, so within two days of the upload. There is no button
-          that deletes it sooner. A backup made while the file was waiting keeps it until that
-          backup expires.
+          Before you save, Cancel import deletes the file and everything read from it at once. If
+          you neither save nor cancel, the nightly cleanup deletes them once a day has passed since
+          the upload, or since you last tried to save the import. A backup made while the file was
+          waiting keeps it until that backup expires.
         </li>
         <li>
           Each import's own record, which stays after the file is gone so that Undo import keeps
-          working: the file's name and size, its column names, its first 20 rows as Pursekin read
-          them, the account and the default categories you chose, your choice for each row, how many
-          rows were saved or skipped, and when each step happened. It is deleted with its household,
-          or with the member who uploaded it.
+          working: the file's name and size, its column names, the account and the default
+          categories you chose, your choice for each row, how many rows were saved or skipped, and
+          when each step happened. It is deleted with its household, or with the member who uploaded
+          it. The first 20 rows, as Pursekin read them, are kept only as long as the file. The
+          record of an import that failed is deleted by the nightly cleanup after a day.
+        </li>
+        <li>
+          Saved statement layouts: when you tell Pursekin which column is which and save the import,
+          it keeps that choice for your household, so the next file with the same columns needs no
+          question. It holds the column names, which of them is the date, the amount and so on, how
+          dates and numbers are written, the currency and who saved it last. If an AI model read the
+          layout, the masked sample it received is kept too. Saving a file with the same columns
+          again replaces the layout, and it is deleted with its household. There is no button that
+          deletes it sooner.
         </li>
         <li>
           Every entry an import saves, like any other, with the bank's own reference for that

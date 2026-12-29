@@ -103,6 +103,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
     label: `Entries`,
     accept: BANK_STATEMENT_IMPORT_KIND.accept,
     maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+    planLimits: BANK_STATEMENT_IMPORT_KIND.planLimits,
     fields: [
       { key: `date`, label: `Date`, required: true },
       { key: `amount`, label: `Amount`, required: true },

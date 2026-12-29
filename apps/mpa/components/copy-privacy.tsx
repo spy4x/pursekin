@@ -5,7 +5,10 @@ import { TldrBox } from "@spy4x/preact-ui/tldr-box"
 import {
   CookiesSection,
   GROUP,
+  HouseholdExport,
   LINK,
+  OperatorCounts,
+  PersonalExport,
   PRIVACY_HEAD,
   StoredData,
 } from "../routes/[[lang]]/privacy.tsx"
@@ -89,9 +92,12 @@ export function CopyPrivacy({ state }: { state: State }) {
       <p>
         The operators of this copy see in the admin panel each account's details, sign-in records,
         devices and API tokens, and each household's members. They can open and download uploaded
-        files, and can open the app as you see it, read-only and for at most 30 minutes. The person
-        who runs the server can reach the database and the files. The data is not end-to-end
-        encrypted.
+        files, and can open the app as you see it, read-only and for at most 30 minutes.
+      </p>
+      <OperatorCounts />
+      <p>
+        The person who runs the server can reach the database and the files. The data is not
+        end-to-end encrypted.
       </p>
 
       <StoredData approval="an operator approves" />
@@ -167,11 +173,15 @@ export function CopyPrivacy({ state }: { state: State }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings, sign-in methods and the feedback you
-        sent. It needs file storage: if your profile does not offer it, ask whoever runs this copy.
-        The household's owner can also export all of the household's finances as CSV. You can
-        correct anything you entered in the app itself.
+        of JSON and CSV files. It needs file storage: if your profile does not offer it, ask whoever
+        runs this copy.
       </p>
+      <PersonalExport />
+      <p>
+        The household's owner can also export the household. You can correct anything you entered in
+        the app itself.
+      </p>
+      <HouseholdExport />
       <p>
         You can delete your account from your profile. A household you own that other people still
         use stops the deletion until you hand it over. A deleted account is hidden at once and

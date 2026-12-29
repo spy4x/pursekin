@@ -37,6 +37,7 @@ export const BANK_STATEMENT_IMPORT_KIND: ImportKindLimits = {
   accept: [`.csv`, `.ofx`, `.qfx`, `.qif`, `.xml`, `.sta`, `.mt940`, `.txt`],
   maxBytes: 5 * 1024 * 1024,
   maxRows: 5_000,
+  planLimits: { maxTransactions: `upload` },
 }
 
 /**
@@ -51,6 +52,8 @@ export const APP_HISTORY_IMPORT_KIND: ImportKindLimits = {
   accept: [`.csv`, `.zip`],
   maxBytes: IMPORT_FILE_MAX_BYTES,
   maxRows: 20_000,
+  // Which accounts and categories a file needs is known only once its rows are matched.
+  planLimits: { maxTransactions: `upload`, maxAccounts: `save`, maxCategories: `save` },
 }
 
 /**

@@ -627,6 +627,7 @@ export default {
   "Import.recent": "Ваши недавние импорты",
   "Import.statusReading": "Читаем",
   "Import.statusReady": "Нужно сопоставить столбцы",
+  "Import.statusRefused": "Ещё не импортировано",
   "Import.statusFailed": "Ошибка",
   "Import.statusNeedsInput": "Ждёт вашего ответа",
   "Import.statusCommitting": "Импортируем",
@@ -709,6 +710,10 @@ export default {
   "Import.undone": "Импорт отменён",
   "Import.gone": "Этого импорта больше нет",
   "Import.goneText": "Файл, который так и не импортировали, удаляется через сутки.",
+  "Import.keptUntil": "Файл и ваш выбор сохранятся до {time}.",
+  "WaitingImport.title": "Ваш импорт ждёт",
+  "WaitingImport.text": "Файл {file} готов к импорту.",
+  "WaitingImport.open": "Продолжить импорт",
   "Import.viewer":
     "В группе «{group}» у вас роль читателя. Попросите администратора или владельца дать вам роль редактора.",
   "Import.offline": "Нет сети. Чтобы импортировать файл, нужно подключение.",
@@ -1653,6 +1658,16 @@ export default {
       "Тариф группы позволяет до {count} счетов. Существующие счета по-прежнему можно читать и редактировать.",
     "other":
       "Тариф группы позволяет до {count} счёта. Существующие счета по-прежнему можно читать и редактировать.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "В этом файле больше заметок, чем вмещает тариф группы {group}",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "В этом файле больше заметок, чем вмещает тариф этой группы",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "Тариф позволяет до {count} заметки. Ничего не импортировано.",
+    "few": "Тариф позволяет до {count} заметок. Ничего не импортировано.",
+    "many": "Тариф позволяет до {count} заметок. Ничего не импортировано.",
+    "other": "Тариф позволяет до {count} заметки. Ничего не импортировано.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "Тариф группы позволяет до {count} участника.",
@@ -4284,6 +4299,36 @@ export default {
       "Тариф группы позволяет до {count} операций. Существующие операции можно читать, менять и удалять.",
     "other":
       "Тариф группы позволяет до {count} операции. Существующие операции можно читать, менять и удалять.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "В этом файле больше операций, чем вмещает тариф группы {group}",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "В этом файле больше операций, чем вмещает тариф этой группы",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "Тариф позволяет до {count} операции. Ничего не импортировано.",
+    "few": "Тариф позволяет до {count} операций. Ничего не импортировано.",
+    "many": "Тариф позволяет до {count} операций. Ничего не импортировано.",
+    "other": "Тариф позволяет до {count} операции. Ничего не импортировано.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "В этом файле больше счетов, чем вмещает тариф группы {group}",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "В этом файле больше счетов, чем вмещает тариф этой группы",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "Тариф позволяет до {count} счёта. Ничего не импортировано.",
+    "few": "Тариф позволяет до {count} счетов. Ничего не импортировано.",
+    "many": "Тариф позволяет до {count} счетов. Ничего не импортировано.",
+    "other": "Тариф позволяет до {count} счёта. Ничего не импортировано.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "В этом файле больше категорий, чем вмещает тариф группы {group}",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "В этом файле больше категорий, чем вмещает тариф этой группы",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "Тариф позволяет до {count} категории. Ничего не импортировано.",
+    "few": "Тариф позволяет до {count} категорий. Ничего не импортировано.",
+    "many": "Тариф позволяет до {count} категорий. Ничего не импортировано.",
+    "other": "Тариф позволяет до {count} категории. Ничего не импортировано.",
   },
   "PlanRefusalNotice.recurringTitle": "В группе «{group}» достигнут лимит регулярных операций",
   "PlanRefusalNotice.recurringTitleUnnamed": "Достигнут лимит регулярных операций",

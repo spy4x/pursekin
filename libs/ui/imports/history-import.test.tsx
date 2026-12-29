@@ -284,7 +284,13 @@ describe("the app history rows to check", () => {
       fileName: `wallet.csv`,
       fileSize: 120,
       fields: KEYS.map((key) => ({ key, label: key })),
-      preview: { columns: KEYS, sample: [], mapping: { account: 5, payee: 14 } },
+      preview: {
+        columns: KEYS,
+        sample: [],
+        mapping: { account: 5, payee: 14 },
+        choices: {},
+        keep: [],
+      },
       rowCount: 1,
       savedCount: null,
       errorCount: null,
@@ -298,6 +304,8 @@ describe("the app history rows to check", () => {
       commitRequestedAt: null,
       committedAt: null,
       undoneAt: null,
+      refusal: null,
+      keptUntil: null,
     }
     await mount(
       <ImportScreen
