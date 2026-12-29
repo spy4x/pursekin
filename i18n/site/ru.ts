@@ -245,7 +245,7 @@ export default {
   "Founding.either": "{month} или {year}",
   "Founding.orYear": "или {price}",
   "Founding.regular": "обычная цена",
-  "Founding.offer": "Цена для первых клиентов: осталось мест — {count} из {places}.",
+  "Founding.offer": "Цена для первых клиентов: осталось мест — {count} из {places}.",
   "Founding.kept": "Эта цена сохраняется, пока вы подписаны с тем же периодом оплаты",
   "Founding.faqQuestion": "Что такое цена для первых клиентов?",
   "Founding.faqAnswer":
