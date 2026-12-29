@@ -668,31 +668,36 @@ Deno.test("history imports: importing again after an undo uses the category the 
   })
 })
 
-const setArchived = (sql: postgres.Sql, id: string, archived: boolean) =>
+/**
+ * Archives a category as a person would, `minutes` from now, or brings it back. Never at the very
+ * millisecond of the undo, which a test is fast enough to hit and a person is not.
+ */
+const setArchived = (sql: postgres.Sql, id: string, minutes: number | null) =>
   sql`
-    UPDATE categories SET archived_at = ${archived ? sql`CURRENT_TIMESTAMP` : null} WHERE id = ${id}
+    UPDATE categories SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes})
+    WHERE id = ${id}
   `
 
 for (
   const [when, beforeUndo, afterUndo] of [
     [
       `a person archived before the undo`,
-      (sql: postgres.Sql, r: Records) => setArchived(sql, r.rent, true),
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.rent, -1),
       () => Promise.resolve(),
     ],
     [
       `a person brought back and archived after the undo`,
       () => Promise.resolve(),
       async (sql: postgres.Sql, r: Records) => {
-        await setArchived(sql, r.rent, false)
-        await setArchived(sql, r.rent, true)
+        await setArchived(sql, r.rent, null)
+        await setArchived(sql, r.rent, 1)
       },
     ],
     [
       `of a parent a person archived`,
       (sql: postgres.Sql, r: Records) =>
         sql`UPDATE categories SET parent_id = ${r.starter} WHERE id = ${r.rent}`,
-      (sql: postgres.Sql, r: Records) => setArchived(sql, r.starter, true),
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.starter, 1),
     ],
   ] as const
 ) {
