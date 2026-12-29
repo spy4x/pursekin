@@ -285,6 +285,18 @@ describe(`the website while the plan has a founding rate`, () => {
     }
   })
 
+  it(`spaces the Japanese prices of one card alike, and no sentence after its full stop`, async () => {
+    const { html } = await visit(`/ja`, offering(offer(63)))
+    const [card] = cardsOf(html)
+
+    expect(textOf(card)).toContain(`月額 $3`)
+    expect(textOf(card)).toContain(`または年額 $30`)
+    expect(textOf(html)).toContain(`日間の返金保証付き。月額と年額の料金は`)
+    expect(textOf((await visit(`/zh-CN`, offering(offer(63)))).html)).toMatch(
+      /。月付和年付价格适用/,
+    )
+  })
+
   it(`answers "What is the founding price?" on /pricing`, async () => {
     const text = textOf((await visit(`/pricing`, offering(offer(63)))).html)
 
