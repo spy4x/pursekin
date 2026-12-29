@@ -386,6 +386,67 @@ const editor: RecurringEditorScreenProps = {
 }
 
 describe("RecurringEditorScreen", () => {
+  const save = "[data-e2e=recurring-save]"
+  const paused = { ...rows([rent]).rules[0], paused: RecurringPauseReason.AUTHOR_CANNOT_WRITE }
+  const daily = { ...value, freq: RruleFreq.Daily }
+
+  it("lets a writer take over without edits and refuses another submit while saving", async () => {
+    let saves = 0
+    const props = { ...editor, rule: paused, value: daily, onSave: () => saves++ }
+    await mount(<RecurringEditorScreen {...props} />)
+    expect(text(save)).toBe("Take over")
+    expect(find(save).getAttribute("aria-describedby")).toBe("recurring-takeover")
+    expect(text("#recurring-takeover")).toContain("Missed dates will be skipped")
+    await click(save)
+    expect(saves).toBe(1)
+    await rerender(<RecurringEditorScreen {...props} saving />)
+    expect(text(save)).toContain("Saving")
+    await act(() => {
+      const submit = new window.SubmitEvent("submit", { bubbles: true, cancelable: true })
+      find("form").dispatchEvent(submit as unknown as Event)
+    })
+    expect(saves).toBe(1)
+  })
+
+  it("keeps edits after a failed takeover, allows retry and restores Take over on undo", async () => {
+    let saves = 0
+    const props = { ...editor, rule: paused, value: daily, onSave: () => saves++ }
+    const edited = { ...props, dirty: true, value: { ...daily, memo: "New rent" } }
+    await mount(<RecurringEditorScreen {...edited} />)
+    expect(text(save)).toBe("Save and take over")
+    await click(save)
+    expect(saves).toBe(1)
+    await rerender(<RecurringEditorScreen {...edited} saving />)
+    await rerender(
+      <RecurringEditorScreen {...edited} errors={{ ...editor.errors, form: "Try again" }} />,
+    )
+    expect(text("form")).toContain("Try again")
+    expect(find<HTMLInputElement>("#recurring-memo").value).toBe("New rent")
+    expect(text(save)).toBe("Save and take over")
+    await click(save)
+    expect(saves).toBe(2)
+    await rerender(<RecurringEditorScreen {...props} />)
+    expect(text(save)).toBe("Take over")
+  })
+
+  it("reserves takeover for writers and author pauses", async () => {
+    await mount(<RecurringEditorScreen {...editor} rule={paused} group={viewerOfHome} />)
+    expect(has(save)).toBe(false)
+    for (
+      const reason of [
+        null,
+        RecurringPauseReason.ACCOUNT_ARCHIVED,
+        RecurringPauseReason.CATEGORY_ARCHIVED,
+      ]
+    ) {
+      const rule = { ...paused, paused: reason }
+      await rerender(<RecurringEditorScreen {...editor} rule={rule} />)
+      expect(has(save)).toBe(false)
+      await rerender(<RecurringEditorScreen {...editor} rule={rule} dirty />)
+      expect(text(save)).toBe("Save")
+    }
+  })
+
   it("starts a new rule's preview at the selected date even in the past", async () => {
     await mount(<RecurringEditorScreen {...editor} value={{ ...value, startDate: "2026-11-15" }} />)
     expect(text("[data-e2e=recurring-preview]")).toBe(

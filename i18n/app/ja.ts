@@ -3958,6 +3958,10 @@ export default {
   "RecurringEditor.nextDates": "次回以降：{dates}",
   "RecurringEditor.create": "作成",
   "RecurringEditor.save": "保存",
+  "RecurringEditor.takeOver": "引き継ぐ",
+  "RecurringEditor.saveAndTakeOver": "保存して引き継ぐ",
+  "RecurringEditor.takeOverHint":
+    "引き継ぐと、この取引の繰り返しが再開されます。今後の取引はあなたの名前で記録されます。過ぎた日付はスキップされます。",
   "RecurringEditor.saving": "保存しています…",
   "RecurringEditor.delete": "定期取引を削除",
   "RecurringEditor.discard": "この定期取引への変更は失われます。",

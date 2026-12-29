@@ -4451,6 +4451,10 @@ export default {
   "RecurringEditor.nextDates": "Próximos: {dates}",
   "RecurringEditor.create": "Crear",
   "RecurringEditor.save": "Guardar",
+  "RecurringEditor.takeOver": "Hacerme cargo",
+  "RecurringEditor.saveAndTakeOver": "Guardar y hacerme cargo",
+  "RecurringEditor.takeOverHint":
+    "Hazte cargo para reanudar este movimiento. Los próximos movimientos se registrarán a tu nombre. Se omitirán las fechas pasadas.",
   "RecurringEditor.saving": "Guardando…",
   "RecurringEditor.delete": "Eliminar movimiento recurrente",
   "RecurringEditor.discard": "Se perderán tus cambios en este movimiento recurrente.",

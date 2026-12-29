@@ -4628,6 +4628,10 @@ export default {
   "RecurringEditor.nextDates": "Дальше: {dates}",
   "RecurringEditor.create": "Создать",
   "RecurringEditor.save": "Сохранить",
+  "RecurringEditor.takeOver": "Взять на себя",
+  "RecurringEditor.saveAndTakeOver": "Сохранить и взять на себя",
+  "RecurringEditor.takeOverHint":
+    "Возьмите эту операцию на себя, чтобы возобновить повторы. Новые операции будут записаны от вашего имени. За прошедшие даты операции не добавятся.",
   "RecurringEditor.saving": "Сохраняем…",
   "RecurringEditor.delete": "Удалить регулярную операцию",
   "RecurringEditor.discard": "Изменения в этой регулярной операции будут потеряны.",
