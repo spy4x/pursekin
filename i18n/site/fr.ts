@@ -1047,7 +1047,7 @@ export default {
   "AlternativeYnab.better":
     "Si votre budget tient dans une seule devise et que vous utilisez la synchronisation bancaire automatique, restez sur <ynab>YNAB</ynab>. Pour un autre budget gratuit que vous hébergez vous-même, regardez <actual>Actual Budget</actual>. Si vous cherchez une appli open source pensée comme Pursekin, la plus proche est <sure>Sure</sure> : elle aussi sous AGPL-3.0, et auto-hébergée avec Docker.",
   "AlternativeYnab.moving":
-    "Vous pouvez emporter votre historique YNAB. Dans YNAB, exportez votre budget en fichier zip, ou un registre en fichier CSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. Un export YNAB n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
+    "Vous pouvez emporter votre historique YNAB. Dans YNAB, exportez votre budget en fichier zip, ou un registre en fichier CSV ou TSV. Puis, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier : vos comptes, vos catégories et vos virements suivent. Un export YNAB n’indique pas de devise, donc l’import vous en demande une ; laissée vide, c’est la devise principale de votre foyer. <import>En savoir plus sur l’import de votre historique</import>.",
   "AlternativeYnab.currenciesQuestion":
     "Puis-je voir un total unique toutes devises confondues, contrairement à YNAB ?",
   "AlternativeYnab.currenciesAnswer":
