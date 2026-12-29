@@ -242,6 +242,14 @@ export default {
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
     "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
+  "Founding.month": "{price} por mês",
+  "Founding.year": "{price} por ano",
+  "Founding.memberMonth": "{price} por membro por mês",
+  "Founding.memberYear": "{price} por membro por ano",
+  "Founding.either": "{month} ou {year}",
+  "Founding.faqQuestion": "O que é o preço de fundador?",
+  "Founding.faqAnswer":
+    "As primeiras {places} famílias pagantes pagam {price}, em vez de {regular}. Elas mantêm esse preço enquanto continuarem assinando. Ele acaba de vez se a assinatura terminar ou se trocarem entre mensal e anual. O número de vagas restantes é o real. Um pagamento aberto reserva uma vaga por {minutes} minutos, então o número pode voltar a subir.",
   "Pricing.title": "Preços do Pursekin: nuvem por {monthly} ao mês, auto-hospedado grátis",
   "Pricing.titleOnce": "Preços do Pursekin: {monthly} por mês ou pagamento único",
   "Pricing.description":

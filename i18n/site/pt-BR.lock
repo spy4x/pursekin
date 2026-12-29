@@ -969,6 +969,13 @@ FeaturesHero.leadSelfHosted	0dbf1bd7f95d4f7e
 FeaturesHero.title	3ab9a752a4f5700e
 FooterNewsletter.lead	6a7d30d6b0103052
 FooterNewsletter.title	f84ca2e7716bec94
+Founding.either	0517113701dc4b07
+Founding.faqAnswer	939b2adb93308e41
+Founding.faqQuestion	720447a8e9736e42
+Founding.memberMonth	c3ef912d3c305c6c
+Founding.memberYear	ff1d8baf5c99e762
+Founding.month	abab8490f00beebb
+Founding.year	8abf5961f33e6bd1
 HeaderAction.selfHost	37a5d04181b5d8c4
 HeaderAction.signUp	5e2b8e96503d722e
 Home.description	6e0607ef3421c1a8

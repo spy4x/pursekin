@@ -3,6 +3,7 @@ import type { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import type { GuestReminderKind } from "@domain/identity"
 import type { NotesSetup } from "@server/notes/setup.ts"
 import type { APIContext } from "../_types.ts"
+import type { OpenUploads } from "../middlewares/open-uploads.ts"
 import { accountsFeatureRoute } from "./accounts/routes.ts"
 import { categoriesFeatureRoute } from "./categories/routes.ts"
 import { importsFeatureRoute } from "./imports/routes.ts"
@@ -24,6 +25,10 @@ export interface FeatureRouteContext {
   notes: NotesSetup
   /** Records a one-time guest reminder, such as after a guest's first note. */
   remindGuest(userId: number, kind: GuestReminderKind): Promise<void>
+  /** The files the API is taking right now, shared by every route that reads one. */
+  uploads: OpenUploads
+  /** Whether the user is a guest, who may not upload. */
+  isGuest(userId: number): Promise<boolean>
 }
 
 /**
