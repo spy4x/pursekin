@@ -413,6 +413,15 @@ export function assertCanWriteRecurringRules(role: GroupRole | null): void {
 // #endregion Authorization
 
 // #region Rules
+/** A rule may keep its original start. New or changed starts can go back 365 calendar days. */
+export function recurringStartTooOld(
+  startDate: string,
+  today: string,
+  existingStartDate?: string,
+): boolean {
+  return startDate !== existingStartDate && startDate < addDays(today, -365)
+}
+
 /** What a rule stores of what a person sets, after parsing: no end is `null`. */
 export interface RecurringRuleFields {
   accountId: string
