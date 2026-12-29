@@ -114,7 +114,7 @@ import { AppShell, PublicFrame } from "./views/AppShell.tsx"
 import { signInRedirect } from "./views/sign-in-gate.ts"
 import {
   announcedPage,
-  isProfilePath,
+  keepsPageFocus,
   spaPageTitle,
   type SpaRoutePath,
   spaRoutePaths,
@@ -399,8 +399,7 @@ function Frame() {
 
 /**
  * Announces each route change ({@link useRouteAnnouncer}) and names the page in the tab, in the
- * page's language. Moving between the profile's sections, the settings layout moves focus to the
- * new section's heading itself; the announcer leaves it there.
+ * page's language.
  */
 function RouteAnnouncer({ path }: { path: string }) {
   // The newsletter's pages are named from the website's catalog, which the app does not load.
@@ -409,7 +408,7 @@ function RouteAnnouncer({ path }: { path: string }) {
   useRouteAnnouncer({
     path: announcedPage(path),
     title: spaPageTitle(t, path, notesOn(), parser, referralsOn),
-    keepPageFocus: isProfilePath(path),
+    keepPageFocus: keepsPageFocus(path),
   })
   return null
 }

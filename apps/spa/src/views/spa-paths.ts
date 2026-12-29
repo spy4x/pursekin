@@ -205,7 +205,10 @@ export function spaPageTitle(
   return pageTitle(key && t.t(key))
 }
 
-/** Whether `path` is the profile or one of its sections. */
-export function isProfilePath(path: string): boolean {
-  return section(path) === "profile"
+/**
+ * Keep focus on a profile section heading or an editor field. The announcer must already be
+ * listening on the transactions list when either editor takes focus on mount.
+ */
+export function keepsPageFocus(path: string): boolean {
+  return ["profile", "transactions", "transfers"].includes(section(path))
 }
