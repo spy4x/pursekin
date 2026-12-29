@@ -78,7 +78,10 @@ export interface Entitlements {
   limits: Readonly<Record<LimitKey, number | null>>
 }
 
-/** What a deployment that takes no payments allows every group: everything, with no cap. */
+/**
+ * What a deployment that takes no payments allows every group: everything, with no plan cap.
+ * `assertRoomFor` (`errors.ts`) still holds the household ceiling on repeating entries.
+ */
 export const UNLIMITED: Entitlements = {
   features: { memberRoles: true, budgets: true },
   limits: {
