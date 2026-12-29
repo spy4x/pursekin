@@ -11,6 +11,7 @@ import {
   BillingPurchaseCommand,
   BillingStatus,
   type GroupPurchase,
+  PLANS,
   type Product,
   type StoredGift,
   type StoredSubscription,
@@ -37,6 +38,8 @@ const EDITOR = 3
 const VIEWER = 4
 const STRANGER = 5
 const NOW = new Date("2026-10-01T10:00:00Z")
+/** The catalog without a founding rate: a purchase reads no founding places. */
+const CATALOG = PLANS.map((plan) => ({ ...plan, founding: undefined }))
 const PRODUCTS: readonly Product[] = [{ id: "credits", amount: 500, currency: "EUR" }]
 /** The group's purchases, newest first, as the repository answers them. */
 const BOUGHT: GroupPurchase[] = [
@@ -144,6 +147,7 @@ function stack(
     referrals: false,
     countNotes: () => Promise.resolve(0),
     now: () => NOW,
+    plans: CATALOG,
     products,
   }
   const commands = new CommandBus()
