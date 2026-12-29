@@ -533,7 +533,7 @@ export default {
     "many": "et {count} autres",
     "other": "et {count} autres",
   },
-  "GroupImport.planTitle": "Ce fichier est trop volumineux pour le forfait d’un nouveau groupe",
+  "GroupImport.planTitle": "Ce fichier dépasse une des limites d’un nouveau groupe",
   "GroupImport.plan": {
     "one":
       "Un nouveau groupe démarre avec le forfait Gratuit, qui contient jusqu’à {count} note. Ce fichier en contient {notes}.",
@@ -584,11 +584,11 @@ export default {
   },
   "GroupImport.planRecurringRules": {
     "one":
-      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opération récurrente. Ce fichier en contient plus.",
+      "Un nouveau groupe peut contenir jusqu’à {count} opération récurrente. Ce fichier en contient davantage.",
     "many":
-      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+      "Un nouveau groupe peut contenir jusqu’à {count} opérations récurrentes. Ce fichier en contient davantage.",
     "other":
-      "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {count} opérations récurrentes. Ce fichier en contient plus.",
+      "Un nouveau groupe peut contenir jusqu’à {count} opérations récurrentes. Ce fichier en contient davantage.",
   },
   "GroupImport.planStorage":
     "Un nouveau groupe démarre avec le forfait Gratuit, qui autorise jusqu’à {size} Mo de fichiers. Ce fichier en contient plus.",

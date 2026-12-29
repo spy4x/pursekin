@@ -516,7 +516,7 @@ export default {
     "many": "y {count} más",
     "other": "y {count} más",
   },
-  "GroupImport.planTitle": "Este archivo es demasiado grande para el plan de un grupo nuevo",
+  "GroupImport.planTitle": "Este archivo supera el límite de un grupo nuevo",
   "GroupImport.plan": {
     "one":
       "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} nota. Este archivo tiene {notes}.",
@@ -567,11 +567,11 @@ export default {
   },
   "GroupImport.planRecurringRules": {
     "one":
-      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimiento recurrente. Este archivo tiene más.",
+      "Un grupo nuevo puede tener hasta {count} movimiento recurrente. Este archivo contiene más.",
     "many":
-      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos recurrentes. Este archivo tiene más.",
+      "Un grupo nuevo puede tener hasta {count} movimientos recurrentes. Este archivo contiene más.",
     "other":
-      "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {count} movimientos recurrentes. Este archivo tiene más.",
+      "Un grupo nuevo puede tener hasta {count} movimientos recurrentes. Este archivo contiene más.",
   },
   "GroupImport.planStorage":
     "Un grupo nuevo empieza en el plan gratuito, que admite como máximo {size} MB de archivos. Este archivo tiene más.",

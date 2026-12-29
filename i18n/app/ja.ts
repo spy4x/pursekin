@@ -449,7 +449,7 @@ export default {
   "GroupImport.more": {
     "other": "ほか{count}件",
   },
-  "GroupImport.planTitle": "このファイルは新しいグループのプランには大きすぎます",
+  "GroupImport.planTitle": "このファイルは新しいグループの上限を超えています",
   "GroupImport.plan": {
     "other":
       "新しいグループは無料プランから始まり、メモは{count}件まで保存できます。このファイルには{notes}が含まれています。",
@@ -476,7 +476,7 @@ export default {
   },
   "GroupImport.planRecurringRules": {
     "other":
-      "新しいグループは無料プランから始まり、定期取引は{count}件までです。このファイルはその上限を超えています。",
+      "新しいグループに登録できる定期取引は{count}件までです。このファイルはその上限を超えています。",
   },
   "GroupImport.planStorage":
     "新しいグループは無料プランから始まり、添付ファイルは合計{size} MBまでです。このファイルはその上限を超えています。",

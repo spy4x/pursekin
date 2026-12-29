@@ -400,7 +400,7 @@ export default {
   "GroupImport.more": {
     "other": "以及另外 {count} 项",
   },
-  "GroupImport.planTitle": "这个文件超出了新群组套餐的容量",
+  "GroupImport.planTitle": "这个文件的内容超出了新群组的限制",
   "GroupImport.plan": {
     "other": "新群组默认使用免费版，最多容纳 {count} 条笔记，而这个文件包含 {notes}。",
   },
@@ -420,7 +420,7 @@ export default {
     "other": "新群组默认使用免费版，最多容纳 {count} 笔交易和转账，而这个文件超出了这一限制。",
   },
   "GroupImport.planRecurringRules": {
-    "other": "新群组默认使用免费版，最多容纳 {count} 笔定期交易，而这个文件超出了这一限制。",
+    "other": "新群组最多可有 {count} 笔定期交易。这个文件中的定期交易超过了上限。",
   },
   "GroupImport.planStorage":
     "新群组默认使用免费版，最多容纳 {size} MB 的文件，而这个文件超出了这一限制。",

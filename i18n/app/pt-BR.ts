@@ -508,7 +508,7 @@ export default {
     "many": "e mais {count}",
     "other": "e mais {count}",
   },
-  "GroupImport.planTitle": "Este arquivo é grande demais para o plano de um grupo novo",
+  "GroupImport.planTitle": "Este arquivo ultrapassa o limite de um grupo novo",
   "GroupImport.plan": {
     "one":
       "Todo grupo novo começa no plano gratuito, que aceita até {count} nota. Este arquivo tem {notes}.",
@@ -558,12 +558,9 @@ export default {
       "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
   },
   "GroupImport.planRecurringRules": {
-    "one":
-      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento recorrente. Este arquivo tem mais.",
-    "many":
-      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
-    "other":
-      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos recorrentes. Este arquivo tem mais.",
+    "one": "Um grupo novo pode ter até {count} lançamento recorrente. Este arquivo tem mais.",
+    "many": "Um grupo novo pode ter até {count} lançamentos recorrentes. Este arquivo tem mais.",
+    "other": "Um grupo novo pode ter até {count} lançamentos recorrentes. Este arquivo tem mais.",
   },
   "GroupImport.planStorage":
     "Todo grupo novo começa no plano gratuito, que aceita até {size} MB de arquivos. Este arquivo tem mais.",
