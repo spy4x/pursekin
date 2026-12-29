@@ -4,7 +4,7 @@ import { Hono } from "hono"
 import type postgres from "postgres"
 import type { OutboxEvent } from "@spy4x/server/outbox"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
+import { ACCOUNT_MAX_PER_GROUP, ACCOUNT_RESTORE_DAYS, AccountKind } from "@domain/accounts"
 import {
   CATEGORY_MAX_PER_GROUP,
   CATEGORY_MAX_STORED,
@@ -24,6 +24,7 @@ import {
   importUpload,
 } from "@domain/imports"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
+import { purgeDeletedAccounts } from "@server/accounts/purge-deleted-accounts.ts"
 import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { starterDataJob } from "@server/jobs/starter-data.ts"
@@ -481,3 +482,38 @@ for (
     })
   })
 }
+
+/** A household that saved the Actual Budget export and undid it, and the export's records. */
+async function undoneImport(sql: postgres.Sql) {
+  const h = await household(sql)
+  const read = await uploaded(sql, h, actualZip(), `USD`)
+  await confirm(sql, h, read.id)
+  const records = await actualRecords(sql, h.groupId)
+  await undo(sql, h, read.id)
+  return { h, records }
+}
+
+/** Which of the household's accounts are stored, by name, and whether each is live. */
+async function storedAccounts(sql: postgres.Sql, groupId: string) {
+  const rows = await sql<{ name: string; live: boolean }[]>`
+    SELECT name, deleted_at IS NULL AS live FROM accounts WHERE group_id = ${groupId} ORDER BY name
+  `
+  return rows.map((row) => [row.name, row.live])
+}
+
+Deno.test("history imports: the cleanup keeps an expired account an entry or a transfer still names, and removes the others of every household", async () => {
+  await withSchema(async (sql) => {
+    const first = (await undoneImport(sql)).h.groupId
+    const second = (await undoneImport(sql)).h.groupId
+    // The export's entry names Checking, and its transfer goes from Checking to Savings.
+    await sql`DELETE FROM transfers WHERE group_id = ${first}`
+    await sql`DELETE FROM transactions WHERE group_id = ${second}`
+
+    const past = new Date(Date.now() + (ACCOUNT_RESTORE_DAYS + 1) * 24 * 60 * 60 * 1000)
+    const { removed } = await purgeDeletedAccounts(sql, past)
+
+    expect(removed).toBe(1)
+    expect(await storedAccounts(sql, first)).toEqual([[`Checking`, false]])
+    expect(await storedAccounts(sql, second)).toEqual([[`Checking`, false], [`Savings`, false]])
+  })
+})
