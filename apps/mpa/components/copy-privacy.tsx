@@ -8,6 +8,7 @@ import {
   HouseholdExport,
   LINK,
   OperatorCounts,
+  PersonalExport,
   PRIVACY_HEAD,
   StoredData,
 } from "../routes/[[lang]]/privacy.tsx"
@@ -172,8 +173,11 @@ export function CopyPrivacy({ state }: { state: State }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings, sign-in methods and the feedback you
-        sent. It needs file storage: if your profile does not offer it, ask whoever runs this copy.
+        of JSON and CSV files. It needs file storage: if your profile does not offer it, ask whoever
+        runs this copy.
+      </p>
+      <PersonalExport />
+      <p>
         The household's owner can also export the household. You can correct anything you entered in
         the app itself.
       </p>

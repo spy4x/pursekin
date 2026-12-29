@@ -334,10 +334,11 @@ export default define.page(function Privacy({ state }) {
       <h2 id="rights">Your copy, corrections and deletion</h2>
       <p>
         To get a copy of your data, choose Download my data in your profile. The app prepares a ZIP
-        of JSON and CSV files with your account, settings, sign-in methods and the feedback you sent
-        with any reply to it, and tells you by email and in the app when it is ready. You can ask
-        for one a day. The household's owner can also export the household.
+        of JSON and CSV files, and tells you by email and in the app when it is ready. You can ask
+        for one a day.
       </p>
+      <PersonalExport />
+      <p>The household's owner can also export the household.</p>
       <HouseholdExport />
       <p>
         You can correct anything you entered in the app itself. You can delete your account from
@@ -464,8 +465,8 @@ export default define.page(function Privacy({ state }) {
         <li>
           29 December 2026: added what this page left out: saved statement layouts, your settings
           for bill reminders and the budget message, more of what the operators see about a
-          household, what only the JSON export holds, and the name of the second exchange-rate
-          source.
+          household, what your own download holds, what only the JSON export of a household holds,
+          and the name of the second exchange-rate source.
         </li>
       </ul>
       <p>
@@ -516,6 +517,44 @@ export function OperatorCounts() {
           is attached to.
         </li>
       </ul>
+    </>
+  )
+}
+
+/** What Download my data holds and leaves out, on the cloud and on any copy. */
+export function PersonalExport() {
+  return (
+    <>
+      <p>The ZIP holds what is about you or was added by you:</p>
+      <ul>
+        <li>
+          Your account: your name, your preferences, your weekly digest setting, your sign-in
+          methods with their email addresses, the devices you signed in on, the record of your
+          sign-ins and account changes, the devices that get your notifications, your linked
+          Telegram account, your API tokens and the apps you approved, and the credentials you
+          created for apps. It never holds a password, a token or a key.
+        </li>
+        <li>
+          What you created in the households you still belong to: the accounts, investment
+          positions, categories, transactions with the parts of split ones, transfers, budgets,
+          savings goals, recurring transactions and tags. It also holds the budgeting method you
+          chose, money you moved between budgets, and the entries in the payee memory and the saved
+          statement layouts that you saved last.
+        </li>
+        <li>
+          Your part in households: each household's name and your role in it, what you did in a
+          household, the invitations you sent, without the address, or accepted, your bill reminder
+          and budget message settings, and each import you started, without the file or its rows.
+        </li>
+        <li>
+          The rest: your notifications in the app, the feedback you sent and the replies to it, your
+          newsletter subscriptions, the titles of blog posts you wrote, your earlier downloads, the
+          plans of the households you own, your own plan and plans you got as a gift.
+        </li>
+      </ul>
+      <p>
+        What other members added, your profile picture and your blog comments are not in the ZIP.
+      </p>
     </>
   )
 }
