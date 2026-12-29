@@ -13,19 +13,27 @@ export function clearedAmountHint(
   locale: string,
   field: EntryAmountField,
   currency: string | null,
+  emptyHint?: string,
 ) {
   const old = field.clearedAmount
-  if (!old || !currency) return undefined
-  return (
-    <span aria-live="polite">
-      {t.t(`MoneyField.amountCleared`, {
-        amount: formatMoney(old.amount, old.currency, locale, {
-          decimals: amountDecimals(old.currency),
-        }),
-        currency,
-      })}
-    </span>
-  )
+  const notice = old && currency
+    ? t.t(`MoneyField.amountCleared`, {
+      amount: formatMoney(old.amount, old.currency, locale, {
+        decimals: amountDecimals(old.currency),
+      }),
+      currency,
+    })
+    : undefined
+  // Keep the region mounted before the change, without reserving a blank hint row.
+  return {
+    class: `[&>p:has(>[aria-live]:only-child:empty)]:mt-0`,
+    hint: (
+      <>
+        <span aria-live="polite">{notice}</span>
+        {!notice && emptyHint && <span>{emptyHint}</span>}
+      </>
+    ),
+  }
 }
 
 /** One entry as the transaction screens show it: the stored fields plus the names they point at. */

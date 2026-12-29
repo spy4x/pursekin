@@ -243,7 +243,7 @@ function Editor(props: Shown): JSX.Element {
               id="recurring-amount"
               label={t.t(`TransactionEditor.amount`)}
               error={messageText(t, errors.amount)}
-              hint={clearedAmountHint(t, locale, value, value.currency)}
+              {...clearedAmountHint(t, locale, value, value.currency)}
               required
             >
               {(wiring) => (

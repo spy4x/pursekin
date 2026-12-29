@@ -467,7 +467,11 @@ describe("RecurringEditorScreen", () => {
       accountCurrency: (id) => id === `yen` ? `JPY` : `USD`,
       categoryKind: () => undefined,
     })
-    await mount(<RecurringEditorScreen {...editor} value={changed} />)
+    await mount(<RecurringEditorScreen {...editor} value={current} />)
+    const live = document.querySelector(`#recurring-amount-hint [aria-live=polite]`)
+    expect(live?.textContent).toBe(``)
+    await rerender(<RecurringEditorScreen {...editor} value={changed} />)
+    expect(live?.textContent).toContain(`does not fit JPY`)
     expect(find(`#recurring-amount`).getAttribute(`aria-describedby`)).toContain(
       `recurring-amount-hint`,
     )

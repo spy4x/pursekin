@@ -237,6 +237,7 @@ function Editor(props: Shown): JSX.Element {
   const change = (next: Partial<TransactionEditorValue>) => props.onChange?.(next)
   const account = props.accounts.find((candidate) => candidate.id === value.accountId)
   const accountCurrency = account?.currency ?? null
+  const emptyHint = value.amount === null ? t.t(`TransactionEditor.amountHint`) : undefined
   const converted = value.currency !== null && accountCurrency !== null &&
     value.currency !== accountCurrency
   const options = useMemo(() => currencyOptions(t.language, COINS), [t.language])
@@ -433,8 +434,7 @@ function Editor(props: Shown): JSX.Element {
                 id="transaction-amount"
                 label={t.t(`TransactionEditor.amount`)}
                 error={messageText(t, errors.amount)}
-                hint={clearedAmountHint(t, locale, value, value.currency) ??
-                  (value.amount === null ? t.t(`TransactionEditor.amountHint`) : undefined)}
+                {...clearedAmountHint(t, locale, value, value.currency, emptyHint)}
                 required
               >
                 {(wiring) => (

@@ -162,7 +162,7 @@ export function SplitParts(props: {
               <Field
                 id={`transaction-part-amount-${at}`}
                 label={t.t(`TransactionEditor.partAmount`, { number: at + 1 })}
-                hint={clearedAmountHint(t, locale, part, value.currency)}
+                {...clearedAmountHint(t, locale, part, value.currency)}
                 required
               >
                 {(wiring) => (

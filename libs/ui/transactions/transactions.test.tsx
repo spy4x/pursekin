@@ -1054,7 +1054,23 @@ describe("TransactionEditorScreen, split into parts", () => {
       categoryKind: () => undefined,
     })
     const changes: Partial<TransactionEditorScreenProps["value"]>[] = []
-    await mountSplit(value.parts, { value, onChange: (next) => changes.push(next) })
+    await mount(<TransactionEditorScreen {...editorDefaults} value={current} />)
+    const total = document.querySelector(`#transaction-amount-hint [aria-live=polite]`)
+    const first = document.querySelector(`#transaction-part-amount-0-hint [aria-live=polite]`)
+    expect(total?.textContent).toBe(``)
+    expect(first?.textContent).toBe(``)
+    await act(() =>
+      render(
+        <TransactionEditorScreen
+          {...editorDefaults}
+          value={value}
+          onChange={(next) => changes.push(next)}
+        />,
+        root!,
+      )
+    )
+    expect(total?.textContent).toContain(`10.01`)
+    expect(first?.textContent).toContain(`4.01`)
     for (
       const [id, amount] of [[`transaction-amount`, `10.01`], [`transaction-part-amount-0`, `4.01`]]
     ) {
