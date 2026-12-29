@@ -4331,6 +4331,7 @@ export default {
   "RecurringMessages.interval": "Gib eine ganze Zahl von 1 bis {max} ein.",
   "RecurringMessages.weekdays": "Wähle mindestens einen Tag.",
   "RecurringMessages.startDate": "Wähle ein Startdatum.",
+  "RecurringMessages.startTooOld": "Wähle ein Startdatum, das höchstens 365 Tage zurückliegt.",
   "RecurringMessages.leapDay":
     "Eine jährliche Buchung kann nicht am 29. Februar beginnen. Wähle den 28. Februar oder den 1. März.",
   "RecurringMessages.endDate": "Wähle das letzte Datum.",

@@ -4639,6 +4639,7 @@ export default {
   "RecurringMessages.interval": "Введите целое число от 1 до {max}.",
   "RecurringMessages.weekdays": "Выберите хотя бы один день.",
   "RecurringMessages.startDate": "Выберите дату начала.",
+  "RecurringMessages.startTooOld": "Выберите дату начала не более 365 дней назад.",
   "RecurringMessages.leapDay":
     "Ежегодная операция не может начинаться 29 февраля. Выберите 28 февраля или 1 марта.",
   "RecurringMessages.endDate": "Выберите последнюю дату.",

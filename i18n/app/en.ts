@@ -4095,6 +4095,7 @@ export default {
   "RecurringMessages.interval": "Enter a whole number from 1 to {max}.",
   "RecurringMessages.weekdays": "Choose at least one day.",
   "RecurringMessages.startDate": "Choose a start date.",
+  "RecurringMessages.startTooOld": "Choose a start date no more than 365 days ago.",
   "RecurringMessages.leapDay":
     "A yearly entry can't start on 29 February. Choose 28 February or 1 March.",
   "RecurringMessages.endDate": "Choose the last date.",

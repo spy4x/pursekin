@@ -4775,6 +4775,7 @@ export default {
   "RecurringMessages.interval": "اكتب عددًا صحيحًا من 1 إلى {max}.",
   "RecurringMessages.weekdays": "اختر يومًا واحدًا على الأقل.",
   "RecurringMessages.startDate": "اختر تاريخ البدء.",
+  "RecurringMessages.startTooOld": "اختر تاريخ بدء لا يسبق اليوم بأكثر من 365 يومًا.",
   "RecurringMessages.leapDay":
     "لا يمكن أن تبدأ معاملة سنوية في 29 فبراير. اختر 28 فبراير أو 1 مارس.",
   "RecurringMessages.endDate": "اختر آخر تاريخ.",

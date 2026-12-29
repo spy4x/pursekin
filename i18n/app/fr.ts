@@ -4583,6 +4583,8 @@ export default {
   "RecurringMessages.interval": "Saisissez un nombre entier de 1 à {max}.",
   "RecurringMessages.weekdays": "Choisissez au moins un jour.",
   "RecurringMessages.startDate": "Choisissez une date de début.",
+  "RecurringMessages.startTooOld":
+    "Choisissez une date de début qui ne remonte pas à plus de 365 jours.",
   "RecurringMessages.leapDay":
     "Une opération annuelle ne peut pas commencer le 29 février. Choisissez le 28 février ou le 1er mars.",
   "RecurringMessages.endDate": "Choisissez la dernière date.",
