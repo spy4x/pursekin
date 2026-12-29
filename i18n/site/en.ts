@@ -1015,7 +1015,7 @@ export default {
   "AlternativeYnab.better":
     "If you budget in one currency and rely on automatic bank sync, stay on <ynab>YNAB</ynab>. For another free budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
-    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
+    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV or TSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Can I see one total across currencies, unlike in YNAB?",
   "AlternativeYnab.currenciesAnswer":
     "Yes. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for. YNAB keeps one currency per plan.",

@@ -924,7 +924,7 @@ export default {
   "AlternativeYnab.better":
     "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
-    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
+    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 或 TSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeYnab.currenciesQuestion": "和 YNAB 不同，我能把所有币种汇总成一个总额来看吗？",
   "AlternativeYnab.currenciesAnswer":
     "可以。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。YNAB 的每个预算计划只能使用一种货币。",

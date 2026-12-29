@@ -941,7 +941,7 @@ export default {
   "ImportHistory.title": "Импорт из другого приложения",
   "ImportHistory.apps": "Загрузите файл экспорта одного из этих приложений:",
   "ImportHistory.exportFirefly": "экспорт операций в CSV",
-  "ImportHistory.exportYnab": "реестр в CSV или zip из «Export budget»",
+  "ImportHistory.exportYnab": "реестр в CSV или TSV либо zip из «Export Plan»",
   "ImportHistory.exportActual": "zip из «Export data»",
   "ImportHistory.exportCsv": "экспорт в CSV",
   "ImportHistory.currency": "Валюта экспорта",

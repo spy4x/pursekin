@@ -175,7 +175,7 @@ describe("the app history import kind", () => {
     const csv = `its CSV export`
     expect(texts(`[data-e2e="history-apps"] li`)).toEqual([
       `Firefly III — its transactions CSV export`,
-      `YNAB — its register CSV, or the “Export budget” zip`,
+      `YNAB — its register as CSV or TSV, or the “Export Plan” zip`,
       `Actual Budget — its “Export data” zip`,
       `Wallet by BudgetBakers — ${csv}`,
       `Toshl — ${csv}`,
@@ -216,7 +216,9 @@ describe("the app history import kind", () => {
 
   it("describes the file without saying its first row can name the columns, since each app's are known", async () => {
     await mount(<ImportNewScreen kind={VIEW} groupName="Family" recent={[]} />)
-    expect(document.body.textContent).toContain(`A .csv or .zip file, up to 5 MB and 20,000 rows.`)
+    expect(document.body.textContent).toContain(
+      `A .csv, .tsv, or .zip file, up to 5 MB and 20,000 rows.`,
+    )
     expect(document.body.textContent).not.toContain(`The first row can name the columns.`)
   })
 

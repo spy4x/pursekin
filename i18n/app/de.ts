@@ -836,7 +836,7 @@ export default {
   "ImportHistory.title": "Aus einer anderen App importieren",
   "ImportHistory.apps": "Lade die Exportdatei einer dieser Apps hoch:",
   "ImportHistory.exportFirefly": "der Export der Buchungen als CSV",
-  "ImportHistory.exportYnab": "das Register als CSV oder die ZIP-Datei aus „Export budget“",
+  "ImportHistory.exportYnab": "das Register als CSV oder TSV oder die ZIP-Datei aus „Export Plan“",
   "ImportHistory.exportActual": "die ZIP-Datei aus „Export data“",
   "ImportHistory.exportCsv": "der Export als CSV",
   "ImportHistory.currency": "Währung des Exports",
