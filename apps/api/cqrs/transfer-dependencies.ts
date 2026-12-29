@@ -1,4 +1,5 @@
 import type { TransferHandlerDependencies } from "../features/transfers/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { db } from "../services/db.ts"
 
 /**
@@ -8,7 +9,7 @@ import { db } from "../services/db.ts"
 export const transferDependencies: TransferHandlerDependencies = {
   transfers: db.transfer,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
   now: () => new Date(),
 }

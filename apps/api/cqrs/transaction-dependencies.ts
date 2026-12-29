@@ -1,4 +1,5 @@
 import type { TransactionHandlerDependencies } from "../features/transactions/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { db } from "../services/db.ts"
 
 /**
@@ -8,7 +9,7 @@ import { db } from "../services/db.ts"
 export const transactionDependencies: TransactionHandlerDependencies = {
   transactions: db.transaction,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
   now: () => new Date(),
 }

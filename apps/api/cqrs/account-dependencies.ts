@@ -1,4 +1,5 @@
 import type { AccountHandlerDependencies } from "../features/accounts/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { holdingsOfGroup } from "@server/money/security-prices.ts"
 import { db, sql } from "../services/db.ts"
 
@@ -9,7 +10,7 @@ import { db, sql } from "../services/db.ts"
 export const accountDependencies: AccountHandlerDependencies = {
   accounts: db.account,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
 }
 
