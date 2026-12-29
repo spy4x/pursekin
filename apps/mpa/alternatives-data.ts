@@ -10,6 +10,7 @@
  */
 import type { Alternative } from "./alternatives.ts"
 import { RUSSIAN_ALTERNATIVES } from "./alternatives-ru-data.ts"
+import { SPENDEE_ALTERNATIVE } from "./alternatives-spendee-data.ts"
 
 /** Firefly III's own documentation, the pages each row and answer was read on. */
 const FIREFLY = {
@@ -88,7 +89,8 @@ const SURE_DOCS = {
  * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each Sure and Maybe
  * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
  * each quote), each Zenmoney and CoinKeeper fact on that app's own website, help center and legal
- * pages on 2026-12-11 (pursekin#439 has each quote), each fact of the three-tool guide on its
+ * pages on 2026-12-11 (pursekin#439 has each quote), each Spendee fact on Spendee's own website,
+ * help center and terms on 2026-12-29 (pursekin#1276), each fact of the three-tool guide on its
  * tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app
  * on the day its page was checked.
  */
@@ -632,6 +634,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     checked: `2026-12-20`,
   },
   ...RUSSIAN_ALTERNATIVES,
+  SPENDEE_ALTERNATIVE,
   {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     competitor: `Firefly III, Actual Budget, Sure`,

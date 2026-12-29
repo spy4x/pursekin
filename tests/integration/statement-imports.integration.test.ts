@@ -1784,7 +1784,12 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
     await confirm(sql, h, read.id)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
 
-    await entriesRepository.restore({ groupId: h.groupId, id: other, allowance: null }, h.owner)
+    await entriesRepository.restore({
+      groupId: h.groupId,
+      id: other,
+      allowance: null,
+      accountAllowance: null,
+    }, h.owner)
     expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
     // An entry restored by hand before the restore cleared the mark still carries it.
     await sql`UPDATE transactions SET replaced_by_import_id = ${read.id} WHERE id = ${other}`

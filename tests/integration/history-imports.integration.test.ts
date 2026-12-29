@@ -4,14 +4,15 @@ import { Hono } from "hono"
 import type postgres from "postgres"
 import type { OutboxEvent } from "@spy4x/server/outbox"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
+import { ACCOUNT_MAX_PER_GROUP, ACCOUNT_RESTORE_DAYS, AccountKind } from "@domain/accounts"
 import {
   CATEGORY_MAX_PER_GROUP,
   CATEGORY_MAX_STORED,
   CategoryKind,
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
-import type { GroupRole } from "@domain/groups"
+import { UNLIMITED } from "@domain/billing"
+import { GroupRole } from "@domain/groups"
 import type { Actor } from "@domain/identity"
 import { TransactionKind } from "@domain/transactions"
 import {
@@ -24,11 +25,14 @@ import {
   importUpload,
 } from "@domain/imports"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
+import { purgeDeletedAccounts } from "@server/accounts/purge-deleted-accounts.ts"
+import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover.ts"
 import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { starterDataJob } from "@server/jobs/starter-data.ts"
 import { SKIP_SAVED_BEFORE } from "@server/transactions/statement-import.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
+import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
 import {
   actualZip,
   FIREFLY_ROWS,
@@ -46,7 +50,7 @@ import {
   importReadLimit,
 } from "../../apps/api/features/imports/handlers.ts"
 import type { APIContext } from "../../apps/api/_types.ts"
-import { AppDbBase } from "../../apps/api/services/db-base.ts"
+import { AppDbBase, MOVABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { createSignIn } from "../../apps/api/services/sign-in.ts"
 import { withSchema } from "./group-team.ts"
 
@@ -481,3 +485,260 @@ for (
     })
   })
 }
+
+/** A household that saved the Actual Budget export and undid it, and the export's records. */
+async function undoneImport(sql: postgres.Sql) {
+  const h = await household(sql)
+  const read = await uploaded(sql, h, actualZip(), `USD`)
+  await confirm(sql, h, read.id)
+  const records = await actualRecords(sql, h.groupId)
+  await undo(sql, h, read.id)
+  return { h, records }
+}
+
+/** Which of the household's accounts are stored, by name, and whether each is live. */
+async function storedAccounts(sql: postgres.Sql, groupId: string) {
+  const rows = await sql<{ name: string; live: boolean }[]>`
+    SELECT name, deleted_at IS NULL AS live FROM accounts WHERE group_id = ${groupId} ORDER BY name
+  `
+  return rows.map((row) => [row.name, row.live])
+}
+
+Deno.test("history imports: the cleanup keeps an expired account an entry or a transfer still names, and removes the others of every household", async () => {
+  await withSchema(async (sql) => {
+    const first = (await undoneImport(sql)).h.groupId
+    const second = (await undoneImport(sql)).h.groupId
+    // The export's entry names Checking, and its transfer goes from Checking to Savings.
+    await sql`DELETE FROM transfers WHERE group_id = ${first}`
+    await sql`DELETE FROM transactions WHERE group_id = ${second}`
+
+    const past = new Date(Date.now() + (ACCOUNT_RESTORE_DAYS + 1) * 24 * 60 * 60 * 1000)
+    const { removed } = await purgeDeletedAccounts(sql, past)
+
+    expect(removed).toBe(1)
+    expect(await storedAccounts(sql, first)).toEqual([[`Checking`, false]])
+    expect(await storedAccounts(sql, second)).toEqual([[`Checking`, false], [`Savings`, false]])
+  })
+})
+
+/** The export's entry and transfer, restored through the repositories as the household's owner. */
+async function restorers(sql: postgres.Sql, h: Household) {
+  const [entry] = await sql<{ id: string }[]>`
+    SELECT id FROM transactions WHERE group_id = ${h.groupId}
+  `
+  const [transfer] = await sql<{ id: string }[]>`
+    SELECT id FROM transfers WHERE group_id = ${h.groupId}
+  `
+  const restore = { groupId: h.groupId, allowance: null, accountAllowance: null }
+  return {
+    entry: (more: { groupId?: string; accountAllowance?: number } = {}, userId = h.userId) =>
+      new PostgresTransactionRepository(sql).restore({ ...restore, id: entry.id, ...more }, userId),
+    transfer: (more: { accountAllowance?: number } = {}) =>
+      new PostgresTransferRepository(sql).restore(
+        { ...restore, id: transfer.id, ...more },
+        h.userId,
+      ),
+  }
+}
+
+Deno.test("history imports: restoring an undone import's entry brings back its account, and no other", async () => {
+  await withSchema(async (sql) => {
+    const { h, records } = await undoneImport(sql)
+    const restored = await (await restorers(sql, h)).entry()
+
+    expect(restored).toMatchObject({ accountId: records.checking, deletedAt: null })
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, true], [`Savings`, false]])
+  })
+})
+
+Deno.test("history imports: restoring an undone import's transfer brings back both of its accounts", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    await (await restorers(sql, h)).transfer()
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, true], [`Savings`, true]])
+  })
+})
+
+Deno.test("history imports: a restore whose accounts pass the plan's account cap is refused whole", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const restore = await restorers(sql, h)
+    const refusal = { name: `PlanError`, entitlement: `maxAccounts` }
+
+    await expect(restore.entry({ accountAllowance: 0 })).rejects.toMatchObject(refusal)
+    // One of the two accounts fits, so the first comes back before the second is refused.
+    await expect(restore.transfer({ accountAllowance: 1 })).rejects.toMatchObject(refusal)
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, false], [`Savings`, false]])
+    expect(await snapshot(sql, h.groupId)).toMatchObject({ entries: [], transfers: [] })
+  })
+})
+
+Deno.test("history imports: a person of another household restores neither the entry nor its account", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const other = await household(sql)
+    const restore = await restorers(sql, h)
+
+    await expect(restore.entry({ groupId: other.groupId }, other.userId)).rejects.toMatchObject({
+      code: `TRANSACTION_NOT_FOUND`,
+    })
+    await expect(restore.entry({}, other.userId)).rejects.toThrow()
+
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Checking`, false], [`Savings`, false]])
+    expect((await snapshot(sql, h.groupId)).entries).toEqual([])
+  })
+})
+
+Deno.test("history imports: moving a household's data after an undo takes along the deleted accounts its rows name", async () => {
+  await withSchema(async (sql) => {
+    const { h, records } = await undoneImport(sql)
+    const target = await household(sql)
+    await sql`
+      INSERT INTO group_members (group_id, user_id, role)
+      VALUES (${target.groupId}, ${h.userId}, ${GroupRole.EDITOR})
+    `
+    // The two households share the starter categories' names, which the move would refuse.
+    await sql`UPDATE categories SET name = 'Moved ' || name WHERE group_id = ${h.groupId}`
+    // Savings held an investment when the import was undone; Unused is deleted and nothing names it.
+    await sql`
+      INSERT INTO account_positions (
+        id, group_id, account_id, ticker, quantity, currency, change_sequence
+      ) VALUES (${uuidV7()}, ${h.groupId}, ${records.savings}, 'VTI', 1, 'USD', 1)
+    `
+    const deleted = { kind: AccountKind.BANK, currency: `USD`, deleted_at: new Date() }
+    const [card, unused] = [`Card`, `Unused`].map((name) => (
+      { ...deleted, id: uuidV7(), group_id: h.groupId, name, change_sequence: 1 }
+    ))
+    await sql`INSERT INTO accounts ${sql([card, unused])}`
+    // The entry names Card alone, the transfer the other two, so each kind of row is looked at.
+    await sql`UPDATE transactions SET account_id = ${card.id} WHERE group_id = ${h.groupId}`
+
+    const { counts } = await new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES).moveAll(
+      { fromGroupId: h.groupId, toGroupId: target.groupId },
+      h.userId,
+      { ...UNLIMITED.limits, maxAccounts: 0 },
+    )
+
+    // Only a live account counts, so the target's cap of none is not passed.
+    expect(counts).toMatchObject({ transactions: 1, transfers: 1, accounts: 0, positions: 1 })
+    expect(await storedAccounts(sql, h.groupId)).toEqual([[`Unused`, false]])
+    expect(await storedAccounts(sql, target.groupId)).toEqual([
+      [`Card`, false],
+      [`Checking`, false],
+      [`Savings`, false],
+    ])
+
+    await (await restorers(sql, { ...h, groupId: target.groupId })).transfer()
+    expect(await storedAccounts(sql, target.groupId)).toEqual([
+      [`Card`, false],
+      [`Checking`, true],
+      [`Savings`, true],
+    ])
+  })
+})
+
+/** Saves the export again: the import, after its save. */
+async function importAgain(sql: postgres.Sql, h: Household) {
+  return await confirm(sql, h, (await uploaded(sql, h, actualZip(), `USD`)).id)
+}
+
+Deno.test("history imports: importing again after an undo uses the category the undo archived, live again, and undoing that archives it again", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const before = await snapshot(sql, h.groupId)
+    const first = await importAgain(sql, h)
+    const { rent } = await actualRecords(sql, h.groupId)
+    await undo(sql, h, first.id)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+
+    const second = await importAgain(sql, h)
+
+    expect(second).toMatchObject({ status: ImportStatus.COMMITTED, savedCount: 2 })
+    expect((await snapshot(sql, h.groupId)).categories).toContain(`Rent`)
+    const used = await sql<{ id: string }[]>`
+      SELECT category_id AS id FROM transactions
+      WHERE group_id = ${h.groupId} AND deleted_at IS NULL
+    `
+    expect(used.map((row) => row.id)).toEqual([rent])
+
+    await undo(sql, h, second.id)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+  })
+})
+
+/**
+ * Archives a category as a person would, `minutes` from now, or brings it back. Never at the very
+ * millisecond of the undo, which a test is fast enough to hit and a person is not.
+ */
+const setArchived = (sql: postgres.Sql, id: string, minutes: number | null) =>
+  sql`
+    UPDATE categories SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes})
+    WHERE id = ${id}
+  `
+
+for (
+  const [when, beforeUndo, afterUndo] of [
+    [
+      `a person archived before the undo`,
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.rent, -1),
+      () => Promise.resolve(),
+    ],
+    [
+      `a person brought back and archived after the undo`,
+      () => Promise.resolve(),
+      async (sql: postgres.Sql, r: Records) => {
+        await setArchived(sql, r.rent, null)
+        await setArchived(sql, r.rent, 1)
+      },
+    ],
+    [
+      `of a parent a person archived`,
+      (sql: postgres.Sql, r: Records) =>
+        sql`UPDATE categories SET parent_id = ${r.starter} WHERE id = ${r.rent}`,
+      (sql: postgres.Sql, r: Records) => setArchived(sql, r.starter, 1),
+    ],
+  ] as const
+) {
+  Deno.test(`history imports: importing again leaves a category ${when} archived`, async () => {
+    await withSchema(async (sql) => {
+      const h = await household(sql)
+      const first = await importAgain(sql, h)
+      const records = await actualRecords(sql, h.groupId)
+      await beforeUndo(sql, records)
+      await undo(sql, h, first.id)
+      await afterUndo(sql, records)
+
+      expect((await importAgain(sql, h)).status).toBe(ImportStatus.COMMITTED)
+
+      const after = await snapshot(sql, h.groupId)
+      expect(after.categories).not.toContain(`Rent`)
+      expect(after.entries).toHaveLength(1)
+    })
+  })
+}
+
+Deno.test("history imports: a category that would come back past the household's cap refuses the import and stays archived", async () => {
+  await withSchema(async (sql) => {
+    const { h } = await undoneImport(sql)
+    const live = (await snapshot(sql, h.groupId)).categories.length
+    const filler = Array.from({ length: CATEGORY_MAX_PER_GROUP - live }, (_, index) => ({
+      id: uuidV7(),
+      group_id: h.groupId,
+      name: `Category ${index}`,
+      kind: CategoryKind.EXPENSE,
+      icon: DEFAULT_CATEGORY_ICON,
+      color: `#123456`,
+      change_sequence: 1,
+    }))
+    await sql`INSERT INTO categories ${sql(filler)}`
+    const before = await snapshot(sql, h.groupId)
+
+    const done = await importAgain(sql, h)
+
+    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.failure).toContain(`at most ${CATEGORY_MAX_PER_GROUP}`)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
+  })
+})

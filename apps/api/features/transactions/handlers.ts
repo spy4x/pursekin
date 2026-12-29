@@ -165,11 +165,19 @@ export function createTransactionDeleteHandler(
 export function createTransactionRestoreHandler(
   { transactions, groups }: TransactionHandlerDependencies,
 ): CommandHandler<TransactionRestoreCommand> {
-  return async ({ data, allowance }) => {
+  return async ({ data, allowance, allowances }) => {
     assertGated(allowance, "TransactionRestoreCommand")
+    const accountAllowance = allowances?.maxAccounts
+    assertGated(accountAllowance, "TransactionRestoreCommand")
     assertCanWriteTransactions(await groups.roleOf(data.groupId, data.actor.userId))
     const transaction = await transactions.restore(
-      { allowance, groupId: data.groupId, id: data.id, requestId: data.requestId },
+      {
+        accountAllowance,
+        allowance,
+        groupId: data.groupId,
+        id: data.id,
+        requestId: data.requestId,
+      },
       data.actor.userId,
     )
     return { transaction }

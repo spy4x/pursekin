@@ -1425,6 +1425,60 @@ export default {
     "CoinKeeper ist bis zu 10 Kategorien kostenlos. Platinum kostet 1.490 ₽ im Jahr und Platinum PLUS 3.990 ₽ im Jahr; beide lassen sich auch monatlich oder einmalig bezahlen. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten. Die Cloud kostet $40 im Jahr pro Haushalt, inklusive Steuern.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper ist bis zu 10 Kategorien kostenlos. Platinum kostet 1.490 ₽ im Jahr und Platinum PLUS 3.990 ₽ im Jahr; beide lassen sich auch monatlich oder einmalig bezahlen. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten.",
+  "AlternativeSpendee.title": "Spendee-Alternative als Haushaltsbuch",
+  "AlternativeSpendee.description":
+    "Spendee und Pursekin im Vergleich: Bankverbindung, Apps, gemeinsames Budget, Währungen, Belege und Preis, mit belegten, datierten Fakten.",
+  "AlternativeSpendee.h1": "Welche Spendee-Alternative taugt als gemeinsames Haushaltsbuch?",
+  "AlternativeSpendee.answer":
+    "Bleib bei Spendee, wenn du deine Bank verbinden willst, eine App aus dem App Store oder von Google Play möchtest oder einen kostenlosen Tarif für selbst eingetragenes Bargeld suchst. Nimm Pursekin, wenn dein Haushalt ein gemeinsames Budget will, das alle sehen, lieber Kontoauszüge importiert als die Bank verbindet oder ein Open-Source-Haushaltsbuch auf dem eigenen Server sucht. Deine Historie aus Spendee kann mitkommen.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee: mehr als 9.000 Banken, im Tarif Premium. Pursekin liest den Kontoauszug, den du bei deiner Bank herunterlädst.",
+  "AlternativeSpendee.rowReceipts": "Füllt eine Buchung aus dem Foto eines Belegs aus",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee: im Tarif Premium.",
+  "AlternativeSpendee.rowSharing": "Du wählst aus, welche Konten du teilst",
+  "AlternativeSpendee.rowSharingNote":
+    "Spendee teilt in den kostenpflichtigen Tarifen einzelne Wallets, aber keines, das mit einer Bank verbunden ist. In Pursekin sehen alle im Haushalt alle seine Konten.",
+  "AlternativeSpendee.rowBudget": "Ein Budget für den ganzen Haushalt",
+  "AlternativeSpendee.rowBudgetNote":
+    "In Spendee legt jede Person eigene Budgets an, und niemand sonst sieht sie, auch nicht bei einem geteilten Wallet.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee: in den kostenpflichtigen Tarifen. Der kostenlose hat nur ein Bargeld-Wallet.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin: kostenlos selbst hosten; die Cloud kostet $40 im Jahr, inklusive Steuern. Spendee ist in den USA günstiger: Plus $27,99 im Jahr, Premium $35,99.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin: kostenlos selbst hosten. Spendee in den USA: Plus $27,99 im Jahr, Premium $35,99.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Die Nutzungsbedingungen von Spendee verbieten, die App zu dekompilieren.",
+  "AlternativeSpendee.sourcePricing": "Preise von Spendee",
+  "AlternativeSpendee.sourceFeatures": "Funktionen von Spendee",
+  "AlternativeSpendee.sourceReceipts": "Spendee-Hilfe: Belege scannen",
+  "AlternativeSpendee.sourceSharing": "Spendee-Hilfe: geteilte Wallets",
+  "AlternativeSpendee.sourceBudgets": "Spendee-Hilfe: Budgets teilen",
+  "AlternativeSpendee.sourceCurrencies": "Spendee-Hilfe: Wechselkurse",
+  "AlternativeSpendee.sourceTerms": "Nutzungsbedingungen von Spendee",
+  "AlternativeSpendee.method":
+    "Jede Angabe zu Spendee stammt von der Website, aus der Hilfe oder aus den Nutzungsbedingungen von Spendee und ist in ihrer Zeile verlinkt. Die Zeilen zu Pursekin nennen nur, was heute in der App funktioniert. Wir prüfen jede Zeile alle drei Monate und ändern das Datum nur dann. Ist dir etwas Veraltetes aufgefallen? Schreib an <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "Pursekin passt zu einem Haushalt, der sein Geld gemeinsam plant, in einer oder mehreren Währungen. Es verbindet sich nicht mit Banken, scannt keine Belege und ist noch nicht in den App-Stores. Geld, das nur dich etwas angeht, braucht einen eigenen Haushalt.",
+  "AlternativeSpendee.better":
+    "Wenn Zahlungen von selbst aus deiner Bank kommen sollen, bleib bei <spendee>Spendee</spendee>: Der Tarif Premium macht das in den USA für $35,99 im Jahr. Dazu gibt es Apps im App Store und bei Google Play, und du kannst ein Wallet mit deinem Partner oder deiner Partnerin teilen und die anderen für dich behalten. Wenn du nur Bargeldausgaben notierst, reicht dir vielleicht der kostenlose Tarif.",
+  "AlternativeSpendee.moving":
+    "Exportiere, bevor du in Spendee eine Bankverbindung entfernst: <removal>Beim Entfernen werden ihre Wallets und Buchungen gelöscht</removal>, und zwar endgültig. Öffne in der Spendee-App auf dem Handy Mehr, tippe auf Exportieren und wähle Alle Konten, dann <export>Letzte 365 Tage oder mit kostenpflichtigem Tarif Gesamte Historie</export>, dann CSV. Die Datei kommt per E-Mail. Öffne dann in Pursekin auf der Seite Konten das Drei-Punkte-Menü, wähle Aus einer anderen App importieren und lade die Datei hoch. Aus jedem Wallet wird ein Konto in seiner eigenen Währung, mit Kategorien und Umbuchungen. Labels, Budgets und Anfangssalden kommen nicht mit: Trag selbst ein, was am Anfang in jedem Wallet war. <import>Mehr zum Import deiner Historie</import>.",
+  "AlternativeSpendee.freeQuestion": "Ist Spendee kostenlos?",
+  "AlternativeSpendee.freeAnswer":
+    "Teilweise. Der kostenlose Tarif hat ein Bargeld-Wallet, das du von Hand füllst, und ein Gesamtbudget. Weitere Wallets, Budgets je Kategorie und geteilte Wallets gibt es ab Plus. Für die Bankverbindung und das Scannen von Belegen brauchst du Premium.",
+  "AlternativeSpendee.payQuestion": "Muss mein Partner oder meine Partnerin auch zahlen?",
+  "AlternativeSpendee.payAnswer":
+    "Nein, bei keiner der beiden Apps. In Spendee braucht nur die Person einen kostenpflichtigen Tarif, der das geteilte Wallet gehört, und Gäste können beim kostenlosen bleiben. In Pursekin deckt ein Tarif einen Haushalt mit bis zu sechs Personen ab, jede mit eigenem Login. Ein zweiter Haushalt für Geld, das du getrennt hältst, braucht einen eigenen Tarif.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "Nein, bei keiner der beiden Apps. In Spendee braucht nur die Person einen kostenpflichtigen Tarif, der das geteilte Wallet gehört, und Gäste können beim kostenlosen bleiben. Auf deinem eigenen Pursekin-Server zahlt niemand, und jede Person hat ihren eigenen Login.",
+  "AlternativeSpendee.transfersQuestion": "Bleiben meine Umbuchungen aus Spendee Umbuchungen?",
+  "AlternativeSpendee.transfersAnswer":
+    "Die meisten schon. Eine Umbuchung zwischen zwei deiner Wallets wird in Pursekin zu einer einzigen, mit beiden Beträgen, wenn die Währungen verschieden sind. Steht nur eine Hälfte in der Datei oder weichen die Beträge wegen einer Gebühr voneinander ab, kommt sie als Ausgabe, als Einnahme oder als beides an. Umbuchungen aus demselben Moment können falsch zugeordnet werden. Die Salden stimmen in jedem Fall.",
+  "AlternativeSpendee.costAnswer":
+    "Spendee hat einen kostenlosen Tarif. In den USA kostet Plus $27,99 im Jahr und Premium $35,99; in anderen Ländern gelten andere Preise. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten. Die Cloud von Pursekin kostet $40 im Jahr pro Haushalt, inklusive Steuern. Das ist mehr als Spendee Premium, und einen kostenlosen Tarif für deine eigenen Konten gibt es nicht.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "Spendee hat einen kostenlosen Tarif. In den USA kostet Plus $27,99 im Jahr und Premium $35,99; in anderen Ländern gelten andere Preise. Pursekin kannst du unter AGPL-3.0 kostenlos selbst hosten.",
   "AlternativeFireflyActualSure.title": "Firefly III vs. Actual Budget vs. Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget und Sure im Vergleich mit Pursekin: Währungen, Logins im Haushalt, Bank-Synchronisierung und Import, belegt und datiert.",

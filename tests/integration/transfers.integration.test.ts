@@ -63,6 +63,8 @@ async function rates(sql: postgres.Sql, date: string, quotes: Record<string, str
   )
 }
 
+const NO_CAP = { allowance: null, accountAllowance: null }
+
 Deno.test("transfers against Postgres", async (t) => {
   await withSchema(async (sql) => {
     const accounts = new PostgresAccountRepository(sql)
@@ -135,10 +137,7 @@ Deno.test("transfers against Postgres", async (t) => {
           .toBe("ID_ALREADY_EXISTS")
         await transfers.update({ ...fields, memo: "ATM", expectedVersion: 1 }, h.editor)
         await transfers.delete({ groupId: h.groupId, id, expectedVersion: 2 }, h.editor)
-        const restored = await transfers.restore(
-          { groupId: h.groupId, id, allowance: null },
-          h.owner,
-        )
+        const restored = await transfers.restore({ groupId: h.groupId, id, ...NO_CAP }, h.owner)
 
         expect(first.created).toBe(true)
         expect(retry).toMatchObject({ created: false, transfer: { id, version: 1 } })
@@ -419,7 +418,7 @@ Deno.test("transfers against Postgres", async (t) => {
         ).toBe("TRANSFER_NOT_FOUND")
         expect(
           await codeOf(
-            transfers.restore({ groupId: h.groupId, id: theirs.id, allowance: null }, h.owner),
+            transfers.restore({ groupId: h.groupId, id: theirs.id, ...NO_CAP }, h.owner),
           ),
         ).toBe("TRANSFER_NOT_FOUND")
         expect(await codeOf(transfers.create({ ...fields, allowance: null }, h.owner)))
@@ -694,7 +693,10 @@ Deno.test("transfers against Postgres", async (t) => {
         await entry(2)
         expect(
           await refusal(
-            transfers.restore({ groupId: h.groupId, id: first.id, allowance: 2 }, h.owner),
+            transfers.restore(
+              { groupId: h.groupId, id: first.id, ...NO_CAP, allowance: 2 },
+              h.owner,
+            ),
           ),
         ).toBeInstanceOf(PlanError)
         expect(await transfers.count(h.groupId)).toBe(0)

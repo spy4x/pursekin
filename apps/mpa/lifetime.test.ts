@@ -294,6 +294,7 @@ describe(`the lifetime plan on the website`, () => {
       `/alternatives/coinkeeper-alternative`,
       `/alternatives/copilot-money-android-europe`,
       `/alternatives/monarch-money-europe`,
+      `/alternatives/spendee`,
       `/alternatives/ynab-multiple-currencies`,
       `/for/couples`,
       `/ru/alternatives/coinkeeper-alternative`,

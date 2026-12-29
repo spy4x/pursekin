@@ -8,10 +8,10 @@ import { assertRoomForPlanTransactions } from "./plan-count.ts"
  * conversion flag and its history; its version grows by one and it is stamped with the target's
  * change.
  *
- * An entry goes wherever its account and category go. Every account an entry names is live, since
- * an account with entries cannot be deleted, so the accounts' move takes it; the categories' move
- * takes all of them. A deleted entry moves too, as it would otherwise name an account in the other
- * household, and stays restorable there for the rest of its days.
+ * An entry goes wherever its account and category go. The accounts' move takes every account an
+ * entry names, also a deleted one, as undoing an import leaves; the categories' move takes all of
+ * them. A deleted entry moves too, as it would otherwise name an account in the other household,
+ * and stays restorable there for the rest of its days.
  *
  * Entries, accounts and categories move in separate statements, so this one defers the entries'
  * account and category keys to the move's commit (migration `2026_12_16_0009`) and must run before

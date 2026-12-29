@@ -22,7 +22,7 @@ import {
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
 import { canWrite } from "@domain/groups"
-import { ImportError } from "@domain/imports"
+import { ImportError, ImportStatus } from "@domain/imports"
 import {
   APP_HISTORY_IMPORT_KIND,
   categoryFitsKind,
@@ -251,12 +251,14 @@ export const historyImportKind = importKind<HistoryValue>({
           `${ACCOUNT_MAX_PER_GROUP}`,
       )
     }
+    const revivedIds = await archivedByUndo(tx, context.groupId, plan)
+    const addedCategories = plan.categories.length + revivedIds.length
     const liveCategories = stored.categories.filter((one) => !one.archived).length +
-      plan.categories.length
+      addedCategories
     if (liveCategories > CATEGORY_MAX_PER_GROUP) {
       throw new ImportError(
         `IMPORT_REFUSED`,
-        `The export needs ${plan.categories.length} new categories, but a household holds at ` +
+        `The export needs ${addedCategories} new categories, but a household holds at ` +
           `most ${CATEGORY_MAX_PER_GROUP}`,
       )
     }
@@ -297,12 +299,20 @@ export const historyImportKind = importKind<HistoryValue>({
         )
       `
     }
+    if (revivedIds.length > 0) {
+      await tx`
+        UPDATE categories
+        SET archived_at = NULL, version = version + 1, updated_by_user_id = ${context.actorId},
+            updated_at = CURRENT_TIMESTAMP, change_sequence = ${context.changeSequence}::bigint
+        WHERE group_id = ${context.groupId} AND id IN ${tx(revivedIds)}
+      `
+    }
     // A household whose plan lapsed has no room: it keeps reading, but adds nothing.
     const { maxAccounts, maxCategories, maxTransactions } = context.allowances
     if (maxAccounts !== null && plan.accounts.length > 0) {
       assertRoomFor(`maxAccounts`, maxAccounts, liveAccounts - 1, context.role)
     }
-    if (maxCategories !== null && plan.categories.length > 0) {
+    if (maxCategories !== null && addedCategories > 0) {
       assertRoomFor(`maxCategories`, maxCategories, liveCategories - 1, context.role)
     }
     const idOf = (target: Target, created: readonly string[]) =>
@@ -358,6 +368,8 @@ export const historyImportKind = importKind<HistoryValue>({
       ...transfers.map((row) => row.id as string),
       ...accountIds,
       ...categoryIds,
+      // Live again for this import, so its undo archives them again.
+      ...revivedIds,
     ]
   },
   async undo(tx, ids, context) {
@@ -400,7 +412,8 @@ export const historyImportKind = importKind<HistoryValue>({
     // Then the accounts and categories the batch created, except one that anything outside the
     // batch names now, live or deleted: as the account's own delete refuses, and as a category in
     // use stays live. Such a record is kept as it is, and so is an account made the household's
-    // default since, which would otherwise leave the household without one.
+    // default since, which would otherwise leave the household without one. A deleted entry of
+    // another undone import does not hold a category: that import's undo had archived it too.
     for (let start = 0; start < ids.length; start += WRITE_BATCH) {
       const batch = ids.slice(start, start + WRITE_BATCH)
       await tx`
@@ -439,6 +452,11 @@ export const historyImportKind = importKind<HistoryValue>({
             WHERE transactions.group_id = categories.group_id
               AND transactions.category_id = categories.id
               AND transactions.import_batch_id IS DISTINCT FROM ${context.importId}::uuid
+              AND (transactions.deleted_at IS NULL OR NOT EXISTS (
+                SELECT 1 FROM imports
+                WHERE imports.id = transactions.import_batch_id
+                  AND imports.status = ${ImportStatus.UNDONE}
+              ))
           )
           AND NOT EXISTS (
             SELECT 1 FROM categories AS children
@@ -997,6 +1015,40 @@ async function storedRecords(tx: postgres.TransactionSql, groupId: string) {
     WHERE group_id = ${groupId} ORDER BY id
   `
   return { accounts, categories }
+}
+
+/**
+ * The categories `plan` puts entries in that an import's undo archived, so the save brings them
+ * back. A category a person archived is not among them and stays archived: an undo archives in the
+ * transaction that stamps `undone_at`, so only its own categories carry that exact time, and one a
+ * person brought back and archived since carries a later one. A category whose parent is archived
+ * cannot be live, so it stays archived too.
+ */
+async function archivedByUndo(
+  tx: postgres.TransactionSql,
+  groupId: string,
+  plan: HistoryPlan,
+): Promise<string[]> {
+  const used = new Set(
+    plan.rows.flatMap(({ category }) =>
+      category && `existing` in category ? [category.existing] : []
+    ),
+  )
+  const rows = await tx<{ id: string }[]>`
+    SELECT id FROM categories
+    WHERE group_id = ${groupId} AND id = ANY(${[...used]}::uuid[])
+      AND EXISTS (
+        SELECT 1 FROM imports JOIN import_records ON import_records.import_id = imports.id
+        WHERE imports.group_id = categories.group_id
+          AND imports.undone_at = categories.archived_at
+          AND import_records.record_id = categories.id
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM categories AS parents
+        WHERE parents.id = categories.parent_id AND parents.archived_at IS NOT NULL
+      )
+  `
+  return rows.map((row) => row.id)
 }
 
 /**

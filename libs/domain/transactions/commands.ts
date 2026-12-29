@@ -71,6 +71,8 @@ export class TransactionRestoreCommand
   __resultType?: { transaction: Transaction }
   /** The household's plan cap on entries (`maxTransactions`), set by the entitlement gate. */
   allowance?: number | null
+  /** Every cap of the household's plan, set by the gate: a restore may bring back an account too. */
+  allowances?: Readonly<Record<string, number | null>>
   constructor(public data: TransactionRestorePayload) {}
 }
 

@@ -29,7 +29,7 @@ Pursekin recognizes the app from what is in the file, so the file's name doesn't
 | Actual Budget | [Export data][actual], a `.zip` you leave packed | The currency, in Pursekin |
 | Wallet by BudgetBakers | [Export to CSV][wallet], a paid feature | Android: include transfers |
 | Toshl | [Data export][toshl], a `.csv` | The whole time span |
-| Spendee | Its transactions as a `.csv`, not Excel | Nothing |
+| Spendee | Its transactions as a `.csv`, not Excel | All accounts; the last 365 days, or all history if you pay Spendee; CSV |
 | Cashew | [Export CSV File][cashew], a `.csv` | All accounts, all dates |
 | Zenmoney | [Export transactions to CSV](https://support.zenmoney.ru/knowledge-bases/2/articles/51-oshibki-sinhronizatsii-prilozheniya-s-serverom), a `.csv` | Nothing |
 
@@ -110,7 +110,8 @@ This small YNAB file has four rows, in US dollars:
 **Undo removes** the import's entries and transfers. They move to the deleted transactions, where
 you can restore them for 30 days. That list shows only the latest 200, so after undoing a larger
 import, import the file again instead. The accounts it created are deleted, and its categories are
-archived.
+archived. Restoring an entry or transfer brings its accounts back too. Importing the file again
+makes the categories it uses active again, except one you archived yourself.
 
 **Undo keeps** everything you had before, and each new account or category you have used since: in
 an entry of your own, a budget or a recurring payment, for example. In this example, after adding an

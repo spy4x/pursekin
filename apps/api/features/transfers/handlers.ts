@@ -135,11 +135,19 @@ export function createTransferDeleteHandler(
 export function createTransferRestoreHandler(
   { transfers, groups }: TransferHandlerDependencies,
 ): CommandHandler<TransferRestoreCommand> {
-  return async ({ data, allowance }) => {
+  return async ({ data, allowance, allowances }) => {
     assertGated(allowance, "TransferRestoreCommand")
+    const accountAllowance = allowances?.maxAccounts
+    assertGated(accountAllowance, "TransferRestoreCommand")
     assertCanWriteTransfers(await groups.roleOf(data.groupId, data.actor.userId))
     const transfer = await transfers.restore(
-      { allowance, groupId: data.groupId, id: data.id, requestId: data.requestId },
+      {
+        accountAllowance,
+        allowance,
+        groupId: data.groupId,
+        id: data.id,
+        requestId: data.requestId,
+      },
       data.actor.userId,
     )
     return { transfer }

@@ -534,7 +534,12 @@ Deno.test("entries in the changes pull against Postgres", async (t) => {
     await t.step(
       "an entry restored after its delete comes as a row, without its tombstone",
       async () => {
-        await transactions.restore({ groupId, id: deleted.id, allowance: null }, owner)
+        await transactions.restore({
+          groupId,
+          id: deleted.id,
+          allowance: null,
+          accountAllowance: null,
+        }, owner)
         const answer = page(await call(viewer, { groupId, after: cursor }))
         expect(ids(answer.upserts.transactions)).toEqual(ids([edited, deleted, added]))
         expect(answer.tombstones).toEqual([])
@@ -682,7 +687,12 @@ Deno.test("transfers in the changes pull against Postgres", async (t) => {
     await t.step(
       "a transfer restored after its delete comes as a row, without its tombstone",
       async () => {
-        await transfers.restore({ groupId, id: deleted.id, allowance: null }, owner)
+        await transfers.restore({
+          groupId,
+          id: deleted.id,
+          allowance: null,
+          accountAllowance: null,
+        }, owner)
         const answer = page(await call(viewer, { groupId, after: cursor }))
         expect(ids(answer.upserts.transfers)).toEqual(ids([edited, deleted, added]))
         expect(answer.tombstones).toEqual([])
