@@ -3412,7 +3412,7 @@ export default {
   "AuthScreen.lostDevice": "فقدت جهازك؟ <link>العودة إلى تسجيل الدخول</link>",
   "AuthScreen.sending": "جارٍ الإرسال…",
   "AuthScreen.orCreate": "أو أنشئ حسابًا",
-  "AuthScreen.price": "تبدأ على الخطة المجانية.",
+  "AuthScreen.price": "تسجيل المعاملات في أسرة جديدة يحتاج إلى خطة مدفوعة.",
   "AuthScreen.seePricing": "عرض الأسعار",
   "AuthScreen.createAccount": "إنشاء حساب",
   "AuthScreen.connectSignIn": "سجّل الدخول لمتابعة توصيل التطبيق.",

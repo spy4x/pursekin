@@ -3144,7 +3144,8 @@ export default {
   "AuthScreen.lostDevice": "Perdeu seu dispositivo? <link>Voltar para o login</link>",
   "AuthScreen.sending": "Enviando…",
   "AuthScreen.orCreate": "ou crie uma conta",
-  "AuthScreen.price": "Você começa no plano gratuito.",
+  "AuthScreen.price":
+    "Para registrar lançamentos em uma família nova, é preciso ter um plano pago.",
   "AuthScreen.seePricing": "Ver preços",
   "AuthScreen.createAccount": "Criar conta",
   "AuthScreen.connectSignIn": "Entre para continuar conectando o app.",

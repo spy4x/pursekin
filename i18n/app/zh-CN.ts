@@ -2538,7 +2538,7 @@ export default {
   "AuthScreen.lostDevice": "设备丢了？<link>返回登录</link>",
   "AuthScreen.sending": "正在发送…",
   "AuthScreen.orCreate": "或创建账号",
-  "AuthScreen.price": "你将从免费版开始使用。",
+  "AuthScreen.price": "在新建的家庭中记账需要付费套餐。",
   "AuthScreen.seePricing": "查看价格",
   "AuthScreen.createAccount": "创建账号",
   "AuthScreen.connectSignIn": "登录后即可继续连接应用。",

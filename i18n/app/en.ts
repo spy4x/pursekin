@@ -3223,7 +3223,7 @@ export default {
   "AuthScreen.lostDevice": "Lost your device? <link>Back to sign in</link>",
   "AuthScreen.sending": "Sending…",
   "AuthScreen.orCreate": "or create an account",
-  "AuthScreen.price": "You start on the free plan.",
+  "AuthScreen.price": "Recording in a new household needs a paid plan.",
   "AuthScreen.seePricing": "See pricing",
   "AuthScreen.createAccount": "Create account",
   "AuthScreen.connectSignIn": "Sign in to continue connecting the app.",

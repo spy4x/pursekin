@@ -3254,7 +3254,8 @@ export default {
   "AuthScreen.lostDevice": "Appareil perdu ? <link>Retour à la connexion</link>",
   "AuthScreen.sending": "Envoi…",
   "AuthScreen.orCreate": "ou créez un compte",
-  "AuthScreen.price": "Vous démarrez avec le forfait Gratuit.",
+  "AuthScreen.price":
+    "Pour enregistrer des opérations dans un nouveau foyer, il faut un forfait payant.",
   "AuthScreen.seePricing": "Voir les tarifs",
   "AuthScreen.createAccount": "Créer un compte",
   "AuthScreen.connectSignIn": "Connectez-vous pour continuer à associer l’application.",

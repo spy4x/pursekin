@@ -43,7 +43,7 @@ const SITE = "https://www.example.com"
 const LEGAL = { terms: `${SITE}/terms`, privacy: `${SITE}/privacy` }
 const PRICE = { href: `${SITE}/pricing` }
 
-const PRICE_LINE = "You start on the free plan. See pricing, opens in a new tab"
+const PRICE_LINE = "Recording in a new household needs a paid plan. See pricing, opens in a new tab"
 const FORM_TERMS = "By continuing you agree to the terms, opens in a new tab and " +
   "privacy notice, opens in a new tab."
 const GUEST_TERMS = "By trying the app or creating an account, you agree to the " +
@@ -138,7 +138,7 @@ describe("the price and terms lines on sign-up", () => {
 
   it("draws no terms and no link without a website, and leaves the slot before the button empty", async () => {
     await signUp({ legal: null, price: { href: null } })
-    expect(price()).toEqual(["You start on the free plan."])
+    expect(price()).toEqual(["Recording in a new household needs a paid plan."])
     expect(terms()).toEqual([])
     expect(links()).toEqual([])
     expect(root!.querySelectorAll("[data-e2e=auth-form-before-submit]").length).toBe(0)

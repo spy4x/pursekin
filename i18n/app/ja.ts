@@ -2805,7 +2805,7 @@ export default {
   "AuthScreen.lostDevice": "デバイスをなくしましたか？<link>ログインに戻る</link>",
   "AuthScreen.sending": "送信しています…",
   "AuthScreen.orCreate": "またはアカウントを作成",
-  "AuthScreen.price": "無料プランから始まります。",
+  "AuthScreen.price": "新しい世帯で記録するには、有料プランが必要です。",
   "AuthScreen.seePricing": "料金を見る",
   "AuthScreen.createAccount": "アカウントを作成",
   "AuthScreen.connectSignIn": "アプリの接続を続けるにはログインしてください。",

@@ -3308,7 +3308,7 @@ export default {
   "AuthScreen.lostDevice": "Потеряли устройство? <link>Вернуться ко входу</link>",
   "AuthScreen.sending": "Отправляем…",
   "AuthScreen.orCreate": "или создайте аккаунт",
-  "AuthScreen.price": "Вы начинаете с бесплатного тарифа.",
+  "AuthScreen.price": "Чтобы вести учёт в новом домохозяйстве, нужен платный тариф.",
   "AuthScreen.seePricing": "Посмотреть цены",
   "AuthScreen.createAccount": "Создать аккаунт",
   "AuthScreen.connectSignIn": "Войдите, чтобы продолжить подключение приложения.",
