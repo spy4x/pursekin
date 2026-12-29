@@ -4,6 +4,10 @@
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { FakeTime } from "@std/testing/time"
+import { deviceFormat } from "@spy4x/time/format"
+import { todayInTz } from "@spy4x/time/tz"
+import { CategoryKind } from "@domain/categories"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import { fakes, network, type Sent } from "./clipper-view.fakes.ts"
@@ -25,6 +29,35 @@ import type { Kept } from "../browser.ts"
 const saves = (sent: Sent[]) => sent.filter((call) => call.path === `/entries`)
 
 describe(`ClipperView without a connection`, () => {
+  it(`refreshes a legacy connection's household day and keeps it offline`, async () => {
+    using _clock = new FakeTime(Date.parse(`2026-12-20T10:30Z`), { advanceRate: 1 })
+    const { server, groupId } = CONNECTION
+    const kept: Kept = {
+      connection: CONNECTION,
+      lists: { server, groupId, accounts: [], categories: [] },
+    }
+    const date = () => find<HTMLInputElement>(`#transaction-date`).value
+    fakes(kept)
+    network.online = false
+    await popup()
+    expect(date()).toBe(todayInTz(deviceFormat().timeZone))
+
+    for (
+      const [timeZone, day] of [
+        [`Pacific/Pago_Pago`, `2026-12-19`],
+        [`Pacific/Kiritimati`, `2026-12-21`],
+      ]
+    ) {
+      network.online = true
+      fakes(kept, { timeZone, draft: { date: null } })
+      await popup()
+      expect(date()).toBe(day)
+      network.online = false
+      await popup()
+      expect(date()).toBe(day)
+    }
+  })
+
   it(`offers a blank entry from the kept lists without reading the page`, async () => {
     const { pageReads } = fakes({ connection: CONNECTION })
     await popup()
@@ -35,6 +68,24 @@ describe(`ClipperView without a connection`, () => {
     expect(pageReads).toEqual([7])
     expect(find(`[data-e2e="clipper-notice"]`).textContent).toContain(`No connection`)
     expect(find<HTMLInputElement>(`#transaction-amount`).value).toBe(``)
+  })
+
+  it(`blocks a reopened expense whose category now belongs to income before queueing`, async () => {
+    await openOffline()
+    await saveOffline(`5`)
+    network.online = true
+    const { sent } = fakes({ connection: CONNECTION }, {
+      foodKind: CategoryKind.INCOME,
+      refuseSave: [404, `CATEGORY_NOT_FOUND`],
+    })
+    await popup()
+    await press(`clipper-draft-edit`)
+    expect(find<HTMLInputElement>(`#transaction-amount`).value).toContain(`5`)
+    network.online = false
+    await press(`transaction-save`)
+    expect(document.activeElement?.id).toBe(`transaction-category`)
+    expect((await store.readOutbox()).map((draft) => draft.status)).toEqual([`conflict`])
+    expect(saves(sent).length).toBe(1)
   })
 
   it(`opens the live form when the lists cannot be stored`, async () => {
