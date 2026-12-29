@@ -26,6 +26,7 @@ import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "../notes/notes-s
 import { FORM_WIDTH } from "../notes/tag-editor-screen.tsx"
 import { categoryGroups } from "../transactions/transaction-editor-screen.tsx"
 import {
+  clearedAmountHint,
   EntryAmount,
   type TransactionAccount,
   type TransactionCategory,
@@ -242,6 +243,7 @@ function Editor(props: Shown): JSX.Element {
               id="recurring-amount"
               label={t.t(`TransactionEditor.amount`)}
               error={messageText(t, errors.amount)}
+              {...clearedAmountHint(t, locale, value, value.currency)}
               required
             >
               {(wiring) => (

@@ -12,6 +12,7 @@ import { TRANSACTION_AMOUNT_MAX, TRANSACTION_PARTS_MAX } from "@domain/transacti
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import type { categoryGroups, TransactionEditorValue } from "./transaction-editor-screen.tsx"
+import { clearedAmountHint } from "./transaction-parts.tsx"
 
 type Groups = ReturnType<typeof categoryGroups>
 
@@ -71,7 +72,14 @@ export function useSplit(
   const money = (amount: number) =>
     formatMoney(amount, value.currency!, locale, { decimals: amountDecimals(value.currency!) })
   const setPart = (at: number, next: Partial<TransactionEditorValue["parts"][number]>) =>
-    change({ parts: value.parts.map((part, index) => index === at ? { ...part, ...next } : part) })
+    change({
+      parts: value.parts.map((part, index) => {
+        if (index !== at) return part
+        const changed = { ...part, ...next }
+        if (next.amount !== undefined) delete changed.clearedAmount
+        return changed
+      }),
+    })
   // The pressed button leaves the page, so the focus goes to what takes its place.
   const focusAfter = useRef<string | null>(null)
   const open = () => {
@@ -114,6 +122,7 @@ export function SplitParts(props: {
 }): JSX.Element {
   const { value, groups, split } = props
   const { left, duplicate, setPart } = split
+  const { locale } = useFormat()
   const t = useAppText()
   return (
     <fieldset class="flex min-w-0 flex-col gap-4" data-e2e="transaction-parts">
@@ -153,6 +162,7 @@ export function SplitParts(props: {
               <Field
                 id={`transaction-part-amount-${at}`}
                 label={t.t(`TransactionEditor.partAmount`, { number: at + 1 })}
+                {...clearedAmountHint(t, locale, part, value.currency)}
                 required
               >
                 {(wiring) => (

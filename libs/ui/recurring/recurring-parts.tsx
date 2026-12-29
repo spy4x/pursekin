@@ -22,7 +22,7 @@ import {
   type RecurringRuleRequestFields,
   upcomingDates,
 } from "@domain/recurring"
-import { categoryFitsKind, TransactionKind } from "@domain/transactions"
+import { categoryFitsKind, type EntryAmountField, TransactionKind } from "@domain/transactions"
 import type { Message } from "../shell/message.ts"
 import type { TransactionAccount, TransactionCategory } from "../transactions/transaction-parts.tsx"
 import { useAppText } from "../shell/i18n.ts"
@@ -50,10 +50,8 @@ export const MONTH_DAYS: readonly number[] = [
 export const UPCOMING_DAYS = 30
 
 /** What the editor's fields show: the entry a rule makes, and when. */
-export interface RecurringEditorValue {
+export interface RecurringEditorValue extends EntryAmountField {
   kind: TransactionKind
-  /** Positive, in `currency`'s smallest unit; `null` while empty. */
-  amount: number | null
   currency: string | null
   /** What each entry moves in the account, when the currencies differ and the person typed it. */
   accountAmount: number | null
