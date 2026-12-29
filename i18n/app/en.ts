@@ -529,7 +529,7 @@ export default {
     "one": "and {count} more",
     "other": "and {count} more",
   },
-  "GroupImport.planTitle": "This file is too big for a new group's plan",
+  "GroupImport.planTitle": "This file exceeds a new group’s limit",
   "GroupImport.plan": {
     "one":
       "A new group starts on the free plan, which holds up to {count} note. This file has {notes}.",
@@ -567,10 +567,8 @@ export default {
       "A new group starts on the free plan, which allows up to {count} entries and transfers. This file holds more.",
   },
   "GroupImport.planRecurringRules": {
-    "one":
-      "A new group starts on the free plan, which allows up to {count} repeating entry. This file holds more.",
-    "other":
-      "A new group starts on the free plan, which allows up to {count} repeating entries. This file holds more.",
+    "one": "A new group can have up to {count} repeating entry. This file holds more.",
+    "other": "A new group can have up to {count} repeating entries. This file holds more.",
   },
   "GroupImport.planStorage":
     "A new group starts on the free plan, which allows up to {size} MB of files. This file holds more.",
