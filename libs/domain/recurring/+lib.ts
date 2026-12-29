@@ -156,6 +156,8 @@ export interface RecurringRule {
   endDate: string | null
   /** How many entries the rule makes in all; `null` for no count. Never set with `endDate`. */
   count: number | null
+  /** Slots consumed through the last schedule edit, including skipped occurrences. */
+  progress?: { through: string; used: number } | null
   /** Occurrences that make no entry, in date order. */
   skippedDates: string[]
   /** The last day the job made entries through; `null` until it first runs. */
@@ -476,12 +478,42 @@ export function assertRuleReferences(
   }
 }
 
+interface Schedule extends Pick<RecurringRule, `startDate` | `rrule` | `count` | `progress`> {}
+
+/**
+ * Freeze the slots covered by the job under the old schedule before changing it. Even an
+ * open-ended repeat needs at most the largest count a household could later choose.
+ */
+export function progressAfterEdit(
+  rule: Schedule & Pick<RecurringRule, `madeThrough` | `endDate`>,
+  next: Schedule & Pick<RecurringRule, `endDate`>,
+): NonNullable<RecurringRule[`progress`]> | null {
+  const through = rule.madeThrough
+  if (through === null) return null
+  if (
+    rule.startDate === next.startDate && rule.rrule === next.rrule &&
+    rule.count === next.count && rule.endDate === next.endDate
+  ) return rule.progress ?? null
+  const used = rule.progress?.used ?? 0
+  const from = rule.progress ? addDays(rule.progress.through, 1) : rule.startDate
+  const found = occurrencesOf(
+    { ...rule, count: rule.count ?? RECURRING_COUNT_MAX },
+    from,
+    through,
+    RECURRING_COUNT_MAX,
+  )
+  if (!found?.success) {
+    throw new RecurringRuleError(`INVALID_REQUEST`, `The repeat cannot be stepped`)
+  }
+  return { through, used: used + found.output.length }
+}
+
 /**
  * Whether `date` is an occurrence of `rule`: on or after its start, on or before its end date, not
  * past its count, and a day its repeat selects. A skipped date is still an occurrence.
  */
 export function isOccurrence(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `endDate` | `count`>,
+  rule: Schedule & Pick<RecurringRule, `endDate`>,
   date: string,
 ): boolean {
   const found = occurrencesOf(rule, date, date, 1)
@@ -489,25 +521,39 @@ export function isOccurrence(
 }
 
 /**
- * The occurrences of `rule` from `from` to `to`, both included, as `occurrencesBetween` answers
- * them; `null` for a repeat that does not parse. Its end date and count bound the series, and the
- * count counts from the start date.
+ * Start a remaining count on the first matching date after the edit. Using the original start
+ * to find it keeps the interval in phase. Weekly and monthly repeats name their days explicitly.
  */
+function seriesOf(rule: Schedule, endDate: string | null) {
+  const parsed = parseRrule(rule.rrule)
+  if (!parsed.success) return null
+  const series: Rrule = parsed.output
+  const start = { kind: IcalDateKind.Date as const, date: rule.startDate }
+  if (endDate !== null) series.until = { kind: IcalDateKind.Date, date: endDate }
+  if (rule.count !== null) {
+    if (rule.progress) {
+      const next = nextOccurrence(series, {
+        start,
+        after: new Date(`${rule.progress.through}T00:00:00Z`),
+      })
+      if (!next.success) return null
+      if (next.output) start.date = next.output.date
+      series.count = next.output ? Math.max(0, rule.count - rule.progress.used) : 0
+    } else series.count = rule.count
+  }
+  return { series, start }
+}
+
 function occurrencesOf(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `endDate` | `count`>,
+  rule: Schedule & Pick<RecurringRule, `endDate`>,
   from: string,
   to: string,
   limit: number,
 ): ReturnType<typeof occurrencesBetween> | null {
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return null
-  const series: Rrule = { ...parsed.output }
-  if (rule.count !== null) series.count = rule.count
-  if (rule.endDate !== null) {
-    series.until = { kind: IcalDateKind.Date, date: rule.endDate }
-  }
-  return occurrencesBetween(series, {
-    start: { kind: IcalDateKind.Date, date: rule.startDate },
+  const repeat = seriesOf(rule, rule.endDate)
+  if (!repeat) return null
+  return occurrencesBetween(repeat.series, {
+    start: repeat.start,
     from: new Date(`${from}T00:00:00Z`),
     to: new Date(`${to}T00:00:00Z`),
     limit,
@@ -532,10 +578,7 @@ export interface DueOccurrences {
  * does not parse, or that the series cannot step, throws `RecurringRuleError("INVALID_REQUEST")`.
  */
 export function dueOccurrences(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates` | `madeThrough`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates` | `madeThrough`>,
   today: string,
   max: number = RECURRING_MAKE_MAX,
 ): DueOccurrences | null {
@@ -564,14 +607,14 @@ export function dueOccurrences(
  * without a count, and whenever the series cannot be stepped, so a doubt never ends a rule.
  */
 export function countUsedUp(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `count`>,
+  rule: Schedule,
   through: string,
 ): boolean {
   if (rule.count === null) return false
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return false
-  const next = nextOccurrence({ ...parsed.output, count: rule.count }, {
-    start: { kind: IcalDateKind.Date, date: rule.startDate },
+  const repeat = seriesOf(rule, null)
+  if (!repeat) return false
+  const next = nextOccurrence(repeat.series, {
+    start: repeat.start,
     after: new Date(`${through}T00:00:00Z`),
   })
   return next.success && next.output === null
@@ -584,22 +627,14 @@ export function countUsedUp(
  * the device, so they read offline. A repeat that does not parse has none.
  */
 export function upcomingDates(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates` | `madeThrough`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates` | `madeThrough`>,
   from: string,
   max: number,
   to?: string,
 ): string[] {
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return []
-  const series: Rrule = { ...parsed.output }
-  if (rule.count !== null) series.count = rule.count
-  if (rule.endDate !== null) {
-    series.until = { kind: IcalDateKind.Date, date: rule.endDate }
-  }
-  const start = { kind: IcalDateKind.Date, date: rule.startDate } as const
+  const repeat = seriesOf(rule, rule.endDate)
+  if (!repeat) return []
+  const { series, start } = repeat
   const first = rule.madeThrough !== null && rule.madeThrough >= from
     ? addDays(rule.madeThrough, 1)
     : from
@@ -641,10 +676,7 @@ export function pauseReasonOf(
  * {@link RECURRING_SKIPPED_MAX} dates. Throws `RecurringRuleError("INVALID_REQUEST")`.
  */
 export function skipDate(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates`>,
   date: string,
 ): string[] | null {
   if (rule.skippedDates.includes(date)) return null
