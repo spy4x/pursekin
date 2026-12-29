@@ -7,7 +7,7 @@ import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
 
 /**
- * The check screen of an import on a phone: a person reads each row's date, amount, category and
+ * The check screen of an import, on a phone and wider: a person reads each row's date, amount, category and
  * status without scrolling sideways, for another app's history and for a bank statement. A person
  * whose saved match no longer fits is told to upload the file again.
  */
@@ -24,11 +24,14 @@ const PAY = "Pay"
 
 const LONG_PAYEE =
   "Internationale Buchhandlung und Schreibwaren Nord GmbH und Co. Kommanditgesellschaft"
+/** What a bank writes under a payment: one long word with nowhere to break. */
+const REFERENCE =
+  "EREF+202601031234567890123456789012MREF+DE98ZZZ09999999999CRED+DE98ZZZ09999999999SVWZ+2026"
 
 const YNAB = `"Account","Flag","Date","Payee","Category Group/Category","Category Group",` +
   `"Category","Memo","Outflow","Inflow","Cleared"\n` +
   `"Checking","","03/14/2024","${LONG_PAYEE}","Everyday expenses: Books and paper",` +
-  `"Everyday expenses","Books and paper","For the school year","$1,234,567.89","$0.00","Cleared"\n` +
+  `"Everyday expenses","Books and paper","${REFERENCE}","$1,234,567.89","$0.00","Cleared"\n` +
   `"Checking","","03/15/2024","Cafe","Food: Eating out","Food","Eating out","Lunch","$12.34",` +
   `"$0.00","Cleared"\n`
 
@@ -37,13 +40,13 @@ const FIREFLY =
   `description,date,source_name,source_iban,source_type,destination_name,destination_iban,` +
   `destination_type,category,tags,notes\n` +
   `1,1,Withdrawal,EUR,'-1234567.89,,,Books,2024-03-01T00:00:00+01:00,Checking,,Asset account,` +
-  `${LONG_PAYEE},,Expense account,Books and paper,,For the school year\n` +
+  `${LONG_PAYEE},,Expense account,Books and paper,,${REFERENCE}\n` +
   `2,2,Transfer,EUR,500.00,USD,462.10,Saving,2024-03-03T00:00:00+01:00,Checking,,Asset account,` +
   `Dollar savings for the long summer holiday,,Asset account,,,\n`
 
 const STATEMENT = `Date,Description,Amount,Currency,Balance\n` +
   `2026-01-02,Salary,2500000.00,EUR,2500000.00\n` +
-  `2026-01-03,${LONG_PAYEE},-1234567.89,EUR,1265432.11\n`
+  `2026-01-03,${LONG_PAYEE} ${REFERENCE},-1234567.89,EUR,1265432.11\n`
 
 test.use({ viewport: { width: 390, height: 844 } })
 test.describe.configure({ timeout: 180_000 })
@@ -155,7 +158,7 @@ async function axeViolations(page: Page): Promise<string[]> {
   )
 }
 
-/** Expects every row's cells inside the window, and nothing on the page to scroll sideways. */
+/** Expects every row's cells inside the list, and nothing on the page to scroll sideways. */
 async function expectReadable(page: Page, headers: readonly string[]): Promise<void> {
   const rows = page.locator("[data-e2e=import-review-row]")
   await expect(rows).toHaveCount(2)
@@ -170,14 +173,15 @@ async function expectReadable(page: Page, headers: readonly string[]): Promise<v
       })
       .map((element) => `${element.tagName}.${element.className}`)
   )
-  expect(sideways).toEqual([])
+  expect(sideways, `at ${page.viewportSize()?.width} px`).toEqual([])
+  const list = (await page.locator("[data-e2e=import-review]").boundingBox())!
   for (const row of await rows.all()) {
     for (const cell of await row.locator("th, td").all()) {
       const box = await cell.boundingBox()
       if (!box || box.height === 0) continue
       const text = await cell.innerText()
-      expect(box.x, text).toBeGreaterThanOrEqual(0)
-      expect(box.x + box.width, text).toBeLessThanOrEqual(390)
+      expect(box.x, text).toBeGreaterThanOrEqual(list.x)
+      expect(box.x + box.width, text).toBeLessThanOrEqual(list.x + list.width + 1)
       expect(await cell.evaluate((node) => node.scrollWidth <= node.clientWidth), text).toBe(true)
     }
   }
@@ -228,6 +232,12 @@ test.describe("checking an import on a phone", () => {
           await expect(page.locator("[data-e2e=import-review-status]"))
             .toHaveText(["Saved before", "Saved before"])
           expect(await axeViolations(page)).toEqual([])
+          // On a tablet and a desktop the same rows are a table, with every column in view.
+          for (const width of [768, 1440]) {
+            await page.setViewportSize({ width, height: 900 })
+            await expectReadable(page, [...headers, "Status"])
+          }
+          await page.setViewportSize({ width: 390, height: 844 })
         })
       }
     } finally {

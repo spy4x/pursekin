@@ -163,15 +163,15 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               </td>
             )}
             {columns.payee && (
-              <td class={OWN_LINE}>
+              <td class={`${OWN_LINE} sm:min-w-20`}>
                 {main && (
-                  <div class="line-clamp-2 break-words">
+                  <div class="line-clamp-2 wrap-anywhere">
                     <bdi>{main}</bdi>
                   </div>
                 )}
                 {main && under.length > 0 && ` `}
                 {under.length > 0 && (
-                  <div class="line-clamp-2 break-words text-muted">
+                  <div class="line-clamp-2 wrap-anywhere text-muted">
                     <bdi>{under.join(` · `)}</bdi>
                   </div>
                 )}
