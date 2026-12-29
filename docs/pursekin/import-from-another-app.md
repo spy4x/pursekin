@@ -107,7 +107,8 @@ This small YNAB file has four rows, in US dollars:
    step 1. Press **Undo import**, then **Delete 3 entries**.
 
 **Undo removes** the import's entries and transfers. They move to the deleted transactions, where
-you can restore them for 30 days. The accounts it created are deleted, and its categories are
+you can restore them for 30 days. That list shows only the latest 200, so after undoing a larger
+import, import the file again instead. The accounts it created are deleted, and its categories are
 archived.
 
 **Undo keeps** everything you had before, and each new account or category you have used since: in
