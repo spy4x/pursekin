@@ -75,7 +75,7 @@ export const handler = define.handlers({
         <FeaturePageBody
           page={page}
           demo={demoHref(ctx.state)}
-          live={ctx.state.livePosts}
+          posts={ctx.state.blogPosts}
           billing={ctx.state.billing}
         />
       </SiteFrame>,
@@ -152,10 +152,10 @@ function CodePath({ path }: { path: string }) {
  * demo's address, linked under the answer.
  */
 function FeaturePageBody(
-  { page, demo, live, billing }: {
+  { page, demo, posts, billing }: {
     page: FeaturePage
     demo: string
-    live: State[`livePosts`]
+    posts: State[`blogPosts`]
     billing: boolean
   },
 ): JSX.Element {
@@ -254,7 +254,7 @@ function FeaturePageBody(
                   })}
                 </a>
               </div>
-              <PostLine path={featurePath(page.slug)} live={live} />
+              <PostLine path={featurePath(page.slug)} posts={posts} />
             </Section>
           )}
           {drawn.has(`limits`) && (

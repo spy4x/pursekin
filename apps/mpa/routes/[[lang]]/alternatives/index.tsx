@@ -59,14 +59,14 @@ export const handler = define.handlers({
           ],
         }}
       >
-        <AlternativesBody live={ctx.state.livePosts} />
+        <AlternativesBody posts={ctx.state.blogPosts} />
       </SiteFrame>,
     )
   },
 })
 
 /** One `max-w-2xl` column: per comparison its title as a link, its answer and its checked date. */
-function AlternativesBody({ live }: { live: State[`livePosts`] }): JSX.Element {
+function AlternativesBody({ posts }: { posts: State[`blogPosts`] }): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   return (
@@ -82,7 +82,7 @@ function AlternativesBody({ live }: { live: State[`livePosts`] }): JSX.Element {
           {t.t(`Alternatives.h1`)}
         </h1>
         <p class="text-lg text-muted text-pretty">{t.t(`Alternatives.lead`)}</p>
-        <PostLine path={alternativesPath()} live={live} />
+        <PostLine path={alternativesPath()} posts={posts} />
       </header>
       <ul class="border-t border-subtle" data-e2e="alternatives-list">
         {ALTERNATIVES.map((keys) => alternativeIn(t, keys)).map((page) => (

@@ -1,6 +1,9 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
 import { App } from "@spy4x/preact-server"
+import { type Language, LANGUAGES } from "@domain/identity"
+import { readSeedPosts } from "@server/blog/seed-posts.ts"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
@@ -35,11 +38,16 @@ const TELEGRAM_BOT = `track-expenses-in-a-telegram-bot`
 const SPREADSHEET = `multi-currency-budget-spreadsheet`
 
 /** Reads the post line of a page while the blog's API lists `slugs` as live posts in `language`. */
-async function siteWith(slugs: string[], language = `en`) {
-  const posts = slugs.map((slug) => ({
+function siteWith(slugs: string[], language = `en`) {
+  return siteWithPosts(slugs.map((slug) => ({ slug, language, title: slug })))
+}
+
+/** Reads the post lines of a page while the blog's API lists `live` as its posts. */
+async function siteWithPosts(live: { slug: string; language: string; title: string }[]) {
+  const posts = live.map(({ slug, language, title }) => ({
     slug,
     language,
-    title: slug,
+    title,
     description: slug,
     topic: null,
     publishedAt: `2026-12-28T06:00:00.000Z`,
@@ -352,5 +360,118 @@ describe(`the lines that send a reader to a blog post`, () => {
     expect(await lines(`/for/expats`)).toEqual([])
     expect(await lines(`/features/self-hosting`)).toEqual([])
     expect(await lines(`/alternatives`)).toEqual([])
+  })
+})
+
+/** The repository's own posts: which article a slug is a translation of, and its title. */
+const seedPosts = (await readSeedPosts(denoFileSystem)).map(({ fields, translationOf }) => ({
+  slug: fields.slug,
+  language: fields.language,
+  title: fields.title,
+  original: translationOf ?? fields.slug,
+}))
+
+const ZENMONEY = `kak-perenesti-dannye-iz-dzen-mani`
+const WITHDRAWALS = `how-to-track-atm-withdrawals-in-a-budget`
+const SHARED_BUDGET = `share-a-budget-without-sharing-every-transaction`
+const EVERY_LANGUAGE: readonly Language[] = LANGUAGES
+const TRANSLATED = EVERY_LANGUAGE.filter((language) => language !== `en`)
+
+/** Each page that names a guide by its title, the guide's original, and the languages it does so in. */
+const GUIDE_PLACEMENTS: [path: string, original: string, languages: readonly Language[]][] = [
+  [`/alternatives/ynab-multiple-currencies`, YNAB, TRANSLATED],
+  [`/alternatives`, SELF_HOSTED, TRANSLATED.filter((language) => language !== `de`)],
+  [
+    `/alternatives/firefly-iii-vs-actual-budget-vs-sure`,
+    SELF_HOSTED,
+    TRANSLATED.filter((language) => language !== `de`),
+  ],
+  [`/alternatives/actual-budget`, SELF_HOSTED, [`de`]],
+  [`/alternatives/zenmoney-alternative`, ZENMONEY, EVERY_LANGUAGE],
+  [`/features/transfers`, WITHDRAWALS, EVERY_LANGUAGE],
+  [`/for/couples`, SHARED_BUDGET, EVERY_LANGUAGE],
+]
+
+const address = (language: Language, path: string) =>
+  language === `en` ? path : `/${language}${path}`
+
+describe(`the lines that name a guide by its title`, () => {
+  it(`link the guide's edition in the page's language, on each page and in each language`, async () => {
+    const lines = await siteWithPosts(seedPosts)
+    for (const [path, original, languages] of GUIDE_PLACEMENTS) {
+      for (const language of languages) {
+        const page = address(language, path)
+        const guide = seedPosts.find((post) =>
+          post.original === original && post.language === language
+        )!
+        const line = (await lines(page)).at(-1)
+        expect({ page, href: line?.href }).toEqual({
+          page,
+          href: address(language, `/blog/${guide.slug}`),
+        })
+        expect(line?.text.endsWith(guide.title)).toBe(true)
+      }
+    }
+  })
+
+  it(`are absent while only that edition is missing, with every other post live`, async () => {
+    for (const language of EVERY_LANGUAGE) {
+      const placements = GUIDE_PLACEMENTS.filter(([, , languages]) => languages.includes(language))
+      const missing = new Set(placements.map(([, original]) => original))
+      const lines = await siteWithPosts(
+        seedPosts.filter((post) => post.language !== language || !missing.has(post.original)),
+      )
+      for (const [path] of placements) {
+        const page = address(language, path)
+        // The couples page keeps its first line, on splitting bills.
+        expect({ page, count: (await lines(page)).length })
+          .toEqual({ page, count: path === `/for/couples` ? 1 : 0 })
+      }
+    }
+  })
+
+  it(`read as a sentence in Arabic, French and Japanese`, async () => {
+    const lines = await siteWithPosts(seedPosts)
+
+    expect(await lines(`/ar/alternatives/ynab-multiple-currencies`)).toEqual([{
+      text: `من المدونة: هل يدعم YNAB أكثر من عملة في ميزانية واحدة؟`,
+      href: `/ar/blog/does-ynab-support-multiple-currencies-ar`,
+    }])
+    expect(await lines(`/fr/alternatives/ynab-multiple-currencies`)).toEqual([{
+      text: `Sur le blog\u00a0: Peut-on gérer plusieurs devises dans YNAB\u00a0?`,
+      href: `/fr/blog/does-ynab-support-multiple-currencies-fr`,
+    }])
+    expect(await lines(`/ja/alternatives/ynab-multiple-currencies`)).toEqual([{
+      text: `ブログから：YNABで複数の通貨を管理できる？`,
+      href: `/ja/blog/does-ynab-support-multiple-currencies-ja`,
+    }])
+  })
+
+  it(`give the couples page a second line under its own block, after the one on splitting bills`, async () => {
+    const lines = await siteWithPosts(seedPosts)
+
+    expect(await lines(`/ar/for/couples`)).toEqual([
+      {
+        text: `هل يختلف راتباكما؟ إليكما طريقة تقسيم المصاريف بين الزوجين حسب الدخل.`,
+        href: `/ar/blog/taqsim-almasarif-bayn-alzawjayn`,
+      },
+      {
+        text: `من المدونة: ميزانية الأسرة المشتركة دون كشف كل مصروف`,
+        href: `/ar/blog/mizaniyat-alusra-wa-khususiyat-almasarif`,
+      },
+    ])
+    expect(await lines(`/ar/for/families`)).toEqual([])
+  })
+
+  it(`leave the pages with a line of their own as they were`, async () => {
+    const lines = await siteWithPosts(seedPosts)
+    const hrefs = async (path: string) => (await lines(path)).map(({ href }) => href)
+
+    expect(await hrefs(`/alternatives`)).toEqual([`/blog/${SELF_HOSTED}`])
+    expect(await hrefs(`/alternatives/ynab-multiple-currencies`)).toEqual([`/blog/${YNAB}`])
+    expect(await hrefs(`/alternatives/actual-budget`)).toEqual([`/blog/${YNAB}`])
+    expect(await hrefs(`/de/alternatives`)).toEqual([`/de/blog/${FINANZGURU}`])
+    expect(await hrefs(`/de/alternatives/firefly-iii-vs-actual-budget-vs-sure`))
+      .toEqual([`/de/blog/${HAUSHALTSBUCH}`])
   })
 })
