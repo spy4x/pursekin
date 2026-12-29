@@ -11,8 +11,8 @@ import { PRODUCT_NAME } from "@ui/shell/brand.ts"
 import {
   announcedPage,
   isMembersOnlyPath,
-  isProfilePath,
   isSpaPath,
+  keepsPageFocus,
   SPA_ROUTE_PATHS,
   SPA_ROUTES,
   spaPageTitle,
@@ -187,10 +187,28 @@ describe("the profile's routes", () => {
   it("draws the profile and each of its sections from one route", () => {
     for (const path of ["/profile", "/profile/account", "/profile/danger-zone"]) {
       expect(routeFor(path), path).toBe("/profile/:section?")
-      expect(isProfilePath(path), path).toBe(true)
     }
-    for (const path of ["/", "/notes", "/profiles"]) {
-      expect(isProfilePath(path), path).toBe(false)
+  })
+})
+
+describe("route announcement focus", () => {
+  it("tracks focus from the list to either editor when picking a replacement account", () => {
+    for (const path of ["/transactions", "/transactions/abc", "/transfers/abc"]) {
+      expect(keepsPageFocus(path), path).toBe(true)
+    }
+  })
+
+  it("keeps focus on profile sections and new entry fields", () => {
+    for (const path of ["/profile", "/profile/account", "/profile/danger-zone"]) {
+      expect(keepsPageFocus(path), path).toBe(true)
+    }
+    expect(keepsPageFocus("/transactions/new")).toBe(true)
+    expect(keepsPageFocus("/transfers/new")).toBe(true)
+  })
+
+  it("uses the heading on other pages", () => {
+    for (const path of ["/", "/notes", "/profiles", "/transactions-old", "/transfer"]) {
+      expect(keepsPageFocus(path), path).toBe(false)
     }
   })
 })
