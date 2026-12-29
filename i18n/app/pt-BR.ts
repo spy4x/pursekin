@@ -4421,6 +4421,10 @@ export default {
   "RecurringEditor.nextDates": "Próximos: {dates}",
   "RecurringEditor.create": "Criar",
   "RecurringEditor.save": "Salvar",
+  "RecurringEditor.takeOver": "Assumir",
+  "RecurringEditor.saveAndTakeOver": "Salvar e assumir",
+  "RecurringEditor.takeOverHint":
+    "Assuma este lançamento para retomar a repetição. Os próximos lançamentos ficarão em seu nome. As datas que já passaram serão ignoradas.",
   "RecurringEditor.saving": "Salvando…",
   "RecurringEditor.delete": "Excluir lançamento recorrente",
   "RecurringEditor.discard": "Suas alterações neste lançamento recorrente serão perdidas.",

@@ -20,7 +20,11 @@ import { currencyOptions } from "@spy4x/platform/universal/money-core"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PlanRefusal } from "@domain/billing"
 import { amountDecimals, COINS } from "@domain/money"
-import { RECURRING_COUNT_MAX, RECURRING_INTERVAL_MAX } from "@domain/recurring"
+import {
+  RECURRING_COUNT_MAX,
+  RECURRING_INTERVAL_MAX,
+  RecurringPauseReason,
+} from "@domain/recurring"
 import { TRANSACTION_AMOUNT_MAX, TransactionKind } from "@domain/transactions"
 import { ListEmpty, NoGroup, type NotesGroup, useWaited } from "../notes/notes-screen.tsx"
 import { FORM_WIDTH } from "../notes/tag-editor-screen.tsx"
@@ -162,7 +166,8 @@ function Editor(props: Shown): JSX.Element {
   const weekdays = useMemo(() => weekdayChoices(locale), [locale])
   const sentence = repeatSentence(value, props.words)
   const preview = previewDates(value, PREVIEW_DATES, props.progress)
-  const showFooter = rule === null || props.dirty
+  const takeover = rule?.paused === RecurringPauseReason.AUTHOR_CANNOT_WRITE
+  const showFooter = rule === null || props.dirty || takeover
   // A refused save moves focus to the first field it newly names, top to bottom, as the
   // transaction editor does. A field whose error stays leaves the focus where it is.
   const named = ([
@@ -207,12 +212,21 @@ function Editor(props: Shown): JSX.Element {
         menuDataE2E="recurring-editor-menu"
         menu={menu}
       />
-      {rule?.paused != null && <PausedBadge reason={rule.paused} />}
+      {rule?.paused != null && (
+        <div class={FORM_WIDTH}>
+          <PausedBadge reason={rule.paused} />
+          {takeover && (
+            <p id="recurring-takeover" class="mt-2 text-sm text-muted">
+              {t.t(`RecurringEditor.takeOverHint`)}
+            </p>
+          )}
+        </div>
+      )}
       <span ref={anchor} hidden />
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (rule === null || props.dirty) props.onSave?.()
+          if (showFooter) props.onSave?.()
         }}
       >
         <Stack class={FORM_WIDTH}>
@@ -579,10 +593,17 @@ function Editor(props: Shown): JSX.Element {
                 type="submit"
                 class="min-h-11 w-full sm:min-h-9 sm:w-auto"
                 data-e2e="recurring-save"
+                aria-describedby={takeover ? "recurring-takeover" : undefined}
                 busy={saving}
                 busyLabel={t.t(`RecurringEditor.saving`)}
               >
-                {rule ? t.t(`RecurringEditor.save`) : t.t(`RecurringEditor.create`)}
+                {takeover
+                  ? props.dirty
+                    ? t.t(`RecurringEditor.saveAndTakeOver`)
+                    : t.t(`RecurringEditor.takeOver`)
+                  : rule
+                  ? t.t(`RecurringEditor.save`)
+                  : t.t(`RecurringEditor.create`)}
               </Button>
             </div>
           )}

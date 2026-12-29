@@ -4572,6 +4572,10 @@ export default {
   "RecurringEditor.nextDates": "Prochaines : {dates}",
   "RecurringEditor.create": "Créer",
   "RecurringEditor.save": "Enregistrer",
+  "RecurringEditor.takeOver": "Prendre le relais",
+  "RecurringEditor.saveAndTakeOver": "Enregistrer et prendre le relais",
+  "RecurringEditor.takeOverHint":
+    "Prenez le relais pour réactiver cette opération. Les prochaines opérations seront enregistrées à votre nom. Les dates manquées seront ignorées.",
   "RecurringEditor.saving": "Enregistrement…",
   "RecurringEditor.delete": "Supprimer l’opération récurrente",
   "RecurringEditor.discard": "Vos modifications de cette opération récurrente seront perdues.",

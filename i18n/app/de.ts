@@ -4320,6 +4320,10 @@ export default {
   "RecurringEditor.nextDates": "Nächste: {dates}",
   "RecurringEditor.create": "Anlegen",
   "RecurringEditor.save": "Speichern",
+  "RecurringEditor.takeOver": "Übernehmen",
+  "RecurringEditor.saveAndTakeOver": "Speichern und übernehmen",
+  "RecurringEditor.takeOverHint":
+    "Übernimm diese Buchung, damit sie wiederholt wird. Künftige Buchungen laufen auf deinen Namen. Verpasste Termine werden übersprungen.",
   "RecurringEditor.saving": "Wird gespeichert …",
   "RecurringEditor.delete": "Wiederkehrende Buchung löschen",
   "RecurringEditor.discard": "Deine Änderungen an dieser wiederkehrenden Buchung gehen verloren.",

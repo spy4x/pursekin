@@ -4084,6 +4084,10 @@ export default {
   "RecurringEditor.nextDates": "Next: {dates}",
   "RecurringEditor.create": "Create",
   "RecurringEditor.save": "Save",
+  "RecurringEditor.takeOver": "Take over",
+  "RecurringEditor.saveAndTakeOver": "Save and take over",
+  "RecurringEditor.takeOverHint":
+    "Take over to resume this entry. Future entries will use your name. Missed dates will be skipped.",
   "RecurringEditor.saving": "Saving…",
   "RecurringEditor.delete": "Delete repeating entry",
   "RecurringEditor.discard": "Your changes to this repeating entry will be lost.",

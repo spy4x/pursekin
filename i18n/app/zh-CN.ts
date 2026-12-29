@@ -3614,6 +3614,10 @@ export default {
   "RecurringEditor.nextDates": "接下来：{dates}",
   "RecurringEditor.create": "创建",
   "RecurringEditor.save": "保存",
+  "RecurringEditor.takeOver": "接手",
+  "RecurringEditor.saveAndTakeOver": "保存并接手",
+  "RecurringEditor.takeOverHint":
+    "接手后将恢复这笔重复交易。今后的交易将以你的名义记录。已错过的日期将跳过。",
   "RecurringEditor.saving": "正在保存…",
   "RecurringEditor.delete": "删除定期交易",
   "RecurringEditor.discard": "你对这笔定期交易的更改将会丢失。",

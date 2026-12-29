@@ -4764,6 +4764,10 @@ export default {
   "RecurringEditor.nextDates": "التالية: {dates}",
   "RecurringEditor.create": "إنشاء",
   "RecurringEditor.save": "حفظ",
+  "RecurringEditor.takeOver": "تولّي المسؤولية",
+  "RecurringEditor.saveAndTakeOver": "حفظ وتولّي المسؤولية",
+  "RecurringEditor.takeOverHint":
+    "تولَّ مسؤولية هذا التكرار لاستئنافه. ستُسجَّل المعاملات القادمة باسمك وسيتم تخطّي المواعيد الفائتة.",
   "RecurringEditor.saving": "جارٍ الحفظ…",
   "RecurringEditor.delete": "حذف المعاملة المتكررة",
   "RecurringEditor.discard": "ستفقد تغييراتك على هذه المعاملة المتكررة.",
