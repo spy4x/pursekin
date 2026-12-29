@@ -14,7 +14,8 @@ Everyone in the household sees the same numbers.
 2. Press **Set limit** next to a category.
 3. Type the **Monthly limit** and press **Save limit**.
 
-![Two budgets for the month: groceries is over its limit and rent is close to it](/shots/help-budgets.webp)
+![Two budgets for the month: groceries is over its limit and rent is
+close to it](/shots/help-budgets.webp)
 
 The limit starts in the month you are looking at and repeats every month until you change it.
 Earlier months keep what they had.
@@ -34,8 +35,10 @@ over to the next month. Monthly limits carry nothing over.
    **Budgets**, press **Change** next to **Budgeting method**.
 2. Choose **Envelopes** and confirm. Only an admin or the owner can do this. Past months keep the
    method they had.
-3. Open the budgets from the overview again. **Ready to assign** is this month's income that has no
-   category yet.
+3. Open the budgets from the overview again. **Ready to assign** is the money that has no category
+   yet: what was left of it last month, plus this month's income, minus what you assign. Last
+   month's overspending comes off it too. With 700 left over, no new income, 100 assigned and 50
+   overspent last month, it shows 550.
 4. Press **Assign** next to a category and type its share. Do the same for the others.
 5. If one envelope runs out, press **Move money** and take some from another.
 

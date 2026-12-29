@@ -17,15 +17,17 @@ notifications arrive in the same chat.
 4. The bot asks whether to link this Telegram to your account. Check that it is yours, and press
    **Link**.
 
-![The Link Telegram window: it names the bot to chat with and has the button Open Telegram](/shots/help-telegram.webp)
+![The Link Telegram window: it names the bot to chat with and has the button Open
+Telegram](/shots/help-telegram.webp)
 
 Is Telegram on another device? Send the bot the message shown under **Telegram on another device?**.
 It works once, for 10 minutes.
 
 ## Add an expense
 
-1. Send `/expense 12.50`. The first time, the bot asks for the category. After that it saves at
-   once, with the account and the category of your last expense.
+1. Send `/expense 12.50`. The bot saves it at once, with the account and the category of your last
+   expense, whether you added that one in the app or here. With no category to repeat, it asks you
+   to pick one first.
 2. To choose them yourself, send `/expense` alone and type the amount when the bot asks. The bot
    shows **Account** and **Category** buttons before you press **Save**.
 
