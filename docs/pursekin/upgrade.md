@@ -127,8 +127,8 @@ If the upgrade also moved your data to a newer Postgres, follow
    ```
 
    If you use Stripe, run `deno task compose stop worker` on the server at once, then follow
-   [Recover payments](../restore.md#recover-payments) before you start the worker again. Do this only
-   after the deploy: before it, the server still holds the new release, which would change the
+   [Recover payments](../restore.md#recover-payments) before you start the worker again. Do this
+   only after the deploy: before it, the server still holds the new release, which would change the
    restored database again.
 
 6. Check that Pursekin answers, as in step 6 of the upgrade. Sign in, since a restore signs everyone
