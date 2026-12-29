@@ -1444,6 +1444,63 @@ export default {
     "CoinKeeper est gratuit jusqu’à 10 catégories. Platinum coûte 1 490 ₽ par an et Platinum PLUS 3 990 ₽ par an ; chacun peut aussi se payer au mois ou en une fois. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper est gratuit jusqu’à 10 catégories. Platinum coûte 1 490 ₽ par an et Platinum PLUS 3 990 ₽ par an ; chacun peut aussi se payer au mois ou en une fois. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
+  "AlternativeSpendee.title": "Alternative à Spendee pour un budget à deux",
+  "AlternativeSpendee.description":
+    "Spendee et Pursekin côte à côte : connexion bancaire, applis, budget partagé, devises, reçus et prix, avec des faits sourcés et datés.",
+  "AlternativeSpendee.h1": "Quelle alternative à Spendee pour un budget partagé ?",
+  "AlternativeSpendee.answer":
+    "Restez sur Spendee si vous voulez connecter votre banque, une appli de l’App Store ou de Google Play, ou une offre gratuite pour noter vous-même vos dépenses en espèces. Choisissez Pursekin si votre foyer veut un seul budget visible par tous, préfère importer ses relevés plutôt que connecter sa banque, ou cherche une appli open source sur son propre serveur.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee : plus de 9 000 banques, avec son offre Premium. Pursekin lit le relevé que vous téléchargez depuis votre banque.",
+  "AlternativeSpendee.rowReceipts": "Remplit une opération à partir d’une photo du reçu",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee : avec son offre Premium.",
+  "AlternativeSpendee.rowSharing": "Vous choisissez quels comptes partager",
+  "AlternativeSpendee.rowSharingNote":
+    "Spendee partage un portefeuille à la fois avec ses offres payantes, mais pas s’il est connecté à une banque. Dans Pursekin, tout le foyer voit tous les comptes du foyer.",
+  "AlternativeSpendee.rowBudget": "Un seul budget pour tout le foyer",
+  "AlternativeSpendee.rowBudgetNote":
+    "Dans Spendee, chacun fixe ses propres budgets et personne d’autre ne les voit, même pour un portefeuille partagé.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee : avec ses offres payantes. L’offre gratuite se limite à un portefeuille d’espèces.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin : gratuit en auto-hébergement ; le cloud coûte $40 par an, taxes comprises. Spendee coûte moins cher aux États-Unis : Plus à $27,99 par an, Premium à $35,99.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin : gratuit en auto-hébergement. Spendee aux États-Unis : Plus à $27,99 par an, Premium à $35,99.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin : AGPL-3.0. Les conditions de Spendee interdisent de décompiler son appli.",
+  "AlternativeSpendee.sourcePricing": "Tarifs de Spendee",
+  "AlternativeSpendee.sourceFeatures": "Fonctionnalités de Spendee",
+  "AlternativeSpendee.sourceReceipts": "Aide de Spendee : scan de reçus",
+  "AlternativeSpendee.sourceSharing": "Aide de Spendee : portefeuilles partagés",
+  "AlternativeSpendee.sourceBudgets": "Aide de Spendee : partage des budgets",
+  "AlternativeSpendee.sourceCurrencies": "Aide de Spendee : taux de change",
+  "AlternativeSpendee.sourceTerms": "Conditions d’utilisation de Spendee",
+  "AlternativeSpendee.method":
+    "Chaque fait sur Spendee vient de son propre site, de son aide ou de ses conditions, en lien dans sa ligne. Les lignes de Pursekin ne listent que ce qui marche dans l’application aujourd’hui. Nous revérifions chaque ligne tous les trois mois et ne changeons la date qu’à ce moment-là. Une information dépassée ? Écrivez à <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "Pursekin convient à un foyer qui gère son argent en commun, dans une ou plusieurs devises. Il ne se connecte pas aux banques, ne scanne pas les reçus et n’est pas encore dans les stores. L’argent que vous voulez garder pour vous demande un foyer à part.",
+  "AlternativeSpendee.better":
+    "Si vous voulez que les paiements arrivent tout seuls depuis votre banque, restez sur <spendee>Spendee</spendee> : son offre Premium le fait pour $35,99 par an aux États-Unis. Vous avez aussi des applis sur l’App Store et Google Play, et vous pouvez partager un portefeuille avec votre moitié et garder les autres pour vous. Si vous notez seulement vos dépenses en espèces, l’offre gratuite peut suffire.",
+  "AlternativeSpendee.moving":
+    "Vous pouvez emporter votre historique Spendee. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter, choisissez Tous les portefeuilles et CSV, puis attendez le fichier dans vos e-mails. L’offre gratuite exporte au plus les 365 derniers jours ; tout l’historique demande une offre payante. Ensuite, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. Les étiquettes, les budgets et les soldes de départ ne suivent pas : saisissez vous-même ce que contenait chaque portefeuille au début. <import>En savoir plus sur l’import de votre historique</import>.",
+  "AlternativeSpendee.freeQuestion": "Spendee est-il gratuit ?",
+  "AlternativeSpendee.freeAnswer":
+    "En partie. L’offre gratuite comprend un portefeuille d’espèces à remplir à la main et un budget total. Pour d’autres portefeuilles, des budgets par catégorie et des portefeuilles partagés, il faut Plus. La connexion bancaire et le scan de reçus demandent Premium.",
+  "AlternativeSpendee.payQuestion": "Mon ou ma partenaire doit-il aussi payer ?",
+  "AlternativeSpendee.payAnswer":
+    "Non, dans aucune des deux applis. Dans Spendee, seul le propriétaire du portefeuille partagé a besoin d’une offre payante, et les invités peuvent rester sur l’offre gratuite. Dans Pursekin, un seul abonnement couvre un foyer de six personnes au plus, chacune avec son propre identifiant. Un second foyer, pour l’argent que vous gardez à part, demande un second abonnement.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "Non, dans aucune des deux applis. Dans Spendee, seul le propriétaire du portefeuille partagé a besoin d’une offre payante, et les invités peuvent rester sur l’offre gratuite. Sur votre propre serveur Pursekin, personne ne paie, et chacun a son propre identifiant.",
+  "AlternativeSpendee.transfersQuestion": "Mes virements Spendee restent-ils des virements ?",
+  "AlternativeSpendee.transfersAnswer":
+    "La plupart, oui. Un virement entre deux de vos portefeuilles devient un seul virement dans Pursekin, avec les deux montants si les devises diffèrent. Si le fichier n’en contient qu’une moitié, ou si des frais ont créé un écart entre les montants, il arrive comme dépense, comme revenu ou les deux. Des virements faits au même instant peuvent être mal associés. Dans tous les cas, les soldes restent justes.",
+  "AlternativeSpendee.leaveQuestion": "Que faire avant de quitter Spendee ?",
+  "AlternativeSpendee.leaveAnswer":
+    "Exportez votre historique avant de supprimer une connexion bancaire. La supprimer efface définitivement les portefeuilles et les opérations de cette banque, et une nouvelle connexion ne ramène qu’un an environ, au mieux. Vérifiez d’abord l’import dans Pursekin, puis fermez l’ancien compte.",
+  "AlternativeSpendee.costAnswer":
+    "Spendee a une offre gratuite. Aux États-Unis, Plus coûte $27,99 par an et Premium $35,99 ; les prix changent selon le pays. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0. Son cloud coûte $40 par an et par foyer, taxes comprises. C’est plus que Spendee Premium, et il n’y a pas d’offre gratuite pour tenir vos propres comptes.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "Spendee a une offre gratuite. Aux États-Unis, Plus coûte $27,99 par an et Premium $35,99 ; les prix changent selon le pays. Pursekin est gratuit en auto-hébergement, sous AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III, Actual Budget ou Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget et Sure face à Pursekin : devises, identifiants du foyer, synchro bancaire et import, avec des faits sourcés et datés.",

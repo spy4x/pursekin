@@ -114,6 +114,7 @@ describe("the comparison pages", () => {
       "Copilot Money": [`copilot.money`],
       "Zenmoney": [`zenmoney.ru`],
       "CoinKeeper": [`coinkeeper.me`],
+      "Spendee": [`spendee.com`],
     }
     /** The host of `href`, followed by the account on GitHub. */
     const siteOf = (href: string) => {
@@ -239,7 +240,7 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-20`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-29`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [
         `2026-11-19`,
@@ -250,6 +251,7 @@ describe("the comparison pages", () => {
         `2026-12-20`,
         `2026-12-11`,
         `2026-12-11`,
+        `2026-12-29`,
         `2026-12-20`,
       ],
     )
@@ -266,7 +268,7 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then Zenmoney, then CoinKeeper, then the three self-hosted tools on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then Zenmoney, then CoinKeeper, then Spendee, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
@@ -280,6 +282,7 @@ describe("the comparison pages", () => {
         `maybe-finance-alternative`,
         `zenmoney-alternative`,
         `coinkeeper-alternative`,
+        `spendee`,
         `firefly-iii-vs-actual-budget-vs-sure`,
       ],
     )
@@ -302,6 +305,8 @@ describe("the comparison pages", () => {
         `AlternativeMaybe.costAnswer`,
         `AlternativeZenmoney.costAnswer`,
         `AlternativeCoinkeeper.costAnswer`,
+        `AlternativeSpendee.rowPriceNote`,
+        `AlternativeSpendee.costAnswer`,
         `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {
@@ -499,6 +504,40 @@ describe("the comparison pages", () => {
         if (language === `ru`) expect(versus?.question).toBe(`Дзен-мани или CoinKeeper?`)
       }
     }
+  })
+
+  it("says on the Spendee page, in every language, that Spendee Premium costs less a year than Pursekin's cloud", () => {
+    const plan = findPlan(PRO_PLAN_ID)!
+    expect(plan.yearlyAmount).toBeGreaterThan(3599)
+    expect(english.t(`AlternativeSpendee.costAnswer`)).toContain(`more than Spendee Premium`)
+    expect(english.t(`AlternativeSpendee.rowPriceNote`)).toContain(`Spendee costs less`)
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      for (const key of [`rowPriceNote`, `costAnswer`, `costAnswerSelfHosted`, `better`]) {
+        expect(t.t(`AlternativeSpendee.${key}`), `${language} ${key}`).toMatch(/\$35[.,]99/)
+      }
+    }
+  })
+
+  it("names what a Spendee export leaves behind: old entries on the free plan, labels, budgets and starting balances", () => {
+    const moving = english.t(`AlternativeSpendee.moving`)
+    for (const lost of [`365 days`, `Labels`, `budgets`, `starting balances`]) {
+      expect(moving).toContain(lost)
+    }
+    for (const language of SITE_LANGUAGES) {
+      expect(siteTranslator(language).t(`AlternativeSpendee.moving`), language).toContain(`365`)
+    }
+  })
+
+  it("marks Pursekin without on the Spendee page for each thing only Spendee has", () => {
+    const page = KEYED.find(({ slug }) => slug === `spendee`)
+    const without = page?.rows.filter(({ values }) => values[0] === `no` && values[1] === `yes`)
+    expect(without?.map(({ capability }) => english.t(capability))).toEqual([
+      `Automatic bank sync`,
+      `Apps in the App Store and Google Play`,
+      `Fills in a transaction from a photo of the receipt`,
+      `Lets you choose which accounts to share`,
+    ])
   })
 
   it("links each feature page to the first comparison on the hub that names it, in the page's language", async () => {

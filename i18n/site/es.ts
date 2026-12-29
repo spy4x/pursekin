@@ -1426,6 +1426,64 @@ export default {
     "CoinKeeper es gratis hasta 10 categorías. Platinum cuesta 1490 ₽ al año y Platinum PLUS 3990 ₽ al año; los dos también se pueden pagar al mes o una sola vez. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper es gratis hasta 10 categorías. Platinum cuesta 1490 ₽ al año y Platinum PLUS 3990 ₽ al año; los dos también se pueden pagar al mes o una sola vez. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
+  "AlternativeSpendee.title": "Alternativa a Spendee para gastos compartidos",
+  "AlternativeSpendee.description":
+    "Spendee y Pursekin frente a frente: conexión con el banco, apps, presupuesto compartido, monedas, recibos y precio, con fuente y fecha.",
+  "AlternativeSpendee.h1": "¿Cuál es una buena alternativa a Spendee para los gastos de casa?",
+  "AlternativeSpendee.answer":
+    "Quédate en Spendee si quieres conectar tu banco, una app de App Store o Google Play, o un plan gratis para apuntar a mano lo que pagas en efectivo. Elige Pursekin si en casa queréis un presupuesto que veáis todos, no os importa importar los extractos en vez de conectar el banco, o buscáis una app de código abierto en vuestro propio servidor.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee: más de 9000 bancos, con su plan Premium. Pursekin lee el extracto que descargas de tu banco.",
+  "AlternativeSpendee.rowReceipts": "Rellena un movimiento a partir de la foto del recibo",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee: con su plan Premium.",
+  "AlternativeSpendee.rowSharing": "Eliges qué cuentas compartes",
+  "AlternativeSpendee.rowSharingNote":
+    "Spendee comparte carteras sueltas con sus planes de pago, pero no una conectada a un banco. En Pursekin, todos los de un hogar ven todas sus cuentas.",
+  "AlternativeSpendee.rowBudget": "Un solo presupuesto para todo el hogar",
+  "AlternativeSpendee.rowBudgetNote":
+    "En Spendee cada persona pone sus propios presupuestos y nadie más los ve, ni siquiera los de una cartera compartida.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee: con sus planes de pago. El plan gratis tiene una sola cartera de efectivo.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin: gratis si lo alojas tú; la nube cuesta $40 al año, impuestos incluidos. Spendee cuesta menos en Estados Unidos: Plus $27,99 al año, Premium $35,99.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin: gratis si lo alojas tú. Spendee en Estados Unidos: Plus $27,99 al año, Premium $35,99.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Los términos de Spendee prohíben descompilar su app.",
+  "AlternativeSpendee.sourcePricing": "Precios de Spendee",
+  "AlternativeSpendee.sourceFeatures": "Funciones de Spendee",
+  "AlternativeSpendee.sourceReceipts": "Ayuda de Spendee: escaneo de recibos",
+  "AlternativeSpendee.sourceSharing": "Ayuda de Spendee: carteras compartidas",
+  "AlternativeSpendee.sourceBudgets": "Ayuda de Spendee: compartir presupuestos",
+  "AlternativeSpendee.sourceCurrencies": "Ayuda de Spendee: tipos de cambio",
+  "AlternativeSpendee.sourceTerms": "Términos de uso de Spendee",
+  "AlternativeSpendee.method":
+    "Cada dato de Spendee sale de su propia web, su centro de ayuda o sus términos, enlazados en su fila. Las filas de Pursekin solo recogen lo que ya funciona en la app. Revisamos cada fila cada tres meses y solo entonces cambiamos la fecha. ¿Ves algo desactualizado? Escribe a <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "Pursekin encaja en un hogar que organiza su dinero en común, en una moneda o en varias. No se conecta a los bancos, no escanea recibos y todavía no está en las tiendas de apps. El dinero que quieras llevar solo para ti necesita un hogar aparte.",
+  "AlternativeSpendee.better":
+    "Si quieres que los pagos lleguen solos desde tu banco, quédate en <spendee>Spendee</spendee>: su plan Premium lo hace por $35,99 al año en Estados Unidos. Además tiene apps en App Store y Google Play, y puedes compartir una cartera con tu pareja y guardarte las demás para ti. Si solo apuntas gastos en efectivo, quizá te baste con el plan gratis.",
+  "AlternativeSpendee.moving":
+    "Puedes traerte tu historial de Spendee. En la app de Spendee del móvil, abre Más, toca Exportar, elige todas las carteras y el formato CSV, y espera el archivo en tu correo. El plan gratis exporta como mucho los últimos 365 días; para todo el historial hace falta un plan de pago. Después, en la página Cuentas de Pursekin, abre el menú de tres puntos, elige Importar desde otra app y sube el archivo. Cada cartera se convierte en una cuenta en su propia moneda, con sus categorías y transferencias. Las etiquetas, los presupuestos y los saldos iniciales no vienen, así que escribe tú lo que había en cada cartera al empezar. <import>Más sobre cómo importar tu historial</import>.",
+  "AlternativeSpendee.freeQuestion": "¿Spendee es gratis?",
+  "AlternativeSpendee.freeAnswer":
+    "En parte. El plan gratis tiene una cartera de efectivo que rellenas a mano y un presupuesto total. Para tener más carteras, presupuestos por categoría y carteras compartidas necesitas Plus. La conexión con el banco y el escaneo de recibos piden Premium.",
+  "AlternativeSpendee.payQuestion": "¿Mi pareja también tiene que pagar?",
+  "AlternativeSpendee.payAnswer":
+    "No, en ninguna de las dos. En Spendee solo necesita un plan de pago quien crea la cartera compartida, y los invitados pueden seguir con el gratis. En Pursekin un solo plan cubre un hogar de hasta seis personas, cada una con su propio acceso. Un segundo hogar, para el dinero que lleves aparte, es otro plan.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "No, en ninguna de las dos. En Spendee solo necesita un plan de pago quien crea la cartera compartida, y los invitados pueden seguir con el gratis. En tu propio servidor de Pursekin no paga nadie, y cada persona tiene su propio acceso.",
+  "AlternativeSpendee.transfersQuestion":
+    "¿Las transferencias de Spendee llegan como transferencias?",
+  "AlternativeSpendee.transfersAnswer":
+    "Casi todas. Una transferencia entre dos de tus carteras pasa a ser una sola en Pursekin, con los dos importes si las monedas son distintas. Si el archivo solo trae una mitad, o una comisión hizo que los importes no coincidan, llega como gasto, como ingreso o como ambos. Las que se hicieron en el mismo instante pueden emparejarse mal. En todos los casos los saldos cuadran.",
+  "AlternativeSpendee.leaveQuestion": "¿Qué debo hacer antes de dejar Spendee?",
+  "AlternativeSpendee.leaveAnswer":
+    "Exporta tu historial antes de quitar una conexión bancaria. Al quitarla se borran para siempre las carteras y los movimientos de ese banco, y si lo vuelves a conectar recuperas más o menos un año como mucho. Comprueba primero la importación en Pursekin y cierra después la cuenta antigua.",
+  "AlternativeSpendee.costAnswer":
+    "Spendee tiene un plan gratis. En Estados Unidos, Plus cuesta $27,99 al año y Premium $35,99; en otros países el precio cambia. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0. Su nube cuesta $40 al año por hogar, impuestos incluidos. Es más que Spendee Premium, y no hay un plan gratis para llevar tus propias cuentas.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "Spendee tiene un plan gratis. En Estados Unidos, Plus cuesta $27,99 al año y Premium $35,99; en otros países el precio cambia. Pursekin es gratis si lo alojas tú, con licencia AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget y Sure frente a Pursekin: monedas, un acceso por persona, sincronización bancaria e importación, con datos citados y fechados.",
