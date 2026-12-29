@@ -596,6 +596,7 @@ export default {
   "Import.recent": "Tus importaciones recientes",
   "Import.statusReading": "Leyendo",
   "Import.statusReady": "Columnas por relacionar",
+  "Import.statusRefused": "Aún sin importar",
   "Import.statusFailed": "Falló",
   "Import.statusNeedsInput": "Necesita tu respuesta",
   "Import.statusCommitting": "Importando",
@@ -672,6 +673,10 @@ export default {
   "Import.undone": "Importación deshecha",
   "Import.gone": "Esta importación ya no existe",
   "Import.goneText": "Un archivo que nunca se importó se borra al cabo de un día.",
+  "Import.keptUntil": "Tu archivo y tus elecciones se guardan hasta el {time}.",
+  "WaitingImport.title": "Tu importación está esperando",
+  "WaitingImport.text": "{file} está listo para importar.",
+  "WaitingImport.open": "Continuar la importación",
   "Import.viewer":
     "En {group} tienes el rol de lector. Pide a un administrador o al propietario el rol de editor.",
   "Import.offline": "No tienes conexión. Necesitas conexión para importar un archivo.",
@@ -1549,6 +1554,15 @@ export default {
       "Su plan admite como máximo {count} cuentas. Las cuentas que ya existen se pueden seguir leyendo y editando.",
     "other":
       "Su plan admite como máximo {count} cuentas. Las cuentas que ya existen se pueden seguir leyendo y editando.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Este archivo tiene más notas de las que caben en el plan de {group}",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Este archivo tiene más notas de las que caben en el plan de este grupo",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "El plan admite como máximo {count} nota. No se importó nada.",
+    "many": "El plan admite como máximo {count} notas. No se importó nada.",
+    "other": "El plan admite como máximo {count} notas. No se importó nada.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "Su plan admite como máximo {count} miembro.",
@@ -4119,6 +4133,33 @@ export default {
       "Su plan permite hasta {count} de movimientos. Los movimientos existentes se pueden leer, editar y eliminar.",
     "other":
       "Su plan permite hasta {count} movimientos. Los movimientos existentes se pueden leer, editar y eliminar.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Este archivo tiene más movimientos de los que caben en el plan de {group}",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Este archivo tiene más movimientos de los que caben en el plan de este grupo",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "El plan admite como máximo {count} movimiento. No se importó nada.",
+    "many": "El plan admite como máximo {count} movimientos. No se importó nada.",
+    "other": "El plan admite como máximo {count} movimientos. No se importó nada.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Este archivo tiene más cuentas de las que caben en el plan de {group}",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Este archivo tiene más cuentas de las que caben en el plan de este grupo",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "El plan admite como máximo {count} cuenta. No se importó nada.",
+    "many": "El plan admite como máximo {count} cuentas. No se importó nada.",
+    "other": "El plan admite como máximo {count} cuentas. No se importó nada.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Este archivo tiene más categorías de las que caben en el plan de {group}",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Este archivo tiene más categorías de las que caben en el plan de este grupo",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "El plan admite como máximo {count} categoría. No se importó nada.",
+    "many": "El plan admite como máximo {count} categorías. No se importó nada.",
+    "other": "El plan admite como máximo {count} categorías. No se importó nada.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} alcanzó el límite de movimientos recurrentes",
   "PlanRefusalNotice.recurringTitleUnnamed": "Se alcanzó el límite de movimientos recurrentes",

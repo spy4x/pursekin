@@ -177,6 +177,7 @@ export const historyImportKind = importKind<HistoryValue>({
   label: `Entries and transfers`,
   accept: APP_HISTORY_IMPORT_KIND.accept,
   maxBytes: APP_HISTORY_IMPORT_KIND.maxBytes,
+  planLimits: APP_HISTORY_IMPORT_KIND.planLimits,
   fields: [
     { key: `kind`, label: `Kind`, required: true },
     { key: `date`, label: `Date`, required: true },

@@ -444,6 +444,7 @@ export default {
   "Import.recent": "你最近的导入",
   "Import.statusReading": "正在读取",
   "Import.statusReady": "待匹配列",
+  "Import.statusRefused": "尚未导入",
   "Import.statusFailed": "失败",
   "Import.statusNeedsInput": "等待你的回答",
   "Import.statusCommitting": "正在导入",
@@ -508,6 +509,10 @@ export default {
   "Import.undone": "导入已撤销",
   "Import.gone": "这次导入已不存在",
   "Import.goneText": "从未导入的文件会在一天后删除。",
+  "Import.keptUntil": "你的文件和选择会保留到 {time}。",
+  "WaitingImport.title": "你的导入正在等待",
+  "WaitingImport.text": "{file} 已可导入。",
+  "WaitingImport.open": "继续导入",
   "Import.viewer": "你在 {group} 中是查看者。请向管理员或所有者申请编辑者角色。",
   "Import.offline": "你已离线。导入文件需要网络连接。",
   "Import.failed": "出了点问题，没有任何更改。请重试。",
@@ -1196,6 +1201,11 @@ export default {
   },
   "PlanRefusalNotice.accountsText": {
     "other": "当前套餐最多允许 {count} 个账户。已有的账户仍可查看和编辑。",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle": "此文件中的笔记数量超出{group}套餐的剩余空间",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed": "此文件中的笔记数量超出这个群组套餐的剩余空间",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "other": "当前套餐最多允许 {count} 条笔记。未导入任何内容。",
   },
   "PlanRefusalNotice.membersText": {
     "other": "当前套餐最多允许 {count} 位成员。",
@@ -3313,6 +3323,22 @@ export default {
   "PlanRefusalNotice.transactionsTitleUnnamed": "此群组的交易数量已达上限",
   "PlanRefusalNotice.transactionsText": {
     "other": "其方案最多允许 {count} 笔交易。现有交易仍可查看、编辑和删除。",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle": "此文件中的交易数量超出{group}套餐的剩余空间",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "此文件中的交易数量超出这个群组套餐的剩余空间",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "other": "当前套餐最多允许 {count} 笔交易。未导入任何内容。",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle": "此文件中的账户数量超出{group}套餐的剩余空间",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed": "此文件中的账户数量超出这个群组套餐的剩余空间",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "other": "当前套餐最多允许 {count} 个账户。未导入任何内容。",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle": "此文件中的分类数量超出{group}套餐的剩余空间",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed": "此文件中的分类数量超出这个群组套餐的剩余空间",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "other": "当前套餐最多允许 {count} 个分类。未导入任何内容。",
   },
   "PlanRefusalNotice.recurringTitle": "{group} 的定期交易数量已达上限",
   "PlanRefusalNotice.recurringTitleUnnamed": "定期交易数量已达上限",

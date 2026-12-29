@@ -24,7 +24,7 @@ import {
 } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
-import { importCommitJob, importReadJob } from "@server/imports/import-jobs.ts"
+import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { readAiSetup } from "@server/money/ai-setup.ts"
 import {
@@ -55,6 +55,7 @@ import { team, withSchema } from "./group-team.ts"
  */
 
 const KINDS = [statementImportKind]
+const NO_BILLING: ImportJobSetup = { kinds: KINDS, billingEnabled: false, graceDays: 0 }
 const actor = (userId: number) => ({ userId }) as Actor
 const job = (id: string) => ({ id: uuidV7(), aggregateId: id }) as OutboxEvent
 const encode = (text: string) => new TextEncoder().encode(text)
@@ -127,7 +128,7 @@ function api(
     (await sql<{ role: GroupRole }[]>`
       SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
     `)[0]?.role ?? null
-  const imports = new PostgresImportRepository(sql, KINDS)
+  const imports = new PostgresImportRepository(sql, KINDS, NO_BILLING)
   const dependencies: ImportHandlerDependencies = {
     roleOf,
     imports,
@@ -301,7 +302,7 @@ Deno.test(`statement AI read: an accepted reply reads the file, Confirm saves th
         mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
       }),
     )
-    await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(read.id))
+    await importCommitJob(sql, NO_BILLING)(job(read.id))
     expect((await get(a, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     const [saved] = await formats(sql, h.groupId)
     expect(saved.learnedByAi).toBe(true)
@@ -350,7 +351,7 @@ Deno.test(`statement AI read: a reply naming a header line wider than the asked 
         mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
       }),
     )
-    await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(read.id))
+    await importCommitJob(sql, NO_BILLING)(job(read.id))
     expect((await get(a, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     expect((await formats(sql, h.groupId)).map((format) => format.learnedByAi)).toEqual([true])
   })
@@ -531,7 +532,7 @@ async function savedProfile(sql: postgres.Sql, a: Api, h: Household, importId: s
       mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
     }),
   )
-  await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(importId))
+  await importCommitJob(sql, NO_BILLING)(job(importId))
   expect((await get(a, h, importId)).status).toBe(ImportStatus.COMMITTED)
   const [saved] = await sql<{ profile: { delimiter: string; numberFormat: { group: string } } }[]>`
     SELECT profile FROM statement_formats WHERE group_id = ${h.groupId}

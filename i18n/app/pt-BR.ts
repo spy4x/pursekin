@@ -585,6 +585,7 @@ export default {
   "Import.recent": "Suas importações recentes",
   "Import.statusReading": "Lendo",
   "Import.statusReady": "Colunas a associar",
+  "Import.statusRefused": "Ainda não importado",
   "Import.statusFailed": "Falhou",
   "Import.statusNeedsInput": "Precisa da sua resposta",
   "Import.statusCommitting": "Importando",
@@ -661,6 +662,10 @@ export default {
   "Import.undone": "Importação desfeita",
   "Import.gone": "Esta importação não existe mais",
   "Import.goneText": "Um arquivo que nunca foi importado é removido depois de um dia.",
+  "Import.keptUntil": "Seu arquivo e suas escolhas ficam guardados até {time}.",
+  "WaitingImport.title": "Sua importação está esperando",
+  "WaitingImport.text": "{file} está pronto para importar.",
+  "WaitingImport.open": "Continuar a importação",
   "Import.viewer":
     "Você é leitor em {group}. Peça a um administrador ou ao dono o papel de editor.",
   "Import.offline": "Você está offline. É preciso conexão para importar um arquivo.",
@@ -1544,6 +1549,15 @@ export default {
       "O plano dele permite até {count} de contas. As contas existentes continuam disponíveis para ler e editar.",
     "other":
       "O plano dele permite até {count} contas. As contas existentes continuam disponíveis para ler e editar.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Este arquivo tem mais notas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Este arquivo tem mais notas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "O plano permite até {count} nota. Nada foi importado.",
+    "many": "O plano permite até {count} de notas. Nada foi importado.",
+    "other": "O plano permite até {count} notas. Nada foi importado.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "O plano dele permite até {count} membro.",
@@ -4088,6 +4102,33 @@ export default {
       "O plano permite até {count} de lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
     "other":
       "O plano permite até {count} lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Este arquivo tem mais lançamentos do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Este arquivo tem mais lançamentos do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "O plano permite até {count} lançamento. Nada foi importado.",
+    "many": "O plano permite até {count} de lançamentos. Nada foi importado.",
+    "other": "O plano permite até {count} lançamentos. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Este arquivo tem mais contas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Este arquivo tem mais contas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "O plano permite até {count} conta. Nada foi importado.",
+    "many": "O plano permite até {count} de contas. Nada foi importado.",
+    "other": "O plano permite até {count} contas. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Este arquivo tem mais categorias do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Este arquivo tem mais categorias do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "O plano permite até {count} categoria. Nada foi importado.",
+    "many": "O plano permite até {count} de categorias. Nada foi importado.",
+    "other": "O plano permite até {count} categorias. Nada foi importado.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} atingiu o limite de lançamentos recorrentes",
   "PlanRefusalNotice.recurringTitleUnnamed": "Limite de lançamentos recorrentes atingido",
