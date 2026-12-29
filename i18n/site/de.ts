@@ -245,7 +245,7 @@ export default {
     "Du zahlst einmal, und ein Haushalt mit bis zu {members} Personen hat den Tarif Household, solange die Pursekin-Cloud läuft. Gemeint ist weder deine Lebenszeit noch eine feste Zahl von Jahren. Sollte die Cloud je schließen, bekommst du mindestens 90 Tage vorher eine E-Mail und kannst deine Daten exportieren und in die kostenlose, selbst gehostete Version importieren. Mitglieder und Aktivitätsprotokoll ziehen nicht mit um.",
   "PricingFaq.switchQuestion": "Ich habe schon ein Abo. Kann ich stattdessen einmalig zahlen?",
   "PricingFaq.switchAnswer":
-    "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und wird nicht mehr abgebucht. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
+    "Ja. Der Inhaber des Haushalts zahlt einmalig im Tab „Abrechnung“. Das Abo endet dann von selbst mit dem laufenden Zeitraum und verlängert sich nicht. Ist eine Abo-Zahlung bereits fehlgeschlagen, kann Stripe bis dahin weiter versuchen, sie einzuziehen. Was du schon für das Abo gezahlt hast, wird nicht angerechnet.",
   "Founding.month": "{price} im Monat",
   "Founding.year": "{price} im Jahr",
   "Founding.memberMonth": "{price} pro Mitglied und Monat",

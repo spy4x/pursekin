@@ -245,7 +245,7 @@ export default {
     "Vous payez une seule fois, et un foyer de {members} personnes au maximum a le forfait Household tant que le cloud Pursekin existe. Il ne s’agit ni de votre vie, ni d’un nombre fixe d’années. Si le cloud ferme un jour, vous recevez un e-mail au moins 90 jours avant, et vous pouvez exporter vos données et les importer dans la version gratuite que vous hébergez vous-même. Les membres et le journal d’activité ne sont pas transférés.",
   "PricingFaq.switchQuestion": "J’ai déjà un abonnement. Puis-je passer au paiement unique ?",
   "PricingFaq.switchAnswer":
-    "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et n’est plus débité. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
+    "Oui. Le propriétaire du foyer paie une seule fois dans l’onglet « Facturation ». L’abonnement s’arrête ensuite tout seul à la fin de la période en cours et ne se renouvelle pas. Si un paiement de l’abonnement avait déjà échoué, Stripe peut encore tenter de l’encaisser jusque-là. Ce que vous avez déjà payé pour l’abonnement n’est pas déduit du prix.",
   "Founding.month": "{price} par mois",
   "Founding.year": "{price} par an",
   "Founding.memberMonth": "{price} par membre et par mois",
