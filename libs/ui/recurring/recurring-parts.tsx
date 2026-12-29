@@ -65,6 +65,8 @@ export interface RecurringEditorValue extends EntryAmountField {
   weekdays: RruleWeekday[]
   /** A monthly repeat's day: one of {@link MONTH_DAYS}. */
   monthDay: number
+  /** Keep all saved days while the single-day picker still shows the first one. */
+  originalMonthDays?: number[]
   startDate: string
   end: RepeatEnd
   /** The last day an entry may fall on, when {@link end} is `ON_DATE`; `""` while empty. */
@@ -118,11 +120,14 @@ export function monthDayOf(date: string): number {
 
 /** The repeat the fields describe, without its end. */
 function repeatOf(value: RecurringEditorValue): Rrule {
+  const monthDays = value.originalMonthDays?.[0] === value.monthDay
+    ? value.originalMonthDays
+    : [value.monthDay]
   return {
     freq: value.freq,
     interval: value.interval ?? 1,
     byDay: value.freq === RruleFreq.Weekly ? value.weekdays.map((weekday) => ({ weekday })) : [],
-    byMonthDay: value.freq === RruleFreq.Monthly ? [value.monthDay] : [],
+    byMonthDay: value.freq === RruleFreq.Monthly ? monthDays : [],
     byMonth: [],
     weekStart: 1 as RruleWeekday,
   }
@@ -358,6 +363,7 @@ export function recurringValueOf(
       ? repeat.byDay.map((day) => day.weekday)
       : [weekdayOf(rule.startDate)],
     monthDay: repeat?.byMonthDay[0] ?? monthDayOf(rule.startDate),
+    ...(repeat && repeat.byMonthDay.length > 1 ? { originalMonthDays: repeat.byMonthDay } : {}),
     startDate: rule.startDate,
     end: rule.endDate !== null
       ? RepeatEnd.ON_DATE

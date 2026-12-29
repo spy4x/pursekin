@@ -19,13 +19,17 @@ import {
   LAST_DAY,
   MONTH_DAYS,
   NO_RECURRING_ERRORS,
+  previewDates,
   type RecurringEditorValue,
   recurringErrors,
   recurringRequest,
   recurringRows,
+  recurringValueOf,
   RepeatEnd,
   repeatFromEntry,
+  repeatSentence,
   type RuleFacts,
+  ruleSentence,
 } from "./recurring-parts.tsx"
 import { RecurringScreen, type RecurringScreenProps } from "./recurring-screen.tsx"
 import {
@@ -289,6 +293,23 @@ describe("repeatFromEntry", () => {
 const value: RecurringEditorValue = repeatFromEntry({ ...entry, date: "2026-11-15" })
 
 describe("recurringRequest", () => {
+  it("keeps every monthly date on takeover until the selected day changes", () => {
+    const rrule = `FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1,15,28`
+    const saved = { ...rent, accountAmount: null, rrule }
+    const draft = recurringValueOf(saved)
+    expect(recurringRequest(draft).rrule).toBe(rrule)
+    expect(recurringRequest({ ...draft, memo: `Flat` }).rrule).toBe(rrule)
+    expect(previewDates(draft, 3)).toEqual([`2026-01-01`, `2026-01-15`, `2026-01-28`])
+    expect(repeatSentence(draft, EN)).toBe(ruleSentence(saved, EN))
+
+    const edited = { ...draft, monthDay: 7 }
+    expect(recurringRequest(edited).rrule).toBe(`FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=7`)
+    expect(recurringRequest({ ...edited, monthDay: 1 }).rrule).toBe(rrule)
+    expect(recurringRequest({ ...draft, freq: RruleFreq.Daily }).rrule).toBe(
+      `FREQ=DAILY;INTERVAL=1`,
+    )
+  })
+
   it("sends the end date alone when the rule ends on a date", () => {
     const request = recurringRequest({
       ...value,
