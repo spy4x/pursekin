@@ -544,7 +544,8 @@ export function PersonalExport() {
         <li>
           Your part in households: each household's name and your role in it, what you did in a
           household, the invitations you sent, without the address, or accepted, your bill reminder
-          and budget message settings, and each import you started, without the file or its rows.
+          and budget message settings, and each import you started in the households you still
+          belong to, without the file or its rows.
         </li>
         <li>
           The rest: your notifications in the app, the feedback you sent and the replies to it, your
@@ -553,7 +554,8 @@ export function PersonalExport() {
         </li>
       </ul>
       <p>
-        What other members added, your profile picture and your blog comments are not in the ZIP.
+        What other members added, your profile picture, your blog comments and your one-time
+        purchases are not in the ZIP.
       </p>
     </>
   )
@@ -565,9 +567,9 @@ export function HouseholdExport() {
     <p>
       The household export comes as CSV files or as one JSON file. The CSV files hold the accounts,
       investment positions, categories, budgets, savings goals, transactions and transfers. Only the
-      JSON file also holds the list of tags, the payee memory, the saved statement layouts, the
-      budgeting method, money moved between budgets, the recurring transactions' schedules, the base
-      currency and the AI review switch.
+      JSON file also holds the household's name and other details, the list of tags, the payee
+      memory, the saved statement layouts, the budgeting method, money moved between budgets, the
+      recurring transactions' schedules, the base currency and the AI review switch.
     </p>
   )
 }
