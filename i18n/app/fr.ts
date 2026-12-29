@@ -3598,11 +3598,11 @@ export default {
   "MoneyWidgets.netKept": "Vous avez gardé {kept} sur {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "Vous avez gardé environ {kept} sur {income} ({percent}).",
   "MoneyWidgets.netKeptBothAbout":
-    "Vous avez gardé environ {kept} sur à peu près {income} ({percent}).",
+    "Vous avez gardé environ {kept} sur environ {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "Vous avez gardé {kept} sur {income} (moins de 1 %).",
   "MoneyWidgets.netKeptTinyAbout": "Vous avez gardé environ {kept} sur {income} (moins de 1 %).",
   "MoneyWidgets.netKeptTinyBothAbout":
-    "Vous avez gardé environ {kept} sur à peu près {income} (moins de 1 %).",
+    "Vous avez gardé environ {kept} sur environ {income} (moins de 1 %).",
   "MoneyWidgets.netOver": "Vous avez dépensé {over} de plus que vos revenus.",
   "MoneyWidgets.netOverAbout": "Vous avez dépensé environ {over} de plus que vos revenus.",
   "MoneyWidgets.netNoIncome": "Vous avez dépensé {spent} sans aucun revenu sur cette période.",
