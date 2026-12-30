@@ -369,6 +369,57 @@ Deno.test("history check: a foreign amount going the other way from the amount i
   }])
 })
 
+/** The Zenmoney export with its transfer's row saying `income` reached Savings. */
+function zenmoneyReceiving(sent: string, income: string, currency: string) {
+  const csv = PHONE_APP_EXPORTS.find(({ format }) => format === `zenmoney`)!.csv()
+  return encode(
+    new TextDecoder().decode(csv).replace(
+      `;Checking;100;EUR;Savings;100;EUR;`,
+      `;Checking;${sent};EUR;Savings;${income};${currency};`,
+    ),
+  )
+}
+
+for (
+  const [arrived, income, currency, received] of [
+    [`less than was sent`, `1000.00`, `EUR`, 100000],
+    [`in another currency`, `1100.00`, `USD`, 110000],
+  ] as const
+) {
+  Deno.test(`history check: a Zenmoney transfer that arrived ${arrived} keeps what arrived`, async () => {
+    const values = await valuesOf(zenmoneyReceiving(`1010.00`, income, currency))
+    expect(values[2]).toMatchObject({
+      kind: `transfer`,
+      amount: 101000,
+      currency: `EUR`,
+      foreignAmount: received,
+      foreignCurrency: currency,
+    })
+  })
+}
+
+Deno.test("history check: an entry's foreign amount in its own currency is ignored", async () => {
+  const values = await valuesOf(fireflyCsv([
+    { ...FIREFLY_ROWS[0], foreign_currency_code: `EUR`, foreign_amount: `'-99.00` },
+  ]))
+  expect(values).toMatchObject([{ amount: -1234, foreignAmount: null, foreignCurrency: null }])
+})
+
+Deno.test("history check: a transfer's foreign amount in its own currency is checked like any other", async () => {
+  const transfer = (await rowsOf(fireflyCsv(FIREFLY_ROWS)))[2]
+  const errorsOf = (foreignAmount: string, foreignCurrency: string) => {
+    const row = [...transfer]
+    row[MAPPING.foreignAmount] = foreignAmount
+    row[MAPPING.foreignCurrency] = foreignCurrency
+    return checkRows(historyImportKind, [row], MAPPING, { currency: `EUR` }).result.rows[0]?.errors
+  }
+  const otherWay = [`The foreign amount does not go the same way as the amount.`]
+  expect(errorsOf(`0.00`, `EUR`)).toEqual(otherWay)
+  expect(errorsOf(`-100.00`, `EUR`)).toEqual(otherWay)
+  expect(errorsOf(`ten`, `EUR`)).toEqual([`The foreign amount: The amount is not a sum in EUR.`])
+  expect(errorsOf(`100.00`, ``)).toEqual([`The foreign amount has no currency.`])
+})
+
 Deno.test("history check: a row on the export's expense or revenue account is refused: it is a payee", async () => {
   const rows = await rowsOf(fireflyCsv(FIREFLY_ROWS))
   const row = [...rows[0]]

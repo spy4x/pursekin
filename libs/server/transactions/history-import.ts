@@ -728,7 +728,7 @@ export function checkHistoryRow(
   let foreignCurrency: string | null = null
   const statedForeign = cell(`foreignCurrency`)
   const foreignText = cell(`foreignAmount`)
-  if (statedForeign !== `` && statedForeign !== currency) {
+  if (statedForeign !== `` && (kind === `transfer` || statedForeign !== currency)) {
     if (!isCurrencyCode(statedForeign)) problems.push(`The foreign currency is not known.`)
     else {
       const read = readAmount(foreignText, statedForeign)

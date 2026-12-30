@@ -24,6 +24,7 @@ import {
   ImportUndoCommand,
   importUpload,
 } from "@domain/imports"
+import { accountBalance } from "@server/accounts/account-balance.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { purgeDeletedAccounts } from "@server/accounts/purge-deleted-accounts.ts"
 import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover.ts"
@@ -273,6 +274,37 @@ Deno.test("history imports: the amounts, IBAN and foreign amount of a Firefly II
       WHERE group_id = ${h.groupId} AND date = '2024-03-04'
     `
     expect(own).toEqual([{ amount: -1000, accountAmount: -920 }])
+  })
+})
+
+Deno.test("history imports: a transfer that lost a fee on the way credits what arrived, once", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const csv = PHONE_APP_EXPORTS.find(({ app }) => app === `Zenmoney`)!.csv()
+    const file = new TextEncoder().encode(
+      new TextDecoder().decode(csv).replace(
+        `;Checking;100;EUR;Savings;100;EUR;`,
+        `;Checking;1010.00;EUR;Savings;1000.00;EUR;`,
+      ),
+    )
+    const read = await uploaded(sql, h, file, `EUR`)
+    await preview(sql, h, read.id)
+    await confirm(sql, h, read.id)
+    expect((await snapshot(sql, h.groupId)).transfers).toEqual([
+      { date: `2024-03-17`, sent: 101000, received: 100000 },
+    ])
+    // Savings starts at zero and only the transfer touches it.
+    const savings = await sql<{ balance: string }[]>`
+      SELECT ${accountBalance(sql)} AS balance FROM accounts
+      WHERE group_id = ${h.groupId} AND name = 'Savings'
+    `
+    expect(savings).toEqual([{ balance: `100000` }])
+
+    const again = await uploaded(sql, h, file, `EUR`)
+    const rechecked = await preview(sql, h, again.id)
+    expect(rechecked.reviews!.map((review) => review.skip)).toEqual(
+      rechecked.reviews!.map(() => SKIP_SAVED_BEFORE),
+    )
   })
 })
 
