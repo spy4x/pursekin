@@ -132,6 +132,18 @@ async function refusedAfterReconnect(code: string, message = "refused") {
 }
 
 describe("the transfers queue", () => {
+  it("reads the server's list without a device layer", async () => {
+    const saved = transfer("tr-server")
+    const online = { fetchList: () => Promise.resolve([saved]) } as Partial<TransfersDependencies>
+    const dependencies = offlineTransfers(
+      online as TransfersDependencies,
+      () => null,
+      (id) => currencies[id],
+    )
+
+    expect(await dependencies.fetchList(groupId)).toEqual([saved])
+  })
+
   it("sends only what the server reads: the accounts' currencies stay on the device", async () => {
     const { dependencies, sent } = harness()
 

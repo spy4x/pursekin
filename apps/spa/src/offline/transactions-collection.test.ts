@@ -507,6 +507,7 @@ describe("an entry's tags", () => {
 
     expect(shown).toMatchObject({ memo: "Espresso", tagIds: ["tag-trip"] })
     expect(sent).toHaveLength(1)
+    expect("parts" in sent[0].payload).toBe(false)
     expect("tagIds" in sent[0].payload).toBe(false)
   })
 
