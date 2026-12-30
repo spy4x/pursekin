@@ -6,6 +6,7 @@ import { budgetMessageStore } from "./budget-message.ts"
 import { budgetMethodStore } from "./budget-method.ts"
 import { budgetsStore } from "./budgets.ts"
 import { categoriesStore } from "./categories.ts"
+import { categoryMonthStore } from "./category-month.ts"
 import { emailStore } from "./email.ts"
 import { feedbackStore } from "./feedback.ts"
 import { groupsStore } from "./groups.ts"
@@ -40,6 +41,7 @@ export function resetSignedInStores(): void {
   tagsStore.reset()
   accountsStore.reset()
   categoriesStore.reset()
+  categoryMonthStore.reset()
   transactionsStore.reset()
   transfersStore.reset()
   recurringStore.reset()

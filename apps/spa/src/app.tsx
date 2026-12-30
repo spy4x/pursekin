@@ -29,6 +29,7 @@ import { budgetsStore } from "./state/budgets.ts"
 import { budgetMethodStore } from "./state/budget-method.ts"
 import { overviewStore } from "./state/overview.ts"
 import { categoriesStore } from "./state/categories.ts"
+import { categoryMonthStore } from "./state/category-month.ts"
 import { transactionsStore } from "./state/transactions.ts"
 import { transfersStore } from "./state/transfers.ts"
 import { recurringStore } from "./state/recurring.ts"
@@ -498,7 +499,13 @@ export function App() {
           await Promise.all([accountsStore.refresh(), householdTotalStore.refresh()])
         },
       },
-      categories: categoriesStore,
+      // The month behind the preview cards is read with the list: an entry moves the group's sequence.
+      categories: {
+        groupId: categoriesStore.groupId,
+        refresh: async () => {
+          await Promise.all([categoriesStore.refresh(), categoryMonthStore.refresh()])
+        },
+      },
       transactions: transactionsStore,
       transfers: transfersStore,
       recurring: recurringStore,

@@ -29,6 +29,8 @@ export const READ_KEYS = {
   /** The household's total in its base currency, as the server computed it. */
   householdTotal: (groupId: string) => `household-total:${groupId}`,
   categories: (groupId: string) => `categories:${groupId}`,
+  /** The household's current month of money per category: the value names its month. */
+  categoryMonth: (groupId: string) => `category-month:${groupId}`,
   /** One month's bars of a household, `YYYY-MM`: each month keeps its own copy. */
   budgets: (groupId: string, month: string) => `budgets:${groupId}:${month}`,
   /** The household's budgeting method in its current month, with that month's row version. */
