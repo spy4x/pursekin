@@ -5,8 +5,10 @@ import { listenForPictureStates } from "@server/auth/picture-state.ts"
 import { describe, it } from "@std/testing/bdd"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { RealtimeRequestError } from "@spy4x/realtime"
-import { GroupError } from "@domain/groups"
+import { GroupError, GroupRole } from "@domain/groups"
 import { AttachmentError } from "@domain/attachments"
+import { attachmentKinds } from "@server/attachments/registry.ts"
+import { NOTES_OFF } from "@server/notes/setup.ts"
 import { NoteError, NoteVersionConflictError } from "@domain/notes"
 import { TagError, TagVersionConflictError } from "@domain/tags"
 import {
@@ -657,6 +659,20 @@ describe("realtime user hints", () => {
 })
 
 describe("toRequestError", () => {
+  it("answers a receipt's refusals as the entry's", () => {
+    const [receipt] = attachmentKinds(NOTES_OFF)
+    const code = (refuse: () => unknown) => {
+      try {
+        return toRequestError(refuse())?.code
+      } catch (thrown) {
+        return toRequestError(thrown)?.code
+      }
+    }
+    expect(code(receipt.recordNotFound)).toBe("not_found")
+    expect(code(() => receipt.assertCanRead(null))).toBe("not_found")
+    expect(code(() => receipt.assertCanWrite(GroupRole.VIEWER))).toBe("forbidden")
+  })
+
   it("maps each domain failure to a closed error code", () => {
     const code = (error: unknown) => toRequestError(error)?.code
     expect(code(new GroupError("INVALID_REQUEST", "x"))).toBe("bad_request")
