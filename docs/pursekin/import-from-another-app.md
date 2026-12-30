@@ -121,8 +121,10 @@ income of $7.00 to Checking by hand, undo removes Savings and leaves Checking wi
 
 - **"The file is not a … export Pursekin can read".** Check that you took the export named in the
   table. A file you opened and saved in a spreadsheet may have changed.
-- **A balance is off after a Zenmoney import.** Look at the transfers first. One that lost a fee on
-  the way arrives with only the amount sent. Correct it by hand.
+- **A Zenmoney transfer arrives with an extra expense.** One that lost a fee on the way is saved as
+  a transfer of what arrived and an expense for the fee, in Uncategorized. Both balances are right.
+  An import made before this was added credited the full amount sent. Undo it before you import the
+  file again, or that transfer is saved twice.
 - **A Spendee or Cashew transfer looks different.** One that lost a fee arrives as an expense and an
   income, and transfers made at the same moment can be matched to the wrong partner. The balances
   stay right.

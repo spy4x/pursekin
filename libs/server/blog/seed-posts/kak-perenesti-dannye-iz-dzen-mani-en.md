@@ -155,9 +155,9 @@ Pursekin's importer has a [known bug][bug] in this area. This is what my test fi
 - **Both accounts are called "Card".** No transfer. You get 9,000 rubles of spending, and the 100
   dollars land on the same ruble account, where the import skips them for being in the wrong currency.
   Hence the renaming.
-- **The bank took a fee.** 10,100 rubles left the card and 10,000 arrived. Pursekin records a
-  transfer of 10,100, so savings has 100 too many. After the full import, change the transfer to
-  10,000 and add a 100 ruble expense.
+- **The bank took a fee.** 10,100 rubles left the card and 10,000 arrived. That day Pursekin put 100
+  too many into savings. This one is fixed: it now records a transfer of 10,000 and a 100 ruble
+  expense, and both balances are right.
 
 ![Two identical blue suitcases on an airport carousel. One has burst open to show felt winter boots, the other flip-flops and a diving mask.](/shots/blog-pereezd-chemodany.svg)
 
