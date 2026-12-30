@@ -272,7 +272,8 @@ example of a whole field change.
    `libs/server/jobs/data-export-sections.ts`.
 6. **SPA.** The store (`apps/spa/src/state/notes.ts`) and the device's copy and queue.
    They are in `apps/spa/src/offline/notes-collection.ts`, `notes-cache.ts` and `device-copy.ts`,
-   over the shared `aggregate-collection.ts` and `aggregate-cache.ts`.
+   over the shared `aggregate-collection.ts` and `aggregate-cache.ts`, as Pursekin's entries and
+   transfers are (`transactions-collection.ts`, `transfers-collection.ts`).
    Register writable collections in `writableCollections` in `offline/index.ts`, parents first.
    Use a database name under `offline:user:<id>:`. Sign-out reads these definitions to protect
    discarded writes until the browser deletes their queues.

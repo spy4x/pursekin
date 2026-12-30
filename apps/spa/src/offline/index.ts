@@ -40,10 +40,10 @@ import type {
   TransactionsCache,
 } from "./transactions-cache.ts"
 import type { TransferEntry, TransferPayload, TransfersCache } from "./transfers-cache.ts"
+import { createMemoryTransactionsCache } from "./transactions-cache.ts"
+import { createMemoryTransfersCache } from "./transfers-cache.ts"
 import { type TransfersCollection, transfersCollection } from "./transfers-collection.ts"
 import type { TransferItem } from "../state/transfers.ts"
-import { createMemoryTransactionsCache } from "./memory-transactions-cache.ts"
-import { createMemoryTransfersCache } from "./memory-transfers-cache.ts"
 import {
   TRANSACTIONS_COLLECTION,
   type TransactionsCollection,

@@ -168,30 +168,30 @@ describe("reading one row of the device copy", () => {
   /** `held`, with the entries `rows` in the copy too. */
   async function holding(rows: TransactionItem[], tags: TagItem[] = [], notes: NoteItem[] = []) {
     const run = await held(notes, tags)
-    for (const row of rows) await run.copy.transactions.putTransaction(row)
+    for (const row of rows) await run.copy.transactions.put(row)
     return run
   }
 
   it("gives an entry with only the tags the copy holds, and reads no whole kind", async () => {
     const { copy, reads } = await holding([entry("a", ["x", "t", "y"])], [tag("t", 1)])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", ["t"]))
+    expect(await copy.transactions.readOne?.("g-1", "a")).toEqual(entry("a", ["t"]))
     expect(reads).toEqual([])
   })
 
   it("gives an entry kept without tagIds as untagged", async () => {
     const { copy } = await holding([entry("a")])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", []))
+    expect(await copy.transactions.readOne?.("g-1", "a")).toEqual(entry("a", []))
     expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
   })
 
   it("gives nothing for a missing entry or transfer", async () => {
     const { copy } = await holding([])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toBeUndefined()
+    expect(await copy.transactions.readOne?.("g-1", "a")).toBeUndefined()
     expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
-    expect(await copy.transfers.readTransfer("g-1", "a")).toBeUndefined()
+    expect(await copy.transfers.readOne?.("g-1", "a")).toBeUndefined()
   })
 
   it("names the tags the copy lacks in the row's order, and reads no whole kind", async () => {
@@ -217,9 +217,38 @@ describe("reading one row of the device copy", () => {
     }, 1)
     const copy = deviceCopy({ copy: memory, fetch: () => Promise.reject(new TypeError("offline")) })
 
-    await copy.transactions.readTransaction("g-1", "a")
-    await copy.transactions.removeTransaction("a")
+    await copy.transactions.readOne?.("g-1", "a")
+    await copy.transactions.remove("a", "g-1")
 
     expect(await memory.read("transactions", "g-1")).toEqual([])
+  })
+
+  it("removes an entry and a transfer only from the named household", async () => {
+    const { copy } = await holding([{ ...entry("a"), groupId: "g-2" }])
+    const transfer = {
+      id: "x",
+      groupId: "g-2",
+      fromAccountId: "a-1",
+      toAccountId: "a-2",
+      sentAmount: 450,
+      receivedAmount: 450,
+      converted: false,
+      memo: "",
+      date: "2026-11-12",
+      version: 1,
+      changeSequence: "1",
+      createdByUserId: 1,
+      updatedByUserId: 1,
+      createdAt: "2026-11-12T00:00:00.000Z",
+      updatedAt: "2026-11-12T00:00:00.000Z",
+      deletedAt: null,
+    }
+    await copy.transfers.put(transfer)
+
+    await copy.transactions.remove("a", "g-1")
+    await copy.transfers.remove("x", "g-1")
+
+    expect((await copy.transactions.read("g-2")).map((row) => row.id)).toEqual(["a"])
+    expect((await copy.transfers.read("g-2")).map((row) => row.id)).toEqual(["x"])
   })
 })

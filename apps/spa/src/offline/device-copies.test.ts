@@ -78,10 +78,10 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     ])
 
     await copy.pull(groupId)
-    expect((await copy.transactions.readTransactions(groupId)).map((row) => row.id))
+    expect((await copy.transactions.read(groupId)).map((row) => row.id))
       .toEqual(["evening", "morning", "older"])
     await copy.pull(groupId)
-    expect((await copy.transactions.readTransactions(groupId)).map((row) => row.id))
+    expect((await copy.transactions.read(groupId)).map((row) => row.id))
       .toEqual(["evening", "older"])
   })
 
@@ -256,12 +256,12 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
       deletedAt: null,
     })
     const copy = copyOf(7)
-    await copy.transfers.putTransfer(entry("a"))
-    await copy.transfers.putTransfer(entry("b"))
+    await copy.transfers.put(entry("a"))
+    await copy.transfers.put(entry("b"))
 
-    await copy.transfers.removeTransfer("a")
+    await copy.transfers.remove("a", groupId)
 
-    expect((await copyOf(7).transfers.readTransfers(groupId)).map((row) => row.id)).toEqual(["b"])
+    expect((await copyOf(7).transfers.read(groupId)).map((row) => row.id)).toEqual(["b"])
   })
 
   it("drops a deleted tag from the notes that named it, and counts each tag's notes", async () => {
@@ -313,10 +313,10 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     ])
 
     await copy.pull(groupId)
-    expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.tagIds]))
+    expect((await copy.transactions.read(groupId)).map((row) => [row.id, row.tagIds]))
       .toEqual([["bb", []], ["a", ["t", "u"]]])
     await copy.pull(groupId)
-    expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.tagIds]))
+    expect((await copy.transactions.read(groupId)).map((row) => [row.id, row.tagIds]))
       .toEqual([["bb", []], ["a", ["t"]]])
   })
 
@@ -350,13 +350,13 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     }])
     await copy.pull(groupId)
 
-    expect(await copy.transactions.readTransaction(groupId, "a")).toEqual({
+    expect(await copy.transactions.readOne?.(groupId, "a")).toEqual({
       ...entry,
       tagIds: ["t"],
     })
     expect(await copy.transactions.hiddenTagIds(groupId, "a")).toEqual(["u"])
-    expect(await copy.transfers.readTransfer(groupId, "b")).toEqual(moved)
-    expect(await copy.transfers.readTransfer("g-2", "b")).toBeUndefined()
+    expect(await copy.transfers.readOne?.(groupId, "b")).toEqual(moved)
+    expect(await copy.transfers.readOne?.("g-2", "b")).toBeUndefined()
   })
 
   it("keeps each transaction's parts, and reads an older row as not split (#709)", async () => {
@@ -389,7 +389,7 @@ describe("the notes and tags a device keeps in IndexedDB", () => {
     }])
 
     await copy.pull(groupId)
-    expect((await copy.transactions.readTransactions(groupId)).map((row) => [row.id, row.parts]))
+    expect((await copy.transactions.read(groupId)).map((row) => [row.id, row.parts]))
       .toEqual([["bb", undefined], ["a", parts]])
   })
 })

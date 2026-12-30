@@ -273,7 +273,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
       clear: () => copy.clear(),
     },
     transactions: {
-      async readTransactions(groupId) {
+      async read(groupId) {
         known.add(groupId)
         const [transactions, tags] = await Promise.all([
           copy.read("transactions", groupId),
@@ -288,7 +288,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           }))
           .sort(byDate)
       },
-      async readTransaction(groupId, id) {
+      async readOne(groupId, id) {
         known.add(groupId)
         const entry = await copy.get!("transactions", groupId, id)
         if (!entry) return
@@ -297,21 +297,22 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
       },
       hiddenTagIds: (groupId, transactionId) =>
         hiddenTagIds("transactions", groupId, transactionId),
-      putTransaction: (transaction) => put("transactions", transaction),
-      removeTransaction: (transactionId) => removeEverywhere("transactions", transactionId),
+      put: (transaction) => put("transactions", transaction),
+      remove: (transactionId, groupId) => remove("transactions", transactionId, groupId),
       clear: () => copy.clear(),
     },
     transfers: {
-      async readTransfers(groupId) {
+      async read(groupId) {
         known.add(groupId)
         return (await copy.read("transfers", groupId)).sort(byDate)
       },
-      readTransfer(groupId, id) {
+      readOne(groupId, id) {
         known.add(groupId)
         return copy.get!("transfers", groupId, id)
       },
-      putTransfer: (transfer) => put("transfers", transfer),
-      removeTransfer: (transferId) => removeEverywhere("transfers", transferId),
+      put: (transfer) => put("transfers", transfer),
+      remove: (transferId, groupId) => remove("transfers", transferId, groupId),
+      clear: () => copy.clear(),
     },
     recurringRules: {
       async readRules(groupId) {

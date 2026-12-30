@@ -199,6 +199,7 @@ function device(held: { transactions?: TransactionItem[]; transfers?: TransferIt
   )
   return {
     server,
+    calls,
     net,
     layer,
     transactions,
@@ -408,4 +409,78 @@ describe("saving a transfer after its offline write was sent", () => {
 
     expect((await dev.transfers.readSent?.(groupId, id))?.version).toBe(2)
   })
+})
+
+describe("deleting a row the server refuses to delete while its offline edit is queued", () => {
+  const kinds = [
+    {
+      kind: "entry",
+      async open() {
+        const { dev, store, id } = await entryEditedOffline()
+        return {
+          dev,
+          store,
+          id,
+          messages: TRANSACTION_MESSAGES,
+          outbox: dev.layer.transactions.outbox,
+          listed: () => store.transactions.value.map((row) => row.memo),
+        }
+      },
+    },
+    {
+      kind: "transfer",
+      async open() {
+        const { dev, store, id } = await transferEditedOffline()
+        return {
+          dev,
+          store,
+          id,
+          messages: TRANSFER_MESSAGES,
+          outbox: dev.layer.transfers.outbox,
+          listed: () => store.transfers.value.map((row) => row.memo),
+        }
+      },
+    },
+  ]
+
+  for (const { kind, open } of kinds) {
+    it(`keeps a changed ${kind} visible for resolution without offering Undo`, async () => {
+      const { dev, store, id, messages, outbox, listed } = await open()
+      dev.others()
+      dev.net.up = true
+
+      expect(await store.remove(id)).toBe(false)
+      expect(store.listError.value).toBe(messages.conflict)
+      expect(store.undo.value).toBeNull()
+      expect(listed()).toEqual(["Theirs"])
+      expect(outbox.entries()[0]).toMatchObject({ kind: "delete", status: "conflict" })
+      await outbox.useTheirs(outbox.entries()[0])
+      await store.refresh()
+      expect(listed()).toEqual(["Theirs"])
+    })
+
+    it(`says the ${kind} is gone when it disappeared while checking a refused delete`, async () => {
+      const { dev, store, id, messages, outbox } = await open()
+      dev.others()
+      dev.net.up = true
+      dev.calls.query = () => Promise.resolve({})
+
+      expect(await store.remove(id)).toBe(false)
+      expect(store.listError.value).toBe(messages.gone)
+      expect(store.undo.value).toBeNull()
+      expect(outbox.entries()[0].conflict?.reason).toBe("gone")
+    })
+
+    it(`reports a rejected ${kind} delete without claiming it changed`, async () => {
+      const { dev, store, id, messages, outbox, listed } = await open()
+      dev.net.up = true
+      dev.calls.command = () => Promise.reject(new RealtimeRequestError("forbidden", "Denied"))
+
+      expect(await store.remove(id)).toBe(false)
+      expect(store.listError.value).toBe(messages.delete)
+      expect(store.undo.value).toBeNull()
+      expect(listed()).toEqual(["First"])
+      expect(outbox.entries()[0].conflict?.message).toBe("Denied")
+    })
+  }
 })

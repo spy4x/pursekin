@@ -104,6 +104,10 @@ empty, and **Discard**. A transfer changed or deleted on the server, or refused 
 transfers' own words. A queued transfer across currencies with no received amount typed shows
 "Converted when back online" until the server converts it at the rate of its date.
 
+Entries and transfers are queued and read by the code notes and tags use
+(`offline/aggregate-collection.ts`). A delete the server refuses leaves the row in the list, offers
+no Undo and says why.
+
 A write made online that the server refuses is not queued. The notes screen shows "Someone changed
 this note since you opened it." with "Load the latest version".
 
