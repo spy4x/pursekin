@@ -14,7 +14,7 @@ import { groupsStore } from "../state/groups.ts"
 import { membersStore } from "../state/members.ts"
 import { selectionStore } from "../state/selection.ts"
 import { tagsStore } from "../state/tags.ts"
-import { transactionsStore as store } from "../state/transactions.ts"
+import { onlineTransactions, transactionsStore as store } from "../state/transactions.ts"
 import { TransactionEditorView } from "./TransactionEditorView.tsx"
 
 const window = new Window({ url: "http://app.localhost/transactions/new" })
@@ -24,6 +24,7 @@ const globals = {
   document,
   location,
   history,
+  FormData: window.FormData,
   getComputedStyle: window.getComputedStyle.bind(window),
 }
 const original = Object.fromEntries(
@@ -199,4 +200,58 @@ it("does not wait for categories without a category choice", async () => {
   categoriesStore.loading.value = true
   await mount("account=bank")
   expect(choices()).toEqual(["bank", "USD", "food", TransactionKind.EXPENSE])
+})
+
+async function leave() {
+  await act(() => render(null, root))
+}
+
+/** Submits the editor's form the way the Save button does. */
+async function submit() {
+  await act(async () => {
+    root.querySelector("form")!.dispatchEvent(
+      new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+    )
+    await Promise.resolve()
+  })
+}
+
+const invalid = () => root.querySelectorAll("[aria-invalid=true]").length
+
+it("shows no errors of a refused entry that was left untouched", async () => {
+  await mount("")
+  await submit()
+  expect(invalid()).toBeGreaterThan(0)
+  await leave()
+  await mount("")
+  expect(invalid()).toBe(0)
+})
+it("applies a link's choices after a blank entry was left untouched", async () => {
+  await mount("")
+  await leave()
+  await mount("account=bank&category=salary")
+  expect(choices()).toEqual(["bank", "USD", "salary", TransactionKind.INCOME])
+
+  const create = onlineTransactions.create
+  const sent: unknown[] = []
+  onlineTransactions.create = (input) => {
+    sent.push([input.accountId, input.currency, input.categoryId, input.kind])
+    return Promise.reject(new Error("not sent"))
+  }
+  try {
+    await act(() => store.change({ amount: 450 }))
+    await submit()
+  } finally {
+    onlineTransactions.create = create
+  }
+  expect(sent).toEqual([["bank", "USD", "salary", TransactionKind.INCOME]])
+})
+it("keeps text handed over by the search palette as an unsaved draft", async () => {
+  store.fillTyped("coffee 450", groupId)
+  await mount("")
+  expect(store.unsaved.value).toBe(true)
+  await leave()
+  await mount("account=bank&category=salary")
+  expect(store.form.value?.memo).toBe("coffee")
+  expect(choices()).toEqual(ordinary)
 })

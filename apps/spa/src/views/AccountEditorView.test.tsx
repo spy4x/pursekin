@@ -116,6 +116,28 @@ describe("AccountEditorView", () => {
     expect(toasts.list.value).toEqual([])
   })
 
+  it("shows no errors of a refused account that was left untouched", async () => {
+    accountsStore.save = realSave
+    await mount(null)
+    await save()
+    expect(root!.querySelectorAll("[aria-invalid=true]").length).toBeGreaterThan(0)
+    await act(() => render(null, root!))
+    root!.remove()
+
+    await mount(null)
+    expect(root!.querySelectorAll("[aria-invalid=true]").length).toBe(0)
+  })
+
+  it("keeps a changed draft after leaving the page", async () => {
+    await mount(null)
+    await act(() => accountsStore.change({ ...accountsStore.form.value!, name: "Purse" }))
+    await act(() => render(null, root!))
+    root!.remove()
+
+    await mount(null)
+    expect(root!.querySelector<HTMLInputElement>("#account-name")?.value).toBe("Purse")
+  })
+
   it("shows a toast after saving an edit, since the page stays the same", async () => {
     await mount(wallet.id)
     // Save sends an edit only once something changed.

@@ -363,14 +363,15 @@ export function createTransactionsStore(
 
   /**
    * Opens the editor for a new entry with `value` prefilled ({@link prefillEntry}), and with the
-   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency.
+   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency. That
+   * text is the person's own, so it counts as unsaved.
    */
   function startCreate(value: TransactionFormValue): void {
     const text = typed
     typed = null
     const filled = text === null ? value : { ...value, ...typedFields(text, value.currency) }
     draftId = dependencies.newId()
-    form.value = { id: null, ...filled, version: 0, base: filled }
+    form.value = { id: null, ...filled, version: 0, base: value }
     formErrors.value = NO_ERRORS
   }
 

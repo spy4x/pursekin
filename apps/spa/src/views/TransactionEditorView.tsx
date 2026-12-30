@@ -78,6 +78,11 @@ export function TransactionEditorView(
   const entriesReady = store.groupId.value === groupId &&
     (store.loaded.value || !store.loading.value)
   const form = store.form.value
+  // An entry nobody changed is dropped on leaving, so the next visit takes its own link's choices.
+  useEffect(() => () => {
+    if (transactionId !== null || store.form.peek()?.id !== null) return
+    if (!store.unsaved.peek()) store.closeForm()
+  }, [transactionId])
   // Apply link choices only to a fresh form. A refresh must never replace a draft.
   useEffect(() => {
     if (transactionId !== null || !membership || store.form.value?.id === null) return

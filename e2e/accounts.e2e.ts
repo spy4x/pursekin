@@ -388,7 +388,16 @@ test.describe("accounts", () => {
       const groupId = await household(page, request, "Three currencies")
       await openAccounts(page, "Three currencies")
 
-      await createAccount(page, { name: "Yen", currency: "JPY", balance: "500" })
+      // Enter with no currency focuses the currency and says what is missing under it.
+      await page.locator("[data-e2e=account-new]").click()
+      await page.locator("[data-e2e=account-name-input]").fill("Yen")
+      await page.locator("[data-e2e=account-name-input]").press("Enter")
+      const currency = page.locator("[data-e2e=account-currency-field] input")
+      await expect(currency).toBeFocused()
+      await expect(currency).toHaveAttribute("aria-invalid", "true")
+      await expect(page.locator("#account-currency-error")).toBeVisible()
+      await fillAccount(page, { name: "Yen", currency: "JPY", balance: "500" })
+      await saveAndBack(page)
       await createAccount(page, { name: "Dollars", currency: "USD", balance: "12.34" })
       await createAccount(page, { name: "Dinars", currency: "BHD", balance: "1.234" })
 

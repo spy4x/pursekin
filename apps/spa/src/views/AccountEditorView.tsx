@@ -54,6 +54,11 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
     if (accountId === null) store.startCreate()
     else if (account) store.startEdit(account.id)
   }, [accountId, account, form === null])
+  // An account nobody changed is dropped on leaving, with the errors of a refused save.
+  useEffect(() => () => {
+    if (accountId !== null || store.form.peek()?.id !== null) return
+    if (!store.unsaved.peek()) store.closeForm()
+  }, [accountId])
   const editing = accountId !== null && form?.id === accountId ? form : null
   const creating = accountId === null && form?.id === null ? form : null
   const value = editing ?? creating ??
