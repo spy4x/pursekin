@@ -1,6 +1,8 @@
 import type { OutboxEntry } from "@spy4x/realtime/outbox"
 import type { TransferItem } from "../state/transfers.ts"
 import { databasePrefix } from "./notes-cache.ts"
+import type { AggregateCache } from "./aggregate-cache.ts"
+import { createDatedMemoryCache } from "./transactions-cache.ts"
 
 /** What the person entered in a queued transfer write: the outbox's payload. */
 export interface TransferPayload {
@@ -27,15 +29,12 @@ export interface TransferPayload {
 /** One queued transfer write, as the outbox from `@spy4x/realtime/outbox` keeps it. */
 export type TransferEntry = OutboxEntry<TransferPayload, TransferItem>
 
-/** The transfers the server sent, kept on this device for one signed-in user, as `NotesCache`. */
-export interface TransfersCache {
-  /** A household's live transfers on the device, the latest date first. */
-  readTransfers(groupId: string): Promise<TransferItem[]>
-  /** One transfer as `readTransfers` would give it, or `undefined` when the device holds none. */
-  readTransfer(groupId: string, id: string): Promise<TransferItem | undefined>
-  putTransfer(transfer: TransferItem): Promise<void>
-  removeTransfer(transferId: string): Promise<void>
-}
+/** The transfers the server sent, kept on this device; `read` gives a group's, latest date first. */
+export type TransfersCache = AggregateCache<TransferItem>
+
+/** A `TransfersCache` in memory: the queue sent without a layer keeps no copy on the device. */
+export const createMemoryTransfersCache = (): TransfersCache =>
+  createDatedMemoryCache<TransferItem>()
 
 /** The name of the queue database of one user's transfers. */
 export function transfersQueueDatabase(userId: number): string {
