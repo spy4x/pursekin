@@ -86,7 +86,8 @@ export function TransferAccounts({ row }: { row: TransferRow }): JSX.Element {
  * filtered by one account, the amount is that account's side: money leaving it has a minus sign,
  * money arriving has none. Across currencies a muted line names the other side, with "≈" when the
  * server converted it, or says it is converted later for a queued one. `children` go under the
- * link, inside the row: a refused transfer's reason and actions, which `describedBy` names.
+ * link, inside the row: a refused transfer's reason and actions. The link's description reads the
+ * memo line, then the other side's line, then what `describedBy` names (that reason).
  */
 export function TransferListRow(
   { row, today, accountId, navigate, describedBy, children }: {
@@ -108,20 +109,28 @@ export function TransferListRow(
     accountId !== row.fromAccountId
   const across = row.fromCurrency !== row.toCurrency
   const approx = row.converted ? `≈ ` : ``
+  const details = `transfer-meta-${row.id}`
+  const otherSide = `transfer-other-amount-${row.id}`
+  const description = [meta.length > 0 && details, across && otherSide, describedBy]
+    .filter(Boolean).join(" ")
   return (
     <li data-e2e={`transfer-${row.id}`}>
       <Link
         href={TRANSFER_PATHS.transfer(row.id)}
         navigate={navigate}
         aria-label={transferRowName(t, row, locale, today)}
-        aria-describedby={describedBy}
+        aria-describedby={description || undefined}
         class="flex min-h-14 items-start gap-3 px-4 py-3 hover:bg-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus sm:px-6"
         data-e2e="transfer-row"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <TransferAccounts row={row} />
           {meta.length > 0 && (
-            <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transfer-meta">
+            <span
+              id={details}
+              class="line-clamp-2 break-words text-sm text-muted"
+              data-e2e="transfer-meta"
+            >
               {meta.map((part, index) => (
                 <Fragment key={index}>
                   {index > 0 && " · "}
@@ -147,7 +156,7 @@ export function TransferListRow(
             />
           </span>
           {across && (
-            <span class="text-sm text-muted" data-e2e="transfer-other-amount">
+            <span id={otherSide} class="text-sm text-muted" data-e2e="transfer-other-amount">
               {later ? t.t(`Transactions.convertLater`) : into
                 ? t.t(`TransferRow.sent`, {
                   amount: moneyText(row.sentAmount, row.fromCurrency, locale),
