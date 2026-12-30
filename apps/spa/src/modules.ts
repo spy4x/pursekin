@@ -687,7 +687,7 @@ export async function deviceEntries(
   const [transactions, tags] = await Promise.all([
     read(async () =>
       await layer.transactions.overlay(
-        await layer.transactionsCache.readTransactions(groupId),
+        await layer.transactionsCache.read(groupId),
         groupId,
       )
     ),
