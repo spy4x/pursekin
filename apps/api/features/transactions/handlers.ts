@@ -265,12 +265,8 @@ export function createTransactionWidgetHandler(
     if (!periods) throw new TransactionError("INVALID_REQUEST", "The range is invalid")
     const { baseCurrency } = await settings.get(data.groupId)
     const read = async (from: string, to: string) => {
-      const { categories: _categories, ...figures } = await transactions.ledger(
-        data.groupId,
-        baseCurrency,
-        from,
-        to,
-      )
+      const { categories: _categories, incomeCategories: _incomeCategories, ...figures } =
+        await transactions.ledger(data.groupId, baseCurrency, from, to)
       return figures
     }
     const first = await transactions.firstDate(data.groupId)

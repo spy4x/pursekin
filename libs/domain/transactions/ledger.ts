@@ -27,6 +27,8 @@ export interface Ledger {
    * of its rows counted, a child's included, needed a rate.
    */
   categories: { categoryId: string; spending: number; converted: boolean }[]
+  /** The income twin of {@link categories}: each income category with entries, most income first. */
+  incomeCategories: { categoryId: string; income: number; converted: boolean }[]
   /** The currencies left out for lack of a rate, by code (R8): both lists below, together. */
   leftOut: string[]
   /** The currencies whose income entries were left out for lack of a rate, by code. */
@@ -94,6 +96,7 @@ export async function summarizeLedger(
   let tooLarge = false
   let income = 0n
   const spentByCategory = new Map<string, bigint>()
+  const earnedByCategory = new Map<string, bigint>()
   const convertedCategories = new Set<string>()
   for (const row of rows) {
     const category = byId.get(row.categoryId)
@@ -108,25 +111,23 @@ export async function summarizeLedger(
       else (isIncome ? incomeLeftOut : spendingLeftOut).add(row.currency)
       continue
     }
+    const value = isIncome ? BigInt(result.value) : -BigInt(result.value)
     if (isIncome) {
       incomeRateDate = newer(incomeRateDate, rate?.date ?? null)
-      income += BigInt(result.value)
-      continue
-    }
-    spendingRateDate = newer(spendingRateDate, rate?.date ?? null)
-    const spent = -BigInt(result.value)
+      income += value
+    } else spendingRateDate = newer(spendingRateDate, rate?.date ?? null)
+    const sums = isIncome ? earnedByCategory : spentByCategory
     for (const id of new Set([category.id, category.parentId ?? category.id])) {
-      spentByCategory.set(id, (spentByCategory.get(id) ?? 0n) + spent)
+      sums.set(id, (sums.get(id) ?? 0n) + value)
       if (rate) convertedCategories.add(id)
     }
   }
   const topLevel = [...spentByCategory].filter(([id]) => byId.get(id)?.parentId === null)
   const spending = topLevel.reduce((sum, [, spent]) => sum + spent, 0n)
   const net = income - spending
-  const listed = [...spentByCategory].map(([categoryId, spent]) => ({ categoryId, spent }))
   const limit = BigInt(Number.MAX_SAFE_INTEGER)
   if (
-    [income, spending, net, ...listed.map((entry) => entry.spent)].some((v) =>
+    [income, spending, net, ...spentByCategory.values(), ...earnedByCategory.values()].some((v) =>
       v > limit || v < -limit
     )
   ) {
@@ -139,19 +140,16 @@ export async function summarizeLedger(
     income: tooLarge ? null : Number(income),
     spending: tooLarge ? null : Number(spending),
     net: tooLarge ? null : Number(net),
-    categories: tooLarge ? [] : listed
-      .sort((
-        a,
-        b,
-      ) => (a.spent === b.spent
-        ? a.categoryId.localeCompare(b.categoryId)
-        : a.spent > b.spent
-        ? -1
-        : 1)
-      )
-      .map(({ categoryId, spent }) => ({
+    categories: tooLarge ? [] : largestFirst(spentByCategory).map(([categoryId, spent]) => ({
+      categoryId,
+      spending: Number(spent),
+      converted: convertedCategories.has(categoryId),
+    })),
+    incomeCategories: tooLarge
+      ? []
+      : largestFirst(earnedByCategory).map(([categoryId, earned]) => ({
         categoryId,
-        spending: Number(spent),
+        income: Number(earned),
         converted: convertedCategories.has(categoryId),
       })),
     leftOut: [...new Set([...incomeLeftOut, ...spendingLeftOut])].sort(),
@@ -162,6 +160,11 @@ export async function summarizeLedger(
     spendingRateDate,
     tooLarge,
   }
+}
+
+/** The categories' sums, largest first, ties by id. */
+function largestFirst(sums: ReadonlyMap<string, bigint>): [string, bigint][] {
+  return [...sums].sort(([a, x], [b, y]) => (x === y ? a.localeCompare(b) : x > y ? -1 : 1))
 }
 
 /**

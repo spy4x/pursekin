@@ -130,12 +130,13 @@ describe("the money widgets' read", () => {
     await h.add(eurAccount, "EUR", 1200, "2026-11-12")
 
     const result = await h.read()
-    const { categories: _categories, ...ledger } = await h.transactions.ledger(
-      groupId,
-      "EUR",
-      NOVEMBER.from,
-      NOVEMBER.to,
-    )
+    const { categories: _categories, incomeCategories: _incomeCategories, ...ledger } = await h
+      .transactions.ledger(
+        groupId,
+        "EUR",
+        NOVEMBER.from,
+        NOVEMBER.to,
+      )
 
     expect(result.current).toEqual(ledger)
     // 50.00 USD at 0.9 is 45.00 EUR; 2,000,000 VND at 0.000035 is 70.00 EUR.
