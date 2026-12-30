@@ -368,6 +368,9 @@ it gates the review, and it has caps of its own, counted and kept the same way.
 | `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.                      |
 | `AI_CLIPS_SERVER_MONTH`          | The most purchase reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.                  |
 
+The admin panel's **System** page shows whether each of the three AI features is set up, and why
+one is off.
+
 ## Error tracking and the SPA's modules
 
 | Variable                         | What it does                                                                                        | Guide                                |

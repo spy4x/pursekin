@@ -2690,6 +2690,7 @@ export default {
     "other": "Avertit quand une tâche attend plus de {count} minutes ou qu’une tâche a échoué.",
   },
   "AdminSystem.openJobs": "Ouvrir les tâches",
+  "AdminSystem.openRates": "Ouvrir les taux de change",
   "AdminSystem.dueNow": "À exécuter",
   "AdminSystem.oldest": "· la plus ancienne <when></when>",
   "AdminSystem.running": "En cours",
@@ -2734,6 +2735,13 @@ export default {
   "AdminSystem.integration.webStats": "Statistiques du site",
   "AdminSystem.integration.appStats": "Statistiques de l’application",
   "AdminSystem.integration.catalogAi": "Brouillons par IA pour les publications du catalogue",
+  "AdminSystem.integration.aiReview": "Bilans par IA",
+  "AdminSystem.integration.aiImports": "Lecture des relevés par IA",
+  "AdminSystem.integration.aiClips": "Lecture des achats par IA",
+  "AdminSystem.integration.frankfurter": "Taux quotidiens (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Taux de secours (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Cours des cryptomonnaies (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Cours des titres (Twelve Data)",
   "AdminSystem.integration.telegram": "Bot Telegram",
   "AdminSystem.integration.google": "Connexion avec Google",
   "AdminSystem.integration.github": "Connexion avec GitHub",
@@ -2753,8 +2761,34 @@ export default {
   "AdminSystem.reason.catalogOff": "Le catalogue est désactivé.",
   "AdminSystem.reason.noAiKey": "Aucune clé d’API n’est définie pour l’IA.",
   "AdminSystem.reason.ai": "Un modèle d’IA et une clé d’API sont configurés.",
+  "AdminSystem.reason.aiHousehold":
+    "Un fournisseur d’IA est configuré. Chaque foyer doit aussi activer l’IA dans ses réglages.",
+  "AdminSystem.reason.aiSample":
+    "Un fournisseur d’IA est configuré. Les personnes choisissent d’envoyer ou non l’échantillon de chaque fichier.",
+  "AdminSystem.reason.noAiProvider": "Aucun fournisseur d’IA n’est défini.",
+  "AdminSystem.reason.zeroAiLimit":
+    "Sa limite mensuelle est de 0, aucune requête n’est donc envoyée.",
+  "AdminSystem.reason.frankfurter":
+    "Aucune clé n’est nécessaire. Si une récupération échoue, les derniers taux enregistrés sont utilisés.",
+  "AdminSystem.reason.fallbackKey":
+    "Une clé et une limite mensuelle d’appels sont définies. Utilisé uniquement pour les devises absentes des taux gratuits.",
+  "AdminSystem.reason.noFallbackKey":
+    "Aucune clé n’est définie. Les taux quotidiens gratuits fonctionnent toujours.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "La limite mensuelle d’appels est de 0, aucun appel n’est donc effectué. Les taux quotidiens gratuits fonctionnent toujours.",
+  "AdminSystem.reason.noFallbackCap":
+    "Une clé est définie sans limite mensuelle d’appels. Le worker ne démarrera pas tant qu’aucune limite n’est définie.",
+  "AdminSystem.reason.coinKey":
+    "Une clé est définie pour les cours quotidiens des cryptomonnaies détenues.",
+  "AdminSystem.reason.noCoinKey":
+    "Aucune clé n’est définie. Les personnes peuvent toujours saisir les deux montants d’un transfert en cryptomonnaie.",
+  "AdminSystem.reason.securityKey":
+    "Une clé est définie pour les cours de clôture des titres détenus.",
+  "AdminSystem.reason.noSecurityKey":
+    "Aucune clé n’est définie. Les cours enregistrés restent, mais aucun nouveau n’est récupéré.",
   "AdminSystem.reason.telegram": "Le jeton et le nom d’utilisateur du bot sont renseignés.",
-  "AdminSystem.reason.noTelegram": "Aucun jeton n’est défini pour le bot.",
+  "AdminSystem.reason.noTelegram":
+    "Aucun jeton n’est défini pour le bot. Les personnes peuvent toujours ajouter des opérations dans l’application.",
   "AdminSystem.reason.oauth": "L’ID et le secret du client sont renseignés.",
   "AdminSystem.reason.noOauth": "Aucun identifiant de connexion n’est renseigné.",
   "AdminSystem.reason.partialOauth": "La connexion nécessite l’ID et le secret du client.",

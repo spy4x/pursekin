@@ -20,6 +20,9 @@ import { ADMIN_JOB_PATHS } from "./jobs-screen.tsx"
 import type { Navigate } from "../shell/progressive.tsx"
 import { useAdminText } from "../shell/i18n.ts"
 
+/** Where the Exchange rates page lives. */
+export const ADMIN_RATES_PATH = `/rates`
+
 export interface AdminRatesScreenProps {
   /** The last reading, or `null` before the first arrives. */
   snapshot: AdminRatesSnapshot | null

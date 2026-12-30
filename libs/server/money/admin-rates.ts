@@ -27,8 +27,8 @@ function dayOf(at: Date, days = 0): string {
  * Reads the admin's Exchange rates page at `now`. `fallbackCap` is the paid fallback's monthly
  * cap, or `null` while it is off; the API reads it from `RATES_FALLBACK_MONTHLY_CAP`, since the
  * key stays with the worker. `coinPrices` is whether CoinGecko's key is set
- * ({@link readAdminCoinPrices}); while it is not, the snapshot's coin calls are `null`.
- * `securityPrices` is the same for Twelve Data's key ({@link readAdminSecurityPrices}).
+ * ({@link readAdminRateKeys}); while it is not, the snapshot's coin calls are `null`.
+ * `securityPrices` is the same for Twelve Data's key ({@link readAdminRateKeys}).
  */
 export async function readAdminRates(
   sql: postgres.Sql,
@@ -104,21 +104,27 @@ export async function readAdminRates(
   }
 }
 
-/**
- * Whether coin prices are on, as the API sees it: `RATES_COINGECKO_ON`, which compose sets to
- * `on` while `RATES_COINGECKO_KEY` is set and leaves empty otherwise. The worker holds the key;
- * the API learns only that one exists.
- */
-export function readAdminCoinPrices(env: { get(name: string): string | undefined }): boolean {
-  return (env.get(`RATES_COINGECKO_ON`)?.trim() ?? ``) !== ``
+/** Which of the worker's rate source keys are set. Only that: the API never gets a key. */
+export interface AdminRateKeys {
+  fallback: boolean
+  coins: boolean
+  securities: boolean
 }
 
 /**
- * Whether security prices are on, as the API sees it: `RATES_TWELVEDATA_ON`, which compose sets to
- * `on` while `RATES_TWELVEDATA_KEY` is set and leaves empty otherwise, as for coin prices.
+ * Which rate source keys are set, as compose tells the API in `RATES_KEYS_SET`: the word `known`,
+ * then one word per key. `null` when it was not told, such as a stack started without compose.
  */
-export function readAdminSecurityPrices(env: { get(name: string): string | undefined }): boolean {
-  return (env.get(`RATES_TWELVEDATA_ON`)?.trim() ?? ``) !== ``
+export function readAdminRateKeys(
+  env: { get(name: string): string | undefined },
+): AdminRateKeys | null {
+  const [marker, ...words] = env.get(`RATES_KEYS_SET`)?.split(`,`) ?? []
+  if (marker !== `known`) return null
+  return {
+    fallback: words.includes(`exchangerate`),
+    coins: words.includes(`coingecko`),
+    securities: words.includes(`twelvedata`),
+  }
 }
 
 /**

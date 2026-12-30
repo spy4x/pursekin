@@ -148,11 +148,7 @@ import { createErrorReporter } from "@spy4x/platform"
 import { processEnv } from "@spy4x/platform/server/process"
 import { readTelegramSetup, telegramOffNote } from "@server/telegram/setup.ts"
 import { createBotEntryLog } from "@server/transactions/bot-entries.ts"
-import {
-  readAdminCoinPrices,
-  readAdminFallbackCap,
-  readAdminSecurityPrices,
-} from "@server/money/admin-rates.ts"
+import { readAdminFallbackCap, readAdminRateKeys } from "@server/money/admin-rates.ts"
 import { createTelegramRoute, createTelegramWebhookRoute } from "./routes/telegram.ts"
 import { createTelegramAccounts, createTelegramRuntime } from "./services/telegram.ts"
 import { createTelegramProduct } from "./telegram/commands.ts"
@@ -370,6 +366,8 @@ const mcpOptions = createMcpOptions(tokenRateLimits, errorReporter)
 const uploads = new OpenUploads()
 const isGuest = (userId: number) => db.guests.isGuest(userId)
 const telegramSetup = readTelegramSetup(processEnv, config.isDev ? "dev" : "prod")
+const rateFallbackCap = readAdminFallbackCap(processEnv)
+const rateKeys = readAdminRateKeys(processEnv)
 // Mounts every `/admin` route. A new one goes there, where a test finds routes that hide others.
 mountAdminArea(app, {
   context: {
@@ -394,6 +392,8 @@ mountAdminArea(app, {
       websiteStats,
       telegram: telegramSetup !== null,
       oauth: config.oauth,
+      ai: config.ai,
+      rates: { fallbackCap: rateFallbackCap, keys: rateKeys },
     }),
     subscribers: subscribersSetup,
     siteUrl,
@@ -409,9 +409,9 @@ mountAdminArea(app, {
     websiteStats,
     aiReview: config.ai?.review ?? null,
     rates: {
-      fallbackCap: readAdminFallbackCap(processEnv),
-      coinPrices: readAdminCoinPrices(processEnv),
-      securityPrices: readAdminSecurityPrices(processEnv),
+      fallbackCap: rateFallbackCap,
+      coinPrices: rateKeys?.coins ?? false,
+      securityPrices: rateKeys?.securities ?? false,
     },
   },
   auth: signIn.auth,

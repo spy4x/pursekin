@@ -25,6 +25,7 @@ import { useFormat, When } from "@spy4x/preact-ui/format"
 import { Rich } from "@spy4x/preact-ui/i18n"
 import { useAdminText } from "../shell/i18n.ts"
 import { ADMIN_JOB_PATHS } from "./jobs-screen.tsx"
+import { ADMIN_RATES_PATH } from "./rates-screen.tsx"
 import type { Navigate } from "../shell/progressive.tsx"
 
 /**
@@ -50,6 +51,13 @@ const INTEGRATION_NAMES = {
   webStats: `AdminSystem.integration.webStats`,
   appStats: `AdminSystem.integration.appStats`,
   catalogAi: `AdminSystem.integration.catalogAi`,
+  aiReview: `AdminSystem.integration.aiReview`,
+  aiImports: `AdminSystem.integration.aiImports`,
+  aiClips: `AdminSystem.integration.aiClips`,
+  frankfurter: `AdminSystem.integration.frankfurter`,
+  exchangeRateApi: `AdminSystem.integration.exchangeRateApi`,
+  coinGecko: `AdminSystem.integration.coinGecko`,
+  twelveData: `AdminSystem.integration.twelveData`,
   telegram: `AdminSystem.integration.telegram`,
   google: `AdminSystem.integration.google`,
   github: `AdminSystem.integration.github`,
@@ -71,6 +79,19 @@ const INTEGRATION_REASONS = {
   catalogOff: `AdminSystem.reason.catalogOff`,
   noAiKey: `AdminSystem.reason.noAiKey`,
   ai: `AdminSystem.reason.ai`,
+  aiHousehold: `AdminSystem.reason.aiHousehold`,
+  aiSample: `AdminSystem.reason.aiSample`,
+  noAiProvider: `AdminSystem.reason.noAiProvider`,
+  zeroAiLimit: `AdminSystem.reason.zeroAiLimit`,
+  frankfurter: `AdminSystem.reason.frankfurter`,
+  fallbackKey: `AdminSystem.reason.fallbackKey`,
+  noFallbackKey: `AdminSystem.reason.noFallbackKey`,
+  zeroFallbackCap: `AdminSystem.reason.zeroFallbackCap`,
+  noFallbackCap: `AdminSystem.reason.noFallbackCap`,
+  coinKey: `AdminSystem.reason.coinKey`,
+  noCoinKey: `AdminSystem.reason.noCoinKey`,
+  securityKey: `AdminSystem.reason.securityKey`,
+  noSecurityKey: `AdminSystem.reason.noSecurityKey`,
   telegram: `AdminSystem.reason.telegram`,
   noTelegram: `AdminSystem.reason.noTelegram`,
   oauth: `AdminSystem.reason.oauth`,
@@ -417,6 +438,14 @@ function SystemBody(
               )
             })}
           </dl>
+          <Link
+            href={ADMIN_RATES_PATH}
+            navigate={navigate}
+            class="pc-link mt-3 inline-flex min-h-11 scroll-mb-6 items-center self-start text-sm font-medium sm:min-h-9"
+            data-e2e="admin-system-open-rates"
+          >
+            {t.t(`AdminSystem.openRates`)}
+          </Link>
         </CardBody>
       </Card>
     </>
