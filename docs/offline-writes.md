@@ -84,6 +84,8 @@ and puts focus back on the button: the change exists only on this device, so not
 back. A changed item with no server copy offers it too. **Use the server's**, when there is a
 server copy, takes it at once.
 
+Editing or deleting a row again after its delete was refused replaces the refused delete.
+
 The server's side shows the server's copy of a changed note or tag. A deleted one reads "The note is
 no longer in this group." Any other conflict without a copy reads "The server's version isn't
 available."
@@ -105,8 +107,9 @@ transfers' own words. A queued transfer across currencies with no received amoun
 "Converted when back online" until the server converts it at the rate of its date.
 
 Entries and transfers are queued and read by the code notes and tags use
-(`offline/aggregate-collection.ts`). A delete the server refuses leaves the row in the list, offers
-no Undo and says why.
+(`offline/aggregate-collection.ts`). A delete the server refuses while the person waits leaves the
+row in the list, offers no Undo and says why. One made offline and refused later brings the row back
+with a conflict to settle.
 
 A write made online that the server refuses is not queued. The notes screen shows "Someone changed
 this note since you opened it." with "Load the latest version".
