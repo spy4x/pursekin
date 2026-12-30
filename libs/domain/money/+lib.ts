@@ -102,9 +102,9 @@ export function convertAmount(
 /**
  * The sources a rate row names, as the ts-libs clients name themselves: the ECB through
  * Frankfurter, Frankfurter's blend of official sources for the currencies the ECB lacks, and the
- * paid fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback rate
- * never leaves the server: its provider's terms forbid serving it through an API. `demo` labels the
- * public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
+ * optional fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback
+ * rate never leaves the server: its provider's terms forbid serving it through an API. `demo` labels
+ * the public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
  * under their label.
  */
 export const RATE_SOURCES = {
