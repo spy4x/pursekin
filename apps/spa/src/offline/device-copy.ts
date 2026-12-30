@@ -180,7 +180,7 @@ const NO_ROWS = { notes: [], tags: [], transactions: [], transfers: [], recurrin
  */
 export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy {
   const pullGroup = createChangesPull({ kinds: CHANGES_KINDS, copy, fetch, lock })
-  /** The groups read since the copy opened: where a removed row may be held. */
+  /** The groups read since the copy opened: where a moved row may still be held. */
   const known = new Set<string>()
 
   async function put<K extends keyof ChangesRows & string>(kind: K, row: ChangesRows[K]) {
@@ -241,12 +241,20 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           .map((note) => ({ ...note, tagIds: note.tagIds.filter((id) => held.has(id)) }))
           .sort(byNewest)
       },
+      async readOne(groupId, id) {
+        known.add(groupId)
+        const note = await copy.get!("notes", groupId, id)
+        if (!note) return
+        const held = new Set((await copy.read("tags", groupId)).map((tag) => tag.id))
+        return { ...note, tagIds: note.tagIds.filter((tagId) => held.has(tagId)) }
+      },
       hiddenTagIds: (groupId, noteId) => hiddenTagIds("notes", groupId, noteId),
       put: (note) => put("notes", note),
-      remove: (noteId) => removeEverywhere("notes", noteId),
+      remove: (noteId, groupId) => remove("notes", noteId, groupId),
       clear: () => copy.clear(),
     },
     tags: {
+      // No `readOne`: a tag's `noteCount` needs every note.
       async read(groupId) {
         known.add(groupId)
         const [tags, notes] = await Promise.all([
@@ -261,7 +269,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
         return tags.map((tag) => ({ ...tag, noteCount: counts.get(tag.id) ?? 0 }))
       },
       put: (tag) => put("tags", tag),
-      remove: (tagId) => removeEverywhere("tags", tagId),
+      remove: (tagId, groupId) => remove("tags", tagId, groupId),
       clear: () => copy.clear(),
     },
     transactions: {
