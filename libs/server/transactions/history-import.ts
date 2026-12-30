@@ -627,7 +627,7 @@ const FORMAT_NAMES: Record<HistoryFormat, string> = {
 
 /**
  * The rows of the kind's fixed columns, in the file's line order; unread rows become refusals.
- * Both sides of a one-currency transfer are equal (R5 in `docs/pursekin/finance.md`), so one that
+ * Both sides of a one-currency transfer are equal (R5, `assertOneCurrencyAmounts`), so one that
  * arrived as another sum becomes a transfer of the smaller sum and an entry for the difference.
  */
 export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] {
