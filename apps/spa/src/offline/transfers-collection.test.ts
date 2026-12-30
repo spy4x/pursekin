@@ -131,6 +131,16 @@ async function refusedAfterReconnect(code: string, message = "refused") {
   return run
 }
 
+describe("the transfers kept in memory", () => {
+  it("reads them latest date first", async () => {
+    const cache = createMemoryTransfersCache()
+    await cache.put(transfer("newer", { date: "2026-11-02" }))
+    await cache.put(transfer("older", { date: "2026-11-01" }))
+
+    expect((await cache.read(groupId)).map((item) => item.id)).toEqual(["newer", "older"])
+  })
+})
+
 describe("the transfers queue", () => {
   it("reads the server's list without a device layer", async () => {
     const saved = transfer("tr-server")

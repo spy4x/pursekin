@@ -166,6 +166,16 @@ const typed = {
   tagIds: [] as string[],
 }
 
+describe("the entries kept in memory", () => {
+  it("reads them latest date first", async () => {
+    const cache = createMemoryTransactionsCache()
+    await cache.put(entry("newer", { date: "2026-11-02" }))
+    await cache.put(entry("older", { date: "2026-11-01" }))
+
+    expect((await cache.read(groupId)).map((item) => item.id)).toEqual(["newer", "older"])
+  })
+})
+
 describe("opening the entries", () => {
   const references = { accountCurrency: () => undefined, categoryKind: () => undefined }
 
