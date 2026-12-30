@@ -277,9 +277,10 @@ Deno.test("history imports: the amounts, IBAN and foreign amount of a Firefly II
   })
 })
 
-Deno.test("history imports: a transfer that lost a fee on the way credits what arrived, once", async () => {
+Deno.test("history imports: a transfer that lost a fee on the way saves it as an expense, once", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
+    const before = await snapshot(sql, h.groupId)
     const csv = PHONE_APP_EXPORTS.find(({ app }) => app === `Zenmoney`)!.csv()
     const file = new TextEncoder().encode(
       new TextDecoder().decode(csv).replace(
@@ -290,21 +291,29 @@ Deno.test("history imports: a transfer that lost a fee on the way credits what a
     const read = await uploaded(sql, h, file, `EUR`)
     await preview(sql, h, read.id)
     await confirm(sql, h, read.id)
-    expect((await snapshot(sql, h.groupId)).transfers).toEqual([
-      { date: `2024-03-17`, sent: 101000, received: 100000 },
+    const after = await snapshot(sql, h.groupId)
+    expect(after.transfers).toEqual([{ date: `2024-03-17`, sent: 100000, received: 100000 }])
+    expect(after.entries.filter((entry) => entry.date === `2024-03-17`)).toEqual([
+      { date: `2024-03-17`, amount: -1000, currency: `EUR`, memo: `Saving` },
     ])
-    // Savings starts at zero and only the transfer touches it.
-    const savings = await sql<{ balance: string }[]>`
-      SELECT ${accountBalance(sql)} AS balance FROM accounts
-      WHERE group_id = ${h.groupId} AND name = 'Savings'
+    // Checking also has the lunch (-12.34) and the salary (2,500.00).
+    const balances = await sql<{ name: string; balance: string }[]>`
+      SELECT name, ${accountBalance(sql)} AS balance FROM accounts
+      WHERE group_id = ${h.groupId} ORDER BY name
     `
-    expect(savings).toEqual([{ balance: `100000` }])
+    expect(balances).toEqual([
+      { name: `Checking`, balance: `${-1234 + 250000 - 101000}` },
+      { name: `Savings`, balance: `100000` },
+    ])
 
     const again = await uploaded(sql, h, file, `EUR`)
     const rechecked = await preview(sql, h, again.id)
     expect(rechecked.reviews!.map((review) => review.skip)).toEqual(
-      rechecked.reviews!.map(() => SKIP_SAVED_BEFORE),
+      Array(4).fill(SKIP_SAVED_BEFORE),
     )
+
+    await undo(sql, h, read.id)
+    expect(await snapshot(sql, h.groupId)).toEqual(before)
   })
 })
 

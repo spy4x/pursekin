@@ -34,6 +34,7 @@ import {
   type AppExportOptions,
   type HistoryAccount,
   type HistoryAccountKind,
+  type HistoryEntry,
   parseActualBudget,
   parseBudgetBakersWallet,
   parseCashew,
@@ -624,7 +625,11 @@ const FORMAT_NAMES: Record<HistoryFormat, string> = {
   unknown: `an export`,
 }
 
-/** The rows of the kind's fixed columns, in the file's line order; unread rows become refusals. */
+/**
+ * The rows of the kind's fixed columns, in the file's line order; unread rows become refusals.
+ * Both sides of a one-currency transfer are equal (R5 in `docs/pursekin/finance.md`), so one that
+ * arrived as another sum becomes a transfer of the smaller sum and an entry for the difference.
+ */
 export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] {
   const accounts = new Map<string, HistoryAccount>()
   for (const account of history.accounts) {
@@ -641,7 +646,7 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
       ? [``, ``]
       : [moneyDecimalString(amount, currencyDecimals(currency)), currency]
   const rows: { line: number; cells: string[] }[] = []
-  for (const entry of history.entries) {
+  const addEntry = (entry: HistoryEntry) =>
     rows.push({
       line: entry.line,
       cells: [
@@ -661,18 +666,21 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
         String(entry.line),
       ],
     })
-  }
+  for (const entry of history.entries) addEntry(entry)
   for (const transfer of history.transfers) {
+    const sameCurrency = transfer.foreignCurrency === transfer.currency
+    const arrived = sameCurrency ? transfer.foreignAmount ?? 0 : 0
+    const difference = arrived > 0 ? arrived - transfer.amount : 0
     rows.push({
       line: transfer.line,
       cells: [
         `transfer`,
         transfer.date,
-        money(transfer.amount, transfer.currency),
+        money(transfer.amount + Math.min(difference, 0), transfer.currency),
         placeholder ? `` : transfer.currency,
         ...accountCells(transfer.from),
         ...accountCells(transfer.to),
-        ...foreign(transfer.foreignAmount, transfer.foreignCurrency),
+        ...(difference ? [``, ``] : foreign(transfer.foreignAmount, transfer.foreignCurrency)),
         ``,
         ``,
         transfer.description,
@@ -680,6 +688,17 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
         String(transfer.line),
       ],
     })
+    if (difference) {
+      addEntry({
+        ...transfer,
+        account: difference < 0 ? transfer.from : transfer.to,
+        amount: difference,
+        category: undefined,
+        payee: undefined,
+        foreignAmount: undefined,
+        foreignCurrency: undefined,
+      })
+    }
   }
   for (const error of history.rowErrors) {
     const cells = COLUMNS.map(() => ``)
@@ -728,7 +747,7 @@ export function checkHistoryRow(
   let foreignCurrency: string | null = null
   const statedForeign = cell(`foreignCurrency`)
   const foreignText = cell(`foreignAmount`)
-  if (statedForeign !== `` && (kind === `transfer` || statedForeign !== currency)) {
+  if (statedForeign !== `` && statedForeign !== currency) {
     if (!isCurrencyCode(statedForeign)) problems.push(`The foreign currency is not known.`)
     else {
       const read = readAmount(foreignText, statedForeign)
