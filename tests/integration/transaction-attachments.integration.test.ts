@@ -142,7 +142,7 @@ async function household(
   } = {},
 ) {
   const members = await team(sql)
-  const { groupId, owner, repository } = members
+  const { groupId, repository } = members
   const account = uuidV7()
   const category = uuidV7()
   const entry = uuidV7()
