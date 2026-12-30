@@ -143,10 +143,20 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   const { group, account, value, onChange, errors, saving, navigate } = props
   const t = useAppText()
   const canWrite = group.canWrite
-  const name = useRef<HTMLInputElement>(null)
+  // A refused save focuses the first field with an error, in the page's order. `attempt` makes the
+  // same refusal focus again; the errors object is new on every render, so it cannot say that.
+  const [attempt, setAttempt] = useState(0)
+  const fields = useRef<HTMLFieldSetElement>(null)
+  const refused = errors.name
+    ? "account-name"
+    : errors.aliases
+    ? "account-aliases"
+    : errors.currency
+    ? "account-currency"
+    : null
   useEffect(() => {
-    if (errors.name) name.current?.focus()
-  }, [errors.name])
+    if (refused) fields.current?.querySelector<HTMLElement>(`#${refused}`)?.focus()
+  }, [attempt, refused])
   // A crypto account offers only the listed coins, every other kind only ISO currencies.
   const crypto = value.kind === AccountKind.CRYPTO
   const options = useMemo(
@@ -296,11 +306,13 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (account === null || props.dirty) props.onSave?.()
+          if (account !== null && !props.dirty) return
+          props.onSave?.()
+          setAttempt((count) => count + 1)
         }}
       >
         <Stack class={FORM_WIDTH}>
-          <fieldset disabled={!canWrite} class="contents">
+          <fieldset ref={fields} disabled={!canWrite} class="contents">
             <Stack>
               <Field
                 id="account-name"
@@ -309,7 +321,6 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                 required
               >
                 <Input
-                  ref={name}
                   data-e2e="account-name-input"
                   name="name"
                   autocomplete="off"
