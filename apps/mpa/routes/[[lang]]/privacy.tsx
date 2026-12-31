@@ -29,7 +29,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-29`,
+  updated: `2026-12-31`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -470,6 +470,7 @@ export default define.page(function Privacy({ state }) {
           household, what your own download holds, what only the JSON export of a household holds,
           and the name of the second exchange-rate source.
         </li>
+        <li>31 December 2026: the receipts you attach to a transaction.</li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
@@ -541,7 +542,8 @@ export function PersonalExport() {
           positions, categories, transactions with the parts of split ones, transfers, budgets,
           savings goals, recurring transactions and tags. It also holds the budgeting method you
           chose, money you moved between budgets, and the entries in the payee memory and the saved
-          statement layouts that you saved last.
+          statement layouts that you saved last. For each file you attached, such as a receipt, it
+          lists the name, type and size, without the file itself.
         </li>
         <li>
           Your part in households: each household's name and your role in it, what you did in a
@@ -664,6 +666,13 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           Savings goals: the name, the target, the amount saved so far, the currency, the target
           date and who added it. A deleted goal is kept for 30 days so it can be restored, then
           removed for good.
+        </li>
+        <li>
+          Receipts you attach to a transaction: the file, its name, type and size, who added it and
+          when. Everyone in the household can open them, and members who can edit transactions can
+          add and remove them. A removed receipt's file is deleted at once, or by the nightly
+          cleanup if the file store does not answer. A deleted transaction keeps its receipts for 30
+          days, so they come back with it, and they are then deleted for good with it.
         </li>
         <li>
           Investment positions: the ticker, the exchange, the quantity, the currency, the average
