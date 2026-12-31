@@ -2288,7 +2288,7 @@ export default {
   "AdminGroup.removeFileTitle": "إزالة «{name}»؟",
   "AdminGroup.removeFileTitleUnknown": "إزالة هذا الملف؟",
   "AdminGroup.removeFileText":
-    "لن يراه أعضاء <group>{group}</group> بعد الآن. يبقى السجل المرفق به، ويُظهر نشاط المجموعة أن فريق الدعم أزاله.",
+    "لن يراه أعضاء <group>{group}</group> بعد الآن. يبقى السجل الذي أُرفق به الملف، ويُظهر نشاط المجموعة أن فريق الدعم أزاله.",
   "AdminGroup.transferTitle": "نقل ملكية {group}",
   "AdminGroup.transferText":
     "يصبح العضو الذي تختاره المالك ويصله إشعار بذلك. ويبقى <name>{name}</name> في المجموعة بدور مسؤول.",

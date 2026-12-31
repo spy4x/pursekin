@@ -2152,8 +2152,8 @@ export default {
   },
   "AdminGroup.usageBytesOf": "{used} из {max}",
   "AdminGroup.deletedAccount": "Удалённый аккаунт",
-  "AdminGroup.fileInNote": "{uploader} · {date} · в заметке «{title}»",
-  "AdminGroup.fileInNoteTrash": "{uploader} · {date} · в заметке «{title}» (в корзине)",
+  "AdminGroup.fileInNote": "{uploader} · {date} · в записи «{title}»",
+  "AdminGroup.fileInNoteTrash": "{uploader} · {date} · в записи «{title}» (в корзине)",
   "AdminGroup.fileInUntitled": "{uploader} · {date} · в записи без названия",
   "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · в записи без названия (в корзине)",
   "AdminGroup.filesTotal": {

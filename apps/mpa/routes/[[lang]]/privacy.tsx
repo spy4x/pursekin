@@ -470,7 +470,10 @@ export default define.page(function Privacy({ state }) {
           household, what your own download holds, what only the JSON export of a household holds,
           and the name of the second exchange-rate source.
         </li>
-        <li>31 December 2026: the receipts you attach to a transaction.</li>
+        <li>
+          31 December 2026: the receipts you attach to a transaction, and that the operators see
+          that transaction's memo next to the file.
+        </li>
       </ul>
       <p>
         When this page changes, the new text appears here with its date, and the full history is
@@ -490,7 +493,8 @@ export function OperatorCounts() {
     <>
       <p>
         For each household, the admin panel also shows the operators the following. These lists hold
-        no amounts, no memos and no names of accounts, categories or goals.
+        no amounts and no names of accounts, categories or goals. The only memo they show is that of
+        a transaction with a receipt.
       </p>
       <ul>
         <li>Accounts: how many, and in which currencies.</li>
@@ -517,7 +521,7 @@ export function OperatorCounts() {
         <li>Invitations, with the email address if one was sent by email.</li>
         <li>
           Uploaded files: each file's name, size, date and uploader, and the title of the record it
-          is attached to.
+          is attached to. For a receipt, that is the transaction's memo.
         </li>
       </ul>
     </>
@@ -643,7 +647,11 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
       <h3 class={GROUP}>Your household</h3>
       <ul>
         <li>Its name and base currency, who is in it, each member's role, and its invitations.</li>
-        <li>An activity log: who changed what in the household and when, kept for a year.</li>
+        <li>
+          An activity log: who changed what in the household and when, kept for a year. For a file
+          added or removed, it holds the file's name and the memo or title of what it was attached
+          to.
+        </li>
         <li>
           Whether the AI review is turned on, and how many AI reviews and shop-page reads were asked
           for each month.

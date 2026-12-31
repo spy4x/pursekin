@@ -2149,7 +2149,7 @@ export default {
   "AdminGroup.removeFileTitle": "Remover “{name}”?",
   "AdminGroup.removeFileTitleUnknown": "Remover este arquivo?",
   "AdminGroup.removeFileText":
-    "Os membros de <group>{group}</group> deixam de ver o arquivo. O registro ao qual estava anexado continua, e a atividade do grupo mostra que o suporte o removeu.",
+    "Os membros de <group>{group}</group> deixam de ver o arquivo. O registro ao qual ele estava anexado continua, e a atividade do grupo mostra que o suporte o removeu.",
   "AdminGroup.transferTitle": "Passar {group} para outro dono",
   "AdminGroup.transferText":
     "O membro escolhido vira o dono e recebe um aviso. <name>{name}</name> continua no grupo como administrador.",
