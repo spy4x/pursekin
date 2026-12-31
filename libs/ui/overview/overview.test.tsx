@@ -319,11 +319,11 @@ describe("the group overview", () => {
   })
 
   it("gives the range picker's trigger a 44 px touch target on a phone", async () => {
-    await mount()
+    await mount(READY, { singleKeys: true })
 
-    expect(find("[data-e2e=overview-range]").parentElement!.className).toContain(
-      "[&>button]:min-h-11",
-    )
+    const classes = [...find("button[data-e2e=overview-range]").classList]
+    expect(classes).toContain("min-h-11")
+    expect(classes).toContain("sm:min-h-9")
   })
 
   it("labels the chart's axis in whole notes when the group has only a few", async () => {
