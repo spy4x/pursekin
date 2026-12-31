@@ -381,6 +381,6 @@ describe(`entry.read on the command bus`, () => {
     } catch (error) {
       refusal = error
     }
-    expect((refusal as ApiTokenError).code).toBe(`TOKEN_SCOPE`)
+    expect((refusal as ApiTokenError | undefined)?.code).toBe(`TOKEN_SCOPE`)
   })
 })
