@@ -58,9 +58,9 @@ another record. It then stops counting as waiting at once.
   counting the files of every kind. They are `maxAttachments` and `storageBytes`. Both are checked
   when a file is signed or confirmed, when notes carrying files move into the group (`note.move` and
   `group.moveAll`) and when transactions carrying receipts do (`group.moveAll`): a move that would
-  take the target group over either cap is refused whole, while moving records with no files is still
-  allowed. Its `attachments` rule sets `maxFileBytes` for
-  one file and `maxPerRecord` for one record. A full record refuses with `RECORD_FULL`.
+  take the target group over either cap is refused whole, while moving records with no files is
+  still allowed. Its `attachments` rule sets `maxFileBytes` for one file and `maxPerRecord` for one
+  record. A full record refuses with `RECORD_FULL`.
   When the group's file count or storage is full, editors see the limit before picking a file.
   Owners can open Billing. Other editors are directed to the owner.
 - **Billing off.** The group's caps are lifted like every other cap. The file and record rules
