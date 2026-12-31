@@ -334,7 +334,8 @@ link, and the API accepts the app's passkeys.
 ## AI
 
 The operator sets one provider for the whole server; a household only turns its AI on or off (its
-settings, admin or owner), which gates the AI review and the purchase read. The review sends the
+settings, admin or owner), which gates the AI review, the purchase read and the entry read. The
+review sends the
 household's computed figures and its category names, never a memo, a bank reference, the payee
 memory, an account's name or a member's name or address. A review is counted before its one call,
 which is never retried; a failed call keeps its count.
@@ -355,6 +356,12 @@ The same provider also reads a purchase from a shop page's text sent with a read
 ([Token API](token-api.md), "Read a purchase from a page"). The household's AI switch gates it as
 it gates the review, and it has caps of its own, counted and kept the same way.
 
+The entry read turns a line typed in the app ("coffee 4.50 card yesterday") into a draft entry and
+saves nothing. It sends the provider the typed line, the day, the currency, and the names of the
+household's accounts and categories that are not archived or deleted. The household's AI switch
+gates it, it shares the purchase read's caps, and no API token may send it. As with every command,
+an accepted read sent with an idempotency key keeps its answer with that key for seven days.
+
 | Variable                         | What it does                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call.                        |
@@ -365,8 +372,8 @@ it gates the review, and it has caps of its own, counted and kept the same way.
 | `AI_REVIEWS_SERVER_MONTH`        | The most reviews the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                          |
 | `AI_IMPORTS_PER_HOUSEHOLD_MONTH` | The most statement reads one household sends in a UTC month, `0` to `1000000`. Empty: `20`.                      |
 | `AI_IMPORTS_SERVER_MONTH`        | The most statement reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                  |
-| `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.                      |
-| `AI_CLIPS_SERVER_MONTH`          | The most purchase reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.                  |
+| `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase and entry reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.            |
+| `AI_CLIPS_SERVER_MONTH`          | The most purchase and entry reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.        |
 
 ## Error tracking and the SPA's modules
 
