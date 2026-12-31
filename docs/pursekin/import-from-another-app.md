@@ -98,8 +98,8 @@ This small YNAB file has four rows, in US dollars:
    without **New** is an account you have. The file names no currency, so Pursekin uses the one you
    chose in step 2.
 
-   ![The first row of the example: an entry of 15 March 2024 for minus 12.34, going to a
-   new account called Checking](/shots/help-import-from-another-app.webp)
+   ![The first row of the example: minus 12.34 US dollars at Cafe on 15 March 2024, with
+   a new category and a new account called Checking](/shots/help-import-from-another-app.webp)
 
 5. Press **Import 3 entries**.
 6. Open **Accounts** and compare each balance with the other app. Here Checking has $1,387.66, which
