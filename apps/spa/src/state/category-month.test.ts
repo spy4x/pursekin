@@ -113,6 +113,21 @@ describe("the category month store", () => {
     expect(store.ledger.value?.spending).toBe(100)
   })
 
+  it("shows the device's copy while the server has not answered", async () => {
+    const device = memoryReads()
+    await createCategoryMonthStore({ read: () => Promise.resolve(ledgerOf(100)) }, device)
+      .open(HOME, DECEMBER)
+    const server = deferredFetch()
+    const store = createCategoryMonthStore(server, device)
+
+    const opened = store.open(HOME, DECEMBER)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(store.ledger.value?.spending).toBe(100)
+    server.pending[0].resolve(ledgerOf(250))
+    await opened
+  })
+
   it("never shows a device copy of another month", async () => {
     const device = memoryReads()
     await createCategoryMonthStore({ read: () => Promise.resolve(ledgerOf(1, NOVEMBER)) }, device)
