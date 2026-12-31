@@ -1,7 +1,7 @@
 /**
  * The Clipper's popup: connect once, then on every click check the household's AI, read the page
  * only when it is on, and offer the entry prefilled or blank. Before Save the server gets the AI
- * check, the accounts, the categories and, with the AI on, the page's visible text: nothing else.
+ * check, the household, the accounts, the categories and, with the AI on, the page's visible text.
  * Every Save goes through the queue of `entry-queue.ts`; what waits there is sent while the popup is
  * open.
  *
@@ -154,7 +154,7 @@ function listed(draft: Draft): ClipperRefusedDraft {
   }
 }
 
-const today = () => todayInTz(deviceFormat().timeZone)
+const today = (lists: EntryLists) => todayInTz(lists.timeZone ?? deviceFormat().timeZone)
 
 /** Sends what waits; storage that fails shows on the next Save. */
 function send(queue: EntryQueue): void {
@@ -173,6 +173,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   const [formErrors, setFormErrors] = useState(NO_CONNECT_ERRORS)
   const [pending, setPending] = useState(false)
   const [value, setValue] = useState<TransactionEditorValue | null>(null)
+  const [keepCurrency, setKeepCurrency] = useState(false)
   /** The page's repeat and its switch, `null` when the page named none. */
   const [repeat, setRepeat] = useState<DraftRepeat | null>(null)
   const [errors, setErrors] = useState(NO_ENTRY_ERRORS)
@@ -220,6 +221,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     form: TransactionEditorValue,
     notice: Message | null,
     repeat: DraftRepeat | null,
+    keepCurrency: boolean,
     id = uuidV7(),
     field: `account` | `category` | null = null,
   ): void {
@@ -228,6 +230,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     setFocusField(field)
     setLists(next)
     setValue(form)
+    setKeepCurrency(keepCurrency)
     setRepeat(repeat)
     setBaseline(JSON.stringify({ value: form, repeatOn: repeat?.on ?? false }))
     setErrors(NO_ENTRY_ERRORS)
@@ -238,7 +241,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
   function edit(draft: Draft): void {
     const refusal = refusalOf(draft)
     const { value, repeat = null } = draft.payload
-    showEntry(lists!, value, null, repeat, draft.entityId, fieldToFix(refusal))
+    showEntry(lists!, value, null, repeat, true, draft.entityId, fieldToFix(refusal))
     setReopened(true)
     setErrors({ ...NO_ENTRY_ERRORS, form: refusal })
   }
@@ -273,9 +276,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     const api = tokenApi(next)
     try {
       const ai = await api.probe()
-      const [accounts, categories, read, last] = await Promise.all([
+      const [accounts, categories, timeZone, read, last] = await Promise.all([
         api.accounts(),
         api.categories(),
+        api.timeZone(),
         pageDraft(api, ai),
         kept().catch((error) => {
           console.error(`Clipper: the kept settings were not read`, error)
@@ -283,6 +287,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         }),
       ])
       const live = {
+        timeZone,
         accounts: accounts.filter((account) => !account.archived),
         categories: categories.filter((category) => !category.archived),
       }
@@ -292,9 +297,10 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
       ) => console.error(`Clipper: the lists were not kept`, error))
       showEntry(
         live,
-        draftValue({ ...live, draft: read.draft, kept: last, today: today() }),
+        draftValue({ ...live, draft: read.draft, kept: last, today: today(live) }),
         read.notice,
         read.draft?.repeat ? { every: read.draft.repeat, on: true } : null,
+        !!read.draft?.currency,
       )
     } catch (cause) {
       const failure = failureOf(cause)
@@ -316,8 +322,8 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
         ? last.lists
         : null
       if (failure.reason === `UNREACHABLE` && own) {
-        const form = draftValue({ ...own, draft: null, kept: last, today: today() })
-        showEntry(own, form, `Clipper.offline`, null)
+        const form = draftValue({ ...own, draft: null, kept: last, today: today(own) })
+        showEntry(own, form, `Clipper.offline`, null, false)
         return
       }
       const retry = !CONNECTION_REFUSALS.includes(failure.reason)
@@ -595,7 +601,14 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
               transaction={null}
               value={value!}
               onChange={(next) => {
-                const changed = entryChange(value!, next, references)
+                if (next.currency !== undefined) setKeepCurrency(next.currency !== null)
+                const changed = entryChange(
+                  value!,
+                  keepCurrency && next.accountId !== undefined
+                    ? { currency: value!.currency, ...next }
+                    : next,
+                  references,
+                )
                 setValue(
                   next.kind === undefined ? changed : {
                     ...changed,
@@ -633,7 +646,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
                           form: errors.form === `Clipper.repeatPlanLimit` ? null : errors.form,
                         })
                       }}
-                      today={today()}
+                      today={today(lists)}
                     />
                   )}
                 </>
