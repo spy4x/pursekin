@@ -202,7 +202,7 @@ describe("Expense, Transfer and back", () => {
       .toBe(true)
   })
 
-  it("keeps a foreign entry's amount, currency, account amount and parts when untouched", async () => {
+  it("keeps a foreign entry's account, currency, amount and parts when untouched", async () => {
     await toTransfer({ ...split, currency: "USD" })
     const form = await back()
     expect(form).toMatchObject({
