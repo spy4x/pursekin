@@ -925,7 +925,7 @@ export default {
   "FeaturePageImport.summary":
     "Kontoauszug einlesen, jede Zeile prüfen und alles in einem Schritt rückgängig machen.",
   "FeaturePageImport.how1":
-    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest die Datei und ordnet ihre Spalten Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz zu. Du kannst die Zuordnung ändern, und jede Zeile zeigt, ob sie importiert oder übersprungen wird.",
+    "Wähle das Konto, zu dem der Auszug gehört, und je eine Kategorie für Geld raus und Geld rein. Pursekin liest Datum, Betrag, Empfänger, Verwendungszweck und Bankreferenz aus der Datei. Kennt es die CSV-Datei deiner Bank nicht, fragt es dich, was in welcher Spalte steht. Bei jeder übersprungenen Zeile steht der Grund.",
   "FeaturePageImport.how2":
     "Eine Zeile bekommt die Kategorie, die du zuletzt für ihren Empfänger gewählt hast, sonst die für Geld raus oder rein. Steht in einem anderen deiner Konten derselbe Betrag mit umgekehrtem Vorzeichen in derselben Währung, höchstens 3 Tage entfernt, wird die Zeile als Umbuchung vorgeschlagen, damit das Geld nur einmal zählt. Der Import speichert alle Zeilen zusammen, Import rückgängig machen entfernt sie zusammen.",
   "FeaturePageImport.duplicatesQuestion":

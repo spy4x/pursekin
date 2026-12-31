@@ -93,10 +93,9 @@ This small YNAB file has four rows, in US dollars:
 1. Open **Accounts**, then **More actions**, and choose **Import from another app…**.
 2. Set **Currency of the export** to US Dollar.
 3. Press **Choose a file** and pick the file. Nothing is saved yet.
-4. Pursekin has matched the columns already, so leave them and go down to **Check the rows**. It
-   says **3 to import · 0 skipped**, because the transfer's two rows became one. **New: Checking**
-   and **New: Savings** are accounts the import will create. A name without **New** is an account
-   you have. **Currency** says **Empty** because the file names none. Pursekin uses the one you
+4. Go to **Check the rows**. It says **3 to import · 0 skipped**, because the transfer's two rows
+   became one. **New: Checking** and **New: Savings** are accounts the import will create. A name
+   without **New** is an account you have. The file names no currency, so Pursekin uses the one you
    chose in step 2.
 
    ![The first row of the example: an entry of 15 March 2024 for minus 12.34, going to a

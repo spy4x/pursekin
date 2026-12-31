@@ -908,7 +908,7 @@ export default {
   "FeaturePageImport.summary":
     "Bring in a bank statement, check every row, and undo it in one step.",
   "FeaturePageImport.how1":
-    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the file and matches its columns to the date, the amount, the payee, the memo and the bank's reference. You can change that match, and every row shows whether it will be imported or skipped.",
+    "Choose the account the statement is from, and a category for money out and one for money in. Pursekin reads the date, the amount, the payee, the memo and the bank's reference from the file. If it doesn't know your bank's CSV, it asks you which column is which. Every skipped row shows why.",
   "FeaturePageImport.how2":
     "A row takes the category you last chose for its payee, or else the one you picked for money out or in. When another of your accounts has the opposite amount in the same currency within 3 days, the row is proposed as a transfer, so the money counts once. Import saves the rows together, and Undo import removes them together.",
   "FeaturePageImport.duplicatesQuestion":
