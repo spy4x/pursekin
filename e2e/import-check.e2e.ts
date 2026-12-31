@@ -232,8 +232,8 @@ test.describe("checking an import on a phone and wider", () => {
           await expect(page.locator("[data-e2e=import-review-status]"))
             .toHaveText(["Saved before", "Saved before"])
           expect(await axeViolations(page)).toEqual([])
-          // On a tablet and a desktop the same rows are a table, with every column in view.
-          for (const width of [768, 1440]) {
+          // A tablet keeps the cards; a laptop and a desktop draw a table with every column in view.
+          for (const width of [768, 1024, 1440]) {
             await page.setViewportSize({ width, height: 900 })
             await expectReadable(page, [...headers, "Status"])
           }
@@ -246,9 +246,18 @@ test.describe("checking an import on a phone and wider", () => {
         await upload(page, path, name, STATEMENT + added)
         // The new row has a category to choose, next to the saved rows' reasons.
         await expect(page.locator("[data-e2e=import-review-row] select")).toHaveCount(1)
-        for (const width of [390, 768, 1440]) {
+        for (const width of [390, 768, 1024, 1440]) {
           await page.setViewportSize({ width, height: 900 })
           await expectReadable(page, ["Line", "Date", "Amount", "Category", "Memo", "Status"], 3)
+        }
+        // Russian has the widest words and dates of the site's languages.
+        await page.evaluate(() => localStorage.setItem("language", "ru"))
+        await page.reload()
+        await expect(page.locator("html")).toHaveAttribute("lang", "ru")
+        const russian = ["Строка", "Дата", "Сумма", "Категория", "Комментарий", "Статус"]
+        for (const width of [390, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 })
+          await expectReadable(page, russian, 3)
         }
       })
     } finally {

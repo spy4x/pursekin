@@ -311,6 +311,17 @@ describe(`the imports store`, () => {
     expect(store.outdated.value).toBe(false)
   })
 
+  it(`keeps a saved field the kind no longer has, so the page can say the import is out of date`, async () => {
+    const preview = { ...summary().preview!, mapping: { title: 0, gone: 1 } }
+    const { transport, of } = fake({ get: [ok(summary({ preview }))], check: [refusal(400)] })
+    const store = createImportsStore(transport, manualTimer().timer)
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.mapping.value).toEqual({ title: 0, body: null, gone: 1 })
+    expect(of(`check`)[0].args[2]).toEqual({ title: 0, gone: 1 })
+    expect(store.outdated.value).toBe(true)
+  })
+
   it(`waits for the missing column when a check is refused because a required field has none`, async () => {
     const preview = { ...summary().preview!, mapping: {} }
     const { store } = setup({ get: [ok(summary({ preview }))], check: [refusal(400)] })

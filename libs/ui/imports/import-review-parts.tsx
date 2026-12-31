@@ -58,6 +58,8 @@ export function LineHeader(
   { props, review }: { props: ReviewRowsProps; review: ImportRowReview },
 ): JSX.Element {
   const t = useAppText()
+  // A money kind's rows stay cards up to `lg`, the other kinds' up to `sm`.
+  const inTable = props.kind.moneyDetails ? `lg:hidden` : `sm:hidden`
   return (
     <th
       scope="row"
@@ -66,7 +68,7 @@ export function LineHeader(
       class={LINE_HEADER}
       data-e2e="import-review-line"
     >
-      <span aria-hidden="true" class="sm:hidden">{`${t.t(`Import.line`)} `}</span>
+      <span aria-hidden="true" class={inTable}>{`${t.t(`Import.line`)} `}</span>
       {lineOf(props, review)}
     </th>
   )

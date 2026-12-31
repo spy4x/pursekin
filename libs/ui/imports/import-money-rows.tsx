@@ -1,8 +1,9 @@
 /**
  * The reviewed rows of a money kind, an app's history or a bank statement: one list of line, date,
- * amount, category, payee, account and status. From `sm` it is a table; on a phone each row is a
- * card of the same cells in the same order, with the amount at the end of its first line. A field
- * no row of the file has a value in gets no column (`ImportCheckResult.filled`).
+ * amount, category, payee, account and status. From `lg` it is a table; on a phone or a
+ * tablet each row is a card of the same cells in the same order, with the amount at the end of its
+ * first line. A field no row of the file has a value in gets no column
+ * (`ImportCheckResult.filled`).
  *
  * @module
  */
@@ -34,12 +35,12 @@ const MISFITS: readonly ImportReasonCode[] = [
   `sameAccount`,
 ]
 
-/** A phone's card: line, date and amount on its first line, every other cell on one of its own. */
-const CARD = `max-sm:grid! max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-x-3! ` +
-  `max-sm:gap-y-2!`
+/** A card below `lg`: line, date and amount on its first line, every other cell on one of its own. */
+const CARD = `max-lg:grid! max-lg:grid-cols-[auto_minmax(0,1fr)_auto] max-lg:gap-x-3! ` +
+  `max-lg:gap-y-2!`
 
 /** A cell on a card's line of its own; one with nothing to say leaves no gap there. */
-const OWN_LINE = `max-sm:col-span-full max-sm:empty:hidden`
+const OWN_LINE = `max-lg:col-span-full max-lg:empty:hidden`
 
 /** The rows of a money kind; `kind.moneyDetails` names what goes under the payee. */
 export function MoneyTable(props: ReviewTableProps): JSX.Element {
@@ -84,10 +85,10 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
   }
   return (
     <Table
-      stacked
-      class={`min-h-0 sm:[&_tr>*]:px-3 ${
+      stacked="lg"
+      class={`min-h-0 lg:[&_tr>*]:px-3 ${
         // Beside a tall select the other cells sit at its middle.
-        choiceFields.length > 0 ? `` : `sm:[&_tr>*]:align-top`}`}
+        choiceFields.length > 0 ? `` : `lg:[&_tr>*]:align-top`}`}
       caption={t.t(`Import.reviewTable`)}
       captionClass="sr-only"
       rowDataE2E="import-review-row"
@@ -126,11 +127,11 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
         return (
           <>
             <LineHeader props={props} review={review} />
-            <td class="whitespace-nowrap max-sm:text-muted">{dateOf(textOf(review, `date`))}</td>
+            <td class="whitespace-nowrap max-lg:text-muted">{dateOf(textOf(review, `date`))}</td>
             <td
-              class={`whitespace-nowrap text-end font-medium ${second ? `max-sm:row-span-2` : ``}`}
+              class={`whitespace-nowrap text-end font-medium ${second ? `max-lg:row-span-2` : ``}`}
             >
-              <div class="flex flex-col items-end gap-2 sm:gap-1">
+              <div class="flex flex-col items-end gap-2 lg:gap-1">
                 {typeof amount === `string` ? <bdi>{amount}</bdi> : transfer
                   ? (
                     // A transfer is neither income nor spending: no sign and no green.
@@ -151,12 +152,12 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               </div>
             </td>
             {columns.category && (
-              <td class={second ? `max-sm:col-span-2` : OWN_LINE}>
+              <td class={second ? `max-lg:col-span-2` : OWN_LINE}>
                 {controls.length > 0
                   ? (
-                    // From `sm`, a select is as wide as its longest value, up to 9 rem, so a
-                    // tablet has room for the status too; from `lg`, up to 14 rem.
-                    <div class="flex flex-col gap-1 sm:[&_select]:w-auto sm:[&_select]:max-w-36 lg:[&_select]:max-w-56">
+                    // In the table a select is as wide as its longest value, up to 9 rem, so a
+                    // small laptop has room for the status too; from `xl`, up to 14 rem.
+                    <div class="flex flex-col gap-1 sm:[&_select]:w-auto sm:[&_select]:max-w-xs lg:[&_select]:max-w-36 xl:[&_select]:max-w-56">
                       {controls}
                     </div>
                   )
@@ -164,7 +165,7 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               </td>
             )}
             {columns.payee && (
-              <td class={`${OWN_LINE} sm:min-w-20`}>
+              <td class={`${OWN_LINE} lg:min-w-20`}>
                 {main && (
                   <div class="line-clamp-2 wrap-anywhere">
                     <bdi>{main}</bdi>

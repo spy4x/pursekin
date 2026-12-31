@@ -148,10 +148,13 @@ function sent(mapping: ColumnMap): ImportMapping {
   return out
 }
 
-/** The mapper's map of a read import: every field, on its saved or guessed column or on none. */
+/**
+ * The mapper's map of a read import: every field, on its saved or guessed column or on none. A saved
+ * field the kind no longer has stays, because it says the import is out of date.
+ */
 function mappingOf(summary: ImportSummary): ColumnMap {
-  const saved = summary.preview?.mapping ?? {}
-  return Object.fromEntries(summary.fields.map((field) => [field.key, saved[field.key] ?? null]))
+  const none = Object.fromEntries(summary.fields.map((field) => [field.key, null]))
+  return { ...none, ...summary.preview?.mapping }
 }
 
 /**
