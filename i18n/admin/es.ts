@@ -2109,8 +2109,9 @@ export default {
   "AdminGroup.deletedAccount": "Una cuenta de usuario eliminada",
   "AdminGroup.fileInNote": "{uploader} · {date} · en «{title}»",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · en «{title}» (en la papelera)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · en una nota sin título",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · en una nota sin título (en la papelera)",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · en un registro sin título",
+  "AdminGroup.fileInUntitledTrash":
+    "{uploader} · {date} · en un registro sin título (en la papelera)",
   "AdminGroup.filesTotal": {
     "one": "{count} archivo",
     "many": "{count} archivos",
@@ -2160,7 +2161,7 @@ export default {
   "AdminGroup.removeFileTitle": "¿Quitar «{name}»?",
   "AdminGroup.removeFileTitleUnknown": "¿Quitar este archivo?",
   "AdminGroup.removeFileText":
-    "Los miembros de <group>{group}</group> ya no lo verán. Su nota se queda, y la actividad del grupo mostrará que lo quitó el equipo de soporte.",
+    "Los miembros de <group>{group}</group> ya no lo verán. El registro al que estaba adjunto se queda, y la actividad del grupo mostrará que lo quitó el equipo de soporte.",
   "AdminGroup.transferTitle": "Transferir {group}",
   "AdminGroup.transferText":
     "El miembro que elijas pasa a ser el propietario y recibe un aviso. <name>{name}</name> sigue en el grupo como administrador.",

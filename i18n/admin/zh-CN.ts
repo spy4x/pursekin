@@ -1838,8 +1838,8 @@ export default {
   "AdminGroup.deletedAccount": "已删除的账号",
   "AdminGroup.fileInNote": "{uploader} · {date} · 位于“{title}”",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · 位于“{title}”（在回收站中）",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · 位于一条无标题笔记",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · 位于一条无标题笔记（在回收站中）",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · 位于一条无标题记录",
+  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · 位于一条无标题记录（在回收站中）",
   "AdminGroup.filesTotal": {
     "other": "{count} 个文件",
   },
@@ -1883,7 +1883,7 @@ export default {
   "AdminGroup.removeFileTitle": "移除“{name}”？",
   "AdminGroup.removeFileTitleUnknown": "移除这个文件？",
   "AdminGroup.removeFileText":
-    "<group>{group}</group>的成员将不再看到这个文件。所在的笔记会保留，群组动态中会显示由客服移除。",
+    "<group>{group}</group>的成员将不再看到这个文件。原先附加它的记录会保留，群组动态中会显示由客服移除。",
   "AdminGroup.transferTitle": "转让{group}",
   "AdminGroup.transferText":
     "你选择的成员将成为所有者，并会收到通知。<name>{name}</name>将以管理员身份留在群组中。",
