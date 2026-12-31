@@ -911,6 +911,12 @@ export const recurringRuleExportEntrySchema = type({
   startDate: calendarDate,
   endDate: calendarDate.or(`null`),
   count: type(ruleFields[`count?`]).or(`null`),
+  /** {@link RecurringRule.progress}; a file leaves it out for a rule that has none. */
+  "progress?": type({
+    through: calendarDate,
+    used: `0 <= number.integer <= ${RECURRING_COUNT_MAX}`,
+    "+": `reject`,
+  }).or(`null`),
   skippedDates: calendarDate.array().atMostLength(RECURRING_SKIPPED_MAX),
   madeThrough: calendarDate.or(`null`),
   pausedReason: type
@@ -943,6 +949,8 @@ const RECURRING_RULE_EXPORT_LABELS = {
   startDate: `start date`,
   endDate: `end date`,
   count: `count`,
+  progress: `progress`,
+  "progress[]": `progress`,
   skippedDates: `skipped dates`,
   "skippedDates[]": `skipped date`,
   madeThrough: `made-through date`,
@@ -966,7 +974,15 @@ export function parseRecurringRuleExportEntry(entry: unknown): RecurringRuleExpo
       fieldErrors(rule),
     )
   }
-  const { accountAmount, endDate, count } = rule
+  const { accountAmount, endDate, count, progress, madeThrough } = rule
+  // An edit saves the day the job had made through, and that day only moves forward.
+  if (progress && (madeThrough === null || progress.through > madeThrough)) {
+    throw new RecurringRuleError(
+      `INVALID_REQUEST`,
+      `the progress is later than the made-through date`,
+      { progress: { code: `invalid` } },
+    )
+  }
   const checked = parseRecurringRuleRequest(recurringRuleFileFieldsSchema, {
     accountId: rule.accountId,
     categoryId: rule.categoryId,

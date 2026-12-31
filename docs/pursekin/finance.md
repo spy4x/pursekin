@@ -250,6 +250,8 @@ Rules:
   100 per household per run: [`dueOccurrences`](../../libs/domain/recurring/+lib.ts).
 - A rule with a count that is used up is never due again:
   [`countUsedUp`](../../libs/domain/recurring/+lib.ts).
+- A change of schedule (start, repeat, end date or count) keeps what the old one used of the count,
+  skipped dates included: [`progressAfterEdit`](../../libs/domain/recurring/+lib.ts).
 - A date can be skipped only if it is an occurrence:
   [`skipDate`](../../libs/domain/recurring/+lib.ts).
 - The job pauses a rule when its author cannot write, or its account or category is archived or

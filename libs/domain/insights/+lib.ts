@@ -154,7 +154,13 @@ export type InsightRecurringRule =
   & Pick<RecurringRule, `categoryId` | `amount` | `currency`>
   & Pick<
     RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates` | `madeThrough`
+    | `rrule`
+    | `startDate`
+    | `endDate`
+    | `count`
+    | `progress`
+    | `skippedDates`
+    | `madeThrough`
   >
 
 /** What {@link buildInsightFacts} reads: plain figures the server's reads returned. */

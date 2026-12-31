@@ -95,6 +95,8 @@ const recurringRuleRow = type({
   startDate: "string",
   endDate: "string | null",
   count: "number.integer | null",
+  // Optional, so a copy written before rules kept it still reads.
+  "progress?": type({ through: "string", used: "number.integer" }).or("null"),
   skippedDates: "string[]",
   madeThrough: "string | null",
   pausedReason: "number.integer | null",

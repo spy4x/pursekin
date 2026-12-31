@@ -988,6 +988,95 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
       },
     )
 
+    /** The household's owner saves `change` over the rule as it now reads. */
+    async function edit(
+      h: Awaited<ReturnType<typeof household>>,
+      id: string,
+      change: Record<string, unknown>,
+    ) {
+      const current = (await rules.get(h.groupId, id))!
+      const input = { ...h.fields, ...change, id, expectedVersion: current.version }
+      const writer = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-01-01`))
+      return await writer.update({ ...input, allowance: null } as never, h.owner)
+    }
+    const WEEKLY = `FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`
+
+    await step(`makes exactly the six left when monthly turns weekly`, async () => {
+      const h = await household()
+      const rule = await h.rule({ count: 12 })
+      await run(`2027-06-01T12:00:00Z`)
+      expect(await datesOf(rule.id)).toHaveLength(6)
+
+      await edit(h, rule.id, { count: 12, rrule: WEEKLY })
+      await run(`2027-07-08T12:00:00Z`)
+      const again = await run(`2027-07-08T12:00:00Z`)
+      await run(`2028-01-01T12:00:00Z`)
+
+      expect(again.made).toBe(0)
+      expect((await datesOf(rule.id)).slice(6)).toEqual([
+        `2027-06-03`,
+        `2027-06-10`,
+        `2027-06-17`,
+        `2027-06-24`,
+        `2027-07-01`,
+        `2027-07-08`,
+      ])
+    })
+
+    await step(`makes exactly the two left when ten weekly turn monthly`, async () => {
+      const h = await household()
+      const rule = await h.rule({ count: 12, rrule: WEEKLY })
+      await run(`2027-03-11T12:00:00Z`)
+      expect(await datesOf(rule.id)).toHaveLength(10)
+
+      await edit(h, rule.id, { count: 12 })
+      await run(`2028-01-01T12:00:00Z`)
+
+      expect((await datesOf(rule.id)).slice(10)).toEqual([`2027-04-01`, `2027-05-01`])
+    })
+
+    for (
+      const [way, startDate, expected] of [
+        [`forward`, `2027-09-01`, [`2027-09-01`, `2027-10-01`]],
+        [`back`, `2026-06-01`, [`2027-04-01`, `2027-05-01`]],
+      ] as const
+    ) {
+      await step(`keeps the two left when the start moves ${way}`, async () => {
+        const h = await household()
+        const rule = await h.rule({ count: 5 })
+        await run(`2027-03-01T12:00:00Z`)
+
+        await edit(h, rule.id, { count: 5, startDate })
+        await run(`2028-01-01T12:00:00Z`)
+
+        expect((await datesOf(rule.id)).slice(3)).toEqual(expected)
+      })
+    }
+
+    await step(`turns a run holding the rule read before an edit stale`, async () => {
+      const h = await household()
+      const rule = await h.rule({ count: 4 })
+      await run(`2027-02-01T12:00:00Z`)
+      let job!: ReturnType<typeof run>
+
+      await sql.begin(async (tx) => {
+        // Saved but not committed: the run reads the old rule, then waits for the household.
+        await new PostgresRecurringRuleRepository(tx, () => new Date(`2027-01-01`)).update({
+          ...h.fields,
+          id: rule.id,
+          count: 4,
+          rrule: WEEKLY,
+          expectedVersion: 1,
+        }, h.owner)
+        job = run(`2027-04-01T12:00:00Z`)
+        expect(await stillWaiting(job)).toBe(true)
+      })
+
+      expect((await within(job) as { made: number }).made).toBe(0)
+      await run(`2028-01-01T12:00:00Z`)
+      expect((await datesOf(rule.id)).slice(2)).toEqual([`2027-02-04`, `2027-02-11`])
+    })
+
     await step(`makes a foreign-currency entry on a pool of one connection`, async () => {
       // 5000 yen is 37.50 dollars.
       await new PostgresRateRepository(sql).insert(
