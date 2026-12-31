@@ -43,7 +43,7 @@ create, edit and delete, which are queued).
 | 3. Offline-writable | transactions, transfers                                                                   |
 
 The overview's balances card keeps a saved copy of the household total, so that copy is
-offline-readable.
+offline-readable. So is the month of money behind the categories page's preview cards.
 
 Each section below names the file that proves its level.
 
@@ -101,6 +101,11 @@ same kind. It is archived, never deleted, so every past entry keeps it.
 - Offline level 2: `categories` in
   [`read-keys.ts`](../../apps/spa/src/state/read-keys.ts), read in
   [`categories.ts`](../../apps/spa/src/state/categories.ts).
+- A preview card's "This month" comes from the `transaction.ledger` operation, asked for the
+  current calendar month in the household's time zone:
+  [`category-month.ts`](../../apps/spa/src/state/category-month.ts). A parent's figure holds its
+  subcategories', and an expense category's is its spending less refunds. It is offline level 2
+  too (`categoryMonth` in `read-keys.ts`); a copy of another month is never shown.
 
 Rules:
 

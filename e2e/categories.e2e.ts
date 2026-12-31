@@ -1,8 +1,10 @@
 import { type APIRequestContext, type Page } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
+import { expectFitsInLanguages, expectNotCovered } from "@jsr/spy4x__preact-playwright"
 import { expect, test } from "./fixtures/stack.ts"
-import { signIn } from "./fixtures/app.ts"
+import { gotoApp, signIn } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
-import { openCategories } from "./fixtures/groups.ts"
+import { openAccounts, openCategories } from "./fixtures/groups.ts"
 import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
 
 const apiBase = "http://app.localhost"
@@ -128,8 +130,10 @@ test.describe("categories", () => {
       const ownerNames = ownerPage.locator("[data-e2e=category-name] bdi")
       await expect(ownerNames).toHaveText(["Food", "Groceries"])
       await expect(viewerNames).toHaveText(["Food", "Groceries"], { timeout: 5_000 })
-      // The viewer's rows carry no menu.
-      await expect(viewerPage.locator("[data-e2e=category-menu]")).toHaveCount(0)
+      // The viewer's row menus hold the Transactions link and nothing that changes a category.
+      await menuOf(viewerPage, "Food").click()
+      await expect(viewerPage.locator("[role=menuitem]:visible")).toHaveText(["Transactions"])
+      await viewerPage.keyboard.press("Escape")
       const food = (await serverCategories(ownerPage, groupId)).find((c) => c.name === "Food")!
       const groceries = (await serverCategories(ownerPage, groupId))
         .find((c) => c.name === "Groceries")!
@@ -205,6 +209,107 @@ test.describe("categories", () => {
         .toBeLessThanOrEqual(390)
     } finally {
       await cleanup(request, owner)
+    }
+  })
+
+  test("the last category previews this month's total on hover or i, passes axe in both themes and keeps touch navigation", async ({ browser, request }) => {
+    test.setTimeout(240_000)
+    const email = `e2e-categories-preview-${uuidV7().slice(-8)}@example.com`
+    const context = await browser.newContext({ baseURL: apiBase, hasTouch: true })
+    try {
+      await signUp(request, email)
+      const page = await context.newPage()
+      await signInOnline(page, email)
+      const groupId = await household(page, request, "Family")
+      await openAccounts(page, "Family")
+      await page.locator("[data-e2e=account-new]").click()
+      await page.locator("[data-e2e=account-name-input]").fill("Wallet")
+      const currency = page.locator("[data-e2e=account-currency-field] input")
+      await currency.fill("EUR")
+      await currency.press("Enter")
+      await page.locator("[data-e2e=account-save]").click()
+      await expect(page.locator("[data-e2e=account-save]")).toHaveCount(0)
+
+      // An English name on every page, the Arabic one too, long enough to be cut short.
+      const spent = "Groceries"
+      const earned = "Zebra consulting " + "x".repeat(40)
+      await openCategories(page, "Family")
+      for (
+        const [url, name] of [["/categories/new", spent], ["/categories/new?kind=income", earned]]
+      ) {
+        await gotoApp(page, url, page.locator("[data-e2e=category-name-input]"))
+        await saveNamed(page, name)
+      }
+      const made = await serverCategories(page, groupId)
+      for (const [name, sum] of [[spent, "12.50"], [earned, "1234567.89"]]) {
+        const id = made.find((category) => category.name === name)!.id
+        const amount = page.locator("[data-e2e=transaction-amount-field] input[type=text]")
+        await gotoApp(page, `/transactions/new?category=${id}`, amount)
+        await amount.fill(sum)
+        await page.locator("[data-e2e=transaction-save]").click()
+        await expect(page.locator("[data-e2e=transaction-save]")).toHaveCount(0)
+      }
+
+      await openCategories(page, "Family")
+      const names = page.locator("[data-e2e=category-name]")
+      await expect(names).toHaveCount(2)
+      const last = names.last()
+      const card = page.locator("[data-hover-card]:popover-open")
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await names.first().hover()
+      await expect(card).toContainText("Expense")
+      await expect(card.locator("[data-e2e=category-month]")).toContainText("12.50")
+      await last.hover()
+      await expect(card.locator("bdi").first()).toHaveText(earned)
+      await expect(card).toContainText("Income")
+      await expect(card.locator("[data-e2e=category-month]")).toContainText("1,234,567.89")
+      await page.mouse.move(0, 0)
+      await expect(card).toHaveCount(0)
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme })
+        await last.press("i")
+        await expect(card.getByRole("link").first()).toBeFocused()
+        const axe = await new AxeBuilder({ page }).include("[data-hover-card]")
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()
+        expect(axe.violations, colorScheme).toEqual([])
+        await page.keyboard.press("Escape")
+        await expect(card).toHaveCount(0)
+        await expect(last).toBeFocused()
+      }
+      await page.setViewportSize({ width: 390, height: 844 })
+      await expectFitsInLanguages(page, {
+        languages: ["en", "ru", "es", "de", "pt-BR", "fr", "ja", "zh-CN", "ar"],
+        open: async (language) => {
+          if (language !== "en") {
+            await page.keyboard.press("Escape")
+            await page.locator("[data-e2e=rail-shell-more]").click()
+            await page.locator("[data-e2e=app-shell-sheet-language]").click()
+            await page.locator(`[data-e2e=language-dialog] [data-value="${language}"]`).click()
+            await expect(page.locator("html")).toHaveAttribute("lang", language)
+            await page.locator("[data-e2e=language-dialog-done]").click()
+          }
+          await expect(page.locator("html")).toHaveAttribute("lang", language)
+          await expect(names).toHaveCount(2)
+          await last.scrollIntoViewIfNeeded()
+          await last.press("i")
+          await expect(card.getByRole("link")).toHaveCount(3)
+          await expect(card.locator("[data-e2e=category-month]")).toBeVisible()
+          for (const link of await card.getByRole("link").all()) await expectNotCovered(link)
+        },
+        target: () => page.locator("[data-hover-card]:popover-open > div"),
+      })
+      await page.keyboard.press("Escape")
+      const menu = page.locator("[data-e2e=category-menu]").last()
+      await expectNotCovered(last)
+      await expectNotCovered(menu)
+      await menu.tap()
+      await expect(page.locator("[data-e2e=category-menu-add]:visible")).toBeVisible()
+      await page.keyboard.press("Escape")
+      await last.tap()
+      await expect(page).toHaveURL(CATEGORY_URL)
+    } finally {
+      await context.close()
+      await cleanup(request, email)
     }
   })
 
