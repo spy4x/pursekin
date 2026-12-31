@@ -2771,7 +2771,7 @@ export default {
   "AdminSystem.reason.frankfurter":
     "Aucune clé n’est nécessaire. Si une récupération échoue, les derniers taux enregistrés sont utilisés.",
   "AdminSystem.reason.fallbackKey":
-    "Une clé et une limite mensuelle d’appels sont définies. Utilisé uniquement pour les devises absentes des taux gratuits.",
+    "Une clé et une limite mensuelle d’appels sont définies. Ces taux servent uniquement pour les devises absentes des taux gratuits.",
   "AdminSystem.reason.noFallbackKey":
     "Aucune clé n’est définie. Les taux quotidiens gratuits fonctionnent toujours.",
   "AdminSystem.reason.zeroFallbackCap":

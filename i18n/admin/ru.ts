@@ -2778,7 +2778,7 @@ export default {
   "AdminSystem.integrations": "API и платные функции",
   "AdminSystem.integrationsHint":
     "Здесь показано, какие сервисы настроены на сервере. Подключения, платежи и остатки квот не проверяются.",
-  "AdminSystem.incomplete": "Настроено не полностью",
+  "AdminSystem.incomplete": "Не полностью",
   "AdminSystem.integration.billing": "Оплата",
   "AdminSystem.integration.mail": "Исходящая почта",
   "AdminSystem.integration.turnstile": "Защита от ботов",
