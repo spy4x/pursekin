@@ -488,7 +488,7 @@ describe("NotesScreen in the browser", () => {
   const row = (note: { id: string }) => `[data-e2e=note-${note.id}]`
   const keyOf = (button: Element) => [
     button.getAttribute("aria-keyshortcuts"),
-    button.querySelector("[data-hotkey-hint]")?.textContent ?? null,
+    button.nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent ?? null,
   ]
 
   it("shows and announces N on New note while the single keys are on", async () => {
@@ -744,10 +744,10 @@ describe("NotesScreen in the browser", () => {
     const add = () => find("[data-e2e=note-new]")
     await mount(<NotesScreen {...listDefaults} singleKeys />)
     expect(add().getAttribute("aria-keyshortcuts")).toBe("N")
-    expect(add().querySelector("[data-hotkey-hint]")?.textContent).toBe("N")
+    expect(add().nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent).toBe("N")
     await rerender(<NotesScreen {...listDefaults} singleKeys={false} />)
     expect(add().hasAttribute("aria-keyshortcuts")).toBe(false)
-    expect(add().querySelector("[data-hotkey-hint]")).toBe(null)
+    expect(document.querySelector("[data-hotkey-hint]")).toBe(null)
   })
 
   it("leaves focus where the person put it when a refused delete's note leaves the list later", async () => {
