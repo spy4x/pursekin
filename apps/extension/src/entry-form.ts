@@ -8,6 +8,7 @@ import type { PurchaseDraft, PurchaseRepeat } from "@spy4x/bank-statements/purch
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { RruleFreq } from "@spy4x/time/rrule"
 import {
+  categoryFitsKind,
   type EntryFormReferences,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
@@ -26,12 +27,13 @@ import type {
   TransactionAccount,
   TransactionCategory,
 } from "@ui/transactions/transaction-parts.tsx"
-import { partLacksCategory, partsPayload } from "../../spa/src/state/transaction-parts.ts"
+import { partsPayload } from "../../spa/src/state/transaction-parts.ts"
 import type { EntryFields, RuleFields } from "./api.ts"
 import type { Kept } from "./browser.ts"
 
 /** The household's live accounts and categories, as the form offers them. */
 export interface EntryLists {
+  timeZone?: string
   accounts: readonly TransactionAccount[]
   categories: readonly TransactionCategory[]
 }
@@ -84,7 +86,9 @@ export function draftValue(
     currency: draft?.currency ?? account?.currency ?? null,
     accountAmount: null,
     accountId: account?.id ?? null,
-    categoryId: category?.id ?? null,
+    categoryId: category && categoryFitsKind(TransactionKind.EXPENSE, category.kind)
+      ? category.id
+      : null,
     date: draft?.date ?? input.today,
     memo: draft?.merchant ?? ``,
     tagIds: [],
@@ -117,6 +121,10 @@ export function entryFields(
   every: PurchaseRepeat | null = null,
 ): { fields: EntryFields | RuleFields } | { errors: TransactionEditorErrors } {
   const references = entryReferences(lists)
+  const fits = (id: string | null) => {
+    const kind = id === null ? undefined : references.categoryKind(id)
+    return kind !== undefined && categoryFitsKind(value.kind, kind)
+  }
   const memo = value.memo.trim()
   const accountCurrency = value.accountId === null
     ? undefined
@@ -134,9 +142,7 @@ export function entryFields(
       : null,
     currency: value.currency === null ? `TransactionMessages.currencyRequired` : null,
     account: accountCurrency === undefined ? `TransactionMessages.accountRequired` : null,
-    category: value.categoryId === null || references.categoryKind(value.categoryId) === undefined
-      ? `TransactionMessages.categoryRequired`
-      : null,
+    category: fits(value.categoryId) ? null : `TransactionMessages.categoryRequired`,
     accountAmount: converted && !value.accountAmount ? `TransactionMessages.amountRequired` : null,
     memo: memo.length > TRANSACTION_MEMO_MAX_LENGTH
       ? {
@@ -149,7 +155,7 @@ export function entryFields(
     date: rule && recurringErrors(rule, lists).startDate,
     parts: rule && value.parts.length > 0
       ? `Clipper.repeatSplit`
-      : partLacksCategory(value.parts, value.categoryId)
+      : value.parts.some((part, at) => !fits(at === 0 ? value.categoryId : part.categoryId))
       ? `TransactionMessages.categoryRequired`
       : value.parts.some((part) => !part.amount)
       ? `TransactionMessages.amountRequired`

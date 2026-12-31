@@ -1102,7 +1102,7 @@
       "dependencies": [
         "@jsr/std__bytes"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/std__streams/1.2.0.tgz"
+      "tarball": "https://npm.jsr.io/@jsr/std__streams/-/std__streams-1.2.0.tgz"
     },
     "@jsr/std__ulid@1.0.0": {
       "integrity": "sha512-RvVolUwRoFtoSuYZROBmhCYEIuI4xsxeHjGGbJQZVDCBnDBJwfm16vOJyE1Va9+BnTl1iW7o1nCloBI+EQAWVg==",

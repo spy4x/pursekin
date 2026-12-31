@@ -1,6 +1,7 @@
 /** The popup on a subscription's page: the repeat switch, what Save sends and what it says. */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { FakeTime } from "@std/testing/time"
 import { act } from "preact/test-utils"
 import { fakes, GROUP, network, type Sent } from "./clipper-view.fakes.ts"
 import {
@@ -23,6 +24,67 @@ const repeatSwitch = () => find(`#clipper-repeat`)
 
 describe("ClipperView on a subscription's page", () => {
   const kept = (): Kept => ({ connection: CONNECTION, categoryId: "food" })
+
+  it(`compares the page date with the household day in the repeat preview`, async () => {
+    using _clock = new FakeTime(Date.parse(`2026-12-20T10:30Z`), { advanceRate: 1 })
+    for (const timeZone of [`Pacific/Pago_Pago`, `Pacific/Kiritimati`]) {
+      fakes(kept(), { timeZone, draft: { repeat: `month` } })
+      await popup()
+      expect(shown(`clipper-repeat`)).toContain(`starting December 20, 2026.`)
+      expect(shown(`clipper-repeat`)?.includes(`since then`)).toBe(
+        timeZone === `Pacific/Kiritimati`,
+      )
+    }
+  })
+
+  async function choose(id: string) {
+    const account = find<HTMLSelectElement>(`#transaction-account`)
+    account.value = id
+    const { Event } = account.ownerDocument.defaultView!
+    await act(() => void account.dispatchEvent(new Event(`change`, { bubbles: true })))
+  }
+
+  it(`follows the account when the page has no currency`, async () => {
+    const { sent } = fakes(kept(), { draft: { currency: undefined } })
+    await popup()
+    await choose(`euro`)
+    await press(`transaction-save`)
+    expect(added(sent)).toMatchObject([{ body: { accountId: `euro`, currency: `EUR` } }])
+  })
+
+  it(`keeps the person's currency edit over the page and the next account`, async () => {
+    const { sent } = fakes(kept())
+    await popup()
+    await choose(`euro`)
+    await type(`#transaction-currency`, `EUR`)
+    await act(() => find(`[role=option]`).click())
+    await choose(`card`)
+    await type(`#transaction-account-amount`, `13`)
+    await press(`transaction-save`)
+    expect(added(sent)[0].body).toMatchObject({ accountId: `card`, currency: `EUR` })
+  })
+
+  it(`keeps a page price across account switches and discards old conversions`, async () => {
+    const { sent } = fakes(kept(), { draft: { repeat: `month` } })
+    await popup()
+    await choose(`euro`)
+    expect(shown(`transaction-account-amount-field`)).toContain(`EUR`)
+    await type(`#transaction-account-amount`, `11`)
+    await choose(`card`)
+    expect(shown(`transaction-account-amount-field`)).toBeNull()
+    await choose(`euro`)
+    expect(find<HTMLInputElement>(`#transaction-account-amount`).value).toBe(``)
+    await press(`transaction-save`)
+    expect(added(sent)).toEqual([])
+    await type(`#transaction-account-amount`, `10`)
+    await press(`transaction-save`)
+    expect(added(sent)[0].body).toMatchObject({
+      accountId: `euro`,
+      amount: 1250,
+      currency: `USD`,
+      accountAmount: 1000,
+    })
+  })
 
   it("offers the page's monthly repeat switched on, and says when it starts", async () => {
     fakes(kept(), { draft: { repeat: "month" } })
