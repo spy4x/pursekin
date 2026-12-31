@@ -925,7 +925,7 @@ export default {
   "FeaturePageImport.summary":
     "Trae un extracto bancario, revisa cada fila y deshazlo en un solo paso.",
   "FeaturePageImport.how1":
-    "Elige la cuenta del extracto, una categoría para el dinero que sale y otra para el que entra. Pursekin lee en el archivo la fecha, el importe, el beneficiario, el concepto y la referencia del banco. Si no conoce el CSV de tu banco, te pregunta qué es cada columna. Cada fila que se salta muestra el motivo.",
+    "Elige la cuenta del extracto, una categoría para el dinero que sale y otra para el que entra. Pursekin lee el archivo y asigna sus columnas a la fecha, el importe, el beneficiario, el concepto y la referencia del banco. Puedes cambiar esa asignación, y cada fila muestra si se importará o se saltará.",
   "FeaturePageImport.how2":
     "Una fila toma la categoría que elegiste la última vez para su beneficiario o, si no, la que indicaste para el dinero que sale o entra. Si otra de tus cuentas tiene el importe contrario en la misma moneda con 3 días de diferencia como mucho, la fila se propone como transferencia, para que el dinero cuente una sola vez. Al importar, las filas se guardan juntas, y Deshacer la importación las quita juntas.",
   "FeaturePageImport.duplicatesQuestion":

@@ -916,7 +916,7 @@ export default {
   "FeaturePageImport.summary":
     "Traga um extrato bancário, confira cada linha e desfaça tudo de uma vez.",
   "FeaturePageImport.how1":
-    "Escolha a conta do extrato, uma categoria para o dinheiro que sai e outra para o que entra. O Pursekin lê no arquivo a data, o valor, o favorecido, a descrição e a referência do banco. Se não conhecer o CSV do seu banco, ele pergunta o que é cada coluna. Cada linha pulada mostra o motivo.",
+    "Escolha a conta do extrato, uma categoria para o dinheiro que sai e outra para o que entra. O Pursekin lê o arquivo e associa as colunas à data, ao valor, ao favorecido, à descrição e à referência do banco. Você pode mudar essa associação, e cada linha mostra se será importada ou pulada.",
   "FeaturePageImport.how2":
     "Uma linha recebe a categoria que você escolheu da última vez para o favorecido ou, se não houver, a que você indicou para o dinheiro que sai ou entra. Quando outra conta sua tem o valor oposto na mesma moeda com até 3 dias de diferença, a linha é sugerida como transferência, para o dinheiro contar uma vez só. A importação salva as linhas juntas, e Desfazer a importação as remove juntas.",
   "FeaturePageImport.duplicatesQuestion":

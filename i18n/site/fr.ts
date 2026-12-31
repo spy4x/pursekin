@@ -937,7 +937,7 @@ export default {
   "FeaturePageImport.summary":
     "Importez un relevé bancaire, vérifiez chaque ligne et annulez le tout en une fois.",
   "FeaturePageImport.how1":
-    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit dans le fichier la date, le montant, le bénéficiaire, le libellé et la référence bancaire. S’il ne connaît pas le CSV de votre banque, il vous demande à quoi correspond chaque colonne. Chaque ligne ignorée indique pourquoi.",
+    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit le fichier et associe ses colonnes à la date, au montant, au bénéficiaire, au libellé et à la référence bancaire. Vous pouvez modifier cette association, et chaque ligne indique si elle sera importée ou ignorée.",
   "FeaturePageImport.how2":
     "Une ligne reprend la catégorie que vous avez choisie la dernière fois pour son bénéficiaire, sinon celle choisie pour l’argent qui sort ou qui entre. Quand un autre de vos comptes a le montant opposé dans la même devise à 3 jours près, la ligne est proposée comme virement, pour que l’argent ne compte qu’une fois. L’import enregistre les lignes ensemble, et Annuler l’import les retire ensemble.",
   "FeaturePageImport.duplicatesQuestion":
