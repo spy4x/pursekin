@@ -58,7 +58,8 @@ export function monthSentence(
     difference: money(Math.abs(spent - compare.amount)),
     previous: day(context, compare.date),
     month: monthName(t, compare.date),
-  })
+    // A short month can end in a full stop of its own ("8. Nov."): the sentence keeps one.
+  }).replace(/\.\.$/, `.`)
 }
 
 /** The newest rate date the card prints, or `null` when it prints none. */

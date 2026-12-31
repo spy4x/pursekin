@@ -9,11 +9,15 @@ import { expect } from "@std/expect"
 import { afterAll, beforeAll, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { renderToString } from "preact-render-to-string"
+import { type Catalog, createTranslator } from "@spy4x/platform/universal/i18n"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { createFormatters } from "@spy4x/time/format"
 import { overviewPeriods } from "@domain/groups"
 import { MONEY_WIDGET_IDS, MONTH_WIDGETS, type MonthWidgetResult } from "@domain/transactions"
-import { MONTH_WIDGET_VIEWS } from "./month-widgets.tsx"
+import app from "@i18n/app/en.ts"
+import german from "@i18n/app/de.ts"
+import russian from "@i18n/app/ru.ts"
+import { MONTH_WIDGET_VIEWS, monthSentence } from "./month-widgets.tsx"
 import { OVERVIEW_VIEWS, OVERVIEW_WIDGETS } from "../overview/overview-widgets.ts"
 import type { WidgetDrawContext } from "../notes/note-widgets.tsx"
 import { ENGLISH } from "../shell/i18n-testing.ts"
@@ -143,6 +147,19 @@ describe(`the overview's "Spending this month" widget`, () => {
     const c = card(result({ compare: { date: "2026-11-08", amount: 24000, wholeMonth: false } }))
 
     expect(c.line("sentence")).toBe("By 8 Dec you spent €240.00, the same as by 8 Nov.")
+  })
+
+  it("ends with one full stop when the language's short month already ends in one", () => {
+    const ending = (language: string, locale: string, translation: Catalog) => {
+      const t = createTranslator({
+        language,
+        catalogs: [{ source: app as Catalog, translation }],
+      })
+      const format = createFormatters({ locale, timeZone: "UTC", hourCycle: null })
+      return monthSentence(t, result(), { ...CONTEXT, format }).replaceAll(/[⁨⁩]/g, "").slice(-8)
+    }
+    expect(ending("de", "de-DE", german as Catalog)).toBe(" 8. Nov.")
+    expect(ending("ru", "ru-RU", russian as Catalog)).toBe(" 8 нояб.")
   })
 
   it("compares the 31st with the whole of a shorter last month, and says so", () => {
