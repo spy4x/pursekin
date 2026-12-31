@@ -481,11 +481,15 @@ describe("the audit event filter with the notes switched", () => {
     }
   })
 
-  it("offers the tag events but no note or file event with the notes off", async () => {
+  it("offers the tag and receipt events but no note event with the notes off", async () => {
     await mount(screen([], { notes: false }))
     await click("[data-e2e=filter-event]")
 
-    expect(itemTexts().filter((label) => notesLabel.test(label))).toEqual([])
+    // The two left are the receipts', which stay on without the notes.
+    expect(itemTexts().filter((label) => notesLabel.test(label))).toEqual([
+      "Group: File attached",
+      "Group: File removed",
+    ])
     expect(itemTexts().filter((label) => /: Tag /.test(label))).toHaveLength(3)
     expect(itemTexts()).toContain("Group: Group renamed")
     expect(itemTexts()).toContain("Operator: Job run again by an operator")
