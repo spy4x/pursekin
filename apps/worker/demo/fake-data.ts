@@ -188,6 +188,8 @@ export interface FakeEntry {
    * means not split. The budgets count each part by its own category.
    */
   parts?: { category: string; amount: number }[]
+  /** Receipts on the entry, attached by its author. Only sample groups' are stored. */
+  files?: FakeNote["files"]
 }
 
 /**
@@ -1575,6 +1577,7 @@ function withSplitBill(group: FakeGroup): FakeGroup {
   const split = {
     ...bill,
     memo: `Supermarket`,
+    files: [{ name: `supermarket-receipt.pdf`, kind: `pdf` as const }],
     parts: [
       { category: `Groceries`, amount: bill.amount - eatingOut },
       { category: `Eating out`, amount: eatingOut },

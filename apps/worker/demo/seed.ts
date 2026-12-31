@@ -18,6 +18,8 @@ import { PostgresRateRepository } from "@server/money/postgres-rate-repository.t
 import { NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { announceNotificationChange } from "@server/notifications/notification-hint.ts"
 import { noteAttachmentKind } from "@server/notes/attachment-kind.ts"
+import type { AttachmentKind } from "@server/attachments/kind.ts"
+import { transactionAttachmentKind } from "@server/transactions/attachment-kind.ts"
 import { ImportStatus } from "@domain/imports"
 import { parseRecurrence } from "@domain/recurring"
 import { BudgetMethod } from "@domain/budgets"
@@ -78,7 +80,7 @@ export interface DemoSeedOptions {
   subscribers: SubscribersSetup | null
   /** The moment every time of the fake data counts back from; the current time by default. */
   now?: Date
-  /** Off (`NOTES=false`), the seed writes no notes, tags or attachments; on by default. */
+  /** Off (`NOTES=false`), the seed writes no notes, tags or note files; on by default. */
   notes?: NotesSetup
 }
 
@@ -197,7 +199,7 @@ async function populate(sql: postgres.Sql, options: DemoSeedOptions): Promise<bo
  *
  * Runs once per account: one that is in any group besides its first has its sample groups
  * already and gets nothing more. A fake person gets none. With `notes` off, the groups get no
- * notes, tags or attachments, and `files` stores nothing.
+ * notes, tags or note files; their receipts are stored in `files` all the same.
  */
 export async function seedWorkspace(
   pool: postgres.Sql,
@@ -626,6 +628,13 @@ async function seedGroups(
         writer(entry.author),
       )
       await sql`UPDATE transactions SET created_at = ${when}, updated_at = ${when} WHERE id = ${id}`
+      // Receipts are kept whether the notes are on or off.
+      if (files && entry.files) {
+        const author = writer(entry.author)
+        const record = { groupId, id, author, title: memo, files: entry.files, when }
+        await seedFiles(db, sql, files, transactionAttachmentKind, record)
+        await dateAudit(sql, id, when)
+      }
     }
     if (fromStatement.length > 0) {
       const account = content.accounts[STATEMENT_ACCOUNT]
@@ -754,29 +763,9 @@ async function seedGroups(
           updated_by_user_id = ${note.edit ? writer(note.edit.by) : author}
         WHERE id = ${id}
       `
-      // A note's sample files: stored, then added as its author confirmed them.
-      for (const file of files ? note.files ?? [] : []) {
-        const fileId = uuidV7()
-        const key = attachmentObjectKey(fileId)
-        const sample = sampleFile(file.kind, note.title)
-        await files!.put(key, sample.bytes)
-        // No caps, so the other kinds' files need not be counted.
-        await db.attachments([noteAttachmentKind], noteAttachmentKind.name).add(
-          groupId,
-          {
-            id: fileId,
-            recordId: id,
-            userId: author,
-            stagingKey: key,
-            name: file.name,
-            contentType: sample.contentType,
-            size: sample.bytes.length,
-          },
-          key,
-          { maxFiles: null, maxBytes: null, maxPerRecord: Infinity },
-          author,
-        )
-        await sql`UPDATE note_attachments SET created_at = ${when} WHERE id = ${fileId}`
+      if (files) {
+        const record = { groupId, id, author, title: note.title, files: note.files ?? [], when }
+        await seedFiles(db, sql, files, noteAttachmentKind, record)
       }
       await dateAudit(sql, id, when)
     }
@@ -815,6 +804,46 @@ const MEMBER_ROLE_CHANGED = `group.member_role_changed`
 /** Moves the audit rows about `entityId` to `when`, after the code that wrote them dated them now. */
 async function dateAudit(sql: postgres.Sql, entityId: string, when: Date): Promise<void> {
   await sql`UPDATE audit_events SET created_at = ${when} WHERE entity_id = ${entityId}`
+}
+
+/** A record's sample files: stored, then added as its author confirmed them, at `when`. */
+async function seedFiles(
+  db: AppDbBase,
+  sql: postgres.Sql,
+  files: Pick<ServerFiles, "put">,
+  kind: AttachmentKind,
+  record: {
+    groupId: string
+    id: string
+    author: number
+    title: string
+    files: NonNullable<FakeEntry["files"]>
+    when: Date
+  },
+): Promise<void> {
+  for (const file of record.files) {
+    const fileId = uuidV7()
+    const key = attachmentObjectKey(fileId)
+    const sample = sampleFile(file.kind, record.title)
+    await files.put(key, sample.bytes)
+    // No caps, so the other kinds' files need not be counted.
+    await db.attachments([kind], kind.name).add(
+      record.groupId,
+      {
+        id: fileId,
+        recordId: record.id,
+        userId: record.author,
+        stagingKey: key,
+        name: file.name,
+        contentType: sample.contentType,
+        size: sample.bytes.length,
+      },
+      key,
+      { maxFiles: null, maxBytes: null, maxPerRecord: Infinity },
+      record.author,
+    )
+    await sql`UPDATE ${sql(kind.table)} SET created_at = ${record.when} WHERE id = ${fileId}`
+  }
 }
 
 /** One group audit row, written as the group repositories write it, at `when`. */

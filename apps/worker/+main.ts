@@ -112,7 +112,7 @@ const billingSetup = readBillingSetup(
 const filesSetup = isFilesOn(processEnv) ? readServerFilesSetup(processEnv) : null
 if (filesSetup && !filesSetup.success) log.warn(filesSetup.error)
 const files = filesSetup?.success ? s3ServerFiles(filesSetup.output) : null
-// With `NOTES=false` the demo's seed and sample data write no notes, tags or attachments.
+// With `NOTES=false` the demo's seed and sample data write no notes, tags or note files.
 const notes = readNotesSetup(processEnv)
 
 // Image processing runs `vips` on files: each run gets a folder of its own under the one
