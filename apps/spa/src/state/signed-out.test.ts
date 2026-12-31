@@ -1,8 +1,10 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import type { Ledger } from "@domain/transactions"
 import { aiReviewStore } from "./ai-review.ts"
 import { billReminderStore } from "./bill-reminder.ts"
 import { budgetMessageStore } from "./budget-message.ts"
+import { categoryMonthStore } from "./category-month.ts"
 import { type GoalItem, goalsStore } from "./goals.ts"
 import { type PositionItem, positionsStore } from "./positions.ts"
 import { type RecurringRuleItem, recurringStore } from "./recurring.ts"
@@ -47,6 +49,16 @@ describe("the stores at sign-out", () => {
 
     expect(goalsStore.groupId.value).toBeNull()
     expect(goalsStore.goals.value).toEqual([])
+  })
+
+  it("forgets the open household's month per category, so the next person sees none", () => {
+    categoryMonthStore.groupId.value = "g-1"
+    categoryMonthStore.ledger.value = { from: "2026-12-01", to: "2026-12-31" } as Ledger
+
+    resetSignedInStores()
+
+    expect(categoryMonthStore.groupId.value).toBeNull()
+    expect(categoryMonthStore.ledger.value).toBeNull()
   })
 
   it("forgets the open account's positions, so the next person sees none", () => {

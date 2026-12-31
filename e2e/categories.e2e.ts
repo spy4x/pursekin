@@ -256,9 +256,14 @@ test.describe("categories", () => {
       const last = names.last()
       const card = page.locator("[data-hover-card]:popover-open")
       await page.setViewportSize({ width: 1440, height: 900 })
+      // The name alone opens the card, never the row's empty space beside it.
+      expect((await names.first().boundingBox())!.width).toBeLessThan(200)
       await names.first().hover()
       await expect(card).toContainText("Expense")
       await expect(card.locator("[data-e2e=category-month]")).toContainText("12.50")
+      // The open card covers the row below, so it closes first.
+      await page.mouse.move(0, 0)
+      await expect(card).toHaveCount(0)
       await last.hover()
       await expect(card.locator("bdi").first()).toHaveText(earned)
       await expect(card).toContainText("Income")

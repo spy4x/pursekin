@@ -418,7 +418,8 @@ function MonthTotal(
 /**
  * One category: its chip, its name (a link to its editor, previewed on hover) and its menu. A
  * subcategory sits indented, its smaller chip lined up with its parent's name, and its link names
- * the parent.
+ * the parent. From `sm` the link is only as wide as the name, so a mouse at rest on the row's empty
+ * space opens no card.
  */
 function Row(props: Listed & { placed: PlacedCategory }): JSX.Element {
   const { placed, navigate, canWrite, month } = props
@@ -454,8 +455,7 @@ function Row(props: Listed & { placed: PlacedCategory }): JSX.Element {
           <Link
             href={CATEGORY_PATHS.category(category.id)}
             navigate={navigate}
-            class={`-my-2 flex min-h-11 min-w-0 flex-1 items-center rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9 ${muted}`}
-            title={category.name}
+            class={`-my-2 flex min-h-11 min-w-0 flex-1 items-center rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9 sm:flex-initial ${muted}`}
             data-e2e="category-name"
           >
             <span class="min-w-0 truncate">
@@ -488,11 +488,13 @@ function Row(props: Listed & { placed: PlacedCategory }): JSX.Element {
           ))}
         </div>
       </HoverCard>
-      {category.archived && (
-        <Badge text={t.t(`Categories.archivedBadge`)} color="gray" type="outline" />
-      )}
-      <div class="relative -my-2 -me-2 shrink-0">
-        <RowMenu {...props} links={links} />
+      <div class="ms-auto flex shrink-0 items-center gap-3">
+        {category.archived && (
+          <Badge text={t.t(`Categories.archivedBadge`)} color="gray" type="outline" />
+        )}
+        <div class="relative -my-2 -me-2 shrink-0">
+          <RowMenu {...props} links={links} />
+        </div>
       </div>
     </li>
   )
