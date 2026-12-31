@@ -545,14 +545,14 @@ describe("TransactionsScreen", () => {
     await mount(<TransactionsScreen {...listDefaults} />)
     const action = document.querySelector("[data-e2e=transaction-new]")!
     expect(action.getAttribute("aria-keyshortcuts")).toBe("T")
-    expect(action.querySelector("[data-hotkey-hint]")?.textContent).toBe("T")
+    expect(action.nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent).toBe("T")
   })
 
   it("shows and announces no key on New transaction where its key does nothing", async () => {
     await mount(<TransactionsScreen {...listDefaults} newKey={undefined} />)
     const action = document.querySelector("[data-e2e=transaction-new]")!
     expect(action.hasAttribute("aria-keyshortcuts")).toBe(false)
-    expect(action.querySelector("[data-hotkey-hint]")).toBe(null)
+    expect(document.querySelector("[data-hotkey-hint]")).toBe(null)
   })
 
   it("offers a viewer no New transaction, so no key either, while the key works", async () => {
