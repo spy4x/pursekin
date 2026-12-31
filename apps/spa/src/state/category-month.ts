@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals"
-import { type Ledger, TransactionLedgerQuery } from "@domain/transactions"
+import type { Ledger } from "@domain/transactions"
 import { callQuery, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
 
