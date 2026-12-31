@@ -97,6 +97,8 @@ export function netSentence(
   if (income === null || spending === null || net === null) return null
   if (ledger.leftOut.length > 0) return null
   const about = ledger.rateDate !== null
+  // The income is marked by its own conversion: with only the spending converted, it is exact.
+  const incomeAbout = ledger.incomeRateDate !== null
   const money = (amount: number) => moneyText(amount, ledger.currency, locale)
   if (income === 0) {
     if (spending <= 0) return null
@@ -104,9 +106,12 @@ export function netSentence(
     return t.t(key, { spent: money(spending) })
   }
   if (net === 0) {
-    return t.t(about ? `MoneyWidgets.netEvenAbout` : `MoneyWidgets.netEven`, {
-      income: money(income),
-    })
+    const key = incomeAbout
+      ? `MoneyWidgets.netEvenBothAbout`
+      : about
+      ? `MoneyWidgets.netEvenAbout`
+      : `MoneyWidgets.netEven`
+    return t.t(key, { income: money(income) })
   }
   if (net < 0) {
     return t.t(about ? `MoneyWidgets.netOverAbout` : `MoneyWidgets.netOver`, { over: money(-net) })
@@ -115,12 +120,19 @@ export function netSentence(
   // Rounded down, in integers: 99.9% is never "100%", and a sliver of a big income is "less than 1%".
   const percent = Number((BigInt(net) * 100n) / BigInt(income))
   if (percent < 1) {
-    return t.t(about ? `MoneyWidgets.netKeptTinyAbout` : `MoneyWidgets.netKeptTiny`, {
-      kept: money(net),
-      income: money(income),
-    })
+    const key = incomeAbout
+      ? `MoneyWidgets.netKeptTinyBothAbout`
+      : about
+      ? `MoneyWidgets.netKeptTinyAbout`
+      : `MoneyWidgets.netKeptTiny`
+    return t.t(key, { kept: money(net), income: money(income) })
   }
-  return t.t(about ? `MoneyWidgets.netKeptAbout` : `MoneyWidgets.netKept`, {
+  const key = incomeAbout
+    ? `MoneyWidgets.netKeptBothAbout`
+    : about
+    ? `MoneyWidgets.netKeptAbout`
+    : `MoneyWidgets.netKept`
+  return t.t(key, {
     kept: money(net),
     income: money(income),
     percent: new Intl.NumberFormat(locale, { style: `percent` }).format(percent / 100),
@@ -199,12 +211,14 @@ export function MoneyBody(
     const whole = figures.leftOut.length === 0 && previous?.leftOut.length === 0
     if (whole && before !== null && !result.previous?.tooLarge) {
       const period = previousPeriodName(t, periods.days)
+      const about = figures.rateDate !== null || previous?.rateDate !== null
+      const change = moneyText(shown - before, ledger.currency, locale, true)
       lines.push(
         <span data-e2e="money-widget-change">
           {shown === before
-            ? t.t(`MoneyWidgets.noChange`, { period })
+            ? t.t(about ? `MoneyWidgets.noChangeAbout` : `MoneyWidgets.noChange`, { period })
             : t.t(`MoneyWidgets.change`, {
-              change: moneyText(shown - before, ledger.currency, locale, true),
+              change: about ? t.t(`MoneyWidgets.about`, { amount: change }) : change,
               period,
             })}
         </span>,

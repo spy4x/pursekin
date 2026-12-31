@@ -273,10 +273,10 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     for (
       const path of [`/docs`, ...guides, ...guides.map((path) => `${path}.md`), `/llms-full.txt`]
     ) {
-      // CoinGecko's own plans, in the guide about exchange rates.
+      // CoinGecko's own plans, in the guide about exchange rates, and YNAB's export button and page.
       const text = readable(await (await get(path)).text())
         .replaceAll(/<wbr[^>]*>/g, ``)
-        .replaceAll(/Demo\s+plan|the\s+plan\s+does\s+not/g, ``)
+        .replaceAll(/Demo\s+plan|the\s+plan\s+does\s+not|Export\s+Plan|export-plan-data/g, ``)
       const at = text.search(CLOUD_PLAN)
       if (at >= 0) found[path] = text.slice(Math.max(0, at - 70), at + 50)
       expect(text, path).not.toMatch(/(?:<!--|&lt;!--)\s*\/?cloud/)
@@ -401,6 +401,7 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
         [`/features/self-hosting`, `FeaturePageSelfHosting.moveQuestion`],
         [`/for/families`, `AudienceFamilies.q3`, `AudienceFamilies.q4`],
         [`/features/telegram-bot`, `FeaturePageTelegramBot.costAnswer`],
+        [`/alternatives/spendee`, `AlternativeSpendee.payAnswer`],
       ]
     ) {
       for (const language of SITE_LANGUAGES) {

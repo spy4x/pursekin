@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { PRODUCTS } from "@domain/billing"
+import { dataExportSectionsOf } from "@server/jobs/data-export-sections.ts"
 import { App } from "@spy4x/preact-server"
 import { contactLinksMiddleware } from "./contact-links.ts"
 import { HOUSEHOLD, householdValues } from "./household.ts"
@@ -52,6 +53,50 @@ const NO_AI_TODAY: Record<(typeof SITE_LANGUAGES)[number], string> = {
   fr: `Le cloud de Pursekin n’utilise aucune IA aujourd’hui.`,
   ja: `Pursekin のクラウドは現在、AI を使っていません。`,
   "zh-CN": `Pursekin 云端目前不使用任何 AI。`,
+}
+
+/** The words of the privacy page that stand for each section of a person's data export. */
+const EXPORT_WORDS: Record<string, string> = {
+  profile: `your name`,
+  preferences: `your preferences`,
+  weekly_digest: `weekly digest setting`,
+  sign_in_methods: `sign-in methods with their email addresses`,
+  sessions: `the devices you signed in on`,
+  account_activity: `the record of your sign-ins and account changes`,
+  push_devices: `the devices that get your notifications`,
+  telegram: `your linked Telegram account`,
+  groups: `each household's name and your role in it`,
+  tags: `and tags`,
+  finance_accounts: `the accounts`,
+  finance_categories: `categories`,
+  finance_entries: `categories, transactions with`,
+  finance_entry_parts: `the parts of split ones`,
+  finance_transfers: `transfers`,
+  finance_budgets: `transfers, budgets`,
+  finance_budget_methods: `the budgeting method you chose`,
+  finance_budget_moves: `money you moved between budgets`,
+  finance_goals: `savings goals`,
+  finance_positions: `investment positions`,
+  finance_recurring_rules: `recurring transactions`,
+  bill_reminders: `your bill reminder`,
+  budget_messages: `budget message settings`,
+  finance_payee_memory: `the payee memory`,
+  finance_statement_formats: `saved statement layouts`,
+  group_activity: `what you did in a household`,
+  invitations_sent: `the invitations you sent`,
+  invitations_accepted: `or accepted`,
+  notifications: `your notifications in the app`,
+  api_tokens: `your API tokens and the apps you approved`,
+  app_credentials: `the credentials you created for apps`,
+  subscriptions: `the plans of the households you own`,
+  personal_subscription: `your own plan`,
+  gifted_plans: `plans you got as a gift`,
+  newsletters: `newsletter subscriptions`,
+  blog_posts: `blog posts you wrote`,
+  imports: `each import you started`,
+  feedback: `the feedback you sent`,
+  feedback_replies: `the replies to it`,
+  data_exports: `your earlier downloads`,
 }
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
@@ -322,7 +367,7 @@ describe(`the about page`, () => {
     expect(hrefs(await story(get, `/pt-BR/about`))).toEqual([`/pt-BR${original}-pt-br`])
     const fallback = await story(get, `/fr/about`)
     expect(hrefs(fallback)).toEqual([original])
-    expect(textOf(fallback)).toContain(`English`)
+    expect(fallback.replace(/<[^>]+>/g, ``)).toMatch(/\S \(English\)/)
   })
 
   it(`names the plan's prices, members and refund days from the catalog in every language`, async () => {
@@ -456,4 +501,20 @@ describe(`the security page`, () => {
       )
     }
   })
+})
+
+describe("the privacy page's account of Download my data", () => {
+  for (const billing of [true, false]) {
+    it(`names every kind of record in the ZIP, with billing ${billing ? `on` : `off`}`, async () => {
+      const sections = dataExportSectionsOf({ on: false }).map(({ name }) => name)
+      expect(Object.keys(EXPORT_WORDS).sort()).toEqual([...sections].sort())
+
+      const app = await website({ billing })
+      const html = await (await app(`/privacy`)).text()
+      const zip = html.slice(html.indexOf(`The ZIP holds`), html.indexOf(`not in the ZIP`))
+        .replace(/\s+/g, ` `).replaceAll(`&#39;`, `'`)
+      const missing = sections.filter((name) => !zip.includes(EXPORT_WORDS[name]))
+      expect(missing).toEqual([])
+    })
+  }
 })

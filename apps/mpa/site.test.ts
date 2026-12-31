@@ -1059,6 +1059,7 @@ describe("the public website", () => {
       .toBe("2026-12-20T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/zenmoney-alternative"]).toBe("2026-12-11T00:00:00.000Z")
     expect(lastmods["/ru/alternatives/coinkeeper-alternative"]).toBe("2026-12-11T00:00:00.000Z")
+    expect(lastmods["/fr/alternatives/spendee"]).toBe("2026-12-29T00:00:00.000Z")
     expect(lastmods["/ja/alternatives/firefly-iii-vs-actual-budget-vs-sure"])
       .toBe("2026-12-20T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
@@ -1231,8 +1232,9 @@ describe("the public website", () => {
     for (
       const fact of [
         `until its import is saved or fails. Then the file is deleted.`,
-        `by the nightly cleanup once it is a day old, so within two days of the upload`,
-        `its first 20 rows as Pursekin read them`,
+        `Cancel import`,
+        `The first 20 rows, as Pursekin read them, are kept only as long as the file.`,
+        `Saved statement layouts`,
         `It is deleted with its household, or with the member who uploaded it.`,
         `the bank's own reference for that payment and which import it came from`,
         `The payee memory: for each payee`,

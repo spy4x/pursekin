@@ -90,8 +90,9 @@ currency exchange in it is a bonus.
 
 1. In the copy, keep the first row with the column names and that month's rows. Save it as CSV.
 2. From your bank statements, write down what each account held at the start and the end of the month.
-3. In an empty Pursekin household, open Accounts, then the three-dot menu, then "Import from another
-   app". Choose the copy. Check the preview and the rows marked for skipping before you save.
+3. In an empty Pursekin household, open Accounts, then the three-dot menu, then
+   ["Import from another app"](/docs/import-from-another-app). Choose the copy. Check the preview and
+   the rows marked for skipping before you save.
 4. Set each account's starting balance. The columns Pursekin reads don't hold one, so new accounts
    begin at zero.
 5. Compare the month using the worksheet below.

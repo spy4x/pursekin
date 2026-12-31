@@ -8,6 +8,7 @@ import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import type { GroupRole } from "@domain/groups"
 import type { Actor } from "@domain/identity"
 import {
+  IMPORT_STALE_MS,
   ImportCheckQuery,
   ImportCommitCommand,
   ImportCreateCommand,
@@ -27,7 +28,6 @@ import { PostgresGroupPorter } from "@server/groups/postgres-group-porter.ts"
 import { listAdminImports } from "@server/imports/admin-imports.ts"
 import {
   deleteStaleImports,
-  IMPORT_STALE_MS,
   importCommitJob,
   type ImportJobSetup,
   importReadJob,
@@ -88,7 +88,7 @@ function handlers(sql: postgres.Sql) {
       (await sql<{ role: GroupRole }[]>`
         SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
       `)[0]?.role ?? null,
-    imports: new PostgresImportRepository(sql, KINDS),
+    imports: new PostgresImportRepository(sql, KINDS, NO_BILLING),
     kinds: KINDS,
     readLimit: importReadLimit(),
   }
@@ -555,7 +555,7 @@ Deno.test("statement imports: undo of batch A after a manual entry and batch B r
   })
 })
 
-Deno.test("statement imports: a household whose plan lapsed saves no row and the import fails in words", async () => {
+Deno.test("statement imports: a household whose plan lapsed saves no row and the import keeps waiting with its refusal", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
     const read = await uploaded(sql, h, await fixture(`statement.ofx`))
@@ -564,7 +564,10 @@ Deno.test("statement imports: a household whose plan lapsed saves no row and the
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done).toMatchObject({
+      status: ImportStatus.READY,
+      refusal: { entitlement: `maxTransactions`, limit: 0, tooMany: false },
+    })
     expect(await entries(sql, h.groupId)).toEqual([])
   })
 })
@@ -1280,7 +1283,7 @@ Deno.test("payee memory: a refused save remembers nothing", async () => {
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.status).toBe(ImportStatus.READY)
     // An expense in an income category fails the whole save, the other row's choice included.
     const wrong = await uploaded(sql, h, FIRST)
     const failed = await confirm(sql, h, wrong.id, {
@@ -1718,7 +1721,7 @@ Deno.test("statement transfers: a household whose plan lapsed saves no transfer 
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.status).toBe(ImportStatus.READY)
     expect(await transfers(sql, h.groupId)).toEqual([])
     expect(await entryRow(sql, other)).toMatchObject({ live: true, version: 1 })
   })
@@ -1781,7 +1784,12 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
     await confirm(sql, h, read.id)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
 
-    await entriesRepository.restore({ groupId: h.groupId, id: other, allowance: null }, h.owner)
+    await entriesRepository.restore({
+      groupId: h.groupId,
+      id: other,
+      allowance: null,
+      accountAllowance: null,
+    }, h.owner)
     expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
     // An entry restored by hand before the restore cleared the mark still carries it.
     await sql`UPDATE transactions SET replaced_by_import_id = ${read.id} WHERE id = ${other}`

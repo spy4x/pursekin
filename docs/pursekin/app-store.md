@@ -37,10 +37,11 @@ Keywords are separated by commas with no space after them, and repeat no word of
 the App Store already searches.
 
 The texts claim only what the iOS app does today: sign-in with a password or an email code (not
-Google, GitHub or a passkey), no push notifications, offline after the first start, and nothing for sale in the app ([docs/ios.md](../ios.md), "Known
-gaps"). They follow [google-play.md](google-play.md); the description drops "free" and lists bills
-where Play's lists subscriptions, so nothing on the page reads as a price or a plan. The privacy
-policy is English at every language's address, so the one URL serves every listing.
+Google, GitHub or a passkey), no push notifications, offline after the first start, and nothing for
+sale in the app ([docs/ios.md](../ios.md), "Known gaps"). They follow
+[google-play.md](google-play.md); the description drops "free" and lists bills where Play's lists
+subscriptions, so nothing on the page reads as a price or a plan. The privacy policy is English at
+every language's address, so the one URL serves every listing.
 
 ### English (U.S.)
 
@@ -544,7 +545,7 @@ is used for tracking.
 | Health & Fitness                             | No        |                                                    | None.                                                                                                                                                                                                                                                                            |
 | Financial Info: Payment Info                 | No        |                                                    | The app takes no payment. On the website Stripe takes the card on its own page (`#stores`, "Payments").                                                                                                                                                                          |
 | Financial Info: Credit Info                  | No        |                                                    | Never asked for.                                                                                                                                                                                                                                                                 |
-| Financial Info: Other Financial Info         | Yes       | App Functionality                                  | Accounts, balances, transactions, transfers, budgets, recurring transactions and savings goals that people enter, and the bank statements they upload to import, deleted once the import is saved or within two days (`#stores`, "Your finances", "Imports"). Exchange-rate sources receive only currency codes and dates. |
+| Financial Info: Other Financial Info         | Yes       | App Functionality                                  | Accounts, balances, transactions, transfers, budgets, recurring transactions and savings goals that people enter, and the bank statements they upload to import, deleted once the import is saved or cancelled, else by a nightly cleanup (`#stores`, "Your finances", "Imports"). Exchange-rate sources receive only currency codes and dates. |
 | Location: Precise, Coarse                    | No        |                                                    | The app reads no location. IP addresses are kept in sign-in records for security (see Product Interaction), not used to locate anyone.                                                                                                                                         |
 | Sensitive Info                               | No        |                                                    | Never asked for.                                                                                                                                                                                                                                                                 |
 | Contacts                                     | No        |                                                    | The app reads no address book.                                                                                                                                                                                                                                                   |
@@ -564,7 +565,8 @@ is used for tracking.
 
 Pursekin's cloud offers no statement reading with AI yet. When it does, DeepSeek receives a masked
 sample with every letter and digit outside the header row replaced, only after a person sees it and
-sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data type.
+sends it (`#ai`): it names no person and holds none of the household's data, so it adds no data
+type.
 
 ## Age rating
 
@@ -585,11 +587,11 @@ Answer the questionnaire like this; the result is 4+.
 
 ## App Review information
 
-**Sign-in required: yes.** Everything needs an account. Before
-submitting, the owner creates an account for Apple's reviewers on app.pursekin.com that signs in with
-an email and a password, and adds it to a household with sample accounts and transactions. Its email
-and password go into App Store Connect, the version's "App Review Information", "Sign-In
-Information". The reviewer's credentials go only into App Store Connect, never into this repository.
+**Sign-in required: yes.** Everything needs an account. Before submitting, the owner creates an
+account for Apple's reviewers on app.pursekin.com that signs in with an email and a password, and
+adds it to a household with sample accounts and transactions. Its email and password go into App
+Store Connect, the version's "App Review Information", "Sign-In Information". The reviewer's
+credentials go only into App Store Connect, never into this repository.
 
 The contact fields (first name, last name, phone, email) are the owner's to fill in.
 
@@ -607,12 +609,13 @@ The app opens app.pursekin.com in a web view, so it is the same service people u
 
 The delete path is the SPA's: Profile, "Delete account" (`/profile/danger-zone`,
 `libs/ui/account-delete.tsx`), with its 7-day grace (`ACCOUNT_DELETION_GRACE_DAYS` in
-`libs/domain/identity/+lib.ts`). It refuses while the person owns a household that other people
-use, or one whose subscription is not cancelled (`libs/server/auth/account-deletion.ts`). So the
+`libs/domain/identity/+lib.ts`). It refuses while the person owns a household that other people use,
+or one whose subscription has not ended yet (`libs/server/auth/account-deletion.ts`). So the
 reviewer's household has no other members and no subscription. A household with no plan can add
 nothing ([docs/billing-plans.md](../billing-plans.md)), so an operator gives it a paid plan as a
-gift instead (`POST /admin/billing/:groupId/gift`, [docs/billing-operator.md](../billing-operator.md)):
-a gift has no subscription, so it never stops the reviewer from deleting the account.
+gift instead (`POST /admin/billing/:groupId/gift`,
+[docs/billing-operator.md](../billing-operator.md)): a gift has no subscription, so it never stops
+the reviewer from deleting the account.
 
 ## Export compliance
 

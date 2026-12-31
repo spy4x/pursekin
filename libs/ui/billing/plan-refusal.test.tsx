@@ -39,3 +39,26 @@ for (const selling of [true, false]) {
     })
   }
 }
+
+for (
+  const [entitlement, things] of [
+    [`maxTransactions`, `transactions`],
+    [`maxAccounts`, `accounts`],
+    [`maxCategories`, `categories`],
+  ] as const
+) {
+  it(`says a file has more ${things} than the plan has room for, apart from a limit used up`, () => {
+    const notice = (tooMany: boolean) =>
+      renderToString(
+        <PlanRefusalNotice
+          groupId="019a0000-0000-7000-8000-000000000001"
+          groupName="Family"
+          refusal={{ code: `PLAN_LIMIT_REACHED`, entitlement, limit: 5, canUpgrade: true }}
+          file={{ tooMany }}
+        />,
+      )
+    expect(notice(true)).toContain(`This file has more ${things} than`)
+    expect(notice(true)).toContain(`The plan allows up to 5 ${things}. Nothing was imported.`)
+    expect(notice(false)).not.toContain(`This file has more`)
+  })
+}

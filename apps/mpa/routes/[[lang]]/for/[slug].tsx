@@ -5,7 +5,6 @@ import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
-import { IconArrowRight } from "@spy4x/preact-icons"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
@@ -18,6 +17,7 @@ import {
   audiencePageIn,
   audiencePath,
 } from "../../../audience-data.ts"
+import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { LINK, Section } from "../../../components/page-section.tsx"
@@ -254,10 +254,9 @@ function AudienceBody(
               <p id="cloud-limit" class="-mt-2 text-sm text-pretty text-muted">{page.cloudLimit}</p>
             )}
             {page.once && (
-              <a href={href(`/pricing`)} class={`${LINK} self-start`} data-e2e="pay-once">
-                {t.t(`PricingHousehold.payOnce`)}{" "}
-                <IconArrowRight class="size-4" aria-hidden="true" />
-              </a>
+              <ArrowLink href={href(`/pricing`)} data-e2e="pay-once">
+                {t.t(`PricingHousehold.payOnce`)}
+              </ArrowLink>
             )}
           </div>
         </div>

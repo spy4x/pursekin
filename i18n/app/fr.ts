@@ -613,6 +613,7 @@ export default {
   "Import.recent": "Vos imports récents",
   "Import.statusReading": "Lecture",
   "Import.statusReady": "Colonnes à associer",
+  "Import.statusRefused": "Pas encore importé",
   "Import.statusFailed": "Échec",
   "Import.statusNeedsInput": "Attend votre réponse",
   "Import.statusCommitting": "Import en cours",
@@ -689,6 +690,10 @@ export default {
   "Import.undone": "Import annulé",
   "Import.gone": "Cet import n’existe plus",
   "Import.goneText": "Un fichier jamais importé est supprimé au bout d’un jour.",
+  "Import.keptUntil": "Votre fichier et vos choix sont conservés jusqu’au {time}.",
+  "WaitingImport.title": "Votre import vous attend",
+  "WaitingImport.text": "{file} est prêt à être importé.",
+  "WaitingImport.open": "Reprendre l’import",
   "Import.viewer":
     "Vous êtes lecteur dans {group}. Demandez le rôle d’éditeur à un administrateur ou au propriétaire.",
   "Import.offline": "Vous êtes hors ligne. Il faut une connexion pour importer un fichier.",
@@ -896,7 +901,7 @@ export default {
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
   "ImportHistory.exportFirefly": "son export des opérations en CSV",
-  "ImportHistory.exportYnab": "son registre en CSV, ou le zip « Export budget »",
+  "ImportHistory.exportYnab": "son registre en CSV ou TSV, ou le zip « Export Plan »",
   "ImportHistory.exportActual": "le zip « Export data »",
   "ImportHistory.exportCsv": "son export CSV",
   "ImportHistory.currency": "Devise de l'export",
@@ -1591,6 +1596,15 @@ export default {
       "Son forfait autorise jusqu’à {count} comptes. Les comptes existants restent lisibles et modifiables.",
     "other":
       "Son forfait autorise jusqu’à {count} comptes. Les comptes existants restent lisibles et modifiables.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Ce fichier contient plus de notes que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Ce fichier contient plus de notes que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "Le forfait autorise jusqu’à {count} note. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} notes. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} notes. Rien n’a été importé.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "Son forfait autorise jusqu’à {count} membre.",
@@ -3577,13 +3591,18 @@ export default {
   "MoneyWidgets.spendingTooLarge": "Les dépenses sont trop élevées pour être affichées.",
   "MoneyWidgets.change": "{change} par rapport à {period}",
   "MoneyWidgets.noChange": "Aucun changement par rapport à {period}",
+  "MoneyWidgets.noChangeAbout": "À peu près stable par rapport à {period}",
   "MoneyWidgets.netNone": "Ni revenu ni dépense sur cette période",
   "MoneyWidgets.incomeNone": "Aucun revenu sur cette période",
   "MoneyWidgets.spendingNone": "Aucune dépense sur cette période",
   "MoneyWidgets.netKept": "Vous avez gardé {kept} sur {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "Vous avez gardé environ {kept} sur {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout":
+    "Vous avez gardé environ {kept} sur environ {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "Vous avez gardé {kept} sur {income} (moins de 1 %).",
   "MoneyWidgets.netKeptTinyAbout": "Vous avez gardé environ {kept} sur {income} (moins de 1 %).",
+  "MoneyWidgets.netKeptTinyBothAbout":
+    "Vous avez gardé environ {kept} sur environ {income} (moins de 1 %).",
   "MoneyWidgets.netOver": "Vous avez dépensé {over} de plus que vos revenus.",
   "MoneyWidgets.netOverAbout": "Vous avez dépensé environ {over} de plus que vos revenus.",
   "MoneyWidgets.netNoIncome": "Vous avez dépensé {spent} sans aucun revenu sur cette période.",
@@ -3591,6 +3610,8 @@ export default {
     "Vous avez dépensé environ {spent} sans aucun revenu sur cette période.",
   "MoneyWidgets.netEven": "Vous avez dépensé exactement vos revenus de {income}.",
   "MoneyWidgets.netEvenAbout": "Vous avez dépensé à peu près tous vos revenus de {income}.",
+  "MoneyWidgets.netEvenBothAbout":
+    "Vous avez dépensé à peu près tous vos revenus, soit environ {income}.",
   "MoneyWidgets.netLink": "Voir toutes les opérations de cette période",
   "MoneyWidgets.incomeLink": "Voir les opérations de revenus",
   "MoneyWidgets.spendingLink": "Voir les opérations de dépenses",
@@ -4232,6 +4253,33 @@ export default {
       "Son forfait autorise jusqu’à {count} opérations. Les opérations existantes restent lisibles, modifiables et supprimables.",
     "other":
       "Son forfait autorise jusqu’à {count} opérations. Les opérations existantes restent lisibles, modifiables et supprimables.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Ce fichier contient plus d’opérations que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Ce fichier contient plus d’opérations que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "Le forfait autorise jusqu’à {count} opération. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} opérations. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} opérations. Rien n’a été importé.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Ce fichier contient plus de comptes que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Ce fichier contient plus de comptes que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "Le forfait autorise jusqu’à {count} compte. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} comptes. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} comptes. Rien n’a été importé.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Ce fichier contient plus de catégories que le forfait du groupe {group} ne peut en accueillir",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Ce fichier contient plus de catégories que le forfait de ce groupe ne peut en accueillir",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "Le forfait autorise jusqu’à {count} catégorie. Rien n’a été importé.",
+    "many": "Le forfait autorise jusqu’à {count} catégories. Rien n’a été importé.",
+    "other": "Le forfait autorise jusqu’à {count} catégories. Rien n’a été importé.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} a atteint la limite d’opérations récurrentes",
   "PlanRefusalNotice.recurringTitleUnnamed": "Limite d’opérations récurrentes atteinte",

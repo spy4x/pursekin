@@ -43,7 +43,13 @@ export interface TransactionDeleteInput extends TransactionInputBase {
   expectedVersion: number
 }
 
-export interface TransactionRestoreInput extends TransactionInputBase, TransactionAllowance {}
+export interface TransactionRestoreInput extends TransactionInputBase, TransactionAllowance {
+  /**
+   * The household's plan cap on accounts, `null` for none: the restore also brings back a deleted
+   * account that the entry names, as undoing an import leaves one.
+   */
+  accountAllowance: number | null
+}
 
 /**
  * Where entries are kept. Every write checks the actor's role again on the locked membership row
@@ -88,7 +94,10 @@ export interface TransactionRepository {
   update(input: TransactionUpdateInput, actorId: number): Promise<Transaction>
   /** Throws `TRANSACTION_NOT_FOUND` or {@link TransactionVersionConflictError}. */
   delete(input: TransactionDeleteInput, actorId: number): Promise<Transaction>
-  /** Throws `TRANSACTION_NOT_FOUND` for an entry that is not deleted, or a `PlanError`. */
+  /**
+   * Brings back the entry, and its account when that is deleted. Throws `TRANSACTION_NOT_FOUND` for
+   * an entry that is not deleted, a `PlanError`, or an account restore's refusals.
+   */
   restore(input: TransactionRestoreInput, actorId: number): Promise<Transaction>
   /** The household's {@link Ledger} for `from` to `to`, both included, in `currency`. */
   ledger(groupId: string, currency: string, from: string, to: string): Promise<Ledger>

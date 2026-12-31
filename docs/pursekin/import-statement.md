@@ -26,7 +26,8 @@ saved. You can undo the whole import afterwards.
 6. Under **Check the rows**, look at each row's category and change the wrong ones.
 7. Press **Import** with the number of transactions.
 
-![A row to check: a supermarket payment with its amount, payee and status, and a list to choose its category](/shots/help-import-statement.webp)
+![A row to check: a supermarket payment with its amount, payee and status, and
+a list to choose its category](/shots/help-import-statement.webp)
 
 Next month, import the new file the same way. Pursekin remembers which category you gave each payee.
 Rows it already has are skipped as **Saved before**, so two files may overlap.
@@ -43,6 +44,8 @@ between two accounts in the same currency.
 - **"The statement is in … but the account is in …".** You chose an account in another currency.
   Cancel the import and start from the right account.
 - **The file can't be read.** Ask the bank for CSV or OFX. A file can be up to 5 MB and 5,000 rows.
+  If yours is larger, export shorter periods from the bank, such as one quarter at a time, and
+  import the files one after another.
 - **A row was skipped as "Matches a transfer", but it is a separate payment.** Press **Import
   anyway** on that row.
 - **You imported the wrong file.** Open the import again under **Your recent imports** and press
@@ -52,7 +55,8 @@ between two accounts in the same currency.
   can a viewer.<!-- cloud --> On the cloud, the household needs a plan.<!-- /cloud -->
 
 Moving from another app? On the Accounts page, open **More actions** and choose **Import from
-another app…** instead. It reads the exports of Firefly III, YNAB, Actual Budget and others.
+another app…** instead. [Import from another app](import-from-another-app.md) lists the apps and the
+file to export from each.
 
 ## Next
 

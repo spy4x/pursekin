@@ -585,6 +585,7 @@ export default {
   "Import.recent": "Suas importações recentes",
   "Import.statusReading": "Lendo",
   "Import.statusReady": "Colunas a associar",
+  "Import.statusRefused": "Ainda não importado",
   "Import.statusFailed": "Falhou",
   "Import.statusNeedsInput": "Precisa da sua resposta",
   "Import.statusCommitting": "Importando",
@@ -661,6 +662,10 @@ export default {
   "Import.undone": "Importação desfeita",
   "Import.gone": "Esta importação não existe mais",
   "Import.goneText": "Um arquivo que nunca foi importado é removido depois de um dia.",
+  "Import.keptUntil": "Seu arquivo e suas escolhas ficam guardados até {time}.",
+  "WaitingImport.title": "Sua importação está esperando",
+  "WaitingImport.text": "{file} está pronto para importar.",
+  "WaitingImport.open": "Continuar a importação",
   "Import.viewer":
     "Você é leitor em {group}. Peça a um administrador ou ao dono o papel de editor.",
   "Import.offline": "Você está offline. É preciso conexão para importar um arquivo.",
@@ -867,7 +872,7 @@ export default {
   "ImportHistory.title": "Importar de outro app",
   "ImportHistory.apps": "Envie o arquivo de exportação de um destes apps:",
   "ImportHistory.exportFirefly": "a exportação de lançamentos em CSV",
-  "ImportHistory.exportYnab": "o registro em CSV, ou o zip de “Export budget”",
+  "ImportHistory.exportYnab": "o registro em CSV ou TSV, ou o zip de “Export Plan”",
   "ImportHistory.exportActual": "o zip de “Export data”",
   "ImportHistory.exportCsv": "a exportação em CSV",
   "ImportHistory.currency": "Moeda da exportação",
@@ -1544,6 +1549,15 @@ export default {
       "O plano dele permite até {count} de contas. As contas existentes continuam disponíveis para ler e editar.",
     "other":
       "O plano dele permite até {count} contas. As contas existentes continuam disponíveis para ler e editar.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Este arquivo tem mais notas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Este arquivo tem mais notas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "O plano permite até {count} nota. Nada foi importado.",
+    "many": "O plano permite até {count} de notas. Nada foi importado.",
+    "other": "O plano permite até {count} notas. Nada foi importado.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "O plano dele permite até {count} membro.",
@@ -3457,19 +3471,25 @@ export default {
   "MoneyWidgets.spendingTooLarge": "As despesas são grandes demais para serem exibidas.",
   "MoneyWidgets.change": "{change} em relação a {period}",
   "MoneyWidgets.noChange": "Sem mudança em relação a {period}",
+  "MoneyWidgets.noChangeAbout": "Quase sem mudança em relação a {period}",
   "MoneyWidgets.netNone": "Nenhuma receita ou despesa neste período",
   "MoneyWidgets.incomeNone": "Nenhuma receita neste período",
   "MoneyWidgets.spendingNone": "Nenhuma despesa neste período",
   "MoneyWidgets.netKept": "Você guardou {kept} de {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "Você guardou cerca de {kept} de {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout":
+    "Você guardou cerca de {kept} de aproximadamente {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "Você guardou {kept} de {income} (menos de 1%).",
   "MoneyWidgets.netKeptTinyAbout": "Você guardou cerca de {kept} de {income} (menos de 1%).",
+  "MoneyWidgets.netKeptTinyBothAbout":
+    "Você guardou cerca de {kept} de aproximadamente {income} (menos de 1%).",
   "MoneyWidgets.netOver": "Você gastou {over} a mais do que a sua receita.",
   "MoneyWidgets.netOverAbout": "Você gastou cerca de {over} a mais do que a sua receita.",
   "MoneyWidgets.netNoIncome": "Você gastou {spent} e não teve receita neste período.",
   "MoneyWidgets.netNoIncomeAbout": "Você gastou cerca de {spent} e não teve receita neste período.",
   "MoneyWidgets.netEven": "Você gastou exatamente a sua receita de {income}.",
   "MoneyWidgets.netEvenAbout": "Você gastou quase toda a sua receita de {income}.",
+  "MoneyWidgets.netEvenBothAbout": "Você gastou quase toda a sua receita de cerca de {income}.",
   "MoneyWidgets.netLink": "Ver todos os lançamentos deste período",
   "MoneyWidgets.incomeLink": "Ver lançamentos de receita",
   "MoneyWidgets.spendingLink": "Ver lançamentos de despesa",
@@ -4088,6 +4108,33 @@ export default {
       "O plano permite até {count} de lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
     "other":
       "O plano permite até {count} lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Este arquivo tem mais lançamentos do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Este arquivo tem mais lançamentos do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "O plano permite até {count} lançamento. Nada foi importado.",
+    "many": "O plano permite até {count} de lançamentos. Nada foi importado.",
+    "other": "O plano permite até {count} lançamentos. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Este arquivo tem mais contas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Este arquivo tem mais contas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "O plano permite até {count} conta. Nada foi importado.",
+    "many": "O plano permite até {count} de contas. Nada foi importado.",
+    "other": "O plano permite até {count} contas. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Este arquivo tem mais categorias do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Este arquivo tem mais categorias do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "O plano permite até {count} categoria. Nada foi importado.",
+    "many": "O plano permite até {count} de categorias. Nada foi importado.",
+    "other": "O plano permite até {count} categorias. Nada foi importado.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} atingiu o limite de lançamentos recorrentes",
   "PlanRefusalNotice.recurringTitleUnnamed": "Limite de lançamentos recorrentes atingido",

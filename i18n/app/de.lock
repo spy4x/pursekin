@@ -1693,6 +1693,7 @@ Import.goneText	5d7bc8a7981ef66d
 Import.importAnother	60850b365662615c
 Import.keep	e06eac7e7960029a
 Import.keepLine	3e6c41d964119bc8
+Import.keptUntil	4f795046c8fec28e
 Import.leave	5d542ffb50e11423
 Import.leftOut	6fba46c222136d08
 Import.line	d7852cd0d2453e8c
@@ -1722,6 +1723,7 @@ Import.statusFailed	031a8f0f659df890
 Import.statusNeedsInput	b677d376cb8f6983
 Import.statusReading	463816d07097e1a7
 Import.statusReady	ff5726a3168b4412
+Import.statusRefused	a05409ab6f752433
 Import.statusUndone	dcccf568dff915d9
 Import.title	2cff9baabf56ca00
 Import.toImport	54a2a9c35d9743c6
@@ -1743,7 +1745,7 @@ ImportHistory.currencyHint	3942c3a569625dee
 ImportHistory.exportActual	d6d26a086779979f
 ImportHistory.exportCsv	251dc87e026d12a2
 ImportHistory.exportFirefly	9902f99214ab4da3
-ImportHistory.exportYnab	5ddb654b544b9e68
+ImportHistory.exportYnab	a140f818343753b4
 ImportHistory.fieldAccount	7e1b0d5641f2640c
 ImportHistory.fieldAccountIban	59a5446f2bf9e5b2
 ImportHistory.fieldAccountType	dac7998fba76f342
@@ -1915,10 +1917,13 @@ MoneyWidgets.monthTitle	8b257b8820841492
 MoneyWidgets.netError	779209783e951a2d
 MoneyWidgets.netEven	508fcb51f17dee0b
 MoneyWidgets.netEvenAbout	38e2eecad2e42cbb
+MoneyWidgets.netEvenBothAbout	0043f00b9a5a3a47
 MoneyWidgets.netKept	13c4f96e70acbf7f
 MoneyWidgets.netKeptAbout	554e654010cde415
+MoneyWidgets.netKeptBothAbout	a0b0d90693566298
 MoneyWidgets.netKeptTiny	6403388b0e92b053
 MoneyWidgets.netKeptTinyAbout	d9acdbd857df6f90
+MoneyWidgets.netKeptTinyBothAbout	e00cf09ed1bdc8e5
 MoneyWidgets.netLeftOut	1fe292b5ab4c2058
 MoneyWidgets.netLink	a94cda1004230de2
 MoneyWidgets.netLoading	f6fb0fb9af772259
@@ -1930,6 +1935,7 @@ MoneyWidgets.netOverAbout	92e1db07734cfefe
 MoneyWidgets.netTitle	660fb2c41d028988
 MoneyWidgets.netTooLarge	76ff1dd400a22aa2
 MoneyWidgets.noChange	4b7c0191381cb4bf
+MoneyWidgets.noChangeAbout	6bea7e6f9acd1392
 MoneyWidgets.rates	52512acd26c8a947
 MoneyWidgets.spendingError	c89b846b6f21894a
 MoneyWidgets.spendingLeftOut	cc74dafa1dcff37f
@@ -2391,6 +2397,18 @@ PlanRefusalNotice.rolesTitle	1bf105c29eef4b3b
 PlanRefusalNotice.storageText	4e96693ef78ba54f
 PlanRefusalNotice.storageTitle	6c8ba2393aae3283
 PlanRefusalNotice.storageTitleUnnamed	9915cbb5cb27175c
+PlanRefusalNotice.tooManyAccountsText	858c8ce1640552a5
+PlanRefusalNotice.tooManyAccountsTitle	ef27dab582192ea9
+PlanRefusalNotice.tooManyAccountsTitleUnnamed	d7424c210cd28d42
+PlanRefusalNotice.tooManyCategoriesText	a7726420b96fb240
+PlanRefusalNotice.tooManyCategoriesTitle	3023c7acdd7da72b
+PlanRefusalNotice.tooManyCategoriesTitleUnnamed	30f7c21238c3b947
+PlanRefusalNotice.tooManyNotesText	6f3e606e386236d2
+PlanRefusalNotice.tooManyNotesTitle	29f10abbaa924f12
+PlanRefusalNotice.tooManyNotesTitleUnnamed	dcd26fba8ba53b8c
+PlanRefusalNotice.tooManyTransactionsText	4f17d7832ed22c18
+PlanRefusalNotice.tooManyTransactionsTitle	bf010795fd599c1c
+PlanRefusalNotice.tooManyTransactionsTitleUnnamed	a0a81784638afc0a
 PlanRefusalNotice.transactionsText	30d0e99accbc7a95
 PlanRefusalNotice.transactionsTitle	3e9f6829c645102e
 PlanRefusalNotice.transactionsTitleUnnamed	2dbd3b61bb6f87e5
@@ -3319,3 +3337,6 @@ UndoToast.deletedUntitled	749d488eaedd15b3
 UndoToast.keyHint	316e656da381105d
 UndoToast.title	81f7d1888d5a03be
 UndoToast.undo	a8283ade31856f71
+WaitingImport.open	7fc3896d2c01a6bc
+WaitingImport.text	c0777a0599a51c62
+WaitingImport.title	e406f3fde4a10227

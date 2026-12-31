@@ -242,7 +242,7 @@ export default {
     "Você paga uma vez, e uma família de até {members} pessoas tem o plano Household enquanto a nuvem do Pursekin existir. Não é pela sua vida toda nem por um número fixo de anos. Se um dia a nuvem fechar, você recebe um e-mail pelo menos 90 dias antes e pode exportar seus dados e importar na versão gratuita que você mesmo hospeda. Os membros e o registro de atividade não vão junto.",
   "PricingFaq.switchQuestion": "Já tenho uma assinatura. Posso trocar pelo pagamento único?",
   "PricingFaq.switchAnswer":
-    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é cobrada de novo. O que você já pagou pela assinatura não é descontado do preço.",
+    "Sim. O dono da família faz o pagamento único na aba “Cobrança”. A assinatura termina sozinha no fim do período atual e não é renovada. Se um pagamento da assinatura já tinha falhado, a Stripe ainda pode tentar cobrá-lo até lá. O que você já pagou pela assinatura não é descontado do preço.",
   "Founding.month": "{price} por mês",
   "Founding.year": "{price} por ano",
   "Founding.memberMonth": "{price} por membro por mês",
@@ -1026,7 +1026,7 @@ export default {
   "AlternativeYnab.better":
     "Se você faz seu orçamento em uma só moeda e usa a sincronização automática com o banco, fique no <ynab>YNAB</ynab>. Para outro orçamento grátis e hospedado por você, veja o <actual>Actual Budget</actual>. Se você quer um app de código aberto no formato do Pursekin, o mais próximo é o <sure>Sure</sure>: também AGPL-3.0 e hospedado por você com Docker.",
   "AlternativeYnab.moving":
-    "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
+    "Você pode trazer seu histórico do YNAB. No YNAB, exporte seu orçamento como arquivo zip, ou um registro como arquivo CSV ou TSV. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo: suas contas, categorias e transferências vêm junto. Uma exportação do YNAB não informa a moeda, então a importação pede uma; se ficar vazio, vale a moeda principal da sua casa. <import>Saiba mais sobre como importar seu histórico</import>.",
   "AlternativeYnab.currenciesQuestion":
     "Dá para ver um total único de todas as moedas, ao contrário do YNAB?",
   "AlternativeYnab.currenciesAnswer":
@@ -1420,6 +1420,61 @@ export default {
     "O CoinKeeper é grátis até 10 categorias. O Platinum custa 1.490 ₽ por ano e o Platinum PLUS 3.990 ₽ por ano; os dois também podem ser pagos por mês ou uma única vez. O Pursekin é grátis para hospedar você mesmo, sob AGPL-3.0. A nuvem dele custa $40 por ano por família, com impostos incluídos.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "O CoinKeeper é grátis até 10 categorias. O Platinum custa 1.490 ₽ por ano e o Platinum PLUS 3.990 ₽ por ano; os dois também podem ser pagos por mês ou uma única vez. O Pursekin é grátis para hospedar você mesmo, sob AGPL-3.0.",
+  "AlternativeSpendee.title": "Alternativa ao Spendee para gastos em família",
+  "AlternativeSpendee.description":
+    "Spendee e Pursekin lado a lado: conexão com o banco, apps, orçamento em conjunto, moedas, recibos e preço, com fonte e data.",
+  "AlternativeSpendee.h1": "Qual é uma boa alternativa ao Spendee para o orçamento da família?",
+  "AlternativeSpendee.answer":
+    "Fique no Spendee se você quer conectar seu banco, um app da App Store ou do Google Play, ou um plano grátis para anotar à mão o que paga em dinheiro. Escolha o Pursekin se a sua família quer um orçamento só, que todos vejam, não se importa de importar extratos em vez de conectar o banco, ou procura um app de código aberto no próprio servidor. Seu histórico do Spendee pode vir junto.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee: mais de 9.000 bancos, no plano Premium. O Pursekin lê o extrato que você baixa do seu banco.",
+  "AlternativeSpendee.rowReceipts": "Preenche um lançamento a partir da foto do recibo",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee: no plano Premium.",
+  "AlternativeSpendee.rowSharing": "Você escolhe quais contas compartilhar",
+  "AlternativeSpendee.rowSharingNote":
+    "O Spendee compartilha carteiras avulsas nos planos pagos, mas não uma conectada a um banco. No Pursekin, todos da família veem todas as contas dela.",
+  "AlternativeSpendee.rowBudget": "Um orçamento só para a família inteira",
+  "AlternativeSpendee.rowBudgetNote":
+    "No Spendee cada pessoa define os próprios orçamentos e ninguém mais os vê, nem os de uma carteira compartilhada.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee: nos planos pagos. O plano grátis tem uma única carteira de dinheiro vivo.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin: grátis para hospedar você mesmo; a nuvem custa $40 por ano, com impostos incluídos. O Spendee custa menos nos Estados Unidos: Plus $27,99 por ano, Premium $35,99.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin: grátis para hospedar você mesmo. Spendee nos Estados Unidos: Plus $27,99 por ano, Premium $35,99.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Os termos do Spendee proíbem descompilar o app.",
+  "AlternativeSpendee.sourcePricing": "Preços do Spendee",
+  "AlternativeSpendee.sourceFeatures": "Recursos do Spendee",
+  "AlternativeSpendee.sourceReceipts": "Ajuda do Spendee: leitura de recibos",
+  "AlternativeSpendee.sourceSharing": "Ajuda do Spendee: carteiras compartilhadas",
+  "AlternativeSpendee.sourceBudgets": "Ajuda do Spendee: compartilhar orçamentos",
+  "AlternativeSpendee.sourceCurrencies": "Ajuda do Spendee: cotações",
+  "AlternativeSpendee.sourceTerms": "Termos de uso do Spendee",
+  "AlternativeSpendee.method":
+    "Cada informação sobre o Spendee vem do próprio site dele, da central de ajuda ou dos termos de uso, com link na linha. As linhas do Pursekin mostram só o que funciona hoje no app. Revisamos cada linha a cada três meses e só então mudamos a data. Viu algo desatualizado? Escreva para <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "O Pursekin combina com uma família que cuida do dinheiro em conjunto, em uma moeda ou em várias. Ele não se conecta a bancos, não lê recibos e ainda não está nas lojas de apps. O dinheiro que você quer manter só para você precisa de uma família separada no app.",
+  "AlternativeSpendee.better":
+    "Se você quer que os pagamentos cheguem sozinhos do banco, fique no <spendee>Spendee</spendee>: o plano Premium faz isso por $35,99 por ano nos Estados Unidos. Ele também tem apps na App Store e no Google Play, e você pode compartilhar uma carteira com seu par e deixar as outras só para você. Se você só anota gastos em dinheiro, o plano grátis talvez baste.",
+  "AlternativeSpendee.moving":
+    "Exporte antes de remover uma conexão com o banco no Spendee: <removal>removê-la apaga as carteiras e os lançamentos dela</removal> para sempre. No app do Spendee no celular, abra Mais, toque em Exportar e escolha todas as carteiras, depois <export>Últimos 365 dias, ou Todo o Histórico com um plano pago</export>, e CSV. O arquivo chega por e-mail. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo. Cada carteira vira uma conta na própria moeda, com suas categorias e transferências. Etiquetas, orçamentos e saldos iniciais não vêm junto, então informe você mesmo quanto havia em cada carteira no começo. <import>Saiba mais sobre a importação do seu histórico</import>.",
+  "AlternativeSpendee.freeQuestion": "O Spendee é grátis?",
+  "AlternativeSpendee.freeAnswer":
+    "Em parte. O plano grátis tem uma carteira de dinheiro vivo que você preenche à mão e um orçamento total. Mais carteiras, orçamentos por categoria e carteiras compartilhadas pedem o Plus. A conexão com o banco e a leitura de recibos pedem o Premium.",
+  "AlternativeSpendee.payQuestion": "Meu parceiro ou parceira também precisa pagar?",
+  "AlternativeSpendee.payAnswer":
+    "Não, em nenhum dos dois. No Spendee só quem é dono da carteira compartilhada precisa de um plano pago, e os convidados podem ficar no grátis. No Pursekin um plano só cobre uma família de até seis pessoas, cada uma com o próprio login. Uma segunda família no app, para o dinheiro que você mantém à parte, é outro plano.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "Não, em nenhum dos dois. No Spendee só quem é dono da carteira compartilhada precisa de um plano pago, e os convidados podem ficar no grátis. No seu próprio servidor do Pursekin ninguém paga, e cada pessoa tem o próprio login.",
+  "AlternativeSpendee.transfersQuestion":
+    "As transferências do Spendee chegam como transferências?",
+  "AlternativeSpendee.transfersAnswer":
+    "Quase todas. Uma transferência entre duas carteiras suas vira uma só no Pursekin, com os dois valores se as moedas forem diferentes. Se o arquivo traz só uma metade, ou se uma tarifa deixou os valores diferentes, ela chega como despesa, como receita ou como as duas. Transferências feitas no mesmo instante podem ser ligadas ao par errado. Em todos os casos os saldos ficam certos.",
+  "AlternativeSpendee.costAnswer":
+    "O Spendee tem um plano grátis. Nos Estados Unidos, o Plus custa $27,99 por ano e o Premium $35,99; em outros países o preço muda. O Pursekin é grátis para hospedar você mesmo, sob AGPL-3.0. A nuvem do Pursekin custa $40 por ano por família, com impostos incluídos. É mais que o Spendee Premium, e não há plano grátis para controlar suas próprias contas.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "O Spendee tem um plano grátis. Nos Estados Unidos, o Plus custa $27,99 por ano e o Premium $35,99; em outros países o preço muda. O Pursekin é grátis para hospedar você mesmo, sob AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget e Sure lado a lado com o Pursekin: moedas, logins da família, sincronização com o banco e importação, com fontes e datas.",

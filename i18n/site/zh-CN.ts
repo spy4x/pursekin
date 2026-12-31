@@ -213,7 +213,7 @@ export default {
     "你只付一次钱，一个最多 {members} 人的家庭就能一直使用 Household 套餐，直到 Pursekin 云端停止运行。它不是指你的一生，也不是固定的年数。如果有一天云端关闭，你会至少提前 90 天收到邮件通知，并可以导出数据，再导入到免费的自托管版本。成员和活动日志不会一起迁移。",
   "PricingFaq.switchQuestion": "我已经订阅了，可以改为一次性付款吗？",
   "PricingFaq.switchAnswer":
-    "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不再扣款。之前为订阅付的钱不会从价格中扣除。",
+    "可以。由家庭的所有者在“账单”页一次性付款。之后订阅会在当前周期结束时自动终止，不会续订。如果之前有一笔订阅付款失败，在周期结束前 Stripe 仍可能尝试收取这笔款项。之前为订阅付的钱不会从价格中扣除。",
   "Founding.month": "每月 {price}",
   "Founding.year": "每年 {price}",
   "Founding.memberMonth": "每位成员每月 {price}",
@@ -924,7 +924,7 @@ export default {
   "AlternativeYnab.better":
     "如果你只用一种货币做预算，而且离不开自动银行同步，就继续用 <ynab>YNAB</ynab>。如果想要另一款可以自己托管的免费预算应用，可以看看 <actual>Actual Budget</actual>。如果你想要一款形态和 Pursekin 相近的开源记账应用，最接近的是 <sure>Sure</sure>：同样是 AGPL-3.0，用 Docker 自托管。",
   "AlternativeYnab.moving":
-    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
+    "你可以把 YNAB 的历史记录带过来。在 YNAB 中把预算导出为 zip 文件，或把某个账户的交易记录导出为 CSV 或 TSV 文件。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件，账户、分类和转账都会一起导入。YNAB 的导出文件不注明货币，所以导入时会请你指定一种；留空则使用家庭的主要货币。<import>进一步了解如何导入历史记录</import>。",
   "AlternativeYnab.currenciesQuestion": "和 YNAB 不同，我能把所有币种汇总成一个总额来看吗？",
   "AlternativeYnab.currenciesAnswer":
     "可以。Pursekin 让每个账户保留自己的币种，并显示一个总额，同时注明哪些币种因暂无汇率而未计入。YNAB 的每个预算计划只能使用一种货币。",
@@ -1288,6 +1288,59 @@ export default {
     "CoinKeeper 在 10 个分类以内免费。Platinum 每年 1,490 ₽，Platinum PLUS 每年 3,990 ₽，两者也可以按月付费或一次性买断。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper 在 10 个分类以内免费。Platinum 每年 1,490 ₽，Platinum PLUS 每年 3,990 ₽，两者也可以按月付费或一次性买断。Pursekin 基于 AGPL-3.0，可免费自托管。",
+  "AlternativeSpendee.title": "Spendee 替代品：适合全家的开源记账软件",
+  "AlternativeSpendee.description":
+    "Spendee 与 Pursekin 对比：银行连接、手机应用、家庭共享预算、多币种、小票识别和价格。每条事实都有来源和核对日期。",
+  "AlternativeSpendee.h1": "全家一起记账，有什么好用的 Spendee 替代品？",
+  "AlternativeSpendee.answer":
+    "如果你想连接银行、想要 App Store 或 Google Play 上的应用，或者只想免费手动记录现金支出，就继续用 Spendee。如果你家想要一份人人都能看到的预算，愿意导入对账单而不是连接银行，或者想在自己的服务器上用开源记账软件，就选 Pursekin。你的 Spendee 历史记录也可以带过来。",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee：Premium 方案支持 9,000 多家银行。Pursekin 读取你从银行下载的对账单文件。",
+  "AlternativeSpendee.rowReceipts": "拍小票就能自动填写交易",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee：Premium 方案提供。",
+  "AlternativeSpendee.rowSharing": "可以选择共享哪些账户",
+  "AlternativeSpendee.rowSharingNote":
+    "Spendee 的付费方案可以单独共享某个钱包，但已连接银行的钱包不能共享。在 Pursekin 中，家庭里的每个人都能看到这个家庭的所有账户。",
+  "AlternativeSpendee.rowBudget": "全家共用一份预算",
+  "AlternativeSpendee.rowBudgetNote":
+    "在 Spendee 中，每个人设置自己的预算，别人看不到，共享钱包的预算也一样。",
+  "AlternativeSpendee.rowCurrenciesNote": "Spendee：付费方案提供。免费方案只有一个现金钱包。",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin：可免费自托管；云服务每年 $40，含税。Spendee 在美国更便宜：Plus 每年 $27.99，Premium 每年 $35.99。",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin：可免费自托管。Spendee 美国价格：Plus 每年 $27.99，Premium 每年 $35.99。",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin：AGPL-3.0。Spendee 的使用条款禁止反编译其应用。",
+  "AlternativeSpendee.sourcePricing": "Spendee 价格",
+  "AlternativeSpendee.sourceFeatures": "Spendee 功能",
+  "AlternativeSpendee.sourceReceipts": "Spendee 帮助：扫描小票",
+  "AlternativeSpendee.sourceSharing": "Spendee 帮助：共享钱包",
+  "AlternativeSpendee.sourceBudgets": "Spendee 帮助：共享预算",
+  "AlternativeSpendee.sourceCurrencies": "Spendee 帮助：汇率",
+  "AlternativeSpendee.sourceTerms": "Spendee 使用条款",
+  "AlternativeSpendee.method":
+    "关于 Spendee 的每条事实都来自 Spendee 自己的官网、帮助中心或使用条款，并在对应行中附有链接。Pursekin 的各行只列出应用现在已经能做的事。我们每三个月重新核对每一行，只在那时更新日期。发现过时的信息？请发邮件至 <mail>{email}</mail>。",
+  "AlternativeSpendee.fit":
+    "Pursekin 适合一起管钱的家庭，用一种货币或多种货币都可以。它不能连接银行，不能识别小票，应用商店里也暂时没有。只想自己看的钱，需要另建一个家庭来记。",
+  "AlternativeSpendee.better":
+    "如果你想让付款自动从银行同步过来，就继续用 <spendee>Spendee</spendee>：在美国，带这项功能的 Premium 方案每年 $35.99。它在 App Store 和 Google Play 都有应用，你还可以只和伴侣共享一个钱包，其余的留给自己。如果你只记现金支出，免费方案也许就够了。",
+  "AlternativeSpendee.moving":
+    "在 Spendee 中断开银行连接之前，请先导出：<removal>断开后，那家银行的钱包和交易会被删除</removal>，无法恢复。在手机上的 Spendee 中打开“更多”（More），点“导出”（Export），选择全部钱包（All Accounts），再选<export>最近 365 天（Last 365 days），付费方案可选全部历史（All History）</export>，格式选 CSV。文件会发到你的邮箱。然后在 Pursekin 的账户页面打开三点菜单，选择“从其他应用导入”并上传这个文件。每个钱包会变成一个保留原货币的账户，分类和转账也一起导入。标签、预算和初始余额不会带过来，所以每个钱包最初有多少钱要自己填写。<import>进一步了解如何导入历史记录</import>。",
+  "AlternativeSpendee.freeQuestion": "Spendee 是免费的吗？",
+  "AlternativeSpendee.freeAnswer":
+    "部分免费。免费方案有一个手动填写的现金钱包和一个总预算。更多钱包、分类预算和共享钱包需要 Plus，银行连接和小票扫描需要 Premium。",
+  "AlternativeSpendee.payQuestion": "伴侣也要付费吗？",
+  "AlternativeSpendee.payAnswer":
+    "两个应用都不用。在 Spendee 中，只有共享钱包的所有者需要付费方案，受邀的人可以继续用免费方案。在 Pursekin 中，一个方案覆盖最多六人的家庭，每个人用自己的账号登录。如果另建一个家庭来单独记账，则需要再买一个方案。",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "两个应用都不用。在 Spendee 中，只有共享钱包的所有者需要付费方案，受邀的人可以继续用免费方案。在你自己的 Pursekin 服务器上谁都不用付费，每个人用自己的账号登录。",
+  "AlternativeSpendee.transfersQuestion": "Spendee 里的转账导入后还是转账吗？",
+  "AlternativeSpendee.transfersAnswer":
+    "大多数是。你自己两个钱包之间的转账，在 Pursekin 中会变成一笔转账；如果货币不同，两边的金额都会保留。如果文件里只有其中一半，或者手续费让两边金额不一致，它会变成一笔支出、一笔收入，或两者都有。同一时刻的几笔转账可能会配错对。无论哪种情况，余额都是对的。",
+  "AlternativeSpendee.costAnswer":
+    "Spendee 有免费方案。在美国，Plus 每年 $27.99，Premium 每年 $35.99，其他国家的价格不同。Pursekin 基于 AGPL-3.0，可免费自托管。它的云服务按每个家庭每年 $40 收费，含税。这比 Spendee Premium 贵，而且没有可以记自己账目的免费方案。",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "Spendee 有免费方案。在美国，Plus 每年 $27.99，Premium 每年 $35.99，其他国家的价格不同。Pursekin 基于 AGPL-3.0，可免费自托管。",
   "AlternativeFireflyActualSure.title": "Firefly III、Actual Budget 与 Sure 对比",
   "AlternativeFireflyActualSure.description":
     "Firefly III、Actual Budget 和 Sure 与 Pursekin 并排对比：货币、家庭成员登录、银行同步和导入，每条事实都有来源和核对日期。",

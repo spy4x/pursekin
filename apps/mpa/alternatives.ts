@@ -85,6 +85,8 @@ export interface Alternative {
    * `<import>` tag links the import page's question about bringing your history.
    */
   moving: string
+  /** The address of each other tag in `moving`: the tool's own page on what the sentence says. */
+  movingLinks?: Readonly<Record<string, string>>
   /** 3 to 5 questions people type, with answers that stand alone. */
   questions: readonly FeatureQuestion[]
   /**

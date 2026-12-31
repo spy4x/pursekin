@@ -412,7 +412,7 @@ Deno.test("an entry's split parts against Postgres (#113)", async (t) => {
       expect((await transactions.listDeleted(h.groupId, 10))[0].parts).toEqual(created.parts)
 
       const restored = await transactions.restore(
-        { groupId: h.groupId, id: created.id, allowance: null },
+        { groupId: h.groupId, id: created.id, allowance: null, accountAllowance: null },
         h.owner,
       )
       expect(restored.parts).toEqual(created.parts)

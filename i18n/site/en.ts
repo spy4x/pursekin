@@ -232,7 +232,7 @@ export default {
     "You pay once, and one household of up to {members} people has the Household plan for as long as the Pursekin cloud runs. It does not mean your lifetime or a fixed number of years. If the cloud ever closes, you get an email at least 90 days before, and you can export your data and import it into the free self-hosted version. Members and the activity log do not move.",
   "PricingFaq.switchQuestion": "I already subscribe. Can I pay once instead?",
   "PricingFaq.switchAnswer":
-    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and is not charged again. What you already paid for the subscription is not taken off the price.",
+    "Yes. The household's owner pays once in Billing settings. The subscription then ends by itself at the end of the current period and does not renew. If a subscription payment had already failed, Stripe may still try to collect it until then. What you already paid for the subscription is not taken off the price.",
   "Founding.month": "{price} a month",
   "Founding.year": "{price} a year",
   "Founding.memberMonth": "{price} per member a month",
@@ -1015,7 +1015,7 @@ export default {
   "AlternativeYnab.better":
     "If you budget in one currency and rely on automatic bank sync, stay on <ynab>YNAB</ynab>. For another free budget you can host yourself, look at <actual>Actual Budget</actual>. If you want an open-source tracker shaped like Pursekin, <sure>Sure</sure> is the closest: also AGPL-3.0, and self-hosted with Docker.",
   "AlternativeYnab.moving":
-    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
+    "You can bring your YNAB history with you. In YNAB, export your budget as a zip file, or a register as a CSV or TSV file. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file: your accounts, categories and transfers come with it. A YNAB export names no currency, so the import asks for one; left empty, it is your household's main currency. <import>More about importing your history</import>.",
   "AlternativeYnab.currenciesQuestion": "Can I see one total across currencies, unlike in YNAB?",
   "AlternativeYnab.currenciesAnswer":
     "Yes. Pursekin keeps every account in its own currency and shows one total, naming any currency it has no exchange rate for. YNAB keeps one currency per plan.",
@@ -1395,6 +1395,60 @@ export default {
     "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included.",
   "AlternativeCoinkeeper.costAnswerSelfHosted":
     "CoinKeeper is free for up to 10 categories. Platinum costs 1,490 ₽ a year and Platinum PLUS 3,990 ₽ a year; each can also be paid monthly or once. Pursekin is free to self-host under AGPL-3.0.",
+  "AlternativeSpendee.title": "Open-source Spendee alternative for families",
+  "AlternativeSpendee.description":
+    "Spendee and Pursekin side by side: bank connections, apps, shared budgets, currencies, receipts and price, with sourced, dated facts.",
+  "AlternativeSpendee.h1": "What is a good Spendee alternative for a shared budget?",
+  "AlternativeSpendee.answer":
+    "Stay on Spendee if you want your bank connected, an app from the App Store or Google Play, or a free plan for the cash you write down yourself. Choose Pursekin if your household wants one budget everyone sees, is happy to import statement files instead of connecting a bank, or wants an open-source tracker on its own server. Your Spendee history can come along.",
+  "AlternativeSpendee.rowBankSyncNote":
+    "Spendee: more than 9,000 banks, on its Premium plan. Pursekin reads the statement file you download from your bank.",
+  "AlternativeSpendee.rowReceipts": "Fills in a transaction from a photo of the receipt",
+  "AlternativeSpendee.rowReceiptsNote": "Spendee: on its Premium plan.",
+  "AlternativeSpendee.rowSharing": "Lets you choose which accounts to share",
+  "AlternativeSpendee.rowSharingNote":
+    "Spendee shares single wallets on its paid plans, but not one connected to a bank. In Pursekin, everyone in a household sees all of its accounts.",
+  "AlternativeSpendee.rowBudget": "One budget the whole household shares",
+  "AlternativeSpendee.rowBudgetNote":
+    "In Spendee each person sets their own budgets, and nobody else sees them, even for a shared wallet.",
+  "AlternativeSpendee.rowCurrenciesNote":
+    "Spendee: on its paid plans. The free plan has one cash wallet.",
+  "AlternativeSpendee.rowPriceNote":
+    "Pursekin: free to self-host; the cloud costs $40 a year, tax included. Spendee costs less in the US: Plus $27.99 a year, Premium $35.99.",
+  "AlternativeSpendee.rowPriceNoteSelfHosted":
+    "Pursekin: free to self-host. Spendee in the US: Plus $27.99 a year, Premium $35.99.",
+  "AlternativeSpendee.rowOpenSourceNote":
+    "Pursekin: AGPL-3.0. Spendee's terms forbid decompiling its app.",
+  "AlternativeSpendee.sourcePricing": "Spendee pricing",
+  "AlternativeSpendee.sourceFeatures": "Spendee features",
+  "AlternativeSpendee.sourceReceipts": "Spendee help: receipt scanning",
+  "AlternativeSpendee.sourceSharing": "Spendee help: shared wallets",
+  "AlternativeSpendee.sourceBudgets": "Spendee help: sharing budgets",
+  "AlternativeSpendee.sourceCurrencies": "Spendee help: exchange rates",
+  "AlternativeSpendee.sourceTerms": "Spendee terms of use",
+  "AlternativeSpendee.method":
+    "Every Spendee fact comes from Spendee's own website, help center or terms, linked in its row. Pursekin's rows list only what works in the app today. We re-check every row every three months and change the date only then. Spotted something out of date? Write to <mail>{email}</mail>.",
+  "AlternativeSpendee.fit":
+    "Pursekin suits a household that plans its money together, in one currency or several. It has no bank connections, no receipt scanning and no apps in the stores yet. Money you want to keep to yourself needs a household of its own.",
+  "AlternativeSpendee.better":
+    "If you want payments to arrive from your bank on their own, stay on <spendee>Spendee</spendee>. Premium does that for $35.99 a year in the US. You also get phone apps from the App Store and Google Play, and you can share one wallet with your partner and keep the others to yourself. If you only write down cash, its free plan may be all you need.",
+  "AlternativeSpendee.moving":
+    "Before you remove a bank connection in Spendee, export: <removal>removing it deletes its wallets and transactions</removal> for good. In Spendee's phone app, open More, tap Export and choose All Accounts, then <export>Last 365 days, or All History on a paid plan</export>, then CSV. The file comes by email. Then, on Pursekin's Accounts page, open the three-dot menu, choose Import from another app and upload the file. Each wallet becomes an account in its own currency, with its categories and transfers. Labels, budgets and starting balances don't come with it, so type in what each wallet held at the start. <import>More about importing your history</import>.",
+  "AlternativeSpendee.freeQuestion": "Is Spendee free?",
+  "AlternativeSpendee.freeAnswer":
+    "Partly. The free plan has one cash wallet you fill in by hand and one total budget. More wallets, category budgets and shared wallets need Plus. Bank connections and receipt scanning need Premium.",
+  "AlternativeSpendee.payQuestion": "Does my partner have to pay too?",
+  "AlternativeSpendee.payAnswer":
+    "No, in neither app. In Spendee only the owner of a shared wallet needs a paid plan, and guests can stay on the free one. In Pursekin one plan covers a household of up to six people, each with their own login. A second household, for money you keep apart, is a second plan.",
+  "AlternativeSpendee.payAnswerSelfHosted":
+    "No, in neither app. In Spendee only the owner of a shared wallet needs a paid plan, and guests can stay on the free one. On your own Pursekin server nobody pays, and each person has their own login.",
+  "AlternativeSpendee.transfersQuestion": "Do my Spendee transfers come over as transfers?",
+  "AlternativeSpendee.transfersAnswer":
+    "Mostly. A transfer between two of your wallets becomes one transfer in Pursekin, with both amounts if the currencies differ. If the file has only one half of it, or a fee made the two amounts differ, it arrives as an expense, an income or both. Transfers made at the same moment can be paired with the wrong partner. The balances stay right either way.",
+  "AlternativeSpendee.costAnswer":
+    "Spendee has a free plan. In the US, Plus costs $27.99 a year and Premium $35.99; other countries have other prices. Pursekin is free to self-host under AGPL-3.0. Its cloud costs $40 a year per household, tax included. That is more than Spendee Premium, and there is no free plan for your own accounts.",
+  "AlternativeSpendee.costAnswerSelfHosted":
+    "Spendee has a free plan. In the US, Plus costs $27.99 a year and Premium $35.99; other countries have other prices. Pursekin is free to self-host under AGPL-3.0.",
   "AlternativeFireflyActualSure.title": "Firefly III vs Actual Budget vs Sure",
   "AlternativeFireflyActualSure.description":
     "Firefly III, Actual Budget and Sure side by side with Pursekin: currencies, household logins, bank sync and import, with sourced, dated facts.",

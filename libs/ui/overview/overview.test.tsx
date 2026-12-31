@@ -25,6 +25,8 @@ import {
   sharedRateDate,
 } from "./overview-screen.tsx"
 import { MONEY_WIDGET_IDS, MONEY_WIDGETS, MONTH_WIDGETS } from "@domain/transactions"
+import { ACCOUNT_WIDGET_IDS, ACCOUNT_WIDGETS, AccountKind } from "@domain/accounts"
+import { ACCOUNT_WIDGET_VIEWS } from "../accounts/account-widgets.tsx"
 import { MONEY_WIDGET_VIEWS } from "../transactions/money-widgets.tsx"
 import { MONTH_WIDGET_VIEWS } from "../transactions/month-widgets.tsx"
 import { AdminGroupOverview, type AdminOverviewWidget } from "../admin/group-overview.tsx"
@@ -853,14 +855,40 @@ describe("the rate date the range row names for the cards", () => {
         spendingRateDate: "2026-10-18",
         tooLarge: false,
       },
+      [ACCOUNT_WIDGET_IDS.balances]: {
+        accounts: [{
+          id: "a-1",
+          name: "Travel",
+          kind: AccountKind.BANK,
+          currency: "USD",
+          balance: 5000,
+          archived: false,
+        }],
+        total: {
+          amount: 4500,
+          currency: "EUR",
+          rateDate: "2026-10-20",
+          newestRateDate: "2026-10-21",
+          coinPriceDate: null,
+          priceDate: null,
+          positionsLeftOut: 0,
+          leftOut: [],
+          tooLarge: false,
+          assets: 4500,
+          debts: 0,
+        },
+      },
     }
-    const widgets: OverviewWidget[] = [...MONEY_WIDGETS, ...MONTH_WIDGETS]
+    const widgets: OverviewWidget[] = [...MONEY_WIDGETS, ...MONTH_WIDGETS, ...ACCOUNT_WIDGETS]
       .filter((widget) => shown.includes(widget.id))
       .map((widget) => ({
         ...widget,
         load: { status: "ready", data: data[widget.id], savedAt: null },
       }))
-    await mount(READY, { widgets, views: { ...MONEY_WIDGET_VIEWS, ...MONTH_WIDGET_VIEWS } })
+    await mount(READY, {
+      widgets,
+      views: { ...MONEY_WIDGET_VIEWS, ...MONTH_WIDGET_VIEWS, ...ACCOUNT_WIDGET_VIEWS },
+    })
   }
 
   it("says it once under the period line, and on the cards no more", async () => {
@@ -871,6 +899,14 @@ describe("the rate date the range row names for the cards", () => {
     )
     expect(document.querySelector("[data-e2e=money-widget-rates]") === null).toBe(true)
     expect(document.querySelector("[data-e2e=month-widget-rates]") === null).toBe(true)
+  })
+
+  it("names the accounts card's rate when it is newer than the other cards'", async () => {
+    await mountMoney([MONEY_WIDGET_IDS.spending, ACCOUNT_WIDGET_IDS.balances])
+
+    expect(text("[data-e2e=overview-rates]")).toContain("latest 21 Oct")
+    expect(text("[data-e2e=money-widget-rates]")).toContain("18 Oct")
+    expect(text("[data-e2e=accounts-total-rates]")).toContain("20 Oct")
   })
 
   it("leaves the note on the card when only one converted card is shown", async () => {

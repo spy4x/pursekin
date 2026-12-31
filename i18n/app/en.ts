@@ -593,6 +593,7 @@ export default {
   "Import.recent": "Your recent imports",
   "Import.statusReading": "Reading",
   "Import.statusReady": "Columns to match",
+  "Import.statusRefused": "Not imported yet",
   "Import.statusFailed": "Failed",
   "Import.statusNeedsInput": "Needs your input",
   "Import.statusCommitting": "Importing",
@@ -663,6 +664,10 @@ export default {
   "Import.undone": "Import undone",
   "Import.gone": "This import is gone",
   "Import.goneText": "A file that was never imported is removed after a day.",
+  "Import.keptUntil": "Your file and choices are kept until {time}.",
+  "WaitingImport.title": "Your import is waiting",
+  "WaitingImport.text": "{file} is ready to import.",
+  "WaitingImport.open": "Continue your import",
   "Import.viewer": "You're a viewer in {group}. Ask an admin or the owner for the editor role.",
   "Import.offline": "You're offline. You need a connection to import a file.",
   "Import.failed": "Something went wrong, and nothing changed. Try again.",
@@ -843,7 +848,7 @@ export default {
   "ImportHistory.title": "Import from another app",
   "ImportHistory.apps": "Upload the export file of one of these apps:",
   "ImportHistory.exportFirefly": "its transactions CSV export",
-  "ImportHistory.exportYnab": "its register CSV, or the “Export budget” zip",
+  "ImportHistory.exportYnab": "its register as CSV or TSV, or the “Export Plan” zip",
   "ImportHistory.exportActual": "its “Export data” zip",
   "ImportHistory.exportCsv": "its CSV export",
   "ImportHistory.currency": "Currency of the export",
@@ -1469,6 +1474,14 @@ export default {
     "one": "Its plan allows up to {count} account. Existing accounts stay readable and editable.",
     "other":
       "Its plan allows up to {count} accounts. Existing accounts stay readable and editable.",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "This file has more notes than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "This file has more notes than this group's plan has room for",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "The plan allows up to {count} note. Nothing was imported.",
+    "other": "The plan allows up to {count} notes. Nothing was imported.",
   },
   "PlanRefusalNotice.membersText": {
     "one": "Its plan allows up to {count} member.",
@@ -2596,19 +2609,23 @@ export default {
   "MoneyWidgets.spendingTooLarge": "The spending is too large to show.",
   "MoneyWidgets.change": "{change} vs {period}",
   "MoneyWidgets.noChange": "No change vs {period}",
+  "MoneyWidgets.noChangeAbout": "About the same as the {period}",
   "MoneyWidgets.netNone": "No income or spending in this range",
   "MoneyWidgets.incomeNone": "No income in this range",
   "MoneyWidgets.spendingNone": "No spending in this range",
   "MoneyWidgets.netKept": "You kept {kept} of {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "You kept about {kept} of {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout": "You kept about {kept} of roughly {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "You kept {kept} of {income} (less than 1%).",
   "MoneyWidgets.netKeptTinyAbout": "You kept about {kept} of {income} (less than 1%).",
+  "MoneyWidgets.netKeptTinyBothAbout": "You kept about {kept} of roughly {income} (less than 1%).",
   "MoneyWidgets.netOver": "You spent {over} more than your income.",
   "MoneyWidgets.netOverAbout": "You spent about {over} more than your income.",
   "MoneyWidgets.netNoIncome": "You spent {spent} and had no income in this range.",
   "MoneyWidgets.netNoIncomeAbout": "You spent about {spent} and had no income in this range.",
   "MoneyWidgets.netEven": "You spent exactly your income of {income}.",
   "MoneyWidgets.netEvenAbout": "You spent about all of your income of {income}.",
+  "MoneyWidgets.netEvenBothAbout": "You spent about all of your income of roughly {income}.",
   "MoneyWidgets.netLink": "See all transactions in this range",
   "MoneyWidgets.incomeLink": "See income transactions",
   "MoneyWidgets.spendingLink": "See expense transactions",
@@ -3762,6 +3779,30 @@ export default {
       "Its plan allows up to {count} transaction. Existing transactions stay readable, editable and deletable.",
     "other":
       "Its plan allows up to {count} transactions. Existing transactions stay readable, editable and deletable.",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "This file has more transactions than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "This file has more transactions than this group's plan has room for",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "The plan allows up to {count} transaction. Nothing was imported.",
+    "other": "The plan allows up to {count} transactions. Nothing was imported.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "This file has more accounts than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "This file has more accounts than this group's plan has room for",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "The plan allows up to {count} account. Nothing was imported.",
+    "other": "The plan allows up to {count} accounts. Nothing was imported.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "This file has more categories than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "This file has more categories than this group's plan has room for",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "The plan allows up to {count} category. Nothing was imported.",
+    "other": "The plan allows up to {count} categories. Nothing was imported.",
   },
   "PlanRefusalNotice.recurringTitle": "{group} has reached its repeating entry limit",
   "PlanRefusalNotice.recurringTitleUnnamed": "Repeating entry limit reached",

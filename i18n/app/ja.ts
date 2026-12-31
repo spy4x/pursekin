@@ -501,6 +501,7 @@ export default {
   "Import.recent": "最近のインポート",
   "Import.statusReading": "読み込み中",
   "Import.statusReady": "列の対応付け待ち",
+  "Import.statusRefused": "未インポート",
   "Import.statusFailed": "失敗",
   "Import.statusNeedsInput": "入力待ち",
   "Import.statusCommitting": "インポート中",
@@ -567,6 +568,10 @@ export default {
   "Import.undone": "インポートを取り消しました",
   "Import.gone": "このインポートはもうありません",
   "Import.goneText": "インポートされなかったファイルは 1 日後に削除されます。",
+  "Import.keptUntil": "ファイルと選択内容は {time} まで保存されます。",
+  "WaitingImport.title": "インポートが完了していません",
+  "WaitingImport.text": "{file} をインポートできます。",
+  "WaitingImport.open": "インポートを続ける",
   "Import.viewer":
     "{group} でのあなたの役割は閲覧者です。管理者かオーナーに編集者の役割を頼んでください。",
   "Import.offline": "オフラインです。ファイルをインポートするには接続が必要です。",
@@ -727,7 +732,7 @@ export default {
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
   "ImportHistory.exportFirefly": "取引の CSV エクスポート",
-  "ImportHistory.exportYnab": "レジスターの CSV、または「Export budget」の zip",
+  "ImportHistory.exportYnab": "レジスターの CSV か TSV、または「Export Plan」の zip",
   "ImportHistory.exportActual": "「Export data」の zip",
   "ImportHistory.exportCsv": "CSV エクスポート",
   "ImportHistory.currency": "エクスポートの通貨",
@@ -1319,6 +1324,13 @@ export default {
   "PlanRefusalNotice.accountsText": {
     "other":
       "このプランで登録できる口座は{count}件までです。既存の口座はこれまでどおり閲覧・編集できます。",
+  },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "このファイルのメモは、{group}のプランの空きを超えています",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "このファイルのメモは、このグループのプランの空きを超えています",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "other": "このプランで保存できるメモは{count}件までです。何もインポートされていません。",
   },
   "PlanRefusalNotice.membersText": {
     "other": "このプランのメンバーは{count}人までです。",
@@ -3093,19 +3105,23 @@ export default {
   "MoneyWidgets.spendingTooLarge": "支出が大きすぎて表示できません。",
   "MoneyWidgets.change": "{period}比{change}",
   "MoneyWidgets.noChange": "{period}から変化なし",
+  "MoneyWidgets.noChangeAbout": "{period}とほぼ同じ",
   "MoneyWidgets.netNone": "この期間の収入と支出はありません",
   "MoneyWidgets.incomeNone": "この期間の収入はありません",
   "MoneyWidgets.spendingNone": "この期間の支出はありません",
   "MoneyWidgets.netKept": "{income}のうち{kept}が残りました（{percent}）。",
   "MoneyWidgets.netKeptAbout": "{income}のうち約{kept}が残りました（{percent}）。",
+  "MoneyWidgets.netKeptBothAbout": "約{income}のうち約{kept}が残りました（{percent}）。",
   "MoneyWidgets.netKeptTiny": "{income}のうち{kept}が残りました（1%未満）。",
   "MoneyWidgets.netKeptTinyAbout": "{income}のうち約{kept}が残りました（1%未満）。",
+  "MoneyWidgets.netKeptTinyBothAbout": "約{income}のうち約{kept}が残りました（1%未満）。",
   "MoneyWidgets.netOver": "収入より{over}多く使いました。",
   "MoneyWidgets.netOverAbout": "収入より約{over}多く使いました。",
   "MoneyWidgets.netNoIncome": "この期間は収入がなく、{spent}を使いました。",
   "MoneyWidgets.netNoIncomeAbout": "この期間は収入がなく、約{spent}を使いました。",
   "MoneyWidgets.netEven": "収入の{income}をちょうど使い切りました。",
   "MoneyWidgets.netEvenAbout": "収入の{income}をほぼ使い切りました。",
+  "MoneyWidgets.netEvenBothAbout": "約{income}の収入をほぼ使い切りました。",
   "MoneyWidgets.netLink": "この期間のすべての取引を見る",
   "MoneyWidgets.incomeLink": "収入の取引を見る",
   "MoneyWidgets.spendingLink": "支出の取引を見る",
@@ -3642,6 +3658,27 @@ export default {
   "PlanRefusalNotice.transactionsText": {
     "other":
       "このプランで記録できる取引は{count}件までです。既存の取引は引き続き閲覧、編集、削除できます。",
+  },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "このファイルの取引は、{group}のプランの空きを超えています",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "このファイルの取引は、このグループのプランの空きを超えています",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "other": "このプランで記録できる取引は{count}件までです。何もインポートされていません。",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "このファイルの口座は、{group}のプランの空きを超えています",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "このファイルの口座は、このグループのプランの空きを超えています",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "other": "このプランで登録できる口座は{count}件までです。何もインポートされていません。",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "このファイルのカテゴリは、{group}のプランの空きを超えています",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "このファイルのカテゴリは、このグループのプランの空きを超えています",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "other": "このプランで使用できるカテゴリは{count}件までです。何もインポートされていません。",
   },
   "PlanRefusalNotice.recurringTitle": "{group}の定期取引が上限に達しました",
   "PlanRefusalNotice.recurringTitleUnnamed": "定期取引が上限に達しました",
