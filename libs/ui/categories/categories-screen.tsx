@@ -5,6 +5,8 @@ import { Button } from "@spy4x/preact-ui/button"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
 import { Dropdown, DropdownItem } from "@spy4x/preact-ui/dropdown"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
+import { useFormat } from "@spy4x/preact-ui/format"
+import { HoverCard } from "@spy4x/preact-ui/hover-card"
 import { Link } from "@spy4x/preact-ui/link"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { LoadingSkeleton } from "@spy4x/preact-ui/loading-skeleton"
@@ -14,6 +16,7 @@ import { IconEllipsisVertical, IconPlus } from "@spy4x/preact-icons"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { CATEGORY_KINDS, CategoryKind } from "@domain/categories"
 import type { PlanRefusal } from "@domain/billing"
+import type { Ledger } from "@domain/transactions"
 import {
   ListCard,
   ListEmpty,
@@ -23,13 +26,15 @@ import {
 } from "../notes/notes-screen.tsx"
 import {
   CategoryChip,
+  categoryKindName,
   type CategoryRow,
   liveChildren,
   placeCategories,
   type PlacedCategory,
 } from "./category-parts.tsx"
 import { useWaited } from "../notes/notes-screen.tsx"
-import { CATEGORY_PATHS, type Navigate } from "../shell/progressive.tsx"
+import { CATEGORY_PATHS, type Navigate, TRANSACTION_PATHS } from "../shell/progressive.tsx"
+import { moneyText } from "../transactions/money-widgets.tsx"
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
@@ -58,12 +63,15 @@ export interface CategoriesScreenProps {
   pendingId?: string | null
   actions?: CategoryActions
   navigate?: Navigate
+  /** The current month's money, for the preview cards; `null` until it is read. */
+  month?: Ledger | null
 }
 
 /**
  * A household's categories at `/categories`: Expenses, then Income, each parent followed by its
  * subcategories, each drawn as its colour and icon beside its name. "New category" and each name
- * lead to the editor; each row's menu archives or brings back. Archiving a parent that has
+ * lead to the editor, and preview the category on hover; each row's menu opens its transactions
+ * and, for a writer, changes it. Archiving a parent that has
  * subcategories asks first, since they go with it. Archived categories show only on request.
  */
 export function CategoriesScreen(props: CategoriesScreenProps): JSX.Element {
@@ -276,9 +284,7 @@ function Live(props: Listed): JSX.Element | null {
               : (
                 <ListCard dataE2E={`category-list-${kind}`}>
                   {rows.map((placed) => (
-                    <Row key={placed.category.id} placed={placed} {...props}>
-                      {canWrite && <RowMenu placed={placed} {...props} />}
-                    </Row>
+                    <Row key={placed.category.id} placed={placed} {...props} />
                   ))}
                 </ListCard>
               )}
@@ -289,8 +295,20 @@ function Live(props: Listed): JSX.Element | null {
   )
 }
 
-/** A row's menu: edit, add a subcategory under a live top-level one, archive or bring back. */
-function RowMenu({ placed, ...props }: Listed & { placed: PlacedCategory }): JSX.Element {
+/** A link the preview card and the row menu both offer. */
+interface RowLink {
+  key: string
+  href: string
+  label: string
+}
+
+/**
+ * A row's menu: its links, and for a writer a subcategory under a live top-level one and archive
+ * or bring back.
+ */
+function RowMenu(
+  { placed, links, ...props }: Listed & { placed: PlacedCategory; links: readonly RowLink[] },
+): JSX.Element {
   const t = useAppText()
   const { category, parent } = placed
   const busy = props.pendingId === category.id
@@ -308,14 +326,17 @@ function RowMenu({ placed, ...props }: Listed & { placed: PlacedCategory }): JSX
       triggerClasses={MENU_TRIGGER_CLASSES}
       triggerDataE2E="category-menu"
     >
-      <DropdownItem
-        href={CATEGORY_PATHS.category(category.id)}
-        navigate={props.navigate}
-        dataE2E="category-menu-edit"
-      >
-        {t.t(`Categories.edit`)}
-      </DropdownItem>
-      {topLevel && !category.archived && (
+      {links.map(({ key, href, label }) => (
+        <DropdownItem
+          key={key}
+          href={href}
+          navigate={props.navigate}
+          dataE2E={`category-menu-${key}`}
+        >
+          {label}
+        </DropdownItem>
+      ))}
+      {props.canWrite && topLevel && !category.archived && (
         <DropdownItem
           href={CATEGORY_PATHS.newChild(category.id)}
           navigate={props.navigate}
@@ -324,7 +345,7 @@ function RowMenu({ placed, ...props }: Listed & { placed: PlacedCategory }): JSX
           {t.t(`Categories.addChild`)}
         </DropdownItem>
       )}
-      {!category.archived && (
+      {props.canWrite && !category.archived && (
         <DropdownItem
           onClick={() => props.onArchive(category)}
           disabled={busy}
@@ -333,7 +354,7 @@ function RowMenu({ placed, ...props }: Listed & { placed: PlacedCategory }): JSX
           {t.t(`Categories.archive`)}
         </DropdownItem>
       )}
-      {category.archived && (
+      {props.canWrite && category.archived && (
         <DropdownItem
           onClick={() => props.onUnarchive(category)}
           disabled={busy || parentArchived}
@@ -349,17 +370,73 @@ function RowMenu({ placed, ...props }: Listed & { placed: PlacedCategory }): JSX
 }
 
 /**
- * One category: its chip, its name (a link to its editor) and its menu. A subcategory sits
- * indented, its smaller chip lined up with its parent's name, and its link names the parent.
+ * The card's line for this month: the category's total, or why there is none. The currencies left
+ * out are the household's, not the category's own, as on the Budgets page.
  */
-function Row(
-  { placed, navigate, children }: Listed & { placed: PlacedCategory; children?: ComponentChildren },
+function MonthTotal(
+  { category, month }: { category: CategoryRow; month: Ledger },
 ): JSX.Element {
+  const t = useAppText()
+  const { locale } = useFormat()
+  const income = category.kind === CategoryKind.INCOME
+  if (month.tooLarge) {
+    return (
+      <p class="text-muted" data-e2e="category-month">
+        {income ? t.t(`MoneyWidgets.incomeTooLarge`) : t.t(`MoneyWidgets.spendingTooLarge`)}
+      </p>
+    )
+  }
+  const own = (entry: { categoryId: string }) => entry.categoryId === category.id
+  const earned = income ? month.incomeCategories.find(own) : undefined
+  const spent = income ? undefined : month.categories.find(own)
+  const amount = moneyText(earned?.income ?? spent?.spending ?? 0, month.currency, locale)
+  const leftOut = income ? month.incomeLeftOut : month.spendingLeftOut
+  const values = {
+    count: leftOut.length,
+    currencies: new Intl.ListFormat(t.language, { type: `conjunction` })
+      .format(leftOut.map(isolate)),
+  }
+  return (
+    <div data-e2e="category-month">
+      <p class="flex flex-wrap justify-between gap-x-3">
+        <span class="text-muted">{t.t(`OverviewScreen.thisMonth`)}</span>
+        <span class="font-medium">
+          {(earned ?? spent)?.converted ? t.t(`MoneyWidgets.about`, { amount }) : amount}
+        </span>
+      </p>
+      {leftOut.length > 0 && (
+        <p class="text-muted">
+          {income
+            ? t.t(`MoneyWidgets.incomeLeftOut`, values)
+            : t.t(`MoneyWidgets.spendingLeftOut`, values)}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/**
+ * One category: its chip, its name (a link to its editor, previewed on hover) and its menu. A
+ * subcategory sits indented, its smaller chip lined up with its parent's name, and its link names
+ * the parent.
+ */
+function Row(props: Listed & { placed: PlacedCategory }): JSX.Element {
+  const { placed, navigate, canWrite, month } = props
   const t = useAppText()
   const { category, parent } = placed
   // An archived category reads as set aside by its badge and a muted name, never by fading the
   // row: opacity would drop the text below the house contrast.
   const muted = category.archived ? "text-muted" : ""
+  const query = `?category=${category.id}`
+  const links: RowLink[] = [
+    ...(canWrite && !category.archived
+      ? [{ key: "add", href: TRANSACTION_PATHS.new + query, label: t.t(`Transactions.add`) }]
+      : []),
+    { key: "entries", href: TRANSACTION_PATHS.list + query, label: t.t(`Transactions.title`) },
+    ...(canWrite
+      ? [{ key: "edit", href: CATEGORY_PATHS.category(category.id), label: t.t(`Categories.edit`) }]
+      : []),
+  ]
   return (
     <li
       class={`flex min-h-11 items-center gap-3 px-4 py-2 sm:min-h-9 sm:px-6 ${
@@ -369,24 +446,54 @@ function Row(
       data-e2e={`category-${category.id}`}
     >
       <CategoryChip icon={category.icon} color={category.color} size={parent ? "sm" : "md"} />
-      <Link
-        href={CATEGORY_PATHS.category(category.id)}
-        navigate={navigate}
-        class={`min-w-0 flex-1 truncate rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus ${muted}`}
-        title={category.name}
-        data-e2e="category-name"
+      <HoverCard
+        key={String(canWrite)}
+        label={category.name}
+        class="wrap-anywhere"
+        trigger={
+          <Link
+            href={CATEGORY_PATHS.category(category.id)}
+            navigate={navigate}
+            class={`-my-2 flex min-h-11 min-w-0 flex-1 items-center rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9 ${muted}`}
+            title={category.name}
+            data-e2e="category-name"
+          >
+            <span class="min-w-0 truncate">
+              <bdi>{category.name}</bdi>
+            </span>
+            {parent && (
+              <span class="sr-only">
+                {t.t(`Categories.inParent`, { parent: isolate(parent.name) })}
+              </span>
+            )}
+          </Link>
+        }
       >
-        <bdi>{category.name}</bdi>
-        {parent && (
-          <span class="sr-only">
-            {t.t(`Categories.inParent`, { parent: isolate(parent.name) })}
-          </span>
-        )}
-      </Link>
+        <p class="font-semibold">
+          <bdi>{category.name}</bdi>
+        </p>
+        <p>{categoryKindName(t, category.kind)}</p>
+        {month && <MonthTotal category={category} month={month} />}
+        <div class="mt-2 flex flex-wrap gap-1">
+          {links.map(({ key, href, label }) => (
+            <Button
+              key={key}
+              variant="ghost"
+              class="min-h-11 max-w-full whitespace-normal sm:min-h-9"
+              href={href}
+              navigate={navigate}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </HoverCard>
       {category.archived && (
         <Badge text={t.t(`Categories.archivedBadge`)} color="gray" type="outline" />
       )}
-      {children && <div class="relative -my-2 -me-2 shrink-0">{children}</div>}
+      <div class="relative -my-2 -me-2 shrink-0">
+        <RowMenu {...props} links={links} />
+      </div>
     </li>
   )
 }

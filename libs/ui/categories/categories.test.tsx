@@ -18,6 +18,7 @@ const window = new Window({ url: "http://app.localhost/" })
 const own = {
   document: globalThis.document,
   FormData: globalThis.FormData,
+  HTMLElement: globalThis.HTMLElement,
   location: globalThis.location,
   getComputedStyle: globalThis.getComputedStyle,
 }
@@ -28,6 +29,7 @@ beforeAll(() => {
   Object.assign(globalThis, {
     document: window.document,
     FormData: window.FormData,
+    HTMLElement: window.HTMLElement,
     location: window.location,
     getComputedStyle: window.getComputedStyle.bind(window),
   })
@@ -233,12 +235,12 @@ describe("CategoriesScreen", () => {
     expect(unarchived).toEqual([])
   })
 
-  it("gives a viewer no New button and no row menu, and says why", async () => {
+  it("gives a viewer no New button and no changes in the row menu, and says why", async () => {
     await mount(
       <CategoriesScreen {...listDefaults} group={viewerOfHome} categories={[food, groceries]} />,
     )
     expect(count("[data-e2e=category-new]")).toBe(0)
-    expect(count("[data-e2e=category-menu]")).toBe(0)
+    expect((await openMenu(food.id)).map(text)).toEqual(["Transactions"])
     expect(count("[data-e2e=categories-read-only]")).toBe(1)
   })
 
