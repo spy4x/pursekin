@@ -142,7 +142,7 @@ Attached files stay in the file store and open from their record.
 A product that turns the notes example off (`NOTES=false` in the worker's environment,
 [Start a product](start-a-product.md#settings)) gets a file without the `notes` section, and a
 `README.txt` that does not mention it. Its `attachments` section lists only the kinds the product
-still serves, and is left out when none is. The `tags` section stays: tags stay on without the
+still serves, which in Pursekin is receipts. The `tags` section stays: tags stay on without the
 notes. The group's own spreadsheets leave the notes out too.
 
 ## Add a table to the export

@@ -10,8 +10,9 @@ one hourly [upload budget](files.md#upload-budget).
 
 A record keeps images (JPEG, PNG, WebP, GIF) and PDFs. Each kind of record that keeps files is an
 attachment kind. Seed ships one, the note; a product adds its own
-([Add attachments to a record kind](#add-attachments-to-a-record-kind)). For a note, every member
-of the group reads the files, and an editor or above adds and removes them, as for the note itself.
+([Add attachments to a record kind](#add-attachments-to-a-record-kind)), and Pursekin adds the
+receipts on a transaction, which stay on with the notes off. For both, every member of the group
+reads the files, and an editor or above adds and removes them, as for the record itself.
 
 | Part       | Where                                                                           |
 | ---------- | ------------------------------------------------------------------------------- |
@@ -19,10 +20,12 @@ of the group reads the files, and an editor or above adds and removes them, as f
 | Kinds      | `libs/server/attachments` (`registry.ts` lists them)                            |
 | Handlers   | `apps/api/features/attachments/attachments.ts`                                  |
 | Note kind  | `libs/server/notes/attachment-kind.ts`, table `note_attachments`                |
+| Receipts   | `libs/server/transactions/attachment-kind.ts`, table `transaction_attachments`  |
 | Operations | `attachment.sign`, `.confirm`, `.cancel`, `.remove`, `.list`, `.download`       |
 
 A kind's operations start with its own prefix. The note's is `attachment`, and its payload names
-the record `noteId`.
+the record `noteId`. A receipt's is `receipt` (`receipt.sign` and the rest), with
+`transactionId`.
 
 ### Adding a file
 
@@ -53,9 +56,10 @@ another record. It then stops counting as waiting at once.
   ones before it.
 - **Plan limits.** The group's plan (`PLANS` in `libs/domain/billing`) sets two limits per group,
   counting the files of every kind. They are `maxAttachments` and `storageBytes`. Both are checked
-  when a file is signed or confirmed, and when notes carrying files move into the group (`note.move`
-  and `group.moveAll`): a move that would take the target group over either cap is refused whole,
-  while moving notes with no files is still allowed. Its `attachments` rule sets `maxFileBytes` for
+  when a file is signed or confirmed, when notes carrying files move into the group (`note.move` and
+  `group.moveAll`) and when transactions carrying receipts do (`group.moveAll`): a move that would
+  take the target group over either cap is refused whole, while moving records with no files is still
+  allowed. Its `attachments` rule sets `maxFileBytes` for
   one file and `maxPerRecord` for one record. A full record refuses with `RECORD_FULL`.
   When the group's file count or storage is full, editors see the limit before picking a file.
   Owners can open Billing. Other editors are directed to the owner.
@@ -124,29 +128,29 @@ caps, the clean-up, the admin's files list and the data export take every kind f
    (`libs/ui/shell/record-attachments.tsx`) with the kind's hook and wording:
 
    ```tsx
-   const receiptsStore = createAttachmentsStore(
+   const taskFilesStore = createAttachmentsStore(
      attachmentCalls({ prefix: `taskFile`, recordField: `taskId` }),
      { recordFull: `TaskFiles.full` }, // optional: "A task can hold up to {count} files. …"
    )
-   // On open: receiptsStore.open(groupId, taskId), or (groupId, null) before the task exists,
-   // then receiptsStore.created(task.id) once it does.
+   // On open: taskFilesStore.open(groupId, taskId), or (groupId, null) before the task exists,
+   // then taskFilesStore.created(task.id) once it does.
    <RecordAttachments
      groupId={groupId}
      groupName={groupName}
-     hook={`receipt`} // data-e2e="receipts", id="receipts-attach", "receipt-remove-dialog"
-     labels={{ title: `Receipts`, attach: `Add receipts`, removeConfirm: `Remove receipt` }}
-     items={receiptsStore.rows.value.map((row) => ({
+     hook={`taskFile`} // data-e2e="taskFiles", id="taskFiles-attach", "taskFile-remove-dialog"
+     labels={{ title: `Files`, attach: `Add files`, removeConfirm: `Remove file` }}
+     items={taskFilesStore.rows.value.map((row) => ({
        ...row,
        error: messageText(t, row.error) ?? undefined,
      }))}
-     usage={receiptsStore.usage.value}
-     refusals={receiptsStore.refusals.value}
-     plan={receiptsStore.plan.value}
+     usage={taskFilesStore.usage.value}
+     refusals={taskFilesStore.refusals.value}
+     plan={taskFilesStore.plan.value}
      canUpgrade={canManageBilling(membership.role)}
-     onAdd={receiptsStore.add}
-     onCancel={receiptsStore.cancel}
-     onRetry={(id) => void receiptsStore.retry(id)}
-     onRemove={receiptsStore.remove}
+     onAdd={taskFilesStore.add}
+     onCancel={taskFilesStore.cancel}
+     onRetry={(id) => void taskFilesStore.retry(id)}
+     onRemove={taskFilesStore.remove}
    />
    ```
 

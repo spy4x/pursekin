@@ -5,11 +5,12 @@ import { DATA_EXPORT_SECTIONS, dataExportSectionsOf } from "./data-export-sectio
 
 const names = (sections: readonly { name: string }[]) => sections.map(({ name }) => name)
 
-Deno.test("with the notes off, the export has no notes or attachments, and every other section, tags included", () => {
+Deno.test("with the notes off, the export has no notes, and every other section, attachments and tags included", () => {
   const off = names(dataExportSectionsOf(NOTES_OFF))
   expect(off).toEqual(
-    names(DATA_EXPORT_SECTIONS).filter((name) => ![`notes`, `attachments`].includes(name)),
+    names(DATA_EXPORT_SECTIONS).filter((name) => name !== `notes`),
   )
+  expect(off).toContain(`attachments`)
   expect(off).toContain(`tags`)
 })
 
