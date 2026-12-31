@@ -200,17 +200,15 @@ function kindOptions(t: Translator<string>, transfer: boolean) {
 /**
  * The categories an entry of `kind` may take, for the select: an expense lists expense
  * categories; an income lists income ones, then the expense ones under "Refund to an expense
- * category". Archived ones are left out unless `chosen` names them: the entry's category, or for
- * a split every part's, which each row then narrows to its own ({@link useSplit}).
+ * category". Archived ones are left out unless `chosen` names them (a split names every part's).
  */
 export function categoryGroups(
   kind: TransactionKind,
   categories: readonly TransactionCategory[],
   chosen: string | null | readonly (string | null)[],
 ): { own: { id: string; label: string }[]; refund: { id: string; label: string }[] } {
-  const kept = new Set([chosen].flat())
   const listed = categories
-    .filter((category) => !category.archived || kept.has(category.id))
+    .filter((category) => !category.archived || [chosen].flat().includes(category.id))
     .map((category) => ({ ...category, label: categoryLabel(category, categories) }))
     .sort((a, b) => a.label.localeCompare(b.label))
   const of = (kindOf: CategoryKind) =>
@@ -243,10 +241,8 @@ function Editor(props: Shown): JSX.Element {
   const converted = value.currency !== null && accountCurrency !== null &&
     value.currency !== accountCurrency
   const options = useMemo(() => currencyOptions(t.language, COINS), [t.language])
-  const groups = categoryGroups(value.kind, props.categories, [
-    value.categoryId,
-    ...value.parts.map((part) => part.categoryId),
-  ])
+  const picked = [value.categoryId, ...value.parts.map((part) => part.categoryId)]
+  const groups = categoryGroups(value.kind, props.categories, picked)
   const chosenCategory = props.categories.find((category) => category.id === value.categoryId)
   const refund = value.kind === TransactionKind.INCOME &&
     chosenCategory?.kind === CategoryKind.EXPENSE
