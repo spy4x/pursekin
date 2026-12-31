@@ -126,8 +126,10 @@ entries. An entry keeps what was paid (`amount` in `currency`) next to what move
   tags.
 - Offline level 3:
   [`transactions-collection.ts`](../../apps/spa/src/offline/transactions-collection.ts) queues
-  writes, and [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts)
-  keeps the list. The deleted list is online only.
+  writes over the shared
+  [`aggregate-collection.ts`](../../apps/spa/src/offline/aggregate-collection.ts), and
+  [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts) keeps the list. The
+  deleted list is online only.
 
 Rules:
 
@@ -161,8 +163,10 @@ record.
 
 - Points at: the account the money left (`fromAccountId`) and the one it reached (`toAccountId`).
 - Offline level 3: [`transfers-collection.ts`](../../apps/spa/src/offline/transfers-collection.ts)
-  and [`transfers-cache.ts`](../../apps/spa/src/offline/transfers-cache.ts). The deleted list is
-  online only.
+  over the shared
+  [`aggregate-collection.ts`](../../apps/spa/src/offline/aggregate-collection.ts), and
+  [`transfers-cache.ts`](../../apps/spa/src/offline/transfers-cache.ts). The deleted list is online
+  only.
 
 Rules:
 

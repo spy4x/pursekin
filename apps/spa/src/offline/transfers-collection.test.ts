@@ -9,7 +9,7 @@ import app from "@i18n/app/en.ts"
 import { transferRowName } from "@ui/transfers/transfer-parts.tsx"
 import type { TransferItem, TransfersDependencies } from "../state/transfers.ts"
 import { transferRow } from "../views/transfer-rows.ts"
-import { createMemoryTransfersCache } from "./memory-transfers-cache.ts"
+import { createMemoryTransfersCache } from "./transfers-cache.ts"
 import type { TransferPayload, TransfersCache } from "./transfers-cache.ts"
 import { deviceCopy } from "./device-copy.ts"
 import { createMemoryChangesCopy } from "./memory-changes.ts"
@@ -131,7 +131,29 @@ async function refusedAfterReconnect(code: string, message = "refused") {
   return run
 }
 
+describe("the transfers kept in memory", () => {
+  it("reads them latest date first", async () => {
+    const cache = createMemoryTransfersCache()
+    await cache.put(transfer("newer", { date: "2026-11-02" }))
+    await cache.put(transfer("older", { date: "2026-11-01" }))
+
+    expect((await cache.read(groupId)).map((item) => item.id)).toEqual(["newer", "older"])
+  })
+})
+
 describe("the transfers queue", () => {
+  it("reads the server's list without a device layer", async () => {
+    const saved = transfer("tr-server")
+    const online = { fetchList: () => Promise.resolve([saved]) } as Partial<TransfersDependencies>
+    const dependencies = offlineTransfers(
+      online as TransfersDependencies,
+      () => null,
+      (id) => currencies[id],
+    )
+
+    expect(await dependencies.fetchList(groupId)).toEqual([saved])
+  })
+
   it("sends only what the server reads: the accounts' currencies stay on the device", async () => {
     const { dependencies, sent } = harness()
 
@@ -142,7 +164,7 @@ describe("the transfers queue", () => {
 
   it("sends a stated received amount, the person's own rate, and the version of an edit", async () => {
     const { dependencies, sent, cache } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
 
     await dependencies.update({ ...typed, id: "tr-1", receivedAmount: 18000, version: 1 })
 
@@ -190,7 +212,7 @@ describe("the transfers queue", () => {
 
   it("keeps the received amount of an offline edit that changes only the memo", async () => {
     const { dependencies, state, cache } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
     state.online = false
 
     const { transfer: edited } = await dependencies.update({
@@ -210,7 +232,7 @@ describe("the transfers queue", () => {
 
   it("says an offline edit of a saved transfer's amount across currencies is converted later", async () => {
     const { dependencies, state, cache } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
     state.online = false
 
     const { transfer: edited } = await dependencies.update({
@@ -260,12 +282,12 @@ describe("the transfers queue", () => {
 
     expect(sent.filter((call) => call.payload.id === "tr-new").length).toBe(1)
     expect(transfers.outbox.entries()).toEqual([])
-    expect((await cache.readTransfers(groupId)).map((row) => row.id)).toEqual(["tr-new"])
+    expect((await cache.read(groupId)).map((row) => row.id)).toEqual(["tr-new"])
   })
 
   it("drops a transfer deleted offline from the device once the server takes the delete", async () => {
     const { dependencies, state, cache, transfers } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
     state.online = false
     await dependencies.delete({ groupId, id: "tr-1", version: 1 })
     state.online = true
@@ -273,13 +295,13 @@ describe("the transfers queue", () => {
     await transfers.outbox.flush()
 
     expect(transfers.outbox.entries()).toEqual([])
-    expect(await cache.readTransfers(groupId)).toEqual([])
+    expect(await cache.read(groupId)).toEqual([])
     expect(await dependencies.fetchList(groupId)).toEqual([])
   })
 
   it("takes back a delete still on the device without asking the server", async () => {
     const { dependencies, state, cache, restored } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
     state.online = false
     await dependencies.delete({ groupId, id: "tr-1", version: 1 })
     expect(await dependencies.fetchList(groupId)).toEqual([])
@@ -293,7 +315,7 @@ describe("the transfers queue", () => {
 
   it("keeps a queued delete's amount and currencies for the conflict screen", async () => {
     const { dependencies, state, cache, transfers } = harness()
-    await cache.putTransfer(transfer("tr-1"))
+    await cache.put(transfer("tr-1"))
     state.online = false
 
     await dependencies.delete({ groupId, id: "tr-1", version: 1 })
@@ -312,7 +334,7 @@ describe("the transfers queue", () => {
     await dependencies.restore({ groupId, id: "tr-9" })
 
     expect(restored).toEqual(["tr-9"])
-    expect((await cache.readTransfers(groupId)).map((row) => row.id)).toEqual(["tr-9"])
+    expect((await cache.read(groupId)).map((row) => row.id)).toEqual(["tr-9"])
   })
 
   it("keeps an offline transfer whose account was deleted as a conflict with its own reason", async () => {
@@ -366,7 +388,7 @@ describe("the transfers queue", () => {
       ]
     ) {
       const { dependencies, state, cache, transfers } = harness()
-      await cache.putTransfer(transfer("tr-1"))
+      await cache.put(transfer("tr-1"))
       state.online = false
       await dependencies.update({ ...typed, id: "tr-1", memo: "Changed", version: 1 })
       state.online = true
@@ -390,7 +412,7 @@ describe("one transfer read by id, offline", () => {
   /** A device whose copy holds `rows`, with no connection. */
   async function offline(...rows: TransferItem[]) {
     const run = harness()
-    for (const row of rows) await run.cache.putTransfer(row)
+    for (const row of rows) await run.cache.put(row)
     run.state.online = false
     const edit = (id: string) => run.dependencies.update({ ...typed, id, memo: "New", version: 1 })
     const remove = async (id: string) => {

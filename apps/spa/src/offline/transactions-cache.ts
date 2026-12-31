@@ -2,6 +2,8 @@ import type { OutboxEntry } from "@spy4x/realtime/outbox"
 import type { TransactionKind } from "@domain/transactions"
 import type { TransactionItem } from "../state/transactions.ts"
 import { databasePrefix } from "./notes-cache.ts"
+import { type AggregateCache, createMemoryCache } from "./aggregate-cache.ts"
+import { byDate } from "../state/transaction-order.ts"
 
 /** What the person entered in a queued entry write: the outbox's payload. */
 export interface TransactionPayload {
@@ -36,19 +38,26 @@ export interface TransactionPayload {
 /** One queued entry write, as the outbox from `@spy4x/realtime/outbox` keeps it. */
 export type TransactionEntry = OutboxEntry<TransactionPayload, TransactionItem>
 
-/** The entries the server sent, kept on this device for one signed-in user, as `NotesCache`. */
-export interface TransactionsCache {
-  /** A household's live entries on the device, the latest date first. */
-  readTransactions(groupId: string): Promise<TransactionItem[]>
-  /** One entry as `readTransactions` would give it, or `undefined` when the device holds none. */
-  readTransaction(groupId: string, id: string): Promise<TransactionItem | undefined>
-  /** The tags the stored entry names that `readTransactions` leaves out, as `NotesCache`'s. */
+/** The entries the server sent, kept on this device; `read` gives a group's, latest date first. */
+export interface TransactionsCache extends AggregateCache<TransactionItem> {
+  /** The tags the stored entry names that `read` leaves out, as `NotesCache`'s. */
   hiddenTagIds(groupId: string, transactionId: string): Promise<string[]>
-  putTransaction(transaction: TransactionItem): Promise<void>
-  removeTransaction(transactionId: string): Promise<void>
-  /** Drops every entry. The queue is another database and stays, as with the notes. */
-  clear(): Promise<void>
 }
+
+/** A memory cache that reads a group as the entries list is ordered, for entries and transfers. */
+export function createDatedMemoryCache<
+  Item extends { id: string; groupId: string; date: string; createdAt: string },
+>(): AggregateCache<Item> {
+  const cache = createMemoryCache<Item>()
+  return { ...cache, read: async (groupId) => (await cache.read(groupId)).sort(byDate) }
+}
+
+/** A `TransactionsCache` in memory: the queue without an IndexedDB copy, and the tests. */
+export const createMemoryTransactionsCache = (): TransactionsCache => ({
+  ...createDatedMemoryCache<TransactionItem>(),
+  // It holds no tags and leaves none out of a read.
+  hiddenTagIds: () => Promise.resolve([]),
+})
 
 /** The name of the queue database of one user's entries. */
 export function transactionsQueueDatabase(userId: number): string {
