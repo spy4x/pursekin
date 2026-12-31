@@ -163,6 +163,13 @@ async function expectReadable(page: Page, headers: readonly string[], count = 2)
   const rows = page.locator("[data-e2e=import-review-row]")
   await expect(rows).toHaveCount(count)
   await expect(page.getByRole("columnheader")).toHaveText([...headers])
+  // Below 1024 px a row is a rounded card, and its cells drop the table's own padding.
+  const card = page.viewportSize()!.width < 1024
+  const cell = rows.first().locator("td").first()
+  if (card) {
+    await expect(rows.first()).not.toHaveCSS("border-top-left-radius", "0px")
+    await expect(cell).toHaveCSS("padding-top", "0px")
+  } else await expect(cell).not.toHaveCSS("padding-top", "0px")
   const sideways = await page.evaluate(() =>
     [document.scrollingElement!, ...document.querySelectorAll("main *")]
       .filter((element) => {

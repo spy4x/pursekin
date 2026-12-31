@@ -48,10 +48,10 @@ shows the "Check the rows" section below, with no choice fields:
 - **`moneyDetails`** is for a kind of money rows whose read already knows the columns: the app
   history and the bank statement. It leaves out the column matcher and its preview, and draws the
   review as one list (`libs/ui/imports/import-money-rows.tsx`): line, date, amount, category,
-  payee, account, and a status when a row has one. On a phone each row is a card of the same cells.
-  The key names the fields shown muted under the payee. A field no row of the file has a value in
-  gets no column: the check names the fields with one in `filled`, over the whole file. So a person
-  cannot leave out a column of such a file, only a row.
+  payee, account, and a status when a row has one. On a phone or a tablet each row is a card of the
+  same cells. The key names the fields shown muted under the payee. A field no row of the file has a
+  value in gets no column: the check names the fields with one in `filled`, over the whole file. So
+  a person cannot leave out a column of such a file, only a row.
 - **`review`** draws the choice fields. When a check answers `reviews`, a "Check the rows" section
   under the mapper says how many rows a save writes and skips, filters them (All, To import,
   Skipped, by the review's skip) and lists them 50 at a time; "Show 50 more" moves focus to the
@@ -64,11 +64,11 @@ shows the "Check the rows" section below, with no choice fields:
   kind gives one, such as the name of the account a row matched. The column mapper offers no choice
   field, since a choice is set per row here, not read from a column. The store sends only the
   choices that differ from the suggestion, with `keep`, and forgets both when another import opens.
-  The save button counts the valid rows less the skipped ones plus the kept ones. Below `sm` each
-  row is a card with its controls at full width. While the review shows, the page takes `AppFrame`'s
-  wide column, and the table scrolls sideways when its columns still do not fit. From `sm`, a column
-  whose shown values are short and have no space, such as a date, stays on one line, and a choice
-  control is at most 12 rem wide.
+  The save button counts the valid rows less the skipped ones plus the kept ones. Below `sm`
+  (below `lg` for a `moneyDetails` kind) each row is a card with its controls at full width. While
+  the review shows, the page takes `AppFrame`'s wide column, and the table scrolls sideways when its
+  columns still do not fit. From `sm`, a column whose shown values are short and have no space, such
+  as a date, stays on one line, and a choice control is at most 12 rem wide.
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
 or above with the notes on. The app history kind's ways in are in "The app history kind" below.

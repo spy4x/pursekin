@@ -25,7 +25,7 @@ export function willSave(review: ImportRowReview, keep: readonly number[]): bool
 
 /** A row's line number: the row's header, and where "Show more" puts focus. */
 const LINE_HEADER = `text-start font-medium tabular-nums focus-visible:outline-hidden ` +
-  `focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset max-sm:font-semibold`
+  `focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset`
 
 export interface ReviewRowsProps {
   kind: ImportKindView
@@ -53,19 +53,21 @@ export function lineOf({ mapping, offset }: ReviewRowsProps, review: ImportRowRe
   return Number(review.cells[mapping.line ?? -1]) || review.row + offset
 }
 
-/** The row's header, "Line 12" on a phone and "12" under the column's name from `sm`. */
+/** The row's header, "Line 12" on a card and "12" under the column's name in the table. */
 export function LineHeader(
   { props, review }: { props: ReviewRowsProps; review: ImportRowReview },
 ): JSX.Element {
   const t = useAppText()
   // A money kind's rows stay cards up to `lg`, the other kinds' up to `sm`.
-  const inTable = props.kind.moneyDetails ? `lg:hidden` : `sm:hidden`
+  const [inTable, onCard] = props.kind.moneyDetails
+    ? [`lg:hidden`, `max-lg:font-semibold`]
+    : [`sm:hidden`, `max-sm:font-semibold`]
   return (
     <th
       scope="row"
       id={`import-review-line-${review.row}`}
       tabIndex={-1}
-      class={LINE_HEADER}
+      class={`${LINE_HEADER} ${onCard}`}
       data-e2e="import-review-line"
     >
       <span aria-hidden="true" class={inTable}>{`${t.t(`Import.line`)} `}</span>
