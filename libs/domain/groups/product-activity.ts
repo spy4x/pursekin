@@ -10,7 +10,7 @@
 import type { AuditDetails, ProductActivityKind, ProductActivityMessage } from "./activity.ts"
 
 /** The finance things an audit event can point at besides Seed's. */
-export type ProductEntityType = "account" | "category"
+export type ProductEntityType = "account" | "category" | "transaction"
 
 /**
  * The kind `HOUSEHOLD_EVENTS.mainCurrencyChanged` (`@domain/money`) writes. Written out, because
@@ -133,6 +133,26 @@ function updatedKind(thing: `account` | `category`, label: string): ProductActiv
   }
 }
 
+/**
+ * A receipt added to or removed from an entry: the sentences a note's file has, which name the
+ * entry's memo where they name the note's title.
+ */
+function receiptKind(verb: `added` | `removed`, label: string): ProductActivityKind {
+  const key = verb === `added` ? `GroupActivity.fileAdded` : `GroupActivity.fileRemoved`
+  return {
+    kind: `transaction.attachment.${verb}`,
+    label,
+    message: (details): ProductActivityMessage => {
+      const name = text(details.name)
+      const title = text(details.title)
+      if (name && title) return { key, values: { name, title } }
+      if (name) return { key: `${key}NoNote`, values: { name } }
+      if (title) return { key: `${key}Unnamed`, values: { title } }
+      return { key: `${key}UnnamedNoNote`, values: {} }
+    },
+  }
+}
+
 /** The kinds the group activity panel and the admin audit log know besides Seed's. */
 export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
   {
@@ -211,4 +231,6 @@ export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
     `GroupActivity.categoryUnarchived`,
     `GroupActivity.categoryUnarchivedWithChildren`,
   ),
+  receiptKind(`added`, `AdminAuditEvent.fileAttached`),
+  receiptKind(`removed`, `AdminAuditEvent.fileRemoved`),
 ]
