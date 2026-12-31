@@ -195,6 +195,21 @@ it("waits for this household's categories and falls back after a failed read", a
   })
   expect(choices()).toEqual(ordinary)
 })
+it("opens after categories arrive, without the last entry's archived one", async () => {
+  const known = categoriesStore.categories.value
+  categoriesStore.categories.value = []
+  categoriesStore.loading.value = true
+  await mount("")
+  expect(choices()).toBeNull()
+  await act(() => {
+    categoriesStore.categories.value = known.map((category) => ({
+      ...category,
+      archivedAt: category.id === "food" ? updatedAt : category.archivedAt,
+    }))
+    categoriesStore.loading.value = false
+  })
+  expect(choices()).toEqual(["wallet", "JPY", null, TransactionKind.EXPENSE])
+})
 it("does not wait for categories without a category choice", async () => {
   categoriesStore.loading.value = true
   await mount("account=bank")

@@ -87,6 +87,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
       source ? repeatFromEntry(source) : newRecurringValue(
         prefillEntry({
           transactions: [],
+          categories: [],
           accounts: accountsStore.accounts.value,
           userId: null,
           today,

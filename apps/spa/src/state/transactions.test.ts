@@ -118,6 +118,7 @@ describe("prefillEntry", () => {
   it("takes kind, account, currency, category and date from the person's last entry, not its memo or tags", () => {
     const value = prefillEntry({
       accounts,
+      categories: [],
       userId: 1,
       today: "2026-11-13",
       transactions: [
@@ -151,7 +152,13 @@ describe("prefillEntry", () => {
   })
 
   it("starts from the default account, its currency, today, Expense and no category without one", () => {
-    const value = prefillEntry({ accounts, userId: 1, today: "2026-11-13", transactions: [] })
+    const value = prefillEntry({
+      accounts,
+      categories: [],
+      userId: 1,
+      today: "2026-11-13",
+      transactions: [],
+    })
 
     expect(value).toEqual({
       kind: TransactionKind.EXPENSE,
@@ -170,12 +177,50 @@ describe("prefillEntry", () => {
   it("starts from the default account when the last entry's account is archived", () => {
     const value = prefillEntry({
       accounts: [{ ...accounts[0], archivedAt: "2026-11-12T00:00:00.000Z" }, accounts[1]],
+      categories: [],
       userId: 1,
       today: "2026-11-13",
       transactions: [entry("last", { accountId: "a-eur", currency: "EUR" })],
     })
 
     expect([value.accountId, value.currency, value.categoryId]).toEqual(["a-usd", "USD", null])
+  })
+
+  for (
+    const [state, archivedAt, expected] of [
+      ["archived", "2026-11-12T00:00:00.000Z", null],
+      ["live", null, "c-food"],
+      ["unknown", undefined, "c-food"],
+    ] as const
+  ) {
+    it(`takes ${expected ?? "no category"} when the last entry's category is ${state}`, () => {
+      const value = prefillEntry({
+        accounts,
+        categories: archivedAt === undefined ? [] : [{ id: "c-food", archivedAt }],
+        userId: 1,
+        today: "2026-11-13",
+        transactions: [entry("last")],
+      })
+
+      expect(value.categoryId).toBe(expected)
+    })
+  }
+})
+
+it("saves a new memo on a split entry and sends its parts as they were", async () => {
+  const parts = [
+    { categoryId: "c-food", amount: -800, accountAmount: -800 },
+    { categoryId: "c-old", amount: -400, accountAmount: -400 },
+  ]
+  const { store, calls } = harness({}, [entry("t-1", { parts })])
+  await store.open(groupId)
+  store.startEdit("t-1")
+  store.change({ memo: "Fixed" })
+  await store.save()
+
+  expect(calls[0].input).toMatchObject({
+    memo: "Fixed",
+    parts: [{ categoryId: "c-food", amount: 800 }, { categoryId: "c-old", amount: 400 }],
   })
 })
 

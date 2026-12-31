@@ -200,15 +200,17 @@ function kindOptions(t: Translator<string>, transfer: boolean) {
 /**
  * The categories an entry of `kind` may take, for the select: an expense lists expense
  * categories; an income lists income ones, then the expense ones under "Refund to an expense
- * category". Archived ones are left out unless the entry already has one.
+ * category". Archived ones are left out unless `chosen` names them: the entry's category, or for
+ * a split every part's, which each row then narrows to its own ({@link useSplit}).
  */
 export function categoryGroups(
   kind: TransactionKind,
   categories: readonly TransactionCategory[],
-  chosen: string | null,
+  chosen: string | null | readonly (string | null)[],
 ): { own: { id: string; label: string }[]; refund: { id: string; label: string }[] } {
+  const kept = new Set([chosen].flat())
   const listed = categories
-    .filter((category) => !category.archived || category.id === chosen)
+    .filter((category) => !category.archived || kept.has(category.id))
     .map((category) => ({ ...category, label: categoryLabel(category, categories) }))
     .sort((a, b) => a.label.localeCompare(b.label))
   const of = (kindOf: CategoryKind) =>
@@ -241,7 +243,10 @@ function Editor(props: Shown): JSX.Element {
   const converted = value.currency !== null && accountCurrency !== null &&
     value.currency !== accountCurrency
   const options = useMemo(() => currencyOptions(t.language, COINS), [t.language])
-  const groups = categoryGroups(value.kind, props.categories, value.categoryId)
+  const groups = categoryGroups(value.kind, props.categories, [
+    value.categoryId,
+    ...value.parts.map((part) => part.categoryId),
+  ])
   const chosenCategory = props.categories.find((category) => category.id === value.categoryId)
   const refund = value.kind === TransactionKind.INCOME &&
     chosenCategory?.kind === CategoryKind.EXPENSE
@@ -250,7 +255,7 @@ function Editor(props: Shown): JSX.Element {
   // opened to fix its account or category focuses that field instead. With no currency the amount
   // is disabled, so the focus goes to the currency picker, the field that needs an answer first.
   const fields = useRef<HTMLDivElement>(null)
-  const split = useSplit(value, groups, change, fields)
+  const split = useSplit(value, groups, props.categories, change, fields)
   useEffect(() => {
     const find = (field: string) =>
       fields.current?.querySelector<HTMLElement>(`#transaction-${field}`)
@@ -570,7 +575,6 @@ function Editor(props: Shown): JSX.Element {
               ? (
                 <SplitParts
                   value={value}
-                  groups={groups}
                   split={split}
                   change={change}
                   error={errors.parts ?? errors.category}
