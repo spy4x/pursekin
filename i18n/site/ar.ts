@@ -898,7 +898,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "هل يمكنني نقل سجلي من Firefly III أو YNAB أو Actual Budget؟",
   "FeaturePageImport.historyAnswer":
-    "نعم. في صفحة الحسابات، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. يقبل ملف التصدير من Firefly III أو YNAB أو Actual Budget أو Wallet by BudgetBakers أو Toshl أو Spendee أو Cashew أو Zenmoney، مع حساباته وفئاته وتحويلاته.",
+    "نعم. في صفحة الحسابات، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل الحسابات والفئات والتحويلات مع الملف. من Firefly III، صدِّر كل المعاملات بصيغة CSV. من YNAB، استخدم Export Plan: ملف zip، أو سجل المعاملات بصيغة CSV أو TSV. من Actual Budget، استخدم تصدير البيانات واترك ملف zip مضغوطًا. من Wallet by BudgetBakers أو Toshl أو Spendee أو Cashew أو Zenmoney، صدِّر المعاملات بصيغة CSV، لكل الحسابات وكل التواريخ إن سألك التطبيق عنها. على سحابة Pursekin، يتطلب هذا الاستيراد خطة مدفوعة؛ أما على خادمك الخاص فلا يتطلب أي خطة.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "نعم. في صفحة الحسابات، افتح قائمة النقاط الثلاث واختر الاستيراد من تطبيق آخر. تنتقل الحسابات والفئات والتحويلات مع الملف. من Firefly III، صدِّر كل المعاملات بصيغة CSV. من YNAB، استخدم Export Plan: ملف zip، أو سجل المعاملات بصيغة CSV أو TSV. من Actual Budget، استخدم تصدير البيانات واترك ملف zip مضغوطًا. من Wallet by BudgetBakers أو Toshl أو Spendee أو Cashew أو Zenmoney، صدِّر المعاملات بصيغة CSV، لكل الحسابات وكل التواريخ إن سألك التطبيق عنها.",
   "FeaturePageImport.pdfQuestion": "هل يمكنني استيراد كشف حساب بصيغة PDF؟",
   "FeaturePageImport.pdfAnswer":
     "لا. يرفض Pursekin ملفات PDF ويطلب الملف الذي يصدّره بنكك بصيغة CSV أو OFX أو QFX أو QIF أو CAMT.053 أو MT940.",
@@ -954,6 +956,8 @@ export default {
   "Alternative.caption": "Pursekin مقابل {name}",
   "Alternative.better": "متى تناسبك أداة أخرى أكثر",
   "Alternative.moving": "الانتقال من {name}",
+  "Alternative.importPlan":
+    "على سحابة Pursekin، يتطلب الاستيراد من تطبيق آخر خطة مدفوعة؛ أما على خادمك الخاص فلا يتطلب أي خطة.",
   "Alternative.next": "جرّب Pursekin",
   "Alternative.demo": "جرّب العرض التجريبي",
   "Alternative.selfHost": "اقرأ دليل الاستضافة الذاتية",
@@ -1400,7 +1404,19 @@ export default {
   "AlternativeSpendee.better":
     "إذا أردت أن تصل مدفوعاتك من بنكك تلقائيًا، فابقَ على <spendee>Spendee</spendee>: خطة Premium تفعل ذلك مقابل ⁦$35.99⁩ سنويًا في الولايات المتحدة. وتطبيقاته موجودة في App Store وGoogle Play، ويمكنك أن تشارك محفظة واحدة مع شريك حياتك وتُبقي الباقي لنفسك. وإذا كنت تسجّل المصاريف النقدية فقط، فقد تكفيك خطته المجانية.",
   "AlternativeSpendee.moving":
-    "صدِّر سجلك قبل أن تزيل ربط أي بنك في Spendee: <removal>إزالة الربط تحذف محافظ ذلك البنك ومعاملاته</removal> نهائيًا. في تطبيق Spendee على هاتفك، افتح More ثم اضغط Export، واختر كل المحافظ (All Accounts)، ثم <export>آخر 365 يومًا (Last 365 days)، أو السجل الكامل (All History) في خطة مدفوعة</export>، ثم CSV. يصلك الملف بالبريد الإلكتروني. ثم في صفحة الحسابات في Pursekin، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف. تصبح كل محفظة حسابًا بعملتها، مع فئاتها وتحويلاتها. أما الوسوم والميزانيات والأرصدة الافتتاحية فلا تنتقل، فأدخل بنفسك ما كان في كل محفظة عند البداية. <import>المزيد عن استيراد سجلك المالي</import>.",
+    "صدِّر سجلك قبل أن تزيل ربط أي بنك في Spendee: <removal>إزالة الربط تحذف محافظ ذلك البنك ومعاملاته</removal> نهائيًا.",
+  "AlternativeSpendee.stepExport": "صدِّر محافظك من Spendee",
+  "AlternativeSpendee.stepExportText":
+    "إذا كانت محفظتان تحملان الاسم نفسه، فغيِّر اسم إحداهما أولًا، وإلا أصبحتا حسابًا واحدًا. في تطبيق Spendee على هاتفك، افتح More ثم اضغط Export، واختر كل المحافظ (All Accounts)، ثم <export>آخر 365 يومًا (Last 365 days)، أو السجل الكامل (All History) إن كنت تدفع مقابل Spendee</export>، ثم CSV وليس Excel. يصلك الملف بالبريد الإلكتروني. كل ما هو أقدم من الملف يبقى في Spendee وحده.",
+  "AlternativeSpendee.stepImport": "استورد الملف إلى Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "في صفحة الحسابات، افتح قائمة النقاط الثلاث، واختر الاستيراد من تطبيق آخر، وارفع الملف. راجع الصفوف ثم استوردها. تصبح كل محفظة حسابًا بعملتها، مع فئاتها وتحويلاتها. <import>المزيد عن استيراد سجلك المالي</import>.",
+  "AlternativeSpendee.stepBalances": "أضف الأرصدة الافتتاحية",
+  "AlternativeSpendee.stepBalancesText":
+    "لا يتضمن الملف الوسوم ولا الميزانيات ولا الأرصدة الافتتاحية. عدِّل كل حساب وأدخل ما كان في المحفظة قبل أول معاملة في الملف.",
+  "AlternativeSpendee.stepClose": "قارن الأرصدة، ثم غادر Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "قارن كل حساب بمحفظته في Spendee. لا تُزل ربط البنوك ولا تغلق حسابك في Spendee إلا بعد أن تتطابق الأرصدة ولا تعود بحاجة إلى شيء أقدم من الملف.",
   "AlternativeSpendee.freeQuestion": "هل تطبيق Spendee مجاني؟",
   "AlternativeSpendee.freeAnswer":
     "جزئيًا. في الخطة المجانية محفظة نقدية واحدة تملؤها يدويًا وميزانية إجمالية واحدة. وتحتاج المحافظ الإضافية وميزانيات الفئات والمحافظ المشتركة إلى خطة Plus، ويحتاج ربط البنك ومسح الإيصالات إلى خطة Premium.",
