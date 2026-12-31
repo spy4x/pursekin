@@ -320,10 +320,12 @@ describe("the app history rows to check", () => {
           valid: 1,
           withErrors: 0,
           rows: [],
+          filled: [`account`, `payee`],
           reviews: [row({ account: `checking`, payee: `Cafe` }, { accountId: CHECKING })],
         }}
       />,
     )
-    expect(texts(`[data-e2e="import-review-row"] td bdi`)).toEqual([`Main checking`, `Cafe`])
+    expect(texts(`[data-e2e="import-review-row"] td bdi`).filter(Boolean))
+      .toEqual([`Cafe`, `Main checking`])
   })
 })

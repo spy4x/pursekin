@@ -1,3 +1,4 @@
+import { fieldReason } from "@domain/imports"
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { GroupRole } from "@domain/groups"
@@ -157,22 +158,24 @@ describe("checking a positions row", () => {
     return result.error
   }
   const value = (result: ReturnType<typeof check>) => {
-    if (!result.ok) throw new Error(`refused: ${result.error.join(`; `)}`)
+    if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.error)}`)
     return result.value
   }
 
   it("refuses an empty or blank ticker", () => {
-    expect(refused(check({ ticker: `` }))).toEqual([`The row has no ticker`])
-    expect(refused(check({ ticker: `   ` }))).toEqual([`The row has no ticker`])
+    expect(refused(check({ ticker: `` }))).toEqual([fieldReason(`fieldEmpty`, `ticker`)])
+    expect(refused(check({ ticker: `   ` }))).toEqual([fieldReason(`fieldEmpty`, `ticker`)])
   })
 
   it("trims and upper-cases the ticker", () => {
     expect(value(check({ ticker: ` vwrl ` })).ticker).toBe(`VWRL`)
   })
 
-  it("refuses a ticker with a space or past 16 characters, in words", () => {
-    expect(refused(check({ ticker: `VW RL` }))[0]).toContain(`ticker`)
-    expect(refused(check({ ticker: `A`.repeat(17) }))[0]).toContain(`ticker`)
+  it("refuses a ticker with a space or past 16 characters, naming it", () => {
+    expect(refused(check({ ticker: `VW RL` }))[0]).toEqual(fieldReason(`fieldInvalid`, `ticker`))
+    expect(refused(check({ ticker: `A`.repeat(17) }))[0]).toEqual(
+      fieldReason(`fieldInvalid`, `ticker`),
+    )
     expect(value(check({ ticker: `A`.repeat(16) })).ticker).toBe(`A`.repeat(16))
   })
 
@@ -182,16 +185,16 @@ describe("checking a positions row", () => {
 
   it("trims and upper-cases the exchange, and refuses one that breaks the domain's pattern", () => {
     expect(value(check({ exchange: ` lse ` })).exchange).toBe(`LSE`)
-    expect(refused(check({ exchange: `@LSE` }))[0]).toContain(`exchange`)
+    expect(refused(check({ exchange: `@LSE` }))[0]).toEqual(fieldReason(`fieldInvalid`, `exchange`))
   })
 
   it("refuses an empty quantity", () => {
-    expect(refused(check({ quantity: `` }))).toEqual([`The quantity is not a number`])
+    expect(refused(check({ quantity: `` }))).toEqual([fieldReason(`fieldEmpty`, `quantity`)])
   })
 
   it("refuses a quantity that is not a plain number above zero with 8 decimals at most", () => {
     for (const quantity of [`abc`, `1e5`, `-3`, `0`, `0.000000001`]) {
-      expect(refused(check({ quantity }))[0]).toContain(`quantity`)
+      expect(refused(check({ quantity }))[0]).toEqual(fieldReason(`fieldInvalid`, `quantity`))
     }
   })
 
@@ -228,7 +231,9 @@ describe("checking a positions row", () => {
 
   it("refuses an average cost with too many decimals, a symbol or a minus", () => {
     for (const cost of [`1.005`, `$98`, `-5`, `abc`]) {
-      expect(refused(check({ cost })).join()).toContain(`average cost`)
+      expect(refused(check({ cost }))).toEqual([
+        { code: `amountInvalid`, values: { field: `averageCost`, currency: `USD` } },
+      ])
     }
   })
 
@@ -238,7 +243,7 @@ describe("checking a positions row", () => {
 
   it("upper-cases the currency and refuses a code that is not ISO", () => {
     expect(value(check({ currency: `eur` })).currency).toBe(`EUR`)
-    expect(refused(check({ currency: `euro` }))[0]).toContain(`currency`)
+    expect(refused(check({ currency: `euro` }))[0]).toEqual(fieldReason(`fieldInvalid`, `currency`))
   })
 
   it("reports every problem of a row", () => {
