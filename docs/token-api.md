@@ -501,7 +501,7 @@ viewer), whether the server has an AI provider (`AI_UNAVAILABLE`), whether the h
 on in its settings (`AI_OFF`), and the monthly caps (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`). Each read
 counts against the household's cap and the server's before the call, and a failed call keeps its
 count (`PROVIDER_FAILED`); the call is never retried. The caps are the operator's
-([Settings](settings.md), "AI").
+([Settings](settings.md), "AI"), and the app's read of a typed line shares them.
 
 What leaves the server: the first 20 000 characters of `text`, sent to the AI provider the operator
 chose, with the instructions to read one purchase from it. Nothing else from your household goes
@@ -824,9 +824,10 @@ failed field's path with its code and rule.
   editor), read its activity (admins and the owner only) or export it (the owner only).
 - **403** `AI_UNAVAILABLE`: The server has no AI provider, so it cannot read a purchase.
 - **403** `AI_OFF`: The household's AI is off. An owner or admin can turn it on in its settings.
-- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase reads. They come back on the
-  first of the next month (UTC).
-- **403** `SERVER_LIMIT`: The server used this month's purchase reads, for every household.
+- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase and entry reads. They come
+  back on the first of the next month (UTC).
+- **403** `SERVER_LIMIT`: The server used this month's purchase and entry reads, for every
+  household.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group. For a part's category,

@@ -48,7 +48,7 @@ export const AI_REVIEW_DEFAULT_CAPS: AiCaps = { perHousehold: 10, server: 500 }
 /** The statement read's caps while their variables are empty. */
 export const AI_IMPORT_DEFAULT_CAPS: AiCaps = { perHousehold: 20, server: 500 }
 
-/** The purchase read's caps while their variables are empty. */
+/** The caps purchase and entry reads share, while their variables are empty. */
 export const AI_CLIP_DEFAULT_CAPS: AiCaps = { perHousehold: 100, server: 1_000 }
 
 /** The largest cap any variable takes. */
