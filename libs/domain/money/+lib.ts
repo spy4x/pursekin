@@ -502,7 +502,7 @@ export function readHouseholdSettings(value: unknown): HouseholdSettings | null 
 
 /**
  * The admin's Exchange rates page (`GET /api/admin/rates`): the daily job's last run, each
- * source's last fetch, the main currencies in use with no rate on the latest rate day, the paid
+ * source's last fetch, the main currencies in use with no rate on the latest rate day, the optional
  * fallback's calls this month, the last 7 days, the coin prices and the security prices' job
  * state. It names no household and counts none.
  */
@@ -513,7 +513,7 @@ export interface AdminRatesSnapshot {
   fetches: { source: string; fetchedAt: string; count: number }[]
   /** The main currencies in use with no rate on `date`: the latest ECB day, else today. */
   missing: { date: string; currencies: string[] }
-  /** The paid fallback's calls this month, or `null` while it is off. */
+  /** The optional fallback's calls this month, or `null` while it is off. */
   fallback: { used: number; cap: number; resetsOn: string } | null
   /** The last 7 days, newest first; a day no source has rates for has no rows. */
   days: { date: string; rows: { source: string; currencies: number; fetchedAt: string }[] }[]
