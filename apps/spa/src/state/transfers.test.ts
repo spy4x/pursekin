@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
+import { TRANSFER_DELETED_LIST_MAX } from "@domain/transfers"
 import {
   createTransfersStore,
   entryFromTransfer,
@@ -449,6 +450,36 @@ describe("transfers store", () => {
 
       expect(store.listError.value).toBe(TRANSFER_MESSAGES.load)
       expect(store.deleted.value).toEqual([])
+    })
+
+    it("is full at the server's limit, stays so after a restore, and is not once hidden", async () => {
+      const { store } = harness({
+        fetchDeleted: () =>
+          Promise.resolve(
+            Array.from({ length: TRANSFER_DELETED_LIST_MAX }, (_, at) => transfer(`gone-${at}`)),
+          ),
+      })
+      await store.open(groupId)
+      await store.showDeleted(true)
+      expect(store.deletedFull.value).toBe(true)
+
+      await store.restore("gone-0")
+      expect(store.deletedFull.value).toBe(true)
+
+      await store.showDeleted(false)
+      expect(store.deletedFull.value).toBe(false)
+    })
+
+    it("is not full one transfer below the limit", async () => {
+      const { store } = harness({
+        fetchDeleted: () =>
+          Promise.resolve(
+            Array.from({ length: TRANSFER_DELETED_LIST_MAX - 1 }, (_, at) => transfer(`x-${at}`)),
+          ),
+      })
+      await store.open(groupId)
+      await store.showDeleted(true)
+      expect(store.deletedFull.value).toBe(false)
     })
   })
 })

@@ -3469,6 +3469,8 @@ export default {
   "Transactions.showDeleted": "显示已删除的交易",
   "Transactions.deletedTitle": "已删除的交易",
   "Transactions.deletedHint": "已删除的交易会在 {days} 天后永久移除。",
+  "Transactions.deletedFull":
+    "此列表只显示最近的 {transactions} 笔交易和 {transfers} 笔转账。要找回更大的导入，请重新导入原文件。",
   "Transactions.deletedEmpty": "没有已删除的交易",
   "Transactions.back": "返回交易",
   "Transactions.deletedOn": "删除于<date>{date}</date>",

@@ -3812,6 +3812,8 @@ export default {
   "Transactions.showDeleted": "削除した取引を表示",
   "Transactions.deletedTitle": "削除した取引",
   "Transactions.deletedHint": "削除した取引は{days}日後に完全に消去されます。",
+  "Transactions.deletedFull":
+    "この一覧に表示されるのは、最新の取引{transactions}件と振替{transfers}件だけです。それより大きなインポートを元に戻すには、ファイルをもう一度インポートしてください。",
   "Transactions.deletedEmpty": "削除した取引はありません",
   "Transactions.back": "取引に戻る",
   "Transactions.deletedOn": "<date>{date}</date>に削除",

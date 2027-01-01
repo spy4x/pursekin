@@ -8,6 +8,7 @@ import type { CategoryKind } from "@domain/categories"
 import {
   entryChange,
   entryDefaults,
+  TRANSACTION_DELETED_LIST_MAX,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
@@ -285,6 +286,8 @@ export function createTransactionsStore(
   const loaded = signal(false)
   /** The deleted entries while that view is shown, else `null`. */
   const deleted = signal<readonly TransactionItem[] | null>(null)
+  /** The last read of `deleted` came back at the server's limit, so older ones may be left out. */
+  const deletedFull = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
   /** The plan's refusal of the last restore, shown in place of `listError`. */
@@ -349,13 +352,19 @@ export function createTransactionsStore(
 
   async function readDeleted(id: string): Promise<void> {
     const rows = await dependencies.fetchDeleted(id)
-    if (groupId.value === id && deleted.value !== null) deleted.value = rows
+    if (groupId.value !== id || deleted.value === null) return
+    deleted.value = rows
+    deletedFull.value = rows.length >= TRANSACTION_DELETED_LIST_MAX
   }
 
   /** Shows or hides the deleted entries; showing them reads them from the server. */
   async function showDeleted(show: boolean): Promise<void> {
     const id = groupId.value
-    if (!show || id === null) return void (deleted.value = null)
+    if (!show || id === null) {
+      deleted.value = null
+      deletedFull.value = false
+      return
+    }
     if (deleted.value === null) deleted.value = []
     listError.value = null
     try {
@@ -688,6 +697,7 @@ export function createTransactionsStore(
     transactions.value = []
     loaded.value = false
     deleted.value = null
+    deletedFull.value = false
     loading.value = false
     listError.value = null
     listPlan.value = null
@@ -703,6 +713,7 @@ export function createTransactionsStore(
     transactions,
     loaded,
     deleted,
+    deletedFull,
     byId,
     loading,
     listError,

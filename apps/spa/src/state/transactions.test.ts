@@ -2,7 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
 import { CategoryKind } from "@domain/categories"
-import { TransactionKind } from "@domain/transactions"
+import { TRANSACTION_DELETED_LIST_MAX, TransactionKind } from "@domain/transactions"
 import { entry } from "./transaction-fixtures.ts"
 import {
   createTransactionsStore,
@@ -562,6 +562,34 @@ describe("deleting an entry", () => {
     await store.restore("t-1")
 
     expect(store.listError.value).toBe(TRANSACTION_MESSAGES.restoreGone)
+  })
+})
+
+describe("a full deleted list", () => {
+  const gone = (count: number) => Array.from({ length: count }, (_, at) => entry(`gone-${at}`))
+
+  it("is full at the server's limit, stays so after a restore, and is not once hidden", async () => {
+    const { store } = harness({
+      fetchDeleted: () => Promise.resolve(gone(TRANSACTION_DELETED_LIST_MAX)),
+    })
+    await store.open(groupId)
+    await store.showDeleted(true)
+    expect(store.deletedFull.value).toBe(true)
+
+    await store.restore("gone-0")
+    expect(store.deletedFull.value).toBe(true)
+
+    await store.showDeleted(false)
+    expect(store.deletedFull.value).toBe(false)
+  })
+
+  it("is not full one entry below the limit", async () => {
+    const { store } = harness({
+      fetchDeleted: () => Promise.resolve(gone(TRANSACTION_DELETED_LIST_MAX - 1)),
+    })
+    await store.open(groupId)
+    await store.showDeleted(true)
+    expect(store.deletedFull.value).toBe(false)
   })
 })
 
