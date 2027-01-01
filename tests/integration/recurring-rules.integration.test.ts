@@ -400,6 +400,147 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
       },
     )
 
+    /** What the job leaves behind after its run through `through`. */
+    const ranThrough = (id: string, through: string) =>
+      sql`UPDATE recurring_rules SET made_through = ${through}::date WHERE id = ${id}`
+    const storedProgress = async (id: string) =>
+      (await sql<{ progress: unknown; empty: boolean }[]>`
+        SELECT progress, progress IS NULL AS empty FROM recurring_rules WHERE id = ${id}
+      `)[0]
+    const WEEKLY = `FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`
+
+    await t.step(
+      `saves what the old schedule used when the schedule changes, once however often`,
+      async () => {
+        const h = await household()
+        const made = await h.rule({ count: 12 })
+        await ranThrough(made.id, `2027-05-01`)
+        const edit = { ...h.fields, id: made.id, count: 12, rrule: WEEKLY, allowance: null }
+        const after = BigInt((await rules.get(h.groupId, made.id))!.changeSequence)
+
+        const first = await rules.update({ ...edit, expectedVersion: 1 }, h.owner)
+        const progress = { through: `2027-05-01`, used: 6 }
+        expect(first.progress).toEqual(progress)
+        expect((await rules.get(h.groupId, made.id))!.progress).toEqual(progress)
+        expect((await rules.list(h.groupId))[0].progress).toEqual(progress)
+        const [changed] = await rules.listChanged(h.groupId, Number(after), Number.MAX_SAFE_INTEGER)
+        expect(changed.progress).toEqual(progress)
+
+        // The same day again, then a run and a third edit.
+        const monthly = { ...edit, rrule: h.fields.rrule }
+        expect((await rules.update({ ...monthly, expectedVersion: 2 }, h.owner)).progress)
+          .toEqual(progress)
+        await ranThrough(made.id, `2027-07-01`)
+        expect((await rules.update({ ...edit, expectedVersion: 3 }, h.owner)).progress)
+          .toEqual({ through: `2027-07-01`, used: 8 })
+      },
+    )
+
+    await t.step(`keeps no progress for an edit before the first run`, async () => {
+      const h = await household()
+      const made = await h.rule({ count: 12 })
+      const edited = await rules.update(
+        { ...h.fields, id: made.id, rrule: WEEKLY, count: 12, expectedVersion: 1 },
+        h.owner,
+      )
+      expect(edited.progress).toBeNull()
+      expect(await storedProgress(made.id)).toEqual({ progress: null, empty: true })
+    })
+
+    await t.step(`never counts past 1,000 when the count is removed and set again`, async () => {
+      const h = await household()
+      const daily = `FREQ=DAILY;INTERVAL=1`
+      const made = await h.rule({ rrule: daily })
+      const edit = { ...h.fields, id: made.id, rrule: daily, allowance: null }
+      await ranThrough(made.id, `2030-01-01`)
+      const first = await rules.update({ ...edit, count: 1000, expectedVersion: 1 }, h.owner)
+      expect(first.progress).toEqual({ through: `2030-01-01`, used: 1000 })
+      await ranThrough(made.id, `2035-01-01`)
+      const removed = await rules.update({ ...edit, expectedVersion: 2 }, h.owner)
+      expect(removed.progress).toEqual({ through: `2035-01-01`, used: 1000 })
+      await ranThrough(made.id, `2036-01-01`)
+      const again = await rules.update({ ...edit, count: 5, expectedVersion: 3 }, h.owner)
+      expect(again.progress).toEqual({ through: `2036-01-01`, used: 1000 })
+    })
+
+    await t.step(
+      `keeps progress and skips through memo edits, skips, delete and restore`,
+      async () => {
+        const h = await household()
+        const made = await h.rule({ count: 12 })
+        await ranThrough(made.id, `2027-05-01`)
+        const edit = { ...h.fields, id: made.id, count: 12, rrule: WEEKLY, allowance: null }
+        await rules.update({ ...edit, expectedVersion: 1 }, h.owner)
+        const progress = { through: `2027-05-01`, used: 6 }
+        const id = made.id
+
+        const skipped = await rules.skip(
+          { groupId: h.groupId, id, date: `2027-05-06` },
+          h.owner,
+        )
+        expect(skipped).toMatchObject({ progress, skippedDates: [`2027-05-06`] })
+        await ranThrough(id, `2027-05-13`)
+        const memo = await rules.update(
+          { ...edit, memo: `Flat`, amount: 1, expectedVersion: 3 },
+          h.owner,
+        )
+        expect(memo).toMatchObject({ progress, skippedDates: [`2027-05-06`] })
+        const gone = await rules.delete({ groupId: h.groupId, id, expectedVersion: 4 }, h.owner)
+        expect(gone.progress).toEqual(progress)
+        const back = await rules.restore(
+          { groupId: h.groupId, id, allowance: null },
+          h.owner,
+        )
+        expect(back.progress).toEqual(progress)
+      },
+    )
+
+    await t.step(`saves only the winner's progress when two edits race`, async () => {
+      const h = await household()
+      const made = await h.rule({ count: 12 })
+      await ranThrough(made.id, `2027-05-01`)
+      const edit = { ...h.fields, id: made.id, count: 12, expectedVersion: 1, allowance: null }
+
+      const results = await Promise.allSettled([
+        rules.update({ ...edit, rrule: WEEKLY }, h.owner),
+        rules.update({ ...edit, memo: `Flat` }, h.owner),
+      ])
+
+      const winner = results.findIndex((result) => result.status === `fulfilled`)
+      expect(results.filter((result) => result.status === `fulfilled`)).toHaveLength(1)
+      expect((results[1 - winner] as PromiseRejectedResult).reason.code).toBe(`VERSION_CONFLICT`)
+      const progress = winner === 0 ? { through: `2027-05-01`, used: 6 } : null
+      expect((await rules.get(h.groupId, made.id))!.progress).toEqual(progress)
+    })
+
+    await t.step(
+      `counts the dates a takeover skips as used under the old schedule`,
+      async () => {
+        const h = await household()
+        await sql`UPDATE groups SET time_zone = 'Asia/Tokyo' WHERE id = ${h.groupId}`
+        const made = await h.rule({ count: 12 })
+        await ranThrough(made.id, `2027-01-01`)
+        await sql`UPDATE recurring_rules SET paused_reason = 1 WHERE id = ${made.id}`
+
+        const taken = await rules.update(
+          {
+            ...h.fields,
+            id: made.id,
+            count: 12,
+            rrule: WEEKLY,
+            expectedVersion: 1,
+          },
+          h.admin,
+        )
+
+        // December to March by the month; today is 1 March in the household.
+        expect(taken).toMatchObject({
+          madeThrough: `2027-03-01`,
+          progress: { through: `2027-03-01`, used: 4 },
+        })
+      },
+    )
+
     await t.step(
       `keeps an account a rule names, then purges the rule ${RECURRING_RULE_RESTORE_DAYS} days after its delete and lets the account go`,
       async () => {

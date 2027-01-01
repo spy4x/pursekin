@@ -98,6 +98,7 @@ export class PostgresInsightsSource implements InsightsSource {
         to_char(start_date, 'YYYY-MM-DD') AS start_date,
         to_char(end_date, 'YYYY-MM-DD') AS end_date,
         count,
+        progress,
         ARRAY(SELECT to_char(day, 'YYYY-MM-DD') FROM unnest(skipped_dates) AS day ORDER BY day)
           AS skipped_dates,
         to_char(made_through, 'YYYY-MM-DD') AS made_through

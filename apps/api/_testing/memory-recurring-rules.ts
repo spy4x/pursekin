@@ -2,6 +2,7 @@ import { assertRoomFor } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import {
   assertRuleReferences,
+  progressAfterEdit,
   type RecurringRule,
   type RecurringRuleCreateInput,
   type RecurringRuleDeleteInput,
@@ -90,7 +91,10 @@ export class MemoryRecurringRuleRepository implements RecurringRuleRepository {
     }
     assertRuleReferences(input, this.#referencesOf(input))
     const { expectedVersion: _version, requestId: _requestId, ...fields } = input
-    return Promise.resolve(this.#write({ ...current, ...fields, updatedByUserId: actorId }))
+    const progress = progressAfterEdit(current, input)
+    return Promise.resolve(
+      this.#write({ ...current, ...fields, progress, updatedByUserId: actorId }),
+    )
   }
 
   delete(input: RecurringRuleDeleteInput, actorId: number): Promise<RecurringRule> {

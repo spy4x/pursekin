@@ -1628,6 +1628,7 @@ async function seedRules(sql: postgres.Sql, source: Awaited<ReturnType<typeof se
       skippedDates: string
       madeThrough: string | null
       pausedReason: number | null
+      progress?: { through: string; used: number }
     },
     deleted = false,
   ) =>
@@ -1635,12 +1636,13 @@ async function seedRules(sql: postgres.Sql, source: Awaited<ReturnType<typeof se
       INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount,
         account_amount, currency, memo, rrule, start_date, end_date, count, skipped_dates,
         made_through, paused_reason, version, change_sequence, created_by_user_id,
-        updated_by_user_id, deleted_at)
+        updated_by_user_id, deleted_at, progress)
       VALUES (${uuidV7()}, ${groupId}, ${refs.accountId}, ${refs.categoryId}, ${fields.kind},
         ${fields.amount}, ${fields.accountAmount}, ${fields.currency}, ${fields.memo},
         ${fields.rrule}, ${fields.startDate}, ${fields.endDate}, ${fields.count},
         ${fields.skippedDates}::date[], ${fields.madeThrough}, ${fields.pausedReason}, 4, 1,
-        ${owner}, ${owner}, ${deleted ? new Date() : null})
+        ${owner}, ${owner}, ${deleted ? new Date() : null},
+        ${fields.progress ? sql.json(fields.progress) : null})
     `
   const rent = {
     kind: 1,
@@ -1670,6 +1672,7 @@ async function seedRules(sql: postgres.Sql, source: Awaited<ReturnType<typeof se
     skippedDates: "{}",
     madeThrough: "2026-06-15",
     pausedReason: 2,
+    progress: { through: "2026-06-15", used: 1 },
   })
   await rule({ accountId: main, categoryId: bonus }, {
     ...rent,
@@ -1695,7 +1698,7 @@ async function ruleContents(sql: postgres.Sql, groupId: string) {
         ARRAY(SELECT to_char(d, 'YYYY-MM-DD') FROM unnest(r.skipped_dates) AS d ORDER BY d)
           AS skipped_dates,
         to_char(r.made_through, 'YYYY-MM-DD') AS made_through, r.paused_reason, r.created_at,
-        r.updated_at
+        r.updated_at, r.progress
       FROM recurring_rules r
       JOIN accounts a ON a.id = r.account_id AND a.group_id = r.group_id
       JOIN categories c ON c.id = r.category_id AND c.group_id = r.group_id
@@ -1772,6 +1775,16 @@ Deno.test("an export imported by another person gives the same repeating entries
       },
     ])
     expect(rules).toEqual(await ruleContents(sql, source.groupId))
+    expect(rules.map((rule) => rule.progress)).toEqual([
+      { through: "2026-06-15", used: 1 },
+      null,
+      null,
+    ])
+    expect(file.aggregates.recurringRules.map((rule) => "progress" in rule)).toEqual([
+      false,
+      true,
+      false,
+    ])
 
     const written = await sql<
       { id: string; version: number; createdByUserId: number; updatedByUserId: number }[]
@@ -1833,6 +1846,9 @@ Deno.test("an import refuses repeating entries that name an account or a categor
         { code: "notFound", field: "categoryId" },
       ],
     ])
+    const progress = { through: "2026-12-01", used: 1 }
+    const [ahead] = await refusedWith([{ ...rent, progress }])
+    expect(ahead && ahead[2]).toMatchObject({ field: "progress" })
     // A rule the database would refuse is refused by the file's check first.
     const [count] = await refusedWith([{ ...rent, endDate: "2027-01-01", count: 3 }])
     expect(count && count.slice(0, 2)).toEqual([

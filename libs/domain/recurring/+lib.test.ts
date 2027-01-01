@@ -594,6 +594,30 @@ describe(`a rule in a household's export file`, () => {
     expect(fieldOf({ ...fileRent, version: 1 })).toBe(`version`)
   })
 
+  it(`keeps the progress of an edited repeat, and reads a file without it as none`, () => {
+    const progress = { through: `2026-11-30`, used: 1000 }
+    expect(parseRecurringRuleExportEntry({ ...fileRent, progress }).progress).toEqual(progress)
+    expect(parseRecurringRuleExportEntry({ ...fileRent, progress: null }).progress).toBeNull()
+    expect(parseRecurringRuleExportEntry(fileRent).progress).toBeUndefined()
+  })
+
+  it(`refuses progress no edit can leave, naming the field`, () => {
+    const progress = { through: `2026-11-30`, used: 1 }
+    for (
+      const bad of [
+        { progress: { ...progress, used: RECURRING_COUNT_MAX + 1 } },
+        { progress: { ...progress, used: -1 } },
+        { progress: { ...progress, used: 1.5 } },
+        { progress: { ...progress, through: `2026-02-30` } },
+        { progress: { ...progress, through: `2026-12-01` } },
+        { progress, madeThrough: null },
+      ]
+    ) {
+      expect(() => parseRecurringRuleExportEntry({ ...fileRent, ...bad })).toThrow(`progress`)
+      expect(fieldOf({ ...fileRent, ...bad })).toMatch(/^progress/)
+    }
+  })
+
   it(`refuses more skipped dates than a rule holds`, () => {
     const many = Array.from(
       { length: RECURRING_SKIPPED_MAX + 1 },

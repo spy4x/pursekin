@@ -1,6 +1,6 @@
 import type postgres from "postgres"
 import { NotificationKind } from "@domain/notifications"
-import { isOccurrence } from "@domain/recurring"
+import { isOccurrence, type RecurringRule } from "@domain/recurring"
 import { TransactionKind } from "@domain/transactions"
 import { addDays } from "@spy4x/time/tz"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
@@ -51,6 +51,7 @@ interface Bill {
   startDate: string
   endDate: string | null
   count: number | null
+  progress: RecurringRule[`progress`]
 }
 
 /** The job as the queue runs it: sends the reminders due and logs how many. */
@@ -184,7 +185,7 @@ async function readBills(
     SELECT rules.id, COALESCE(NULLIF(rules.memo, ''), categories.name) AS title,
       rules.amount::text AS amount, rules.currency, rules.rrule,
       to_char(rules.start_date, 'YYYY-MM-DD') AS start_date,
-      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count
+      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count, rules.progress
     FROM recurring_rules AS rules
     INNER JOIN categories ON categories.group_id = rules.group_id AND categories.id = rules.category_id
     WHERE rules.group_id = ${groupId} AND rules.deleted_at IS NULL AND rules.paused_reason IS NULL

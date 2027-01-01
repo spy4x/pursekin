@@ -7,6 +7,7 @@ import {
   pauseReasonOf,
   RECURRING_MAKE_MAX,
   RECURRING_RULE_EVENTS,
+  type RecurringRule,
   RecurringRuleError,
 } from "@domain/recurring"
 import { TransactionError, type TransactionKind } from "@domain/transactions"
@@ -84,6 +85,7 @@ interface DueRule {
   startDate: string
   endDate: string | null
   count: number | null
+  progress: RecurringRule[`progress`]
   skippedDates: string[]
   madeThrough: string | null
   pausedReason: number | null
@@ -474,7 +476,7 @@ async function readDueRules(
       rules.id, rules.group_id, rules.account_id, rules.category_id, rules.kind,
       rules.amount::text AS amount, rules.account_amount::text AS account_amount, rules.currency,
       rules.memo, rules.rrule, to_char(rules.start_date, 'YYYY-MM-DD') AS start_date,
-      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count,
+      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count, rules.progress,
       ARRAY(
         SELECT to_char(skipped, 'YYYY-MM-DD') FROM unnest(rules.skipped_dates) AS skipped
         ORDER BY skipped

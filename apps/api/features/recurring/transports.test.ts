@@ -300,6 +300,9 @@ for (const [via, open] of TRANSPORTS) {
       expect(day31).toMatchObject(refused(`bad_request`, `INVALID_REQUEST`))
       expect(both).toMatchObject(refused(`bad_request`, `INVALID_REQUEST`))
       expect(jobField).toMatchObject(refused(`bad_request`, `INVALID_REQUEST`))
+      const progress = { through: `2026-12-01`, used: 0 }
+      expect(await as.command(`recurring.update`, rentRule({ version: 1, progress })))
+        .toMatchObject(refused(`bad_request`, `INVALID_REQUEST`))
       expect(s.rules.writes).toBe(0)
       as.shutdown()
     })

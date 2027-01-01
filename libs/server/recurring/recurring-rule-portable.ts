@@ -35,7 +35,7 @@ export const recurringRulePortable = portable<RecurringRuleExportEntry>({
       SELECT id, account_id, category_id, kind, amount::text AS amount,
         account_amount::text AS account_amount, currency, memo, rrule,
         to_char(start_date, 'YYYY-MM-DD') AS start_date,
-        to_char(end_date, 'YYYY-MM-DD') AS end_date, count,
+        to_char(end_date, 'YYYY-MM-DD') AS end_date, count, progress,
         ARRAY(
           SELECT to_char(skipped, 'YYYY-MM-DD') FROM unnest(skipped_dates) AS skipped
           ORDER BY skipped
@@ -44,8 +44,10 @@ export const recurringRulePortable = portable<RecurringRuleExportEntry>({
       FROM recurring_rules WHERE group_id = ${groupId} AND deleted_at IS NULL
       ORDER BY created_at, id
     `
-    yield rows.map((row) => ({
+    yield rows.map(({ progress, ...row }) => ({
       ...row,
+      // Left out of an unedited rule's entry, so its file reads as before.
+      ...(progress && { progress }),
       amount: Number(row.amount),
       accountAmount: row.accountAmount === null ? null : Number(row.accountAmount),
     }))
@@ -88,6 +90,7 @@ export const recurringRulePortable = portable<RecurringRuleExportEntry>({
         start_date: rule.startDate,
         end_date: rule.endDate,
         count: rule.count,
+        progress: rule.progress ? sql.json(rule.progress) : null,
         skipped_dates: rule.skippedDates,
         made_through: rule.madeThrough,
         paused_reason: rule.pausedReason,
