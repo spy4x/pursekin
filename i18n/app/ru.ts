@@ -4690,6 +4690,8 @@ export default {
   "RecurringEditor.loading": "Загружаем регулярную операцию…",
   "RecurringEditor.notFound": "Регулярная операция не найдена",
   "RecurringEditor.notFoundHint": "Возможно, её удалили, или она относится к другой группе.",
+  "RecurringEditor.splitDropped":
+    "Разбивка не скопирована: регулярную операцию нельзя разбить. Вся сумма попадёт в категорию ниже.",
   "RecurringEditor.accountAmountHint":
     "Оставьте пустым, чтобы каждая операция пересчитывалась по курсу своей даты.",
   "RecurringEditor.repeat": "Повтор",

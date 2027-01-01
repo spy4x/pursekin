@@ -4813,6 +4813,8 @@ export default {
   "RecurringEditor.loading": "جارٍ تحميل المعاملة المتكررة…",
   "RecurringEditor.notFound": "لم يُعثر على المعاملة المتكررة",
   "RecurringEditor.notFoundHint": "ربما حُذفت، أو أنها تتبع منزلًا آخر.",
+  "RecurringEditor.splitDropped":
+    "لم يُنسخ التقسيم لأن المعاملة المتكررة لا يمكن تقسيمها. سيُحتسب المبلغ كاملًا في الفئة أدناه.",
   "RecurringEditor.accountAmountHint": "اتركه فارغًا لتحويل كل معاملة بسعر صرف تاريخها.",
   "RecurringEditor.repeat": "التكرار",
   "RecurringEditor.every": "كل",

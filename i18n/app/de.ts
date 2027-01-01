@@ -4384,6 +4384,8 @@ export default {
   "RecurringEditor.notFound": "Wiederkehrende Buchung nicht gefunden",
   "RecurringEditor.notFoundHint":
     "Vielleicht wurde sie gelöscht, oder sie gehört zu einem anderen Haushalt.",
+  "RecurringEditor.splitDropped":
+    "Die Aufteilung wurde nicht übernommen, weil eine wiederkehrende Buchung nicht aufgeteilt werden kann. Der ganze Betrag geht in die Kategorie unten.",
   "RecurringEditor.accountAmountHint":
     "Leer lassen, damit jede Buchung zum Kurs ihres Tages umgerechnet wird.",
   "RecurringEditor.repeat": "Wiederholung",

@@ -4643,6 +4643,8 @@ export default {
   "RecurringEditor.notFound": "Opération récurrente introuvable",
   "RecurringEditor.notFoundHint":
     "Elle a peut-être été supprimée, ou elle appartient à un autre foyer.",
+  "RecurringEditor.splitDropped":
+    "La répartition n'a pas été copiée, car une opération récurrente ne peut pas être répartie. Le montant entier va dans la catégorie ci-dessous.",
   "RecurringEditor.accountAmountHint":
     "Laissez vide pour convertir chaque opération au taux de sa propre date.",
   "RecurringEditor.repeat": "Répétition",

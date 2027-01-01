@@ -3660,6 +3660,7 @@ export default {
   "RecurringEditor.loading": "正在加载定期交易…",
   "RecurringEditor.notFound": "找不到这笔定期交易",
   "RecurringEditor.notFoundHint": "它可能已被删除，或属于另一个家庭。",
+  "RecurringEditor.splitDropped": "定期交易不能拆分，因此未复制拆分。全部金额将计入下方的分类。",
   "RecurringEditor.accountAmountHint": "留空则每笔交易按其当天的汇率换算。",
   "RecurringEditor.repeat": "重复",
   "RecurringEditor.every": "每",
