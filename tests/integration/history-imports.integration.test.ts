@@ -734,12 +734,15 @@ Deno.test("history imports: importing again after an undo uses the category the 
 })
 
 /**
- * Archives a category as a person would, `minutes` from now, or brings it back. Never at the very
- * millisecond of the undo, which a test is fast enough to hit and a person is not.
+ * Archives a category as a person would, `minutes` from now, or brings it back: either is its last
+ * update too. Never at the very millisecond of the undo, which a test is fast enough to hit and a
+ * person is not.
  */
 const setArchived = (sql: postgres.Sql, id: string, minutes: number | null) =>
   sql`
-    UPDATE categories SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes})
+    UPDATE categories
+    SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes}),
+        updated_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes ?? 0})
     WHERE id = ${id}
   `
 
