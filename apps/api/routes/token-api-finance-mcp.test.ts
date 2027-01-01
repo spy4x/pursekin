@@ -75,9 +75,11 @@ async function buildApp(notes: NotesSetup = NOTES_OFF) {
   const call = async (name: string, args: Arguments = {}, token = WRITER) => {
     const response = await rpc(`tools/call`, { name, arguments: args }, token)
     expect(response.status).toBe(200)
-    const { result } = await response.json() as {
+    const { result, error } = await response.json() as {
       result: { isError?: boolean; content: { text: string }[] }
+      error?: { message: string }
     }
+    expect(error).toBeUndefined()
     const { text } = result.content[0]
     const value = (text.startsWith(`{`) ? JSON.parse(text) : {}) as Answer
     return { isError: result.isError ?? false, text, value }
@@ -129,7 +131,9 @@ describe(`token API MCP finance tools: the list`, () => {
 
   it(`marks reads read-only and adds not destructive, and warns of user text in each`, async () => {
     const { tools } = await buildApp()
-    for (const { name, description, annotations } of await tools()) {
+    const listed = await tools()
+    expect(listed.map((tool) => tool.name).sort()).toEqual([...FINANCE_TOOLS].sort())
+    for (const { name, description, annotations } of listed) {
       expect([name, annotations]).toEqual([
         name,
         READ_TOOLS.includes(name)
