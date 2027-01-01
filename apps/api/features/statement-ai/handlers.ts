@@ -20,7 +20,7 @@ import {
   assertMayAct,
   type PostgresImportRepository,
 } from "@server/imports/postgres-import-repository.ts"
-import type { AiSetup } from "@server/money/ai-setup.ts"
+import { type AiSetup, aiTargetKey } from "@server/money/ai-setup.ts"
 import {
   AI_READ_MAX_TOKENS,
   aiReadPrompt,
@@ -42,7 +42,12 @@ export interface StatementAiHandlerDependencies {
   imports: Pick<PostgresImportRepository, `get` | `requestRead`>
   /** The import's stored file, `null` when it is gone. */
   file(groupId: string, importId: string): Promise<Uint8Array | null>
-  ai: Pick<AiSetup, `provider` | `client` | `imports`> | null
+  ai:
+    | (Pick<AiSetup, `provider` | `client` | `imports`> & {
+      host?: string | null
+      displayProvider?: string
+    })
+    | null
   counter: AiReviewCounter
   /** Told the client's error code when a provider call fails: a fixed word, never the reply. */
   log?(message: string): void
@@ -110,7 +115,11 @@ export function createStatementAiSampleHandler(
   return async ({ data }): Promise<StatementAiSample> => {
     const { bytes, options, ai } = await asking(dependencies, data)
     const prompt = await aiReadPrompt(bytes, options.currency).catch(refusedWhole)
-    return { provider: ai.provider, prompt }
+    return {
+      provider: ai.displayProvider ?? ai.provider,
+      target: aiTargetKey({ provider: ai.provider, host: ai.host ?? null }),
+      prompt,
+    }
   }
 }
 
@@ -129,6 +138,16 @@ export function createStatementAiSendHandler(
 ): CommandHandler<StatementAiSendCommand> {
   return async ({ data }): Promise<StatementAiResult> => {
     const { found, options, question, bytes, ai } = await asking(dependencies, data)
+    const currentTarget = aiTargetKey({ provider: ai.provider, host: ai.host ?? null })
+    if (data.target !== undefined) {
+      if (data.target !== currentTarget) {
+        throw new StatementAiError(`PROVIDER_CHANGED`, `The server's AI provider changed`)
+      }
+    } else if (
+      data.provider !== undefined && data.provider !== (ai.displayProvider ?? ai.provider)
+    ) {
+      throw new StatementAiError(`PROVIDER_CHANGED`, `The server's AI provider changed`)
+    }
     const month = `${dependencies.now().toISOString().slice(0, 7)}-01`
     const propose: ProposeProfile = async ({ prompt, schema }) => {
       const reserved = await dependencies.counter.reserve(data.groupId, month, ai.imports)

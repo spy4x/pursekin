@@ -73,6 +73,10 @@ server, `deno task compose logs migrate` shows what it did.
 The deploy also refuses an env file in which a secret is empty or still the example's value, and
 names each one.
 
+Upgrading with unchanged `AI_PROVIDER` and `AI_BASE_URL` keeps AI on for households that already
+had it on; changing `AI_PROVIDER` or `AI_BASE_URL` pauses AI until an admin or owner turns it back
+on.
+
 ## When something goes wrong
 
 When you deploy v0.3.1 or newer and it stops before it prints `Switching to the new files`, the

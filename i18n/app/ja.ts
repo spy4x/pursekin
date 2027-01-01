@@ -41,6 +41,10 @@ export default {
   "BlogComment.loading": "記事を読み込んでいます…",
   "BlogComment.loadFailed": "記事を読み込めませんでした。接続を確認して、もう一度お試しください。",
   "BlogComment.retry": "再試行",
+  "BlogComment.limited": "リクエストが多すぎます。少し待ってからもう一度お試しください。",
+  "BlogComment.blog": "ブログへ移動",
+  "BlogComment.copyDraft":
+    "このページを離れる前にコメントをコピーしてください。その後、アカウントにログイン方法を追加してください。",
   "BlogComment.gone": "この記事はもうありません。",
   "BlogComment.field": "コメント",
   "BlogComment.hint": "コメントは、担当者が1件ずつ読んでから表示されます。",
@@ -301,6 +305,11 @@ export default {
     "この画面を開いている間に、ほかの人がAIレビューをオンにしました。現在はオンです。",
   "GroupAiReview.changedElsewhereOff":
     "この画面を開いている間に、ほかの人がAIレビューをオフにしました。現在はオフです。",
+  "GroupAiReview.providerChangedTitle": "AIサービスが変更されました",
+  "GroupAiReview.providerChangedAdmin":
+    "{provider}に何も送信されないよう、AIレビューはオフになっています。使うにはもう一度オンにしてください。",
+  "GroupAiReview.providerChangedMember":
+    "{provider}に何も送信されないよう、AIレビューはオフになっています。管理者またはオーナーにオンに戻すよう依頼してください。",
   "AiReview.providerUnknown": "このサーバーのAIサービス",
   "AiReview.providerUnknownStart": "このサーバーのAIサービス",
   "AiReview.title": "AIレビュー",
@@ -741,6 +750,8 @@ export default {
     "この世帯は今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
   "ImportStatement.aiServerLimit":
     "このサーバーは今月のAI読み取り回数をすべて使いました。下で列を選んでください。",
+  "ImportStatement.aiProviderChanged":
+    "サーバーのAIサービスが変更されました。送信前にもう一度サンプルを確認してください。",
   "ImportStatement.aiProviderFailed":
     "{provider}から応答がありませんでした。この試行も今月のAI読み取り回数に含まれます。下で列を選ぶか、しばらくしてからもう一度お試しください。",
   "ImportStatement.aiUnavailable":
@@ -1446,6 +1457,8 @@ export default {
   "GuestScreens.privacyOnly":
     "データの利用方法については、<privacy>プライバシーポリシー</privacy>をご覧ください。",
   "GuestScreens.tryNow": "今すぐ試す",
+  "GuestScreens.dailyWipe": "デモのデータは毎日すべて削除されます。",
+  "GuestScreens.noTransfer": "デモでの作業内容は本番のアカウントには引き継がれません。",
   "GuestScreens.tryLine":
     "アカウントは不要です。あとでログイン方法を追加すれば、作ったものを残せます。",
   "GuestScreens.noAccount": "アカウントをお持ちでないですか？",

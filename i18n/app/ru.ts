@@ -46,6 +46,10 @@ export default {
   "BlogComment.loadFailed":
     "Не удалось загрузить пост. Проверьте подключение и попробуйте ещё раз.",
   "BlogComment.retry": "Повторить",
+  "BlogComment.limited": "Слишком много запросов. Подождите немного и попробуйте ещё раз.",
+  "BlogComment.blog": "Перейти в блог",
+  "BlogComment.copyDraft":
+    "Скопируйте комментарий, прежде чем покинуть эту страницу. Затем добавьте способ входа в аккаунт.",
   "BlogComment.gone": "Этого поста больше нет.",
   "BlogComment.field": "Ваш комментарий",
   "BlogComment.hint": "Каждый комментарий перед публикацией читает человек.",
@@ -364,6 +368,11 @@ export default {
     "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
   "GroupAiReview.changedElsewhereOff":
     "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "GroupAiReview.providerChangedTitle": "Сервис ИИ изменился",
+  "GroupAiReview.providerChangedAdmin":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Включите его снова, чтобы продолжить пользоваться.",
+  "GroupAiReview.providerChangedMember":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Попросите администратора или владельца включить его снова.",
   "AiReview.providerUnknown": "ИИ-сервис этого сервера",
   "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
   "AiReview.title": "ИИ-разбор",
@@ -953,6 +962,8 @@ export default {
     "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
   "ImportStatement.aiServerLimit":
     "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderChanged":
+    "Сервис ИИ на сервере изменился. Проверьте образец ещё раз перед отправкой.",
   "ImportStatement.aiProviderFailed":
     "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
   "ImportStatement.aiUnavailable":
@@ -1795,6 +1806,8 @@ export default {
   "GuestScreens.privacyOnly":
     "О том, как используются ваши данные, читайте в <privacy>политике конфиденциальности</privacy>.",
   "GuestScreens.tryNow": "Попробовать",
+  "GuestScreens.dailyWipe": "Мы каждый день удаляем все данные демоверсии.",
+  "GuestScreens.noTransfer": "Результаты работы в демоверсии не переносятся в настоящий аккаунт.",
   "GuestScreens.tryLine":
     "Аккаунт не нужен. Чтобы не потерять свою работу, позже добавьте способ входа.",
   "GuestScreens.noAccount": "Ещё нет аккаунта?",

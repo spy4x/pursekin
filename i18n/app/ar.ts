@@ -47,6 +47,9 @@ export default {
   "BlogComment.loading": "جارٍ تحميل المقال…",
   "BlogComment.loadFailed": "تعذّر تحميل المقال. تحقّق من اتصالك وحاول مجددًا.",
   "BlogComment.retry": "حاول مجددًا",
+  "BlogComment.limited": "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مجددًا.",
+  "BlogComment.blog": "انتقل إلى المدونة",
+  "BlogComment.copyDraft": "انسخ تعليقك قبل مغادرة الصفحة، ثم أضف طريقة لتسجيل الدخول إلى حسابك.",
   "BlogComment.gone": "لم يعد هذا المقال موجودًا.",
   "BlogComment.field": "تعليقك",
   "BlogComment.hint": "يقرأ شخص كل تعليق قبل ظهوره.",
@@ -376,6 +379,11 @@ export default {
     "شغّل شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي مُفعّلة الآن.",
   "GroupAiReview.changedElsewhereOff":
     "أوقف شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي متوقفة الآن.",
+  "GroupAiReview.providerChangedTitle": "تغيّرت خدمة الذكاء الاصطناعي",
+  "GroupAiReview.providerChangedAdmin":
+    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. أعد تشغيلها لاستخدامها.",
+  "GroupAiReview.providerChangedMember":
+    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. اطلب من أحد المسؤولين أو المالك إعادة تشغيلها.",
   "AiReview.providerUnknown": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.providerUnknownStart": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.title": "مراجعة الذكاء الاصطناعي",
@@ -1047,6 +1055,8 @@ export default {
     "استنفدت أسرتك قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
   "ImportStatement.aiServerLimit":
     "استنفد هذا الخادم قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiProviderChanged":
+    "تغيّرت خدمة الذكاء الاصطناعي على الخادم. راجع العينة مرة أخرى قبل الإرسال.",
   "ImportStatement.aiProviderFailed":
     "لم يردّ {provider}، وتُحتسب هذه المحاولة ضمن قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه، أو حاول مرة أخرى لاحقًا.",
   "ImportStatement.aiUnavailable":
@@ -1909,6 +1919,8 @@ export default {
     "بتجربة التطبيق أو إنشاء حساب، أنت توافق على <terms>الشروط</terms> و<privacy>إشعار الخصوصية</privacy>.",
   "GuestScreens.privacyOnly": "اقرأ <privacy>إشعار الخصوصية</privacy> لتعرف كيف تُستخدم بياناتك.",
   "GuestScreens.tryNow": "جرّبه الآن",
+  "GuestScreens.dailyWipe": "نحذف جميع بيانات العرض التجريبي كل يوم.",
+  "GuestScreens.noTransfer": "لن ينتقل عملك في العرض التجريبي إلى حساب حقيقي.",
   "GuestScreens.tryLine": "لا حاجة إلى حساب مستخدم. أضف طريقة تسجيل دخول لاحقًا لتحتفظ بعملك.",
   "GuestScreens.noAccount": "ليس لديك حساب مستخدم بعد؟",
   "GuestScreens.tryWithout": "جرّبه دون حساب مستخدم",

@@ -239,7 +239,8 @@ export default {
   "Reason.AI_UNAVAILABLE": "This server has no AI provider, so it can't read a purchase.",
   "Reason.AI_OFF":
     "AI is off for your household. An admin or the owner can turn it on in the household's settings.",
-  "Reason.AI_BUDGET_SPENT": "This month's tokens for writing posts are spent. Try again later.",
+  "Reason.AI_BUDGET_SPENT":
+    "The catalog has reached its 30-day limit for writing posts. Try again later.",
   "Reason.AI_FAILED": "The model didn't write the post. Try again later.",
   "Reason.HOUSEHOLD_LIMIT":
     "Your household has used its purchase reads for this month. Try again next month.",

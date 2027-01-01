@@ -127,7 +127,9 @@ days gets an inbox notification and a web push for each live, unpaused expense r
 the household's date plus that lead, unless that date is skipped. A household's reminders go out in
 the first run once its local hour is 9 or later (`BILL_REMINDER_HOUR`), never at midnight. A unique
 key on member, rule and date makes a rerun send nothing twice, and the nightly cleanup removes the
-keys of dates over 30 days gone. A member sets the lead in the household's settings
+keys of dates over 30 days gone. The notification's link names the household (`?group=`), so it
+opens that household's repeating entries whichever one was selected. A member sets the lead in the
+household's settings
 (`libs/ui/recurring/bill-reminder.tsx`, `apps/spa/src/state/bill-reminder.ts`): any role may change
 their own, online only, and the last answer stays readable offline. The admin panel's Repeating
 entries page counts members per lead and lists up to `ADMIN_BILL_REMINDER_MEMBER_LIMIT` (50) of
@@ -141,7 +143,8 @@ turns it on, and picks the hour, in the household's settings (`household.setBudg
 8:00); off deletes the row. The admin panel's Repeating entries page counts the members with it on
 and lists up to `ADMIN_BUDGET_MESSAGE_MEMBER_LIMIT` (50) of them, newest change first. The text says
 what is left to spend this month, or how far over the budget the household is (`budgetLeft` in
-`libs/domain/budgets/+lib.ts`). When the month has no limit or envelope, a budget is left out of the
+`libs/domain/budgets/+lib.ts`). Its link names the household (`?group=`), so it opens that
+household's budgets. When the month has no limit or envelope, a budget is left out of the
 total, or the figure is too large to be exact, the member gets nothing that day and no key is
 written, so a budget set later the same day still sends. A unique key on member, household and local
 date (`budget_messages_sent`) makes a rerun send nothing twice, and the nightly cleanup removes keys
@@ -161,7 +164,8 @@ nothing twice. That job reads the rule, the household, the setting and the accou
 key's `id`, and sends nothing when the rule or the membership is gone, e-mail was turned off since,
 the account is deleted or blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET`
 it logs a warning and sends nothing; a failed send throws, so the job is retried. The mail is
-written in the reader's language and names the days left by the member's current lead.
+written in the reader's language and names the days left by the member's current lead. Its link to
+the repeating entries names the household (`?group=`), as the notification's does.
 
 The mail carries a signed unsubscribe link, in its body and, for an `https` app address, as
 `List-Unsubscribe` with one-click POST. Its token carries only the user id, under a purpose of its

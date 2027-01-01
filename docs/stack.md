@@ -15,6 +15,18 @@ what is running and how it is deployed.
 | `apps/mpa` | Preact, `@spy4x/preact-server` built with Vite ([website-server.md](website-server.md)) | The public website; REST to the API for the newsletter, the blog, the catalog and the contact links |
 | `apps/worker` | Deno, Node or Bun (`APP_RUNTIME`) | No inbound transport; drains `outbox_events` |
 
+### Private release probes
+
+In a separate container of the Deno API image, override the command with
+`deno run --allow-all apps/api/staged.ts`. Use a private network with no published port, public
+router or live API alias. Set `API_HOST` to `0.0.0.0` for a peer container (`API_PORT` defaults to
+8000). Supply the API's database settings and read-only access to the image store, or set
+`FILES=false` when files are off. Use read-only database credentials.
+
+Probe `GET /api/health` for database connectivity and `GET /api/blog/posts/<published-slug>` for
+the expected article. Only health and public blog reads are served. This process has no public
+rate limit, session handling, socket listener, migrations or background jobs.
+
 ## Services in compose
 
 Defined in `infra/compose/`:
@@ -259,9 +271,9 @@ VLOGS_SHIP=false
   `PROJECT`, because Compose lower-cases its project name. Any value of
   `VLOGS_SHIP` but empty, `true` or `false` stops Vector at its start.
 - **Alerts.** Copy `infra/configs/alerts.yml` once per host into the stack's alert folder (rostok:
-  `configs/victoria-metrics/alerts/` on the server), deploy it, and restart `hl-vmalert`. Every
-  rule fires per project, for each Seed project on the host ("Alerts" below). Keep
-  `host-monitoring` off: the host's own exporters report the host.
+  `configs/victoria-metrics/alerts/` on the server), deploy it, and restart `hl-vmalert`. Both disk
+  rules need metrics labelled with `project`. Keep `host-monitoring` off and check that the
+  host's own disk alert covers the filesystem holding `.volumes` (see [Alerts](#alerts)).
 
 Check each part (`app` is `PROJECT`):
 
@@ -269,8 +281,8 @@ Check each part (`app` is `PROJECT`):
 # Metrics: the counter with "project":"app".
 docker exec app-vmagent wget -qO- \
   'http://hl-victoria-metrics:8428/api/v1/query?query=api_requests_total'
-# Alerts: the rule groups of alerts.yml are listed.
-docker exec hl-vmalert wget -qO- http://localhost:8880/api/v1/rules
+# Alerts: this lists loaded rule groups. It does not confirm that they have data.
+docker exec hl-vmalert wget -qO- http://127.0.0.1:8880/api/v1/rules
 # Logs: one line of this project's log, from a throwaway container on the logs network.
 docker run --rm --network victoria-metrics_logs alpine:3 wget -qO- \
   'http://hl-victoria-logs:9428/select/logsql/query?query=project:app&limit=1'
@@ -294,10 +306,12 @@ shared host the host's vmalert does ("Shared stack on the same host" above):
   missing for two minutes. Check the exporter logs and database access. On a shared host,
   update each project's exporter before installing these rules.
 - **DataDiskSpaceLow** - the disk holding `.volumes` (Postgres' data too) has under 2 GiB free
-  for 10 minutes. VictoriaMetrics reports this about its own storage and vmagent scrapes it, so no
-  host exporter is needed.
-- **HostDiskSpaceLow** - any disk of the host has under 10% free for 10 minutes. It has data only
-  with the `host-monitoring` profile.
+  for 10 minutes. Bundled VictoriaMetrics reports free space on its own disk through
+  `vm_free_disk_space_bytes`. No host exporter is needed. On a shared host, the project's vmagent
+  skips VictoriaMetrics, so this rule gets no data.
+- **HostDiskSpaceLow** - any disk of the host has under 10% free for 10 minutes. The bundled
+  scrape list gets filesystem metrics from node-exporter with the `host-monitoring` profile.
+  On a shared host, the project's vmagent skips node-exporter, so this rule gets no data.
 - **BackupMissing** - no backup has completed for two days. Vector reads the backup service's
   "Backup done." line; a project without the `backup` profile has no such line and no alert. The
   rule reads the last 14 days, the bundled VictoriaMetrics' retention: 14 days after the last

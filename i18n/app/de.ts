@@ -49,6 +49,10 @@ export default {
   "BlogComment.loadFailed":
     "Der Beitrag konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "BlogComment.retry": "Erneut versuchen",
+  "BlogComment.limited": "Zu viele Anfragen. Warte einen Moment und versuche es erneut.",
+  "BlogComment.blog": "Zum Blog",
+  "BlogComment.copyDraft":
+    "Kopiere deinen Kommentar, bevor du die Seite verlässt. Füge dann deinem Konto eine Anmeldemethode hinzu.",
   "BlogComment.gone": "Diesen Beitrag gibt es nicht mehr.",
   "BlogComment.field": "Dein Kommentar",
   "BlogComment.hint": "Ein Mensch liest jeden Kommentar, bevor er erscheint.",
@@ -344,6 +348,11 @@ export default {
     "Jemand anderes hat die KI-Auswertung eingeschaltet, während du hier warst. Sie ist jetzt an.",
   "GroupAiReview.changedElsewhereOff":
     "Jemand anderes hat die KI-Auswertung ausgeschaltet, während du hier warst. Sie ist jetzt aus.",
+  "GroupAiReview.providerChangedTitle": "Der KI-Dienst hat sich geändert",
+  "GroupAiReview.providerChangedAdmin":
+    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Schalte sie wieder ein, um sie zu nutzen.",
+  "GroupAiReview.providerChangedMember":
+    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Bitte einen Admin oder den Inhaber, sie wieder einzuschalten.",
   "AiReview.providerUnknown": "der KI-Dienst dieses Servers",
   "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
   "AiReview.title": "KI-Auswertung",
@@ -847,6 +856,8 @@ export default {
     "Dein Haushalt hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
   "ImportStatement.aiServerLimit":
     "Dieser Server hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiProviderChanged":
+    "Der KI-Dienst des Servers hat sich geändert. Prüfe die Stichprobe vor dem Senden erneut.",
   "ImportStatement.aiProviderFailed":
     "{provider} hat nicht geantwortet, und der Versuch zählt trotzdem zu den KI-Lesevorgängen dieses Monats. Wähle die Spalten unten selbst oder versuche es später noch einmal.",
   "ImportStatement.aiUnavailable":
@@ -1619,6 +1630,8 @@ export default {
   "GuestScreens.privacyOnly":
     "Wie deine Daten verwendet werden, steht in der <privacy>Datenschutzerklärung</privacy>.",
   "GuestScreens.tryNow": "Jetzt ausprobieren",
+  "GuestScreens.dailyWipe": "Wir löschen jeden Tag alle Demodaten.",
+  "GuestScreens.noTransfer": "Deine Arbeit in der Demo wird nicht in ein echtes Konto übernommen.",
   "GuestScreens.tryLine":
     "Kein Benutzerkonto nötig. Füge später eine Anmeldemethode hinzu, um deine Arbeit zu behalten.",
   "GuestScreens.noAccount": "Noch kein Benutzerkonto?",
@@ -2290,7 +2303,7 @@ export default {
     "Zur Anmeldung mit Passwort brauchst du eine E-Mail-Adresse, und dieses Benutzerkonto hat noch keine. Füge zuerst eine hinzu und komm dann hierher zurück, um ein Passwort festzulegen.",
   "ProfileSecurity.setNeedsCode":
     "Zur Anmeldung mit Passwort brauchst du deine E-Mail-Adresse. Bestätige zuerst <email>{email}</email> mit dem Code, den wir dir dorthin geschickt haben, und komm dann hierher zurück, um ein Passwort festzulegen.",
-  "ProfileSecurity.addEmail": "E-Mail-Adresse hinzufügen",
+  "ProfileSecurity.addEmail": "E-Mail hinzufügen",
   "ProfileSecurity.codeFromAuthenticator": "Code aus deiner Authenticator-App",
   "ProfileSecurity.updating": "Wird aktualisiert …",
   "ProfileSecurity.setButton": "Passwort festlegen",

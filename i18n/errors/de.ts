@@ -248,7 +248,7 @@ export default {
   "Reason.AI_OFF":
     "KI ist für deinen Haushalt ausgeschaltet. Ein Admin oder der Inhaber kann sie in den Einstellungen des Haushalts einschalten.",
   "Reason.AI_BUDGET_SPENT":
-    "Die Tokens dieses Monats für Beiträge sind aufgebraucht. Versuch es später noch einmal.",
+    "Das 30-Tage-Limit für Beiträge in diesem Katalog ist erreicht. Versuch es später noch einmal.",
   "Reason.AI_FAILED":
     "Das Modell hat den Beitrag nicht geschrieben. Versuch es später noch einmal.",
   "Reason.HOUSEHOLD_LIMIT":

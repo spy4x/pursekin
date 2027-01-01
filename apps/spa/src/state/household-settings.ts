@@ -104,7 +104,11 @@ export function createHouseholdSettingsStore(
   /** Puts the settings a save or a conflict answered with on the page, for the group `id`. */
   function take(id: string, settings: HouseholdSettings): void {
     if (groupId.value !== id || !view.value) return
-    view.value = { ...view.value, settings }
+    view.value = {
+      ...view.value,
+      settings,
+      ...(settings.aiReview ? { aiProviderChanged: false } : {}),
+    }
     confirmed = settings.aiReview
   }
 
