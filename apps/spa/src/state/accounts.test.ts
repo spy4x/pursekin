@@ -283,6 +283,21 @@ describe("accounts store", () => {
     expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
   })
 
+  for (const kind of [AccountKind.ASSET, AccountKind.LIABILITY]) {
+    it(`refuses a cleared starting balance on a saved ${AccountKind[kind]}`, async () => {
+      const { store, calls } = harness({
+        fetchList: () => Promise.resolve([item(`a`, { kind, startingBalance: 1234 })]),
+      })
+      await store.open(groupId)
+      store.startEdit(`a`)
+      store.change({ ...store.form.value!, startingBalance: null })
+
+      expect(await store.save()).toBeNull()
+      expect(calls).toEqual([])
+      expect(store.formErrors.value.form).toBeTruthy()
+    })
+  }
+
   it("moves the balance with a changed starting balance, since the balance is derived from it", async () => {
     const { store } = harness()
     await store.open(groupId)

@@ -323,6 +323,10 @@ export function createAccountsStore(
       }
       return null
     }
+    if (current.id !== null && current.startingBalance === null) {
+      formErrors.value = { ...NO_ERRORS, form: `TransactionMessages.amountRequired` }
+      return null
+    }
     const fields: AccountFields = {
       name: name.slice(0, ACCOUNT_NAME_MAX_LENGTH),
       kind: current.kind,

@@ -162,6 +162,38 @@ describe("AccountEditorScreen after a kind switch", () => {
     return text === null ? null : text.replace(/[⁨⁩]/g, "")
   }
 
+  const asset = account({
+    id: `a`,
+    name: `House`,
+    kind: AccountKind.ASSET,
+    currency: `EUR`,
+    startingBalance: 1234,
+    balance: 1234,
+  })
+  const start = { ...asset, aliases: [] }
+
+  it(`restores a saved asset's currency and value after switching to Crypto and back`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickKind(AccountKind.CRYPTO)
+    await pickKind(AccountKind.ASSET)
+
+    expect(seen.at(-1)).toMatchObject({ currency: `EUR`, startingBalance: 1234 })
+    expect(currencyNotice()).toBeNull()
+  })
+
+  it(`shows why yen cleared a saved asset's amount and lets the person replace it`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickCurrency(`JPY`)
+
+    expect(document.body.textContent).toContain(`does not fit JPY`)
+    await type(`[data-e2e=account-starting-balance] input[type=text]`, `12`)
+    expect(seen.at(-1)).toMatchObject({ currency: `JPY`, startingBalance: 12 })
+  })
+
   it("says on the currency field that Crypto cleared the dollars and the 12.34 starting balance", async () => {
     const seen: AccountFormValue[] = []
     await mount(

@@ -175,8 +175,15 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   /** A kind the chosen currency does not fit (a coin on a bank account) empties the currency. */
   function changeKind(kind: AccountKind): void {
     const { startingBalance: amount, currency } = value
-    const fits = currency === null || isCoin(currency) === (kind === AccountKind.CRYPTO)
+    const wantsCoin = kind === AccountKind.CRYPTO
+    const fits = currency === null || isCoin(currency) === wantsCoin
     setCleared(null)
+    if (account && (currency === null || !fits) && isCoin(account.currency) === wantsCoin) {
+      const { currency, startingBalance } = account
+      setKindCleared(null)
+      onChange?.({ ...value, kind, currency, startingBalance })
+      return
+    }
     setKindCleared(
       fits ? null : amount === null || amount === 0
         ? t.t(`AccountEditor.kindClearedCurrency`, {
@@ -214,8 +221,9 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   )
   // An existing asset's or liability's starting balance moves with each value update, so it means
   // nothing to a person; its balance is changed through "Update value" instead. On a new one, the
-  // field is the value today.
-  const startingField = !(valued && account !== null)
+  // field is the value today. Show a changed or cleared amount so it can be corrected before saving.
+  const startingField = !valued || value.currency !== account.currency ||
+    value.startingBalance !== account.startingBalance
   const startingLabel = account === null && value.kind === AccountKind.ASSET
     ? t.t(`AccountEditor.valueNow`)
     : account === null && value.kind === AccountKind.LIABILITY
