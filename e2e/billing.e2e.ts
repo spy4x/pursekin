@@ -166,7 +166,7 @@ test.describe("group billing", () => {
       expect(await post("gift", { planId: "pro", reason: "Family", endsAt })).toMatch(/^200 /)
 
       await expect(plan).toHaveAttribute("data-state", "gift")
-      await expect(page.locator("[data-e2e=billing-plan-name]")).toHaveText(`Pro`)
+      await expect(page.locator("[data-e2e=billing-plan-name]")).toHaveText(`Household`)
       await expect(page.locator("[data-e2e=billing-gift]")).toHaveText(
         `This plan is a gift until 15 January ${year} at 00:00.`,
       )
