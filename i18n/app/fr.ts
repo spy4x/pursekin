@@ -51,6 +51,10 @@ export default {
   "BlogComment.loadFailed":
     "Impossible de charger l’article. Vérifiez votre connexion et réessayez.",
   "BlogComment.retry": "Réessayer",
+  "BlogComment.limited": "Trop de requêtes. Patientez un instant et réessayez.",
+  "BlogComment.blog": "Aller au blog",
+  "BlogComment.copyDraft":
+    "Copiez votre commentaire avant de quitter cette page. Ajoutez ensuite un moyen de connexion à votre compte.",
   "BlogComment.gone": "Cet article n’est plus disponible.",
   "BlogComment.field": "Votre commentaire",
   "BlogComment.hint": "Une personne lit chaque commentaire avant qu’il apparaisse.",
@@ -365,6 +369,11 @@ export default {
     "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant activée.",
   "GroupAiReview.changedElsewhereOff":
     "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant désactivée.",
+  "GroupAiReview.providerChangedTitle": "Le service d’IA a changé",
+  "GroupAiReview.providerChangedAdmin":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Réactivez-la pour l’utiliser.",
+  "GroupAiReview.providerChangedMember":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Demandez à un administrateur ou au propriétaire de la réactiver.",
   "AiReview.providerUnknown": "le service d’IA de ce serveur",
   "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
   "AiReview.title": "Analyse par IA",
@@ -912,6 +921,8 @@ export default {
     "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
   "ImportStatement.aiServerLimit":
     "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderChanged":
+    "Le service d’IA du serveur a changé. Vérifiez à nouveau l’échantillon avant de l’envoyer.",
   "ImportStatement.aiProviderFailed":
     "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
   "ImportStatement.aiUnavailable":
@@ -1731,6 +1742,9 @@ export default {
   "GuestScreens.privacyOnly":
     "Lisez la <privacy>politique de confidentialité</privacy> pour savoir comment vos données sont utilisées.",
   "GuestScreens.tryNow": "Essayer maintenant",
+  "GuestScreens.dailyWipe": "Nous supprimons toutes les données de la démo chaque jour.",
+  "GuestScreens.noTransfer":
+    "Votre travail dans la démo ne sera pas transféré vers un compte réel.",
   "GuestScreens.tryLine":
     "Pas besoin de vous inscrire. Ajoutez une méthode de connexion plus tard pour garder votre travail.",
   "GuestScreens.noAccount": "Pas encore inscrit ?",

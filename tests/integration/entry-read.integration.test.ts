@@ -109,3 +109,52 @@ Deno.test(`a purchase read and an entry read use up a household cap of 2, saving
     expect(await rows()).toBe(before)
   })
 })
+
+Deno.test(`an entry read is refused with AI_OFF when the AI provider changed`, async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor } = await team(sql)
+    await sql`
+      INSERT INTO household_settings (group_id, ai_review, ai_review_provider, ai_review_host)
+      VALUES (${groupId}, true, 'ollama', 'ollama:11434')
+    `
+    let sent = 0
+    const values: Record<string, string> = {
+      AI_PROVIDER: `deepseek`,
+      AI_API_KEY: `sk-test`,
+      AI_MODEL: `test-model`,
+    }
+    const ai = readAiSetup({ get: (name) => values[name] }, () => {
+      sent++
+      return Promise.reject(new Error(`should not be called`))
+    })!
+    const handler = createEntryReadHandler({
+      groups: {
+        roleOf: async (group: string, userId: number) =>
+          (await sql<{ role: number }[]>`
+            SELECT role FROM group_members WHERE group_id = ${group} AND user_id = ${userId}
+          `)[0]?.role ?? null,
+      },
+      settings: new PostgresHouseholdSettingsRepository(sql, {
+        provider: ai.provider,
+        host: ai.host,
+      }),
+      accounts: new PostgresAccountRepository(sql),
+      categories: new PostgresCategoryRepository(sql),
+      ai,
+      counter: new PostgresAiReviewCounter(sql, AI_CLIP_COUNTS),
+      now: () => new Date(`2026-11-15T10:00:00.000Z`),
+    })
+    const refusal = await handler(
+      new EntryReadCommand({
+        actor: { userId: editor } as Actor,
+        groupId,
+        text: `coffee 4.50 card`,
+        today: `2026-11-15`,
+      }),
+    ).catch((error: unknown) => error) as ClipError
+    expect(refusal.code).toBe(`AI_OFF`)
+    expect(refusal.message).not.toMatch(/deepseek|ollama/i)
+    expect(sent).toBe(0)
+    expect(await sql`SELECT reads FROM ai_clip_counts WHERE group_id = ${groupId}`).toEqual([])
+  })
+})

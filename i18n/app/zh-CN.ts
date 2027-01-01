@@ -35,6 +35,9 @@ export default {
   "BlogComment.loading": "正在加载文章…",
   "BlogComment.loadFailed": "无法加载这篇文章。请检查网络连接后重试。",
   "BlogComment.retry": "重试",
+  "BlogComment.limited": "请求过多。请稍后重试。",
+  "BlogComment.blog": "前往博客",
+  "BlogComment.copyDraft": "离开此页面前，请先复制你的评论。然后为你的账户添加登录方式。",
   "BlogComment.gone": "这篇文章已不存在。",
   "BlogComment.field": "你的评论",
   "BlogComment.hint": "每条评论都会先由人工审核，然后才会显示。",
@@ -269,6 +272,11 @@ export default {
   "GroupAiReview.failed": "无法保存 AI 分析设置。请重试。",
   "GroupAiReview.changedElsewhereOn": "你查看此页面时，其他人开启了 AI 分析。现在它是开启状态。",
   "GroupAiReview.changedElsewhereOff": "你查看此页面时，其他人关闭了 AI 分析。现在它是关闭状态。",
+  "GroupAiReview.providerChangedTitle": "AI 服务已更改",
+  "GroupAiReview.providerChangedAdmin":
+    "AI 分析已关闭，以免向 {provider} 发送任何内容。重新开启即可继续使用。",
+  "GroupAiReview.providerChangedMember":
+    "AI 分析已关闭，以免向 {provider} 发送任何内容。请让管理员或所有者重新开启。",
   "AiReview.providerUnknown": "此服务器的 AI 服务",
   "AiReview.providerUnknownStart": "此服务器的 AI 服务",
   "AiReview.title": "AI 分析",
@@ -669,6 +677,7 @@ export default {
   "ImportStatement.aiUnusable": "AI 的回答无法使用。请在下方选择各列。",
   "ImportStatement.aiHouseholdLimit": "你的家庭已用完本月的 AI 读取次数。请在下方选择各列。",
   "ImportStatement.aiServerLimit": "这台服务器已用完本月的 AI 读取次数。请在下方选择各列。",
+  "ImportStatement.aiProviderChanged": "服务器的 AI 服务已更改。发送前请重新查看示例。",
   "ImportStatement.aiProviderFailed":
     "{provider} 没有回应，这次尝试也计入本月的 AI 读取次数。请在下方选择各列，或稍后重试。",
   "ImportStatement.aiUnavailable": "这台服务器已关闭 AI 读取。请在下方选择各列。",
@@ -1309,6 +1318,8 @@ export default {
     "试用应用或创建账号，即表示你同意<terms>服务条款</terms>和<privacy>隐私声明</privacy>。",
   "GuestScreens.privacyOnly": "请阅读<privacy>隐私声明</privacy>，了解你的数据会如何使用。",
   "GuestScreens.tryNow": "立即试用",
+  "GuestScreens.dailyWipe": "我们每天都会清除所有演示数据。",
+  "GuestScreens.noTransfer": "你在演示中完成的工作不会转移到正式账号。",
   "GuestScreens.tryLine": "无需账号。之后添加一种登录方式，即可保留你的内容。",
   "GuestScreens.noAccount": "还没有账号？",
   "GuestScreens.tryWithout": "免账号试用",

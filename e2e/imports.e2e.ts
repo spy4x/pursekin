@@ -528,11 +528,12 @@ test.describe("importing a bank statement", () => {
         .toHaveAttribute("data-reason", "map-columns")
 
       // Opening the consent panel shows what would be sent, and sends nothing.
+      const host = `\u2066${new URL(process.env.E2E_LLM_URL!).host}\u2069`
       await page.getByRole("button", { name: "Let AI read the format" }).click()
       const consent = page.locator("[data-e2e=statement-ai-consent]")
-      await expect(consent.getByRole("heading")).toHaveText("What will be sent to deepseek")
+      await expect(consent.getByRole("heading")).toHaveText(`What will be sent to ${host}`)
       await expect(consent.getByRole("heading")).toBeFocused()
-      const sample = page.getByRole("region", { name: "The sample for deepseek" })
+      const sample = page.getByRole("region", { name: `The sample for ${host}` })
       await expect(sample).toContainText(masked(run))
       await expect(sample).not.toContainText("Kaufhaus")
       expect(await llmCount(request, run)).toBe(0)

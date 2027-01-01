@@ -200,7 +200,7 @@ export default {
   "Reason.PROVIDER_PROOF_REQUIRED": "请使用你的任一登录方式重新登录，然后在几分钟内转让所有权。",
   "Reason.AI_UNAVAILABLE": "此服务器没有 AI 服务商，无法识别购买内容。",
   "Reason.AI_OFF": "你的家庭未开启 AI，管理员或所有者可以在家庭设置中开启。",
-  "Reason.AI_BUDGET_SPENT": "本月用于撰写帖子的 token 已用完。请稍后再试。",
+  "Reason.AI_BUDGET_SPENT": "商品目录已达到 30 天内撰写帖子的上限。请稍后再试。",
   "Reason.AI_FAILED": "模型没能写出这篇帖子。请稍后再试。",
   "Reason.HOUSEHOLD_LIMIT": "你的家庭本月的购买读取次数已用完，请下个月再试。",
   "Reason.SERVER_LIMIT": "此服务器本月的购买读取次数已用完，请下个月再试。",

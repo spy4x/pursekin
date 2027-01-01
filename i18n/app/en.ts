@@ -40,6 +40,10 @@ export default {
   "BlogComment.loading": "Loading the post…",
   "BlogComment.loadFailed": "We couldn't load the post. Check your connection and try again.",
   "BlogComment.retry": "Try again",
+  "BlogComment.limited": "Too many requests. Wait a moment and try again.",
+  "BlogComment.blog": "Go to the blog",
+  "BlogComment.copyDraft":
+    "Copy your comment before leaving this page. Then add a sign-in method to your account.",
   "BlogComment.gone": "This post is not there any more.",
   "BlogComment.field": "Your comment",
   "BlogComment.hint": "A person reads each comment before it appears.",
@@ -335,6 +339,11 @@ export default {
     "Someone else turned the AI review on while you were here. It's on now.",
   "GroupAiReview.changedElsewhereOff":
     "Someone else turned the AI review off while you were here. It's off now.",
+  "GroupAiReview.providerChangedTitle": "The AI service changed",
+  "GroupAiReview.providerChangedAdmin":
+    "The AI review is off so nothing is sent to {provider}. Turn it back on to use it.",
+  "GroupAiReview.providerChangedMember":
+    "The AI review is off so nothing is sent to {provider}. Ask an admin or the owner to turn it back on.",
   "AiReview.providerUnknown": "this server's AI service",
   "AiReview.providerUnknownStart": "This server's AI service",
   "AiReview.title": "AI review",
@@ -858,6 +867,8 @@ export default {
     "Your household has used this month's AI reads. Choose the columns below.",
   "ImportStatement.aiServerLimit":
     "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderChanged":
+    "The server's AI service changed. Review the sample again before sending.",
   "ImportStatement.aiProviderFailed":
     "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
   "ImportStatement.aiUnavailable":
@@ -1599,6 +1610,8 @@ export default {
   "GuestScreens.privacyOnly":
     "Read the <privacy>privacy notice</privacy> to see how your data is used.",
   "GuestScreens.tryNow": "Try it now",
+  "GuestScreens.dailyWipe": "We delete all demo data every day.",
+  "GuestScreens.noTransfer": "Your demo work doesn't transfer to a real account.",
   "GuestScreens.tryLine": "No account needed. Add a sign-in method later to keep your work.",
   "GuestScreens.noAccount": "No account yet?",
   "GuestScreens.tryWithout": "Try it without an account",

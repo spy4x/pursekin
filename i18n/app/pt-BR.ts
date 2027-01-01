@@ -48,6 +48,10 @@ export default {
   "BlogComment.loadFailed":
     "Não foi possível carregar o post. Confira sua conexão e tente de novo.",
   "BlogComment.retry": "Tentar de novo",
+  "BlogComment.limited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+  "BlogComment.blog": "Ir para o blog",
+  "BlogComment.copyDraft":
+    "Copie seu comentário antes de sair desta página. Depois, adicione uma forma de entrar na sua conta.",
   "BlogComment.gone": "Este post não está mais aqui.",
   "BlogComment.field": "Seu comentário",
   "BlogComment.hint": "Uma pessoa lê cada comentário antes de ele aparecer.",
@@ -340,6 +344,11 @@ export default {
     "Outra pessoa ativou a revisão por IA enquanto você estava aqui. Agora ela está ativada.",
   "GroupAiReview.changedElsewhereOff":
     "Outra pessoa desativou a revisão por IA enquanto você estava aqui. Agora ela está desativada.",
+  "GroupAiReview.providerChangedTitle": "O serviço de IA mudou",
+  "GroupAiReview.providerChangedAdmin":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Ative-a novamente para usar.",
+  "GroupAiReview.providerChangedMember":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Peça a um administrador ou o dono para ativá-la novamente.",
   "AiReview.providerUnknown": "o serviço de IA deste servidor",
   "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
   "AiReview.title": "Revisão por IA",
@@ -883,6 +892,8 @@ export default {
     "Sua família já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
   "ImportStatement.aiServerLimit":
     "Este servidor já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
+  "ImportStatement.aiProviderChanged":
+    "O serviço de IA do servidor mudou. Revise a amostra novamente antes de enviar.",
   "ImportStatement.aiProviderFailed":
     "O {provider} não respondeu, e a tentativa conta nas leituras por IA deste mês. Escolha as colunas abaixo ou tente de novo mais tarde.",
   "ImportStatement.aiUnavailable":
@@ -1680,6 +1691,8 @@ export default {
   "GuestScreens.privacyOnly":
     "Leia o <privacy>aviso de privacidade</privacy> para saber como seus dados são usados.",
   "GuestScreens.tryNow": "Experimentar agora",
+  "GuestScreens.dailyWipe": "Apagamos todos os dados da demonstração todos os dias.",
+  "GuestScreens.noTransfer": "Seu trabalho na demonstração não é transferido para uma conta real.",
   "GuestScreens.tryLine":
     "Não precisa criar conta. Depois, adicione uma forma de entrar para não perder o que fez.",
   "GuestScreens.noAccount": "Ainda não tem conta de usuário?",
