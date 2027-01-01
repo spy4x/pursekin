@@ -11,6 +11,7 @@ import { Input } from "@spy4x/preact-ui/input"
 import { LoadingSkeleton } from "@spy4x/preact-ui/loading-skeleton"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { MoneyInput } from "@spy4x/preact-ui/money-input"
+import { Notice } from "@spy4x/preact-ui/notice"
 import { PageHeader } from "@spy4x/preact-ui/page-header"
 import { SegmentedControl } from "@spy4x/preact-ui/segmented-control"
 import { ToggleChips } from "@spy4x/preact-ui/toggle-chips"
@@ -66,6 +67,8 @@ export interface RecurringEditorScreenProps {
   progress: RecurringProgress | null
   value: RecurringEditorValue
   onChange?: (next: Partial<RecurringEditorValue>) => void
+  /** The entry this rule repeats is split, and a rule can't be: the page says so. */
+  splitDropped?: boolean
   errors: RecurringEditorErrors
   plan?: PlanRefusal | null
   accounts: readonly TransactionAccount[]
@@ -221,6 +224,11 @@ function Editor(props: Shown): JSX.Element {
             </p>
           )}
         </div>
+      )}
+      {props.splitDropped && (
+        <Notice tone="warning" urgent class={FORM_WIDTH} data-e2e="recurring-split-dropped">
+          {t.t(`RecurringEditor.splitDropped`)}
+        </Notice>
       )}
       <span ref={anchor} hidden />
       <ScreenForm

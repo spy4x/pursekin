@@ -3371,6 +3371,15 @@ export default {
   "Accounts.valueAsOf": "Wert vom {date}",
   "Accounts.balanceAsOf": "Saldo vom {date}",
   "Accounts.balanceTooLarge": "Zu groß zum Anzeigen",
+  "Accounts.savedCopyTitle": "Gespeicherte Kopie deiner Konten",
+  "Accounts.savedCopyBody":
+    "Der Server ist nicht erreichbar. Angezeigt werden die auf diesem Gerät gespeicherten Kontostände und das Nettovermögen: {time}. Seitdem vorgenommene Änderungen fehlen.",
+  "Accounts.waiting": {
+    "one":
+      "{count} Änderung an deinen Buchungen wartet auf den Versand und fehlt deshalb noch in diesen Kontoständen.",
+    "other":
+      "{count} Änderungen an deinen Buchungen warten auf den Versand und fehlen deshalb noch in diesen Kontoständen.",
+  },
   "Accounts.updateValue": "Wert aktualisieren…",
   "Accounts.updateBalance": "Saldo aktualisieren…",
   "AccountEditor.valueSummary": "Wert {amount} · Stand {date}",
@@ -3839,8 +3848,6 @@ export default {
   "AssignDialog.categoryRequired": "Wähle eine Kategorie.",
   "AssignDialog.amount": "Zugewiesen im {month}",
   "AssignDialog.hint": "Nur für {month}. Was übrig bleibt, wird in den nächsten Monat übertragen.",
-  "AssignDialog.parentHint":
-    "Geld für {name}, das keine Unterkategorie abdeckt. Unterkategorien haben eigene Umschläge.",
   "AssignDialog.amountRange": "Gib einen Betrag von null oder mehr ein.",
   "AssignDialog.availableNow": "Jetzt verfügbar {amount}",
   "AssignDialog.ready": "Bereit zum Zuweisen {amount}",
@@ -4386,6 +4393,8 @@ export default {
   "RecurringEditor.notFound": "Wiederkehrende Buchung nicht gefunden",
   "RecurringEditor.notFoundHint":
     "Vielleicht wurde sie gelöscht, oder sie gehört zu einem anderen Haushalt.",
+  "RecurringEditor.splitDropped":
+    "Die Aufteilung wurde nicht übernommen, weil eine wiederkehrende Buchung nicht aufgeteilt werden kann. Der ganze Betrag geht in die Kategorie unten.",
   "RecurringEditor.accountAmountHint":
     "Leer lassen, damit jede Buchung zum Kurs ihres Tages umgerechnet wird.",
   "RecurringEditor.repeat": "Wiederholung",

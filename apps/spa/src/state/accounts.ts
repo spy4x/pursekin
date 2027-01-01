@@ -185,6 +185,8 @@ export function createAccountsStore(
   const accounts = signal<readonly AccountItem[]>([])
   /** The deleted accounts while the trash is shown, else `null`. */
   const deleted = signal<readonly AccountItem[] | null>(null)
+  /** When the device's copy on screen was saved; `null` while the list is the server's. */
+  const savedAt = signal<number | null>(null)
   const showArchived = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
@@ -225,17 +227,19 @@ export function createAccountsStore(
     const read = ++reads
     loading.value = true
     try {
-      const { value } = await device.through(
+      const answer = await device.through(
         READ_KEYS.accounts(id),
         () => dependencies.fetchList(id, false),
         (copy) => {
           if (read !== reads || groupId.value !== id) return false
           if (copy && accounts.value.length > 0) return false
           accounts.value = copy ? copy.value : []
+          savedAt.value = copy ? copy.savedAt : null
         },
       )
       if (read !== reads || groupId.value !== id) return
-      accounts.value = value
+      accounts.value = answer.value
+      savedAt.value = answer.fresh ? null : answer.savedAt
       if (listError.value === readError) listError.value = null
       if (deleted.value !== null) deleted.value = await dependencies.fetchList(id, true)
     } catch (cause) {
@@ -590,6 +594,7 @@ export function createAccountsStore(
     groupId.value = null
     accounts.value = []
     deleted.value = null
+    savedAt.value = null
     loading.value = false
     listError.value = null
     listPlan.value = null
@@ -604,6 +609,7 @@ export function createAccountsStore(
     groupId,
     accounts,
     deleted,
+    savedAt,
     showArchived,
     byId,
     currencies,

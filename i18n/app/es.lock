@@ -125,6 +125,8 @@ Accounts.makeDefault	f43b94251094a888
 Accounts.readOnly	f36935e271ce7048
 Accounts.restore	a76e13b9839270eb
 Accounts.restoreNamed	7ad4831331334084
+Accounts.savedCopyBody	e6c93c8ebea86acd
+Accounts.savedCopyTitle	4846908117dcf4d8
 Accounts.showArchived	9c9bbe3be55835e6
 Accounts.showDeleted	c80e40c14b26c624
 Accounts.title	8a7c8b67fe8bde8b
@@ -135,6 +137,7 @@ Accounts.unarchive	f565318d124534cf
 Accounts.updateBalance	eb5f783e09eb70ea
 Accounts.updateValue	336b299a85809c5d
 Accounts.valueAsOf	e7e1920ed0ab0075
+Accounts.waiting	bf9c7d70f81ac6c0
 AccountsTotal.about	e448a4a843d932c2
 AccountsTotal.assets	bd12731d7bc9b843
 AccountsTotal.coins	03172b6a5115f196
@@ -415,7 +418,6 @@ AssignDialog.failed	589e16c93f75e841
 AssignDialog.gone	a0572d0688345c38
 AssignDialog.hint	c2ac4af0351aa988
 AssignDialog.over	74808c22f29b6db4
-AssignDialog.parentHint	9d62a4a023f8c066
 AssignDialog.ready	d571209c7904af19
 AssignDialog.sameAs	0ff070f64e9a3551
 AssignDialog.title	f1c3dcb6037c28f5
@@ -2775,6 +2777,7 @@ RecurringEditor.repeat	b6b7a0065808a62e
 RecurringEditor.save	1509f561f2416598
 RecurringEditor.saveAndTakeOver	c22f03eabc3960e3
 RecurringEditor.saving	23e39291d6135814
+RecurringEditor.splitDropped	03b611aee4ba18e0
 RecurringEditor.start	642efcf146d12253
 RecurringEditor.startHint	06d5716abfb96d28
 RecurringEditor.takeOver	66abfef02cd8305f
