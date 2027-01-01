@@ -54,6 +54,7 @@ import { createBudgetOperations } from "./operations.ts"
 const groupId = uuidV7()
 const otherGroupId = uuidV7()
 const usdAccount = uuidV7()
+const jpyAccount = uuidV7()
 const food = uuidV7()
 const groceries = uuidV7()
 const salary = uuidV7()
@@ -93,7 +94,10 @@ function stack() {
   const timeZones = new Map([[groupId, "Asia/Singapore"]])
   const budgets = new MemoryBudgetRepository(categories, timeZones)
   const transactions = new MemoryTransactionRepository({
-    accounts: new Map([[usdAccount, { groupId, currency: "USD" }]]),
+    accounts: new Map([
+      [usdAccount, { groupId, currency: "USD" }],
+      [jpyAccount, { groupId, currency: "JPY" }],
+    ]),
     categories,
     timeZones,
     rates: () => Promise.resolve(null),
@@ -142,15 +146,15 @@ function stack() {
   /** Takes the member out of the household, as the owner's removal does. */
   const remove = (group: string, user: number) => delete memberships[`${group}:${user}`]
   /** An expense of `amount` cents in a category, written straight into the entries. */
-  const spend = async (categoryId: string, amount: number, date: string) => {
+  const spend = async (categoryId: string, amount: number, date: string, currency = "USD") => {
     await transactions.create({
       groupId,
       id: uuidV7(),
-      accountId: usdAccount,
+      accountId: currency === "JPY" ? jpyAccount : usdAccount,
       categoryId,
       kind: amount < 0 ? TransactionKind.INCOME : TransactionKind.EXPENSE,
       amount: Math.abs(amount),
-      currency: "USD",
+      currency,
       date,
       memo: "",
       allowance: null,
@@ -690,6 +694,18 @@ for (const [via, open] of TRANSPORTS) {
         code: "conflict",
         details: { code: "VERSION_CONFLICT", currentVersion: 1 },
       })
+      owner.shutdown()
+    })
+
+    it("tells an income with no rate from money the envelopes lack", async () => {
+      const s = stack()
+      const owner = open(s, OWNER)
+      await switchTo(owner, BudgetMethod.ENVELOPES)
+      await s.spend(salary, -9000, "2026-12-01", "JPY")
+
+      const december = await owner.query("budget.month", { groupId })
+
+      expect(monthOf(december)).toMatchObject({ envelopeLeftOut: ["JPY"], availableLeftOut: [] })
       owner.shutdown()
     })
 
