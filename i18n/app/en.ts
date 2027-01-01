@@ -2586,6 +2586,15 @@ export default {
   "Accounts.valueAsOf": "Value as of {date}",
   "Accounts.balanceAsOf": "Balance as of {date}",
   "Accounts.balanceTooLarge": "Too large to show",
+  "Accounts.savedCopyTitle": "Saved copy of your accounts",
+  "Accounts.savedCopyBody":
+    "Can't reach the server. Showing the balances and net worth saved on this device: {time}. Changes made since then are missing.",
+  "Accounts.waiting": {
+    "one":
+      "{count} change to your entries is waiting to be sent, so it isn't in these balances yet.",
+    "other":
+      "{count} changes to your entries are waiting to be sent, so they aren't in these balances yet.",
+  },
   "Accounts.updateValue": "Update value…",
   "Accounts.updateBalance": "Update balance…",
   "AccountEditor.valueSummary": "Value {amount} · as of {date}",

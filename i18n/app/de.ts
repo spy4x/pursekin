@@ -3371,6 +3371,15 @@ export default {
   "Accounts.valueAsOf": "Wert vom {date}",
   "Accounts.balanceAsOf": "Saldo vom {date}",
   "Accounts.balanceTooLarge": "Zu groß zum Anzeigen",
+  "Accounts.savedCopyTitle": "Gespeicherte Kopie deiner Konten",
+  "Accounts.savedCopyBody":
+    "Der Server ist nicht erreichbar. Angezeigt werden die auf diesem Gerät gespeicherten Kontostände und das Nettovermögen: {time}. Seitdem vorgenommene Änderungen fehlen.",
+  "Accounts.waiting": {
+    "one":
+      "{count} Änderung an deinen Buchungen wartet auf den Versand und fehlt deshalb noch in diesen Kontoständen.",
+    "other":
+      "{count} Änderungen an deinen Buchungen warten auf den Versand und fehlen deshalb noch in diesen Kontoständen.",
+  },
   "Accounts.updateValue": "Wert aktualisieren…",
   "Accounts.updateBalance": "Saldo aktualisieren…",
   "AccountEditor.valueSummary": "Wert {amount} · Stand {date}",

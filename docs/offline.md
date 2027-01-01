@@ -104,6 +104,7 @@ from these steps.
    export const discardGoneEntry = (_id: string) => Promise.resolve()
    export const goneTransfers = (_groupId: string): ReadonlySet<string> => new Set()
    export const discardGoneTransfer = (_id: string) => Promise.resolve()
+   export const waitingEntryCount = (_groupId: string) => 0
    export const offlineRecurring = <T>(online: T) => online
    export const deviceCopyChanged: ReadonlySignal<unknown> = signal(null)
    export const deviceEntries = (_groupId: string) => Promise.resolve({ transactions: [], tags: [] })
@@ -111,8 +112,10 @@ from these steps.
 
    The level 2 stores then read from the server and keep nothing, with no change to them or their
    tests. The `null` closes the benchmark page, which measures this layer. With no queue, no entry
-   or transfer is ever refused for a deleted account or category. With no device copy, the search
-   palette finds entries and tags only in the lists the stores hold.
+   or transfer is ever refused for a deleted account or category, and
+   `apps/spa/src/views/AccountsView.tsx` finds no change waiting. Delete the test about waiting
+   changes in `apps/spa/src/views/AccountsView.test.tsx`. With no device copy, the search palette
+   finds entries and tags only in the lists the stores hold.
 5. In `apps/spa/src/app.tsx`, change `bootstrapSession(recallUser)` to `bootstrapSession()`.
    In `apps/spa/src/app-session.ts`, drop `rememberUser` and set `cleanup` to the promise
    returned by `api.clearBrowserStorage()` where the app wipes the device on

@@ -22,6 +22,8 @@ export function createHouseholdTotalStore(
   const groupId = signal<string | null>(null)
   /** The last total read for the open household; `null` until the first answer. */
   const total = signal<HouseholdTotal | null>(null)
+  /** When the device's copy on screen was saved; `null` while the total is the server's. */
+  const savedAt = signal<number | null>(null)
   /** Whether the last read failed. The card keeps the last total, or is left out with none. */
   const failed = signal(false)
   let reads = 0
@@ -39,10 +41,12 @@ export function createHouseholdTotalStore(
           if (read !== reads) return false
           if (copy && total.value !== null) return false
           total.value = copy ? copy.value : null
+          savedAt.value = copy ? copy.savedAt : null
         },
       )
       if (read !== reads) return
       total.value = answer.value
+      savedAt.value = answer.fresh ? null : answer.savedAt
       failed.value = false
     } catch {
       if (read === reads) failed.value = true
@@ -63,10 +67,11 @@ export function createHouseholdTotalStore(
     reads++
     groupId.value = null
     total.value = null
+    savedAt.value = null
     failed.value = false
   }
 
-  return { groupId, total, failed, refresh, open, reset }
+  return { groupId, total, savedAt, failed, refresh, open, reset }
 }
 
 /** The accounts page's total, read over the calls port. */
