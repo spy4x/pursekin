@@ -188,7 +188,7 @@ export function createAccountsStore(
   const showArchived = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
-  /** The plan's refusal of a restore, shown in place of `listError` until the next change. */
+  /** The plan's refusal of a restore, shown in place of `listError` until the next menu change. */
   const listPlan = signal<PlanRefusal | null>(null)
   const form = signal<AccountForm | null>(null)
   const formErrors = signal<AccountFormErrors>(NO_ERRORS)

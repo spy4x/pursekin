@@ -94,7 +94,7 @@ afterEach(async () => {
 })
 
 async function mount(accountId: string | null): Promise<void> {
-  root = window.document.createElement("div") as unknown as HTMLElement
+  root = window.document.createElement("main") as unknown as HTMLElement
   window.document.body.appendChild(root as never)
   await act(() => render(<AccountEditorView accountId={accountId} />, root!))
 }
@@ -146,6 +146,7 @@ describe("AccountEditorView", () => {
         return Promise.resolve(answer)
       }
       await mount(wallet.id)
+      root!.querySelector<HTMLElement>("[data-e2e=account-editor-delete]")!.focus()
       await act(async () => {
         root!.querySelector<HTMLElement>("[data-e2e=account-editor-delete]")!.click()
         await Promise.resolve()
@@ -166,6 +167,18 @@ describe("AccountEditorView", () => {
       expect(window.location.pathname).toBe(`/accounts/${wallet.id}`)
       expect(root!.querySelector("[data-e2e=account-not-found]")?.textContent)
         .toContain("This account no longer exists.")
+      // The menu that had the focus is gone, so the page's heading takes it.
+      expect(document.activeElement?.tagName).toBe("H1")
+    })
+
+    it("shows why it was refused above the fields, next to the menu that asked", async () => {
+      await mount(wallet.id)
+      await act(() => void (accountsStore.listError.value = ACCOUNT_MESSAGES.conflict))
+
+      const alert = root!.querySelector("[role=alert]")
+      expect(alert?.textContent).toContain("Someone else changed this account.")
+      expect(alert?.closest("form") === null).toBe(true)
+      expect(root!.innerHTML.indexOf(`role="alert"`)).toBeLessThan(root!.innerHTML.indexOf("<form"))
     })
   })
 
