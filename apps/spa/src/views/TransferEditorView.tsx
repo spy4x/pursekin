@@ -64,6 +64,10 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
     if (form?.id === null) return
     store.startCreate(prefillTransfer(accountsStore.accounts.value, today))
   }, [transferId, membership?.id, accountsReady])
+  // Left untouched, it is dropped, so the next one opens with that day's date.
+  useEffect(() => () => {
+    if (store.form.value?.id === null && !store.unsaved.value) store.closeForm()
+  }, [])
   useEffect(() => {
     if (transferId !== null && transfer) store.startEdit(transfer.id)
   }, [transferId, transfer, form === null])
