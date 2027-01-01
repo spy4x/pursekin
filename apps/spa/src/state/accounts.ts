@@ -287,6 +287,9 @@ export function createAccountsStore(
   }
 
   function change(next: AccountFormValue): void {
+    if (form.value && next.currency !== form.value.currency && formErrors.value.currency) {
+      formErrors.value = { ...formErrors.value, currency: null }
+    }
     if (form.value) form.value = { ...form.value, ...next }
     if (next.startingBalance !== null && formErrors.value.startingBalance) {
       formErrors.value = { ...formErrors.value, startingBalance: null }
