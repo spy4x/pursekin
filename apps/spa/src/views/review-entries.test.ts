@@ -2,13 +2,14 @@
  * "Review changes" on a line of the transactions list's sync strip, for another household with
  * conflicts: Pursekin shows a household's queued writes on its transactions list, so that list
  * opens, whether the notes are on or off. "Review unsent", in the sign-out dialog, opens the page
- * it names, but never the notes while they are off.
+ * it names, but never the notes while they are off. On every other page's strip the line opens the
+ * transactions list only when a choice is made there.
  */
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
+import { NOTE_PATHS, TAG_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
 import type { ReviewPorts } from "./review-changes.ts"
-import { reviewEntries, reviewUnsent } from "./review-entries.ts"
+import { reviewEntries, reviewGroup, reviewUnsent } from "./review-entries.ts"
 
 /** Ports that record what "Review changes" did, with the notes on or off. */
 function recording(notes: boolean) {
@@ -37,6 +38,24 @@ describe("reviewEntries", () => {
         selected: ["g-2"],
         visited: [TRANSACTION_PATHS.list],
       })
+    })
+  }
+})
+
+describe("reviewGroup", () => {
+  const cases = [
+    { notes: true, reviewAt: "strip", visited: NOTE_PATHS.list },
+    { notes: false, reviewAt: "strip", visited: TAG_PATHS.list },
+    { notes: true, reviewAt: "transactions", visited: TRANSACTION_PATHS.list },
+    { notes: false, reviewAt: "transactions", visited: TRANSACTION_PATHS.list },
+  ] as const
+  for (const { notes, reviewAt, visited } of cases) {
+    it(`opens ${visited} for a choice made on the ${reviewAt}, notes ${notes ? `on` : `off`}`, () => {
+      const { done, ports, navigate } = recording(notes)
+
+      reviewGroup("g-2", reviewAt, navigate, ports)
+
+      expect(done).toEqual({ reviewed: ["g-2"], selected: ["g-2"], visited: [visited] })
     })
   }
 })
