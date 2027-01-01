@@ -27,7 +27,8 @@ export function RecurringView() {
   const [, navigate] = useLocation()
   const t = useAppText()
   const store = recurringStore
-  // The Clipper names its household in the link (`?group=`), which may not be the selected one.
+  // The Clipper and bill reminders name their household in the link (`?group=`), which may not be
+  // the selected one.
   const groupId = useLinkedGroup()
   const [skipping, setSkipping] = useState<string | null>(null)
   const [skipError, setSkipError] = useState<Message | null>(null)

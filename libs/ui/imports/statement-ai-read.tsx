@@ -16,6 +16,7 @@ import {
   type StatementAiResult,
   type StatementAiSample,
 } from "@domain/transactions"
+import { aiProviderName } from "../transactions/ai-review.tsx"
 import { useAppText } from "../shell/i18n.ts"
 
 /**
@@ -27,7 +28,7 @@ export interface StatementAiPort {
   /** The provider's name and the masked prompt `send` would send; sends nothing. */
   sample(): Promise<StatementAiSample>
   /** Sends the sample. On `read` the app shows the import being read again. */
-  send(): Promise<StatementAiResult>
+  send(provider?: string, target?: string): Promise<StatementAiResult>
 }
 
 interface StatementAiReadProps {
@@ -53,6 +54,7 @@ const WIDE = `min-h-11 w-full sm:min-h-9 sm:w-auto`
 const ERROR_KEYS: Partial<Record<StatementAiErrorCode, string>> = {
   HOUSEHOLD_LIMIT: `ImportStatement.aiHouseholdLimit`,
   SERVER_LIMIT: `ImportStatement.aiServerLimit`,
+  PROVIDER_CHANGED: `ImportStatement.aiProviderChanged`,
   PROVIDER_FAILED: `ImportStatement.aiProviderFailed`,
   AI_UNAVAILABLE: `ImportStatement.aiUnavailable`,
 }
@@ -88,7 +90,9 @@ export function StatementAiRead(
     const key = code ? ERROR_KEYS[code] : undefined
     setNote({
       tone: `warning`,
-      text: t.t(key ?? `ImportStatement.aiFailed`, { provider: name }),
+      text: t.t(key ?? `ImportStatement.aiFailed`, {
+        provider: aiProviderName(t, name || null, code === `PROVIDER_FAILED`),
+      }),
     })
     close()
   }
@@ -109,7 +113,7 @@ export function StatementAiRead(
     const { sample } = step
     setStep({ at: `sending`, sample })
     try {
-      const result = await ai.send()
+      const result = await ai.send(sample.provider, sample.target)
       if (result.status === `refused`) {
         if (result.guess) onGuess(result.guess)
         setNote({
@@ -130,7 +134,9 @@ export function StatementAiRead(
     <section class="flex flex-col gap-3" data-e2e="statement-ai">
       {!shown && (
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-sm text-muted">{t.t(`ImportStatement.aiOffer`, { provider })}</p>
+          <p class="min-w-0 flex-1 text-sm text-muted wrap-anywhere">
+            {t.t(`ImportStatement.aiOffer`, { provider: aiProviderName(t, provider || null) })}
+          </p>
           <Button
             ref={offer}
             variant="secondary"
@@ -149,18 +155,28 @@ export function StatementAiRead(
           class="flex flex-col gap-3 rounded-xl border border-subtle bg-surface p-4"
           data-e2e="statement-ai-consent"
         >
-          <h3 ref={heading} tabIndex={-1} class="font-semibold outline-none">
-            {t.t(`ImportStatement.aiConsentTitle`, { provider: shown.provider })}
+          <h3 ref={heading} tabIndex={-1} class="font-semibold outline-none wrap-anywhere">
+            {t.t(`ImportStatement.aiConsentTitle`, {
+              provider: aiProviderName(t, shown.provider || null),
+            })}
           </h3>
           {shown.prompt === null
-            ? <p class="text-sm">{t.t(`ImportStatement.aiNoCall`, { provider: shown.provider })}</p>
+            ? (
+              <p class="text-sm wrap-anywhere">
+                {t.t(`ImportStatement.aiNoCall`, {
+                  provider: aiProviderName(t, shown.provider || null),
+                })}
+              </p>
+            )
             : (
               <>
                 <p class="text-sm text-muted">{t.t(`ImportStatement.aiMasking`)}</p>
                 <pre
                   tabIndex={0}
                   role="region"
-                  aria-label={t.t(`ImportStatement.aiSampleLabel`, { provider: shown.provider })}
+                  aria-label={t.t(`ImportStatement.aiSampleLabel`, {
+                    provider: aiProviderName(t, shown.provider || null),
+                  })}
                   translate={false}
                   dir="ltr"
                   class="max-h-64 overflow-auto whitespace-pre rounded-lg border border-subtle p-3 font-mono text-xs"
@@ -200,7 +216,7 @@ export function StatementAiRead(
 function AiNotice({ note }: { note: { tone: Tone; text: string } | null }): JSX.Element | null {
   if (!note) return null
   return (
-    <Notice tone={note.tone} data-e2e="statement-ai-notice">
+    <Notice tone={note.tone} class="wrap-anywhere" data-e2e="statement-ai-notice">
       {note.text}
     </Notice>
   )

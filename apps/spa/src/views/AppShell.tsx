@@ -190,6 +190,8 @@ function useSignOut(guest: boolean): { onSignOut: () => void; dialog: ComponentC
     dialog: askingGuest.value
       ? (
         <GuestSignOutDialog
+          demo={demoMode.value}
+          signUpUrl={demoSignUpUrl.value}
           onCancel={() => askingGuest.value = false}
           onKeep={() => {
             askingGuest.value = false
@@ -515,6 +517,8 @@ export function AppShell(
       {dialog}
       {guestRefusal.value && (
         <GuestRefusalDialog
+          demo={demoMode.value}
+          signUpUrl={demoSignUpUrl.value}
           action={guestRefusal.value}
           navigate={navigate}
           onClose={() => guestRefusal.value = null}

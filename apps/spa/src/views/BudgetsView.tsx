@@ -46,8 +46,9 @@ export const budgetsMonthKeys = signal(false)
  * notes may change limits and assign money, and move money between envelopes in the current month
  * while online (`offersMove`); a viewer reads them. The plan is read once per
  * household, and while it is unknown setting stays offered: the server refuses it if the plan does
- * not allow it. The overview's budgets card links here with its household (`useLinkedGroup`) and
- * its month (`useLinkedMonth`), which opens that month once and leaves the address. Opened before
+ * not allow it. The daily budget messages link here with their household (`useLinkedGroup`), and
+ * the overview's budgets card with its household and its month (`useLinkedMonth`), which opens
+ * that month once and leaves the address. Opened before
  * the households load, it reads the current month in UTC, then moves to the household's current
  * month once its time zone is known, unless the person stepped to another month meanwhile
  * (`zonedMonth`). The method in the current month comes from the method store, so a past month

@@ -201,10 +201,12 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
  * (a database from before it) become a backfill request. A failed free call throws, and the worker
  * retries it.
  *
- * Then, only with the fallback on, the paid source is asked for the main currencies households use
- * that neither free source has a rate for today, in one call. The call is counted before it is made
- * and only while the month is under the cap; at the cap no call is made. A failed paid call is
- * logged and not retried, so a retry never spends a second call.
+ * Then, only with the fallback on, its source is asked for the current rates of the main currencies
+ * households use that neither free source has a rate for today, in one call. A rate keeps the
+ * provider's own date, which may be before today; one dated after today is refused, as it would
+ * count the currency as rated until that day. The call is counted before it is made and only while
+ * the month is under the cap; at the cap no call is made. A failed fallback call is logged and not
+ * retried, so a retry never spends a second call.
  */
 export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
   return async () => {
@@ -246,19 +248,24 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
       )
       return
     }
-    const paid = await source.daily(today, ECB_BASE, missing)
+    const paid = await source.latest(ECB_BASE, missing)
     if (!paid.success) {
       deps.log(`exchange rates: ${source.id} answered ${paid.error.code}`)
       return
     }
-    await rates.insert(paid.output.rates, at, refuse)
+    const dated = paid.output.rates.filter((rate) => {
+      if (rate.date <= today) return true
+      refuse(rate, `the date is after today`)
+      return false
+    })
+    await rates.insert(dated, at, refuse)
   }
 }
 
 /**
  * Fills the open requests for past rates (`rates.backfill`), oldest first, with the ECB's rates
  * of every day in each and the blend's for the currencies the ECB lacks, asked of Frankfurter in
- * one range lookup each per request. The paid fallback is never asked: a backfill spends no paid
+ * one range lookup each per request. The fallback is never asked: a backfill spends no fallback
  * call. A failed call throws, so the worker retries it, and its request and the ones after it stay
  * open.
  *

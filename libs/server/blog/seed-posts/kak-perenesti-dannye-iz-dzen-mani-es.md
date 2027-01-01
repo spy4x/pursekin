@@ -162,9 +162,9 @@ La importación de Pursekin tiene aquí un [fallo conocido][bug]. Esto hicieron 
 - **Las dos cuentas se llaman «Tarjeta».** No hay transferencia. Aparece un gasto de 9.000 rublos, y
   los 100 dólares van a la misma cuenta en rublos, donde la importación se salta la fila porque la
   moneda no coincide. De ahí lo de cambiar los nombres.
-- **El banco cobra comisión.** De la tarjeta salen 10.100 rublos y llegan 10.000. Pursekin guarda
-  una transferencia de 10.100, y en los ahorros sobran 100. Una vez importado todo el historial,
-  cambia la transferencia a 10.000 y añade un gasto de 100.
+- **El banco cobra comisión.** De la tarjeta salen 10.100 rublos y llegan 10.000. Aquel día
+  sobraban 100 en los ahorros. Esto ya está corregido: ahora Pursekin guarda una transferencia de
+  10.000 y un gasto de 100, y los dos saldos cuadran.
 
 ![Dos maletas azules idénticas en la cinta de equipajes. Una se ha abierto y lleva botas de fieltro; la otra, chanclas y unas gafas de buceo.](/shots/blog-pereezd-chemodany.svg)
 

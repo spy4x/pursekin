@@ -125,8 +125,6 @@ async function expectReachable(target: Locator): Promise<void> {
 }
 
 test.describe("accounts", () => {
-  test.describe.configure({ timeout: 90_000 })
-
   test("the main currency field and highlighted option stay reachable while arrowing down", async ({ page, request }) => {
     const owner = "e2e_accounts_currency_list@example.com"
     await cleanup(request, owner)

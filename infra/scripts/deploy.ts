@@ -83,9 +83,9 @@ const SECRET_NAME = /PASS|SECRET|PEPPER|TOTP|KEY|TOKEN/
 
 /**
  * Secrets only a development machine uses, so a production env file may leave them out or keep the
- * example's value. `SEED_PASSWORD` is the development administrator's password: `db:seed` refuses
- * to run unless `ENV` is `dev` or `DEMO_MODE` is `true`, and `db:reset` unless `ENV` is `dev`. The
- * example's value stays public for every other variable.
+ * example's value. `SEED_PASSWORD` is the development administrator's password. Both `db:seed`
+ * and `db:reset` refuse to run unless `ENV` is `dev`. The example's value stays public for every
+ * other variable.
  */
 const DEVELOPMENT_ONLY: readonly string[] = ["SEED_PASSWORD"]
 
@@ -477,6 +477,8 @@ export function planDeploy(
     "--exclude=.env*",
     "--exclude=*.env",
     `--exclude=/${envFilePath.replace(/^\.\//, "")}`,
+    // Keep the directory for the separate env copy, but skip backups whatever their names.
+    `--exclude=/infra/envs/**`,
     // The private key is made on the server and stays there, whatever this machine holds.
     `--exclude=/${VAPID_PATH}`,
     `--include-from=${root}infra/deploy/include.txt`,

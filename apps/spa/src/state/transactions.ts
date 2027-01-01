@@ -193,6 +193,8 @@ export interface PrefillSource {
     isDefault: boolean
     archivedAt: string | null
   }[]
+  /** The household's categories: an archived one is not carried into a new entry. */
+  categories: readonly { id: string; archivedAt: string | null }[]
   /** The signed-in person: only their own last entry is followed. */
   userId: number | null
   /** Today in the household's time zone, `YYYY-MM-DD`. */
@@ -201,9 +203,9 @@ export interface PrefillSource {
 
 /**
  * The new entry's fields (R19): the person's last entry in this household on the device's copy
- * gives the kind, account, currency, category and date. With none, or with its account gone or
- * archived, the default account (else the first one) and its currency, today, Expense and no
- * category. The amount and the memo are always empty.
+ * gives the kind, account, currency, category (unless it is archived) and date. With none, or
+ * with its account gone or archived, the default account (else the first one) and its currency,
+ * today, Expense and no category. The amount and the memo are always empty.
  */
 export function prefillEntry(source: PrefillSource): TransactionFormValue {
   const mine = source.transactions
@@ -220,7 +222,9 @@ export function prefillEntry(source: PrefillSource): TransactionFormValue {
       currency: last.currency,
       accountAmount: null,
       accountId: last.accountId,
-      categoryId: last.categoryId,
+      categoryId: source.categories.some((c) => c.id === last.categoryId && c.archivedAt)
+        ? null
+        : last.categoryId,
       date: last.date,
       memo: "",
       tagIds: [],
@@ -364,14 +368,15 @@ export function createTransactionsStore(
   /**
    * Opens the editor for a new entry with `value` prefilled ({@link prefillEntry}), and with the
    * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency. That
-   * text is the person's own, so it counts as unsaved.
+   * text is the person's own, so it counts as unsaved. `base` is what the entry first opened with,
+   * when `value` is a draft that was set aside.
    */
-  function startCreate(value: TransactionFormValue): void {
+  function startCreate(value: TransactionFormValue, base?: TransactionFormValue): void {
     const text = typed
     typed = null
     const filled = text === null ? value : { ...value, ...typedFields(text, value.currency) }
     draftId = dependencies.newId()
-    form.value = { id: null, ...filled, version: 0, base: value }
+    form.value = { id: null, ...filled, version: 0, base: base ?? value }
     formErrors.value = NO_ERRORS
   }
 

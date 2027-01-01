@@ -157,7 +157,7 @@ async function sendOnce(
       userId,
       kind: NotificationKind.BudgetDaily,
       payload: { groupName, amount, currency },
-      link: `/budgets`,
+      link: `/budgets?group=${groupId}`,
     }, { push: true })
     return 1
   })

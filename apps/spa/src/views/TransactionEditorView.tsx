@@ -73,8 +73,11 @@ export function TransactionEditorView(
   const youId = sessionState.value.user?.id ?? null
   const entry = transactionId === null ? undefined : store.byId.value.get(transactionId)
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
-  const categoriesReady = !categoryId ||
-    (categoriesStore.groupId.value === groupId && !categoriesStore.loading.value)
+  // A link's choice waits for the read; without one, a copy already here will do to tell whether
+  // the last entry's category is archived.
+  const categoriesReady = categoriesStore.groupId.value === groupId &&
+    (!categoriesStore.loading.value ||
+      (!categoryId && categoriesStore.categories.value.length > 0))
   const entriesReady = store.groupId.value === groupId &&
     (store.loaded.value || !store.loading.value)
   const form = store.form.value
@@ -90,6 +93,7 @@ export function TransactionEditorView(
     const initial = prefillEntry({
       transactions: store.transactions.value,
       accounts: accountsStore.accounts.value,
+      categories: categoriesStore.categories.value,
       userId: youId,
       today: todayInTz(groupTimeZone(membership)),
     })
@@ -213,7 +217,10 @@ export function TransactionEditorView(
               : {}
             store.closeForm()
             void transfersStore.open(groupId)
-            transfersStore.startCreate(prefillTransfer(accountsStore.accounts.value, today))
+            transfersStore.startCreate(
+              prefillTransfer(accountsStore.accounts.value, today),
+              creating ?? undefined,
+            )
             transfersStore.change(carried)
             navigate(TRANSFER_PATHS.new, { replace: true })
           }

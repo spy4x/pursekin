@@ -11,16 +11,20 @@ import {
 } from "@spy4x/integrations/security-prices"
 import { COINS } from "@domain/money"
 
-/** The paid fallback: its source and the most calls it may get in one calendar month. */
+/**
+ * The optional fallback: its source and the most calls it may get in one calendar month. The source
+ * has only the current rates, which a free exchangerate-api.com account serves; history needs a
+ * paid plan, so it is not in the type.
+ */
 export interface RatesFallback {
-  source: ExchangeRateSource
+  source: Pick<ReturnType<typeof createExchangeRateApiRates>, "id" | "latest">
   monthlyCap: number
 }
 
 /**
  * Where the rate jobs fetch from: the ECB through Frankfurter and, for the currencies the ECB
- * lacks, Frankfurter's blend of official sources, always; the paid fallback only when its key is
- * set, and coin and security prices from CoinGecko and Twelve Data only when each one's key is set
+ * lacks, Frankfurter's blend of official sources, always; the optional fallback only when its
+ * key is set, and coin and security prices from CoinGecko and Twelve Data only when each one's key is set
  * (docs/pursekin/exchange-rates.md). `ecb` and `blend` also answer for a range of days, which the
  * backfill job asks for.
  */
@@ -136,7 +140,7 @@ export function readRatesSetup(
   const securities = readSecuritySource(env, fetch)
   const monthlyCap = readFallbackCap(env)
   if (monthlyCap === null) return { ecb, blend, fallback: null, coins, securities }
-  let source: ExchangeRateSource
+  let source: RatesFallback["source"]
   try {
     source = createExchangeRateApiRates({ apiKey: env.get(RATES_ENV.fallbackKey)!.trim(), fetch })
   } catch {

@@ -10,7 +10,7 @@ import BillSplit, {
   sentence,
   split,
   startState,
-} from "./islands/post/BillSplit.tsx"
+} from "@ui/blog/islands/BillSplit.tsx"
 import { figureCatalog, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 
 const START = { currency: `USD`, you: 420000, partner: 280000, costs: 300000 }

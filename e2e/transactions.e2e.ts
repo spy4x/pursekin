@@ -49,8 +49,6 @@ const chosen = (page: Page, field: string) =>
   page.locator(`select[data-e2e=transaction-${field}] option:checked`)
 
 test.describe("transactions", () => {
-  test.describe.configure({ timeout: 90_000 })
-
   test("t on the accounts page, an amount and Enter add an entry like the last one and go back to the accounts; a tag picked on an entry filters the list", async ({ page, request }) => {
     const owner = "e2e_transactions_quick@example.com"
     await cleanup(request, owner)

@@ -16,19 +16,25 @@ The SPA's two pages name no kind, so a product's kind reuses them:
 - `/imports/new?kind=notes` picks the file, refusing a wrong type or a file past the kind's size
   before the upload, and lists the person's recent imports of that kind in the selected group.
 - `/imports/:importId` follows the import through its steps. While it is ready, the person matches
-  columns to fields; every change checks all the rows again 400 ms later. One check runs at a time:
-  a change while one runs waits for its answer, drops it and checks again with the latest mapping.
-  Problems show on the 20 preview rows, and the refused rows further down are listed by line,
-  counted as a spreadsheet counts them (the header is line 1). The save button names the count of
-  rows a save writes. A ready import, and one that asks the person for something, offers "Cancel
-  import" behind a confirmation: it deletes the import with its file and returns to the kind's
-  picker. A saved import offers the kind's list and an undo behind a confirmation. After a reload
-  the page shows the mapping, choices and kept rows of the last save asked for, from the import's
-  `preview`.
+  columns to fields, unless the kind sets the columns itself (`moneyDetails` below); every change
+  checks all the rows again 400 ms later. One check runs at a time: a change while one runs waits
+  for its answer, drops it and checks again with the latest mapping. For a `moneyDetails` kind,
+  "Rows with a problem" lists every refused row once, under the rows a save can write: the first 100
+  by line, then "and N more"; the count above, "N of M rows can be imported.", links there. Any
+  other kind lists the refused rows past the preview under "Further down the file". A kind with a
+  `line` field gives the line of the person's own file; else rows are counted as a spreadsheet
+  counts them (the header is line 1). When a new version of Pursekin no longer reads the stored file
+  with the match it has, the check answers 400 though every required field is matched: the page then
+  offers "Choose another file" and "Cancel import" in place of the rows. The save button names the
+  count of rows a save writes. A ready import, and one that asks the person for something, offers
+  "Cancel import" behind a confirmation: it deletes the import with its file and returns to the
+  kind's picker. A saved import offers the kind's list and an undo behind a confirmation. After a
+  reload the page shows the mapping, choices and kept rows of the last save asked for, from the
+  import's `preview`.
 
 What both pages say when the group's plan has no room is under "Plan limits" below.
 
-A kind's `ImportKindView` may add two parts. The notes kind adds neither, yet its server review
+A kind's `ImportKindView` may add three parts. The notes kind adds none, yet its server review
 shows the "Check the rows" section below, with no choice fields:
 
 - **`options`** draws the kind's own form above the picker, such as the account a statement
@@ -39,23 +45,30 @@ shows the "Check the rows" section below, with no choice fields:
   in: each key of `initial` the link names takes the link's text, and other keys are ignored
   (`withLinkedOptions`). An option cannot be named `kind`. The link only fills the form; the
   upload's `readOptions` still checks every value.
+- **`moneyDetails`** is for a kind of money rows whose read already knows the columns: the app
+  history and the bank statement. It leaves out the column matcher and its preview, and draws the
+  review as one list (`libs/ui/imports/import-money-rows.tsx`): line, date, amount, category,
+  payee, account, and a status when a row has one. On a phone or a tablet each row is a card of the
+  same cells. The key names the fields shown muted under the payee. A field no row of the file has a
+  value in gets no column: the check names the fields with one in `filled`, over the whole file. So
+  a person cannot leave out a column of such a file, only a row.
 - **`review`** draws the choice fields. When a check answers `reviews`, a "Check the rows" section
   under the mapper says how many rows a save writes and skips, filters them (All, To import,
   Skipped, by the review's skip) and lists them 50 at a time; "Show 50 more" moves focus to the
   first row it adds. Each row shows its line, its mapped values, and "Will be imported" or the
-  review's reason. An overridable skip has an "Import anyway" checkbox that adds the row to
-  `keep`. Each row the save writes gets `review.choice(field, { row, value, suggestion, onChange,
-  disabled, id, label })` per choice field, or the suggestion as text without one; a cell with
-  neither, a skipped row's choice cell and an empty value say "Empty". A mapped column shows
-  `review.cell(field, { row, text })` in place of the file's text when the kind gives one, such as
-  the name of the account a row matched. The column mapper offers no choice field, since a choice
-  is set per row here, not read from a column. The store sends
-  only the choices that differ from the suggestion, with `keep`, and forgets both when another
-  import opens. The save button counts the valid rows less the skipped ones plus the kept ones.
-  Below `sm` each row is a card with its controls at full width. While the review shows, the
-  page takes `AppFrame`'s wide column, and the table scrolls sideways when its columns still do not
-  fit. From `sm`, a column whose shown values are short and have no space, such as a date, stays
-  on one line, and a choice control is at most 12 rem wide.
+  review's reason (a money list names only the reason). An overridable skip has an "Import
+  anyway" checkbox that adds the row to `keep`. Each row the save writes gets `review.choice(field,
+  { row, value, suggestion, onChange, disabled, id, label })` per choice field, or the suggestion as
+  text without one; a cell with neither, a skipped row's choice cell and an empty value say "Empty".
+  A mapped column shows `review.cell(field, { row, text })` in place of the file's text when the
+  kind gives one, such as the name of the account a row matched. The column mapper offers no choice
+  field, since a choice is set per row here, not read from a column. The store sends only the
+  choices that differ from the suggestion, with `keep`, and forgets both when another import opens.
+  The save button counts the valid rows less the skipped ones plus the kept ones. Below `sm`
+  (below `lg` for a `moneyDetails` kind) each row is a card with its controls at full width. While
+  the review shows, the page takes `AppFrame`'s wide column, and the table scrolls sideways when its
+  columns still do not fit. From `sm`, a column whose shown values are short and have no space, such
+  as a date, stays on one line, and a choice control is at most 12 rem wide.
 
 The notes menu's "Import notes…" and the palette's "Import notes" open the picker, for an editor
 or above with the notes on. The app history kind's ways in are in "The app history kind" below.
@@ -224,14 +237,17 @@ not save its rows twice. The notes kind uses options and review ("The notes kind
 - **A review with the database.** A kind with `review(tx, values, context)` answers, for every
   checked value in order, `{ skip, suggestions, overridable? }`: why a save leaves the row out
   (such as "Saved before") or `null`, values for its choice fields, such as a category guessed from
-  the payee, and whether the person may save a skipped row anyway (`false` by default). A check
-  runs it in a read-only transaction and answers `reviews`: `{ row, cells, skip, suggestions,
-  overridable }` for each of the first 5,000 valid rows, in file order. The cells come from the
-  person's own file and are shown only to those who may see the import. The commit job runs the
-  review again in its own transaction, under the group's lock, and leaves out the skipped rows,
-  counted in `skippedCount` (`null` for a kind without a review). So a second save of the same file
-  saves nothing, even when both previews came before either save. A review that answers a
-  different number of rows than it was given is a fault in the kind and throws.
+  the payee, and whether the person may save a skipped row anyway (`false` by default). A reason,
+  like each error of a refused row, is a code with its values (`libs/domain/imports/reasons.ts`),
+  which the page says in the person's language (`libs/ui/imports/import-reasons.ts`) and shows as
+  "Skipped" when it does not know the code. A check runs it in a read-only transaction and answers
+  `reviews`: `{ row, cells, skip, suggestions, overridable }` for each of the first 5,000 valid
+  rows, in file order. The cells come from the person's own file and are shown only to those who may
+  see the import. The commit job runs the review again in its own transaction, under the group's
+  lock, and leaves out the skipped rows, counted in `skippedCount` (`null` for a kind without a
+  review). So a second save of the same file saves nothing, even when both previews came before
+  either save. A review that answers a different number of rows than it was given is a fault in the
+  kind and throws.
 - **Choices at the save.** A field marked `choice: true` may be set per row: `choices` maps a row
   number (1 is the first row, as a string) to `{ field: value }`, at most 20 fields of at most 200
   characters per row. A choice field need not be mapped to a column; a required field cannot be
@@ -477,8 +493,8 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
 
 | Request              | Answer                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------ |
-| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none.    |
-| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. |
+| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none. `provider` is the custom `AI_BASE_URL` host when set, else the preset name. |
+| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. Takes optional `provider` from the sample and refuses with `PROVIDER_CHANGED` if the server's AI provider or host changed. |
 
 - **What leaves the server.** Only `inferProfile`'s prompt from `@spy4x/bank-statements/infer`:
   at most 20 lines from a few lines above the header, every letter an x and every digit a 9 except
@@ -555,10 +571,10 @@ The screen is "Import from another app" (`libs/ui/imports/history-import.tsx`): 
 apps above the picker, each with the export to make in it (the browser never translates the app
 names, only the hints), asks for the optional currency, and leaves out the picker's "The first row
 can name the columns", since the kind knows each app's columns (`fixedColumns`). "Check the rows"
-names the account and category each row goes to, or "New: <name>" for one the save creates, as
-read-only text, since the kind takes no choices. An editor or above opens it from the Accounts
-page's "More actions", from the link under an empty account list, or from the palette's "Import from
-another app".
+is the money list (`moneyDetails` above). It names the account and category each row goes to, or
+"New: <name>" for one the save creates, as read-only text, since the kind takes no choices. An
+editor or above opens it from the Accounts page's "More actions", from the link under an empty
+account list, or from the palette's "Import from another app".
 
 - **Upload options.** `currency`, optional: the currency of a YNAB or Actual export, which name
   none. Left out, it is the household's base currency. Firefly III and the five phone apps above
@@ -583,7 +599,10 @@ another app".
   goes into the entry's amount and currency, and the own amount into its account amount. The payee,
   description and notes are joined into the memo. Firefly III's expense and revenue accounts are
   payees, never accounts: a row on one is refused. Its withdrawal to a liability account, such as a
-  loan, and its deposit from one are transfers, not entries.
+  loan, and its deposit from one are transfers, not entries. A transfer between two accounts of one
+  currency where less arrived than was sent (a fee) is saved as a transfer of what arrived and an
+  expense for the rest on the sending account; where more arrived, the extra is an income on the
+  receiving account.
 - **Accounts and categories.** An account matches a live one by IBAN (kept in its aliases), then
   by name in any case; else one account is created per name, in the currency of its first row,
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in

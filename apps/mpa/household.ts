@@ -9,7 +9,7 @@ import {
 import { CONTACT_EMAIL } from "./brand.ts"
 import type { LifetimeOffer } from "./lifetime.ts"
 import { siteFormat } from "./site-format.ts"
-import { sitePrice } from "./site-price.ts"
+import { sitePrice } from "@ui/blog/site-price.ts"
 
 /** The plan the site sells, from the catalog, so a page and the checkout never disagree. */
 export const HOUSEHOLD: Plan = findPlan(PRO_PLAN_ID)!

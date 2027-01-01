@@ -51,6 +51,10 @@ export default {
   "BlogComment.loadFailed":
     "Impossible de charger l’article. Vérifiez votre connexion et réessayez.",
   "BlogComment.retry": "Réessayer",
+  "BlogComment.limited": "Trop de requêtes. Patientez un instant et réessayez.",
+  "BlogComment.blog": "Aller au blog",
+  "BlogComment.copyDraft":
+    "Copiez votre commentaire avant de quitter cette page. Ajoutez ensuite un moyen de connexion à votre compte.",
   "BlogComment.gone": "Cet article n’est plus disponible.",
   "BlogComment.field": "Votre commentaire",
   "BlogComment.hint": "Une personne lit chaque commentaire avant qu’il apparaisse.",
@@ -365,6 +369,11 @@ export default {
     "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant activée.",
   "GroupAiReview.changedElsewhereOff":
     "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant désactivée.",
+  "GroupAiReview.providerChangedTitle": "Le service d’IA a changé",
+  "GroupAiReview.providerChangedAdmin":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Réactivez-la pour l’utiliser.",
+  "GroupAiReview.providerChangedMember":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Demandez à un administrateur ou au propriétaire de la réactiver.",
   "AiReview.providerUnknown": "le service d’IA de ce serveur",
   "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
   "AiReview.title": "Analyse par IA",
@@ -698,6 +707,40 @@ export default {
     "Vous êtes lecteur dans {group}. Demandez le rôle d’éditeur à un administrateur ou au propriétaire.",
   "Import.offline": "Vous êtes hors ligne. Il faut une connexion pour importer un fichier.",
   "Import.failed": "Un problème est survenu et rien n’a changé. Réessayez.",
+  "Import.problems": "Lignes avec un problème",
+  "Import.seeProblems": {
+    "one": "Voir {count} ligne avec un problème",
+    "many": "Voir {count} lignes avec un problème",
+    "other": "Voir {count} lignes avec un problème",
+  },
+  "Import.checkingRows": "Vérification des lignes…",
+  "Import.outdated": "Cet aperçu n’est plus à jour. Importez de nouveau le fichier.",
+  "Import.noValidFixed":
+    "Chaque ligne a un problème. Corrigez le fichier et importez-le de nouveau.",
+  "ImportReason.savedBefore": "Déjà enregistrée",
+  "ImportReason.matchesTransfer": "Correspond à un virement",
+  "ImportReason.noteTitleTaken": "Une note porte déjà ce titre",
+  "ImportReason.positionHeld": "Déjà dans ce compte",
+  "ImportReason.listedTwice": "Deux fois dans ce fichier",
+  "ImportReason.accountCurrency": "Le compte est en {held}, la ligne en {stated}",
+  "ImportReason.fromCurrency": "Le compte de départ est en {held}, la ligne en {stated}",
+  "ImportReason.toCurrency": "Le compte d’arrivée est en {held}, la ligne en {stated}",
+  "ImportReason.sameAccount": "Les deux côtés sont le même compte",
+  "ImportReason.lineUnreadable": "Cette ligne n’a pas pu être lue",
+  "ImportReason.dateInvalid": "La date n’est pas valide",
+  "ImportReason.currencyMissing":
+    "Pas de devise. Importez de nouveau le fichier et choisissez la devise de l’export.",
+  "ImportReason.amountZero": "Le montant est nul",
+  "ImportReason.transferNegative": "Le montant d’un virement est négatif",
+  "ImportReason.foreignSign": "Le montant en devise ne va pas dans le même sens que le montant",
+  "ImportReason.accountIsPayee": "{field} : c’est un bénéficiaire dans l’export, pas un compte",
+  "ImportReason.amountInvalid": "{field} : ce n’est pas un montant en {currency}",
+  "ImportReason.amountDecimals": "{field} : plus de décimales que n’en a {currency}",
+  "ImportReason.fieldEmpty": "{field} : vide",
+  "ImportReason.fieldTooLong": "{field} : plus de {max} caractères",
+  "ImportReason.fieldUnsafe": "{field} : contient des caractères de contrôle ou invisibles",
+  "ImportReason.fieldInvalid": "{field} : non valide",
+  "ImportReason.skipped": "Ignorée",
   "ImportNotes.title": "Importer des notes",
   "ImportNotes.fieldTitle": "Titre",
   "ImportNotes.fieldBody": "Texte",
@@ -878,6 +921,8 @@ export default {
     "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
   "ImportStatement.aiServerLimit":
     "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderChanged":
+    "Le service d’IA du serveur a changé. Vérifiez à nouveau l’échantillon avant de l’envoyer.",
   "ImportStatement.aiProviderFailed":
     "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
   "ImportStatement.aiUnavailable":
@@ -908,6 +953,7 @@ export default {
   "ImportHistory.currencyHint":
     "Seulement pour un export de YNAB ou d'Actual Budget, qui n'indique pas de devise. Laissée vide, c'est la devise principale du foyer. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew et Zenmoney indiquent la devise de chaque ligne.",
   "ImportHistory.newRecord": "À créer : {name}",
+  "ImportHistory.newUnnamed": "À créer",
   "ImportHistory.fieldKind": "Type",
   "ImportHistory.fieldAccount": "Compte",
   "ImportHistory.fieldAccountIban": "IBAN du compte",
@@ -1696,6 +1742,9 @@ export default {
   "GuestScreens.privacyOnly":
     "Lisez la <privacy>politique de confidentialité</privacy> pour savoir comment vos données sont utilisées.",
   "GuestScreens.tryNow": "Essayer maintenant",
+  "GuestScreens.dailyWipe": "Nous supprimons toutes les données de la démo chaque jour.",
+  "GuestScreens.noTransfer":
+    "Votre travail dans la démo ne sera pas transféré vers un compte réel.",
   "GuestScreens.tryLine":
     "Pas besoin de vous inscrire. Ajoutez une méthode de connexion plus tard pour garder votre travail.",
   "GuestScreens.noAccount": "Pas encore inscrit ?",
@@ -4498,6 +4547,7 @@ export default {
   "TransferRow.name": "Virement de {sent} de {from} vers {to}, {date}",
   "TransferRow.nameAcross": "Virement de {sent} de {from} vers {to}, {received} reçus, {date}",
   "TransferRow.received": "{amount} reçus",
+  "TransferRow.to": "vers",
   "TransferRow.sent": "{amount} envoyés",
   "TransferRow.what": "{amount} de {from} vers {to}",
   "TransferEditor.title": "Virement",
