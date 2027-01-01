@@ -283,7 +283,7 @@ describe("accounts store", () => {
     expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
   })
 
-  for (const kind of [AccountKind.ASSET, AccountKind.LIABILITY]) {
+  for (const kind of [AccountKind.ASSET, AccountKind.LIABILITY, AccountKind.BANK]) {
     it(`refuses a cleared starting balance on a saved ${AccountKind[kind]}`, async () => {
       const { store, calls } = harness({
         fetchList: () => Promise.resolve([item(`a`, { kind, startingBalance: 1234 })]),
@@ -294,9 +294,23 @@ describe("accounts store", () => {
 
       expect(await store.save()).toBeNull()
       expect(calls).toEqual([])
-      expect(store.formErrors.value.form).toBeTruthy()
+      expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.amountRequired)
     })
   }
+
+  it(`drops the missing amount's message once the amount is filled, not before`, async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startEdit(`a`)
+    store.change({ ...store.form.value!, startingBalance: null })
+    await store.save()
+
+    store.change({ ...store.form.value!, name: `House` })
+    expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.amountRequired)
+
+    store.change({ ...store.form.value!, startingBalance: 600 })
+    expect(store.formErrors.value.form).toBeNull()
+  })
 
   it("moves the balance with a changed starting balance, since the balance is derived from it", async () => {
     const { store } = harness()

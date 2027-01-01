@@ -78,6 +78,7 @@ interface AccountFields {
 export const ACCOUNT_MESSAGES = {
   nameRequired: `AccountMessages.nameRequired`,
   currencyRequired: `AccountMessages.currencyRequired`,
+  amountRequired: `TransactionMessages.amountRequired`,
   conflict: `AccountMessages.conflict`,
   gone: `AccountMessages.gone`,
   load: `AccountMessages.load`,
@@ -285,6 +286,11 @@ export function createAccountsStore(
 
   function change(next: AccountFormValue): void {
     if (form.value) form.value = { ...form.value, ...next }
+    if (
+      next.startingBalance !== null && formErrors.value.form === ACCOUNT_MESSAGES.amountRequired
+    ) {
+      formErrors.value = NO_ERRORS
+    }
   }
 
   function revert(): void {
@@ -324,7 +330,7 @@ export function createAccountsStore(
       return null
     }
     if (current.id !== null && current.startingBalance === null) {
-      formErrors.value = { ...NO_ERRORS, form: `TransactionMessages.amountRequired` }
+      formErrors.value = { ...NO_ERRORS, form: ACCOUNT_MESSAGES.amountRequired }
       return null
     }
     const fields: AccountFields = {
