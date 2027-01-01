@@ -13,8 +13,8 @@ import {
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { Field } from "@spy4x/preact-ui/field"
 import { Input, Select } from "@spy4x/preact-ui/input"
-import { type FigureFrame, figureTranslator, PostFigure } from "../../components/post-figure.tsx"
-import { sitePrice } from "../../site-price.ts"
+import { type FigureFrame, figureTranslator, PostFigure } from "../post-figure.tsx"
+import { sitePrice } from "../site-price.ts"
 
 /** The decimals a typed rate may have, enough for a yen or a dong priced in dollars. */
 const RATE_DECIMALS = 8
