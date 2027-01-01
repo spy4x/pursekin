@@ -194,6 +194,17 @@ describe("AccountEditorScreen after a kind switch", () => {
     expect(seen.at(-1)).toMatchObject({ currency: `JPY`, startingBalance: 12 })
   })
 
+  it(`restores a saved asset's value when its saved currency is chosen again`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickCurrency(`JPY`)
+    await pickCurrency(`EUR`)
+
+    expect(seen.at(-1)).toMatchObject({ currency: `EUR`, startingBalance: 1234 })
+    expect(document.querySelectorAll(`[data-e2e=account-starting-balance]`).length).toBe(0)
+  })
+
   it("says on the currency field that Crypto cleared the dollars and the 12.34 starting balance", async () => {
     const seen: AccountFormValue[] = []
     await mount(

@@ -149,6 +149,8 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   }, [errors.name])
   // A crypto account offers only the listed coins, every other kind only ISO currencies.
   const crypto = value.kind === AccountKind.CRYPTO
+  // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
+  const valued = account !== null && isValuedKind(account.kind)
   const options = useMemo(
     () => currencyOptions(t.language, COINS).filter((option) => isCoin(option.code) === crypto),
     [t.language, crypto],
@@ -160,7 +162,10 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   const [kindCleared, setKindCleared] = useState<string | null>(null)
   function changeCurrency(currency: string | null): void {
     const { startingBalance: amount, currency: from } = value
-    const kept = balanceInCurrency(amount, from, currency)
+    // The saved currency hides an asset's amount again, so the saved amount returns with it.
+    const kept = valued && currency === account.currency
+      ? account.startingBalance
+      : balanceInCurrency(amount, from, currency)
     setKindCleared(null)
     setCleared(
       kept === undefined && amount !== null && from !== null && currency !== null
@@ -205,8 +210,6 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   // The server's error wins over the notice a kind switch left.
   const currencyError = messageText(t, errors.currency) ?? kindCleared
   const showFooter = canWrite && (account === null || props.dirty)
-  // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
-  const valued = account !== null && isValuedKind(account.kind)
   const action = valued && !account.archived && canWrite && props.onUpdateValue && (
     <PageAction
       label={account.kind === AccountKind.LIABILITY
@@ -221,9 +224,8 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   )
   // An existing asset's or liability's starting balance moves with each value update, so it means
   // nothing to a person; its balance is changed through "Update value" instead. On a new one, the
-  // field is the value today. Show a changed or cleared amount so it can be corrected before saving.
-  const startingField = !valued || value.currency !== account.currency ||
-    value.startingBalance !== account.startingBalance
+  // field is the value today. A changed currency shows the field, since it may have cleared the amount.
+  const startingField = !valued || value.currency !== account.currency
   const startingLabel = account === null && value.kind === AccountKind.ASSET
     ? t.t(`AccountEditor.valueNow`)
     : account === null && value.kind === AccountKind.LIABILITY
