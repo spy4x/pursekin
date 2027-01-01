@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
 import type { CallPort } from "@spy4x/realtime/calls"
+import { ReadRefused } from "@spy4x/realtime/read-cache"
 import errors from "@i18n/errors/en.ts"
 import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
 import {
@@ -692,5 +693,47 @@ describe("accounts store, undoing a value update", () => {
     expect(await undone).toBe(null)
     expect(calls).toEqual([])
     expect(store.accounts.value).toEqual([])
+  })
+})
+
+describe("the time of the device's copy of the accounts", () => {
+  it("is kept while the copy shows, and cleared once the server answers or the store resets", async () => {
+    let online = true
+    const { store } = harness({
+      fetchList: () =>
+        online ? Promise.resolve([item("a")]) : Promise.reject(new TypeError("Failed to fetch")),
+    }, memoryReads(() => 1_000))
+    await store.open(groupId)
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    expect(store.savedAt.value).toBe(1_000)
+
+    online = true
+    await store.refresh()
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    store.reset()
+    expect(store.savedAt.value).toBeNull()
+  })
+
+  it("shows with the copy painted before the server answers, and goes when the server refuses", async () => {
+    const device = memoryReads(() => 1_000)
+    await harness({}, device).store.open(groupId)
+    const answer = Promise.withResolvers<AccountItem[]>()
+    const { store } = harness({ fetchList: () => answer.promise }, device)
+
+    const opened = store.open(groupId)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(store.accounts.value.length).toBe(2)
+    expect(store.savedAt.value).toBe(1_000)
+
+    answer.reject(new ReadRefused("No access", 403))
+    await opened
+    expect(store.accounts.value).toEqual([])
+    expect(store.savedAt.value).toBeNull()
   })
 })

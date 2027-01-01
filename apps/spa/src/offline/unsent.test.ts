@@ -215,6 +215,28 @@ describe("countUnsent", () => {
     })
   })
 
+  it("counts an expense held back by the refused tag it names as needing a choice, in its own household", () => {
+    const { layer } = layerWith(
+      [],
+      [tagEntry("t-1", "conflict", "g-2")],
+      [{
+        collection: "transactions",
+        entityId: "e-1",
+        blockedBy: [{ collection: "tags", entityId: "t-1", status: "conflict" }],
+        onPerson: true,
+      }],
+      [transactionEntry("e-1", "pending", "g-2")],
+    )
+
+    // Nothing is left to send, so the dialog offers "Review changes" instead of a send that waits.
+    expect(countUnsent(layer)).toEqual({
+      unsent: 2,
+      conflicts: 2,
+      reviewGroupId: "g-2",
+      reviewAt: "strip",
+    })
+  })
+
   it("sends the review to the transactions list of the first entry when only entries with a deleted account wait", () => {
     const { layer } = layerWith([], [], [], [goneEntry("t-1", "g-4"), goneEntry("t-2", "g-5")])
 

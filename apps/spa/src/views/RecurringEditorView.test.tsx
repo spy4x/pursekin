@@ -1,6 +1,11 @@
+/**
+ * "Repeat this" on an entry (`/recurring/new?from=`): a split entry's new rule says the split was
+ * not copied, and an entry without a split says nothing. A saved rule (`/recurring/:ruleId`) drops
+ * its account amount when its amount changes.
+ */
 import "@preact/signals"
 import { expect } from "@std/expect"
-import { afterAll, afterEach, beforeEach, it } from "@std/testing/bdd"
+import { afterAll, afterEach, beforeEach, describe, it } from "@std/testing/bdd"
 import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
@@ -13,15 +18,17 @@ import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { type RecurringRuleItem, recurringStore } from "../state/recurring.ts"
 import { selectionStore } from "../state/selection.ts"
+import { type TransactionItem, transactionsStore } from "../state/transactions.ts"
 import { RecurringEditorView } from "./RecurringEditorView.tsx"
 
-const window = new Window({ url: "http://app.localhost/recurring/rent" })
+const window = new Window({ url: "http://app.localhost/recurring/new?from=shop" })
 const { document, location, history } = window
 const globals = {
   window,
   document,
   location,
   history,
+  FormData: window.FormData,
   getComputedStyle: window.getComputedStyle.bind(window),
 }
 const original = Object.fromEntries(
@@ -36,39 +43,47 @@ const common = {
   changeSequence: "1",
   updatedAt,
   createdAt: updatedAt,
-  deletedAt: null,
+  archivedAt: null,
 }
-const rule: RecurringRuleItem = {
+const food = {
   ...common,
-  id: "rent",
-  accountId: "bank",
-  categoryId: "home",
-  kind: TransactionKind.EXPENSE,
-  amount: 10000,
-  currency: "EUR",
-  accountAmount: 10800,
-  memo: "Rent",
-  rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
-  startDate: "2026-11-01",
-  endDate: null,
-  count: null,
-  madeThrough: null,
-  skippedDates: [],
-  pausedReason: null,
-  createdByUserId: null,
-  updatedByUserId: null,
+  id: "food",
+  name: "Food",
+  kind: CategoryKind.EXPENSE,
+  parentId: null,
+  icon: "tag" as const,
+  color: "#123456",
 }
-const stores = [accountsStore, categoriesStore, recurringStore]
-const restore = stores.map((s) => {
-  const open = s.open
+const shop: TransactionItem = {
+  ...common,
+  id: "shop",
+  kind: TransactionKind.EXPENSE,
+  amount: -10000,
+  currency: "EUR",
+  accountAmount: -10000,
+  accountId: "wallet",
+  categoryId: "food",
+  date: "2026-11-09",
+  memo: "Shop",
+  tagIds: [],
+  converted: false,
+  createdByUserId: 1,
+  updatedByUserId: 1,
+}
+const stores = [accountsStore, categoriesStore, transactionsStore, recurringStore]
+const opens = stores.map((store) => {
+  const open = store.open
   return () => {
-    s.open = open
+    store.open = open
   }
 })
 
-beforeEach(async () => {
+beforeEach(() => {
   Object.assign(globalThis, globals)
-  for (const s of stores) s.open = () => Promise.resolve()
+  for (const store of stores) {
+    store.open = () => Promise.resolve()
+    store.groupId.value = groupId
+  }
   selectionStore.groupId.value = groupId
   groupsStore.groups.value = [{
     id: groupId,
@@ -78,65 +93,112 @@ beforeEach(async () => {
     changeSequence: "1",
     updatedAt,
   }]
-  for (const s of stores) s.groupId.value = groupId
   accountsStore.accounts.value = [{
     ...common,
-    id: "bank",
-    name: "Bank",
-    kind: AccountKind.BANK,
-    currency: "USD",
+    id: "wallet",
+    name: "Wallet",
+    kind: AccountKind.CASH,
+    currency: "EUR",
     startingBalance: 0,
     balance: 0,
     isDefault: true,
-    archivedAt: null,
+    deletedAt: null,
   }]
-  categoriesStore.categories.value = [{
-    ...common,
-    id: "home",
-    name: "Home",
-    kind: CategoryKind.EXPENSE,
-    parentId: null,
-    icon: "tag",
-    color: "#123456",
-    archivedAt: null,
-  }]
-  recurringStore.rules.value = [rule]
-  await act(() => render(<RecurringEditorView ruleId="rent" />, root))
+  categoriesStore.categories.value = [food, { ...food, id: "household", name: "Household" }]
 })
 
 afterEach(async () => {
   await act(() => render(null, root))
-  for (const reset of restore) reset()
-  for (const s of stores) s.reset()
+  for (const reset of opens) reset()
+  for (const store of stores) store.reset()
   groupsStore.reset()
   selectionStore.groupId.value = null
   Object.assign(globalThis, original)
 })
 afterAll(() => window.happyDOM.close())
 
-const accountAmount = () => root.querySelector<HTMLInputElement>("#recurring-account-amount")!.value
-
-async function type(id: string, text: string) {
-  const field = root.querySelector<HTMLInputElement>(id)!
-  await act(() => {
-    field.value = text
-    field.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
-  })
+/** Opens the new rule made from `entry`. */
+async function repeat(entry: TransactionItem) {
+  transactionsStore.transactions.value = [entry]
+  await act(() => render(<RecurringEditorView />, root))
+  const field = (name: string) =>
+    root.querySelector<HTMLInputElement>(`[data-e2e=recurring-${name}]`)?.value
+  expect([field("memo"), field("category")]).toEqual(["Shop", "food"])
+  return root.querySelector("[data-e2e=recurring-split-dropped]")
 }
 
-it("empties the saved account amount when the amount changes, and brings it back with the amount", async () => {
-  expect(accountAmount()).toContain("108")
+describe("Repeat this", () => {
+  it("says that a split entry's split was not copied", async () => {
+    const notice = await repeat({
+      ...shop,
+      parts: [
+        { categoryId: "food", amount: -6000, accountAmount: -6000 },
+        { categoryId: "household", amount: -4000, accountAmount: -4000 },
+      ],
+    })
+    expect(notice?.getAttribute("role")).toBe("alert")
+    expect(notice?.textContent).toContain("split wasn't copied")
+  })
 
-  await type("#recurring-amount", "50")
-  expect(accountAmount()).toBe("")
-
-  await type("#recurring-amount", "100")
-  expect(accountAmount()).toContain("108")
+  it("says nothing about a split for an entry without one", async () => {
+    expect(await repeat(shop)).toBe(null)
+    await act(() => render(null, root))
+    expect(await repeat({ ...shop, parts: [] })).toBe(null)
+  })
 })
 
-it("keeps an account amount typed before the amount changes", async () => {
-  await type("#recurring-account-amount", "54")
-  await type("#recurring-amount", "50")
+describe("a saved rule in another currency than its account's", () => {
+  const rule: RecurringRuleItem = {
+    ...common,
+    id: "rent",
+    accountId: "wallet",
+    categoryId: "food",
+    kind: TransactionKind.EXPENSE,
+    amount: 10000,
+    currency: "USD",
+    accountAmount: 9200,
+    memo: "Rent",
+    rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
+    startDate: "2026-11-01",
+    endDate: null,
+    count: null,
+    madeThrough: null,
+    skippedDates: [],
+    pausedReason: null,
+    createdByUserId: null,
+    updatedByUserId: null,
+    deletedAt: null,
+  }
+  const input = (name: string) => root.querySelector<HTMLInputElement>(`#recurring-${name}`)!
 
-  expect(accountAmount()).toContain("54")
+  async function type(name: string, text: string) {
+    await act(() => {
+      input(name).value = text
+      input(name).dispatchEvent(
+        new window.Event("input", { bubbles: true }) as unknown as Event,
+      )
+    })
+  }
+
+  beforeEach(async () => {
+    recurringStore.rules.value = [rule]
+    await act(() => render(<RecurringEditorView ruleId="rent" />, root))
+  })
+
+  it("empties the account amount when the amount changes, and brings it back with the amount", async () => {
+    expect(input("account-amount").value).toContain("92")
+
+    await type("amount", "50")
+    expect(input("account-amount").value).toBe("")
+
+    await type("amount", "100")
+    expect(input("account-amount").value).toContain("92")
+  })
+
+  it("keeps an account amount typed before the amount changes", async () => {
+    await type("account-amount", "46")
+    await type("amount", "50")
+
+    expect(input("account-amount").value).toContain("46")
+  })
 })

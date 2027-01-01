@@ -46,6 +46,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   const fromId = new URLSearchParams(useSearch()).get(`from`)
   const [value, setValue] = useState<RecurringEditorValue | null>(null)
   const [initial, setInitial] = useState<RecurringEditorValue | null>(null)
+  const [splitDropped, setSplitDropped] = useState(false)
   const [errors, setErrors] = useState<RecurringEditorErrors>(NO_RECURRING_ERRORS)
   const [plan, setPlan] = useState<PlanRefusal | null>(null)
   const [saving, setSaving] = useState(false)
@@ -83,6 +84,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
       return
     }
     if (!accountsReady || (fromId && !source && !entriesReady)) return
+    setSplitDropped((source?.parts ?? []).length > 0)
     start(
       source ? repeatFromEntry(source) : newRecurringValue(
         prefillEntry({
@@ -156,6 +158,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
           setValue((current) =>
             current && entryChange(current, next, references, initial ?? undefined)
           )}
+        splitDropped={splitDropped}
         errors={errors}
         plan={plan}
         accounts={accounts}

@@ -3464,6 +3464,17 @@ export default {
   "Accounts.valueAsOf": "Valor al {date}",
   "Accounts.balanceAsOf": "Saldo al {date}",
   "Accounts.balanceTooLarge": "Demasiado grande",
+  "Accounts.savedCopyTitle": "Copia guardada de tus cuentas",
+  "Accounts.savedCopyBody":
+    "No se puede conectar con el servidor. Se muestran los saldos y el patrimonio neto guardados en este dispositivo: {time}. Faltan los cambios hechos desde entonces.",
+  "Accounts.waiting": {
+    "one":
+      "{count} cambio en tus movimientos está pendiente de envío, así que aún no se refleja en estos saldos.",
+    "many":
+      "{count} de cambios en tus movimientos están pendientes de envío, así que aún no se reflejan en estos saldos.",
+    "other":
+      "{count} cambios en tus movimientos están pendientes de envío, así que aún no se reflejan en estos saldos.",
+  },
   "Accounts.updateValue": "Actualizar valor…",
   "Accounts.updateBalance": "Actualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · al {date}",
@@ -4520,6 +4531,8 @@ export default {
   "RecurringEditor.loading": "Cargando el movimiento recurrente…",
   "RecurringEditor.notFound": "No se encontró el movimiento recurrente",
   "RecurringEditor.notFoundHint": "Puede que se haya eliminado o que sea de otro hogar.",
+  "RecurringEditor.splitDropped":
+    "La división no se ha copiado, porque un movimiento recurrente no se puede dividir. Todo el importe va a la categoría de abajo.",
   "RecurringEditor.accountAmountHint":
     "Déjalo vacío para convertir cada movimiento al tipo de cambio de su fecha.",
   "RecurringEditor.repeat": "Repetición",

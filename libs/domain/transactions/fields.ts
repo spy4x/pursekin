@@ -91,7 +91,8 @@ export interface EntryFormLinks extends EntryAmountField {
  *
  * `saved` is what the form opened with. A new amount or currency drops its account amount, unless
  * the person typed another one since, because that amount was charged for the old values. Putting
- * the saved amount, currency and account back brings it back.
+ * the saved amount or currency back brings it back, when the other one and the account are the
+ * saved ones too.
  */
 export function entryChange<T extends EntryFormLinks>(
   current: T,
