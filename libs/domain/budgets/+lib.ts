@@ -501,9 +501,8 @@ export interface BudgetRow {
   limit: BudgetLimit | null
   source: BudgetLimitSource | null
   /**
-   * The month's expenses less refunds in the category, a parent's with its children's (R13), less
-   * its archived children's when its limit comes from its children, in {@link currency}; `null`
-   * only when the sum is past the safe range.
+   * The month's expenses less refunds in {@link currency}, or `null` past the safe range. A parent
+   * includes all children unless its limit comes from them, then only live ones with limits (R13).
    */
   spending: number | null
   /** The limit's currency, or the household's base currency when there is no limit. */
@@ -814,8 +813,8 @@ export async function assertBudgetFits(
  * per currency the bars need, so refunds lower it and a parent's includes its children's; a
  * month's limit never carries what an earlier month left unspent. A parent without its own limit
  * compares with its live children's, converted at the rate of the month's last day, or of `today`
- * while the month runs, and so its spending leaves out its archived children's entries: limit and
- * spending cover the same children. A parent with its own limit, or with none, keeps them all.
+ * while the month runs. It counts its own spending and that of live children with limits.
+ * A parent with its own limit, or with none, counts all its children's spending.
  */
 export async function budgetMonth(
   input: {
@@ -868,15 +867,17 @@ export async function budgetMonth(
     const ledger = ledgers.get(currency)!
     const entryOf = (id: string) => ledger.categories.find((entry) => entry.categoryId === id)
     const spentIn = (id: string) => entryOf(id)?.spending ?? 0
-    const archivedChildren = source === BudgetLimitSource.CHILDREN
-      ? categories.filter((child) => child.archived && child.parentId === category.id)
+    const excludedChildren = source === BudgetLimitSource.CHILDREN
+      ? categories.filter((child) =>
+        child.parentId === category.id && (child.archived || !limits.has(child.id))
+      )
       : []
     const spending = ledger.tooLarge
       ? null
-      : archivedChildren.reduce((sum, child) => sum - spentIn(child.id), spentIn(category.id))
+      : excludedChildren.reduce((sum, child) => sum - spentIn(child.id), spentIn(category.id))
     const band = limit && spending !== null ? budgetBand(spending, limit.amount) : null
     // The category's entry includes its children's, archived ones too, so it is converted whenever
-    // an archived child's subtracted spending was.
+    // an excluded child's subtracted spending was.
     const converted = spending !== null && entryOf(category.id)?.converted === true
     return {
       categoryId: category.id,
@@ -887,7 +888,7 @@ export async function budgetMonth(
       currency,
       band: band?.band ?? null,
       percent: band?.percent ?? null,
-      leftOut: [...new Set([...ledger.leftOut, ...leftOut])].sort(),
+      leftOut: [...new Set([...ledger.spendingLeftOut, ...leftOut])].sort(),
       rateDate: newestDate([rateDate, converted ? ledger.spendingRateDate : null]),
       ...(allowances[index] && { allowance: allowances[index] }),
     }

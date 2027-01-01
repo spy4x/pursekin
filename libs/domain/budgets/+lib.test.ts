@@ -66,6 +66,7 @@ const food = "019a5b0e-1af5-7f04-8ae4-b1ee5d114001"
 const groceries = "019a5b0e-1af5-7f04-8ae4-b1ee5d114002"
 const cafes = "019a5b0e-1af5-7f04-8ae4-b1ee5d114003"
 const rent = "019a5b0e-1af5-7f04-8ae4-b1ee5d114004"
+const salary = "019a5b0e-1af5-7f04-8ae4-b1ee5d114005"
 const setPayload = {
   groupId,
   categoryId: food,
@@ -88,18 +89,21 @@ function rate(base: string, quote: string, value: string, date: string): Exchang
   return { base, quote, rate: value, date, source: "test" }
 }
 
-/** The household's categories as the ledger sorts them: Food with two children, and Rent. */
+/** The household's categories as the ledger sorts them: Food with two children, Rent and Salary. */
 const LEDGER_CATEGORIES: LedgerCategory[] = [
   { id: food, kind: CategoryKind.EXPENSE, parentId: null },
   { id: groceries, kind: CategoryKind.EXPENSE, parentId: food },
   { id: cafes, kind: CategoryKind.EXPENSE, parentId: food },
   { id: rent, kind: CategoryKind.EXPENSE, parentId: null },
+  { id: salary, kind: CategoryKind.INCOME, parentId: null },
 ]
-const CATEGORIES: BudgetCategory[] = LEDGER_CATEGORIES.map(({ id, parentId }) => ({
-  id,
-  parentId,
-  archived: false,
-}))
+const CATEGORIES: BudgetCategory[] = LEDGER_CATEGORIES
+  .filter((category) => category.kind === CategoryKind.EXPENSE)
+  .map(({ id, parentId }) => ({
+    id,
+    parentId,
+    archived: false,
+  }))
 /** {@link CATEGORIES} with the given ones archived. */
 const archiving = (...ids: string[]): BudgetCategory[] =>
   CATEGORIES.map((category) => ({ ...category, archived: ids.includes(category.id) }))
@@ -355,6 +359,26 @@ describe("a month of bars", () => {
     expect(month.rows.map((row) => row.categoryId)).toEqual([rent, food, groceries, cafes, orphan])
   })
 
+  it("leaves unbudgeted children out of the parent bar and daily budget message", async () => {
+    const input = november({ [groceries]: eur(40000) })
+    const r = readers([spent(groceries, 30000), spent(cafes, 20000)])
+    const month = await budgetMonth(input, r)
+
+    expect(await budgetLeft(month, r.rate, input.today)).toEqual({ amount: 10000 })
+    expect(month.rows[0]).toMatchObject({ categoryId: food, spending: 30000, percent: 75 })
+  })
+
+  it("still gives the daily budget when only income lacks a rate", async () => {
+    const input = november({ [rent]: eur(40000) })
+    const r = readers([
+      spent(rent, 30000),
+      { categoryId: salary, amount: 9000, currency: "JPY", date: "2026-11-10" },
+    ])
+    const month = await budgetMonth(input, r)
+
+    expect(await budgetLeft(month, r.rate, input.today)).toEqual({ amount: 10000 })
+  })
+
   it("leaves an archived child out of a parent whose limit comes from its children, limit and spending alike", async () => {
     const month = await budgetMonth(
       {
@@ -541,10 +565,11 @@ describe("a month of bars", () => {
   })
 
   it("names a spending currency with no rate, never counting it as zero (R8)", async () => {
-    const month = await budgetMonth(
-      november({ [rent]: eur(100000) }),
-      readers([spent(rent, 50000), spent(rent, 9000, "JPY")]),
-    )
+    const input = november({ [rent]: eur(100000) })
+    const r = readers([spent(rent, 50000), spent(rent, 9000, "JPY")])
+    const month = await budgetMonth(input, r)
+
+    expect(await budgetLeft(month, r.rate, input.today)).toEqual({ skip: "leftOut" })
 
     expect(month.rows.find((row) => row.categoryId === rent)).toMatchObject({
       spending: 50000,
@@ -823,11 +848,6 @@ describe("a month's budgeting method", () => {
 })
 
 describe("a month of envelopes", () => {
-  const salary = "019a5b0e-1af5-7f04-8ae4-b1ee5d114005"
-  const categories: LedgerCategory[] = [
-    ...LEDGER_CATEGORIES,
-    { id: salary, kind: CategoryKind.INCOME, parentId: null },
-  ]
   const earned = (amount: number, date = "2026-11-01") => ({
     categoryId: salary,
     currency: "EUR",
@@ -868,7 +888,7 @@ describe("a month of envelopes", () => {
       return Promise.resolve(typeof value === "string" ? rate(base, quote, value, date) : value)
     }
     const from = input.from ?? "2026-11"
-    const ledgers = await summarizeLedgerMonths(input.rows ?? [], categories, {
+    const ledgers = await summarizeLedgerMonths(input.rows ?? [], LEDGER_CATEGORIES, {
       currency: "EUR",
       from: `${from}-01`,
       to: endOfMonth(`${input.to ?? from}-01`),
