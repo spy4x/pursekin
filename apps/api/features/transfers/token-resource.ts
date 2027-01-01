@@ -17,16 +17,12 @@
  * @module
  */
 
-import { type } from "arktype"
 import { Hono } from "hono"
 import type { Context } from "hono"
-import { isUuid, UUID_PATTERN } from "@spy4x/platform/universal/uuid"
-import { fieldErrors } from "@spy4x/validation"
-import { calendarDate } from "@domain/transactions"
+import { isUuid } from "@spy4x/platform/universal/uuid"
 import {
   parseTransferRequest,
   TransferCreateCommand,
-  transferCreatePayloadSchema,
   TransferError,
   TransferGetQuery,
   TransferListQuery,
@@ -39,11 +35,9 @@ import {
   type TokenApiResource,
 } from "../../routes/token-api.ts"
 import { readFeatureJson } from "../../services/json-body.ts"
-import { parseListLimit } from "../../services/list-limit.ts"
 import { requestErrorResponse } from "../../services/request-error-response.ts"
-
-/** The page size when a list names none. */
-export const DEFAULT_TRANSFER_LIST_LIMIT = 50
+import { listTransfersPage } from "./list.ts"
+import { createTransferMcpTools, transferCreateBodySchema } from "./mcp-tools.ts"
 
 /** The transfer messages a token may send: reads with any token, a create with a read-write one. */
 export const TRANSFER_TOKEN_MESSAGES: ReadonlyMap<MessageConstructor, TokenNeed> = new Map<
@@ -55,22 +49,6 @@ export const TRANSFER_TOKEN_MESSAGES: ReadonlyMap<MessageConstructor, TokenNeed>
   [TransferCreateCommand, TokenNeed.WRITE],
 ])
 
-/**
- * The list's query string. An unknown parameter is refused rather than ignored, so a misspelt
- * filter (`?form=`) cannot quietly answer every transfer.
- */
-const transferListQuerySchema = type({
-  "from?": calendarDate,
-  "to?": calendarDate,
-  "accountId?": UUID_PATTERN,
-  "limit?": `string`,
-  "cursor?": `string > 0`,
-  "+": `reject`,
-})
-
-/** The app's create payload without the group, which the path names. */
-const transferCreateBodySchema = transferCreatePayloadSchema.omit(`groupId`)
-
 /** The transfers' token resource, signing list pages with `cursor`. */
 export function createTransfersTokenResource(cursor: TransferListCursor): TokenApiResource {
   return {
@@ -79,28 +57,14 @@ export function createTransfersTokenResource(cursor: TransferListCursor): TokenA
     routes: ({ commandBus, queryBus }) =>
       new Hono<TokenApiContext>()
         .get(`/groups/:groupId/transfers`, async (c) => {
-          const actor = tokenActorOf(c)
-          const groupId = uuidOf(c, `groupId`)
-          const query = transferListQuerySchema(c.req.query())
-          if (query instanceof type.errors) {
-            throw new TransferError(`INVALID_REQUEST`, query.summary, fieldErrors(query))
-          }
-          const { limit, cursor: presented, ...filters } = query
-          const after = presented
-            ? await cursor.decode(presented, actor.userId, groupId)
-            : undefined
-          const result = await queryBus.execute(
-            new TransferListQuery({
-              actor,
-              groupId,
-              filters,
-              page: { limit: parseLimit(limit), after },
-            }),
+          return c.json(
+            await listTransfersPage(
+              { list: (query) => queryBus.execute(query), cursor },
+              tokenActorOf(c),
+              uuidOf(c, `groupId`),
+              c.req.query(),
+            ),
           )
-          const nextCursor = result.nextPageKey
-            ? await cursor.encode(actor.userId, groupId, result.nextPageKey)
-            : null
-          return c.json({ transfers: result.transfers, nextCursor })
         })
         .get(`/groups/:groupId/transfers/:transferId`, async (c) =>
           c.json(
@@ -126,6 +90,7 @@ export function createTransfersTokenResource(cursor: TransferListCursor): TokenA
           )
           return c.json({ transfer: result.transfer }, result.created ? 201 : 200)
         }),
+    mcpTools: (buses) => createTransferMcpTools(buses, cursor),
   }
 }
 
@@ -138,14 +103,6 @@ function uuidOf(c: Context<TokenApiContext>, name: `groupId` | `transferId`): st
     )
   }
   return value
-}
-
-function parseLimit(value: string | undefined): number {
-  return parseListLimit(
-    value,
-    DEFAULT_TRANSFER_LIST_LIMIT,
-    () => new TransferError(`INVALID_REQUEST`, `Transfer list limit is invalid`),
-  )
 }
 
 async function readJson(c: Context<TokenApiContext>): Promise<unknown> {

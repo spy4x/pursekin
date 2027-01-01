@@ -19,6 +19,7 @@ import {
   type TokenApiResource,
 } from "../../routes/token-api.ts"
 import { categoryErrorResponse, CategoryFeatureError } from "./errors.ts"
+import { createCategoryMcpTools } from "./mcp-tools.ts"
 
 /** The category messages a token may send: reads, with any token. */
 export const CATEGORY_TOKEN_MESSAGES: ReadonlyMap<MessageConstructor, TokenNeed> = new Map<
@@ -53,6 +54,7 @@ export function createCategoriesTokenResource(): TokenApiResource {
               }),
             ),
           )),
+    mcpTools: createCategoryMcpTools,
   }
 }
 
