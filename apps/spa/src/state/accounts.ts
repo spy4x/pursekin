@@ -211,6 +211,8 @@ export function createAccountsStore(
     return [...counts].sort((a, b) => b[1] - a[1]).map(([code]) => code)
   })
   let reads = 0
+  /** What the last failed read left in `listError`: a later read clears that, never a refusal. */
+  let readError: Message | null = null
   /** How often the store was reset: a change that awaits must not touch the next household. */
   let resets = 0
   /** The id of the new account in the editor: every Save of that draft sends it, so a retry is the same create. */
@@ -234,11 +236,11 @@ export function createAccountsStore(
       )
       if (read !== reads || groupId.value !== id) return
       accounts.value = value
-      listError.value = null
+      if (listError.value === readError) listError.value = null
       if (deleted.value !== null) deleted.value = await dependencies.fetchList(id, true)
     } catch (cause) {
       if (read !== reads || groupId.value !== id) return
-      listError.value = describeError(cause, ACCOUNT_MESSAGES.load)
+      listError.value = readError = describeError(cause, ACCOUNT_MESSAGES.load)
     } finally {
       if (read === reads) loading.value = false
     }
@@ -250,6 +252,7 @@ export function createAccountsStore(
       reset()
       groupId.value = nextGroupId
     }
+    listError.value = null
     return refresh()
   }
 
@@ -332,6 +335,7 @@ export function createAccountsStore(
     }
     saving.value = true
     formErrors.value = NO_ERRORS
+    listError.value = null
     try {
       const { account } = current.id === null
         ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
@@ -391,7 +395,7 @@ export function createAccountsStore(
 
   /**
    * Runs one change from a menu (archive, default, delete) at the version the person saw. Resolves
-   * the account as changed, or `null` with the list's error set.
+   * the account as changed, or `null` with the list's error set, after a stale list was read again.
    */
   async function act(
     id: string,
@@ -400,6 +404,7 @@ export function createAccountsStore(
     const forGroup = groupId.value
     const account = byId.value.get(id)
     if (!forGroup || !account || pendingId.value) return null
+    const started = resets
     pendingId.value = id
     listError.value = null
     try {
@@ -407,15 +412,17 @@ export function createAccountsStore(
       return changed
     } catch (cause) {
       const code = accountCode(cause)
+      if (code === "VERSION_CONFLICT" || code === "ACCOUNT_NOT_FOUND") await refresh()
+      if (resets !== started) return null
       listError.value = code === "VERSION_CONFLICT"
         ? ACCOUNT_MESSAGES.conflict
         : code === "ACCOUNT_NOT_FOUND"
         ? ACCOUNT_MESSAGES.gone
         : describeError(cause, ACCOUNT_MESSAGES.change)
-      if (code === "VERSION_CONFLICT" || code === "ACCOUNT_NOT_FOUND") await refresh()
       return null
     } finally {
-      pendingId.value = null
+      // After a reset the pending change, if any, is the next household's.
+      if (resets === started) pendingId.value = null
     }
   }
 
@@ -549,14 +556,19 @@ export function createAccountsStore(
   async function restore(id: string): Promise<AccountItem | null> {
     const forGroup = groupId.value
     if (!forGroup || pendingId.value) return null
+    const started = resets
     pendingId.value = id
     listError.value = null
     listPlan.value = null
     try {
       const { account } = await dependencies.restore({ groupId: forGroup, id })
       if (deleted.value) deleted.value = deleted.value.filter((other) => other.id !== id)
-      return keep(account, account.startingBalance)
+      const kept = keep(account, account.startingBalance)
+      void refresh()
+      return kept
     } catch (cause) {
+      await refresh()
+      if (resets !== started) return null
       listPlan.value = planRefusal(cause)
       listError.value = listPlan.value
         ? null
@@ -565,8 +577,7 @@ export function createAccountsStore(
         : describeError(cause, ACCOUNT_MESSAGES.change)
       return null
     } finally {
-      pendingId.value = null
-      void refresh()
+      if (resets === started) pendingId.value = null
     }
   }
 
