@@ -1,16 +1,9 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import { Hono } from "hono"
-import postgres from "postgres"
-import { createPostgresAuthStore } from "@spy4x/server/auth/postgres"
+import type postgres from "postgres"
 import { PASSWORD_METHOD } from "@spy4x/server/auth/password"
-import { createPasswordHasher, SESSION_COOKIE_NAME } from "@spy4x/server/sign-in"
-import type { EmailSender } from "@spy4x/email/sender"
-import type { EmailMessage } from "@spy4x/email/message"
-import { buildPostgresOptions } from "@spy4x/server/db/postgres"
-import { requireDbConnection } from "@spy4x/server/db/testing"
+import { SESSION_COOKIE_NAME } from "@spy4x/server/sign-in"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import {
   AuthAuditEventType,
   GUEST_REFUSAL_CODE,
@@ -23,25 +16,8 @@ import {
 import { GroupInvitationCreateCommand } from "@domain/groups"
 import { CommandBus } from "@spy4x/platform/cqrs"
 import { createGuestGate } from "../../apps/api/cqrs/guest-gate.ts"
-import { BOT_CHECK_OFF } from "../../apps/api/_testing/bot-check.ts"
-import { openLimits, openLockout } from "../../apps/api/_testing/open-limits.ts"
-import { AppDbBase } from "../../apps/api/services/db-base.ts"
-import { createSignIn, type SignIn } from "../../apps/api/services/sign-in.ts"
-import { createGuestRoute } from "../../apps/api/routes/auth-guest.ts"
-import { createAuthRoute } from "../../apps/api/routes/auth.ts"
-import {
-  createPasswordFingerprint,
-  createSignInDevice,
-} from "../../apps/api/services/sign-in-device.ts"
-import { createMutationGuards } from "../../apps/api/middlewares/mutation-guards.ts"
-import {
-  type AuthRateLimits,
-  createAuthRateLimits,
-} from "../../apps/api/middlewares/auth-rate-limits.ts"
+import { createAuthRateLimits } from "../../apps/api/middlewares/auth-rate-limits.ts"
 import { createKvStore } from "@spy4x/platform/rate-limit"
-import { GUEST_LIMITED_PATHS, refuseGuests } from "../../apps/api/middlewares/guest-limits.ts"
-import type { APIContext } from "../../apps/api/_types.ts"
-import { createOutboxProcessor } from "../../libs/server/jobs/wiring.ts"
 import {
   cleanUpGuests,
   isGuestUser,
@@ -49,7 +25,15 @@ import {
   renewGuestSession,
 } from "../../libs/server/auth/guests.ts"
 import { checkedError } from "../../apps/api/_testing/api-error.ts"
-import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
+import {
+  DAY_MS,
+  keepByEmail,
+  OTHER_PASSWORD,
+  PASSWORD,
+  SESSION_MINUTES,
+  startGuest,
+  withFixture,
+} from "./guests-fixture.ts"
 
 /**
  * Guest accounts through the real guest and auth routes, the real sign-in and the worker's
@@ -61,233 +45,11 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
  * they are missing rather than skipping.
  */
 
-// Test-only secrets, long enough for the package's 32-character minimum.
-const PEPPER = "integration-test-only-pepper-0123456789"
-const COOKIE_SECRET = "integration-test-only-cookie-secret-0123456789"
-const PASSWORD = "Passw0rd!"
-const OTHER_PASSWORD = "the-other-account's-password"
-const WEB_APP_URL = "https://app.example.com"
-const API = "http://app.example.com/api"
-const DAY_MS = 24 * 60 * 60_000
-const SESSION_MINUTES = 60
-
-async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Promise<void> {
-  const settings = buildPostgresOptions(requireDbConnection())
-  const admin = postgres({ ...settings, max: 1, onnotice: () => {} })
-  const schema = `guest_test_${uuidV7().replaceAll("-", "")}`
-  const sql = postgres({
-    ...settings,
-    max: 10,
-    transform: postgres.camel,
-    database: schema,
-    onnotice: () => {},
-  })
-  try {
-    await createTestDatabase(admin, schema)
-    await body(sql)
-  } finally {
-    await sql.end({ timeout: 5 })
-    await dropTestDatabase(admin, schema)
-    await admin.end({ timeout: 5 })
-  }
-}
-
-/** A sender that keeps what it is given. */
-function recordingSender(): EmailSender & { sent: EmailMessage[] } {
-  const sender = {
-    sent: [] as EmailMessage[],
-    send(message: EmailMessage) {
-      sender.sent.push(message)
-      return Promise.resolve({ ok: true as const, id: String(sender.sent.length) })
-    },
-  }
-  return sender as unknown as EmailSender & { sent: EmailMessage[] }
-}
-
-interface Fixture {
-  sql: postgres.Sql
-  signIn: SignIn
-  /**
-   * A browser with its own cookie jar, behind its own address unless `ip` names one, sending
-   * `extra` headers on every request.
-   */
-  browser(ip?: string, extra?: Record<string, string>): Browser
-  /** Runs the worker once and answers the code of the newest code mail to `email`. */
-  codeFor(email: string): Promise<string>
-  /** Creates a full account that signs in with `email` and {@link OTHER_PASSWORD}. */
-  account(email: string): Promise<number>
-}
-
-interface Browser {
-  cookies: Map<string, string>
-  call(method: string, path: string, body?: unknown): Promise<Answer>
-}
-
-interface Answer {
-  status: number
-  body: Record<string, unknown>
-  setCookies: string[]
-  retryAfter: string | null
-}
-
-/** The guest and auth routes as `index.ts` mounts them, with the guest limits in front. */
-async function withFixture(
-  body: (fixture: Fixture) => Promise<void>,
-  options: {
-    guests?: boolean
-    guestStarterDataWaitMs?: number
-    rateLimits?: Partial<AuthRateLimits>
-  } = {},
-): Promise<void> {
-  await withSchema(async (sql) => {
-    const signIn = createSignIn({
-      db: new AppDbBase({ sql }),
-      pepper: PEPPER,
-      cookieSecret: COOKIE_SECRET,
-      secureCookie: false,
-      sessionMinutes: SESSION_MINUTES,
-      totpIssuer: "example.test",
-      guests: options.guests,
-      guestStarterDataWaitMs: options.guestStarterDataWaitMs,
-    })
-    const rateLimits = { ...openLimits, ...options.rateLimits }
-    const mutationGuards = createMutationGuards(WEB_APP_URL)
-    const app = new Hono<APIContext>().basePath("/api")
-    app.use("*", async (c, next) => {
-      c.set("requestId", uuidV7())
-      await next()
-    })
-    app.use("*", signIn.auth.parseAuth)
-    for (const [action, paths] of Object.entries(GUEST_LIMITED_PATHS)) {
-      app.on("POST", [...paths], refuseGuests(action as never))
-    }
-    app.post("/tokens", (c) => c.json({ created: true }, 201))
-    app.route("/auth", createGuestRoute({ signIn, mutationGuards, rateLimits }))
-    app.route(
-      "/auth",
-      createAuthRoute({
-        signIn,
-        emit: () => {},
-        botCheck: BOT_CHECK_OFF,
-        mutationGuards,
-        rateLimits,
-        totpFailures: openLockout,
-        passwordFailures: openLockout,
-        signInDevice: createSignInDevice({
-          cookieSecret: COOKIE_SECRET,
-          secureCookie: false,
-          passwordFingerprint: createPasswordFingerprint(sql),
-        }),
-        emailCodeFailures: openLockout,
-        requestEmailCode: () => Promise.resolve(),
-      }),
-    )
-    const sender = recordingSender()
-    const store = createPostgresAuthStore(sql)
-    const processor = createOutboxProcessor(sql, {
-      store,
-      sender,
-      brand: { webAppUrl: WEB_APP_URL },
-      log: () => {},
-    })
-    let ip = 0
-    const browser = (address?: string, extra: Record<string, string> = {}): Browser => {
-      const cookies = new Map<string, string>()
-      const own = address ?? `198.51.100.${++ip}`
-      return {
-        cookies,
-        async call(method, path, payload) {
-          const headers = new Headers({
-            ...extra,
-            "content-type": "application/json",
-            origin: WEB_APP_URL,
-            "sec-fetch-site": "same-origin",
-            "x-real-ip": own,
-          })
-          if (cookies.size) {
-            headers.set(
-              "cookie",
-              [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
-            )
-          }
-          const response = await app.request(`${API}${path}`, {
-            method,
-            headers,
-            body: payload === undefined ? undefined : JSON.stringify(payload),
-          })
-          const setCookies = response.headers.getSetCookie()
-          for (const line of setCookies) {
-            const [pair] = line.split(";")
-            const name = pair.slice(0, pair.indexOf("="))
-            const value = pair.slice(pair.indexOf("=") + 1)
-            if (value === "" || /max-age=0/i.test(line)) cookies.delete(name)
-            else cookies.set(name, value)
-          }
-          const text = await response.text()
-          return {
-            status: response.status,
-            body: text ? JSON.parse(text) : {},
-            setCookies,
-            retryAfter: response.headers.get("retry-after"),
-          }
-        },
-      }
-    }
-    await body({
-      sql,
-      signIn,
-      browser,
-      async codeFor(email) {
-        await processor.drainOnce()
-        const mail = sender.sent.findLast((sent) => sent.to === email)
-        if (!mail) throw new Error(`no code mail to ${email}`)
-        return mail.text!.split("\n\n")[1].trim()
-      },
-      async account(email) {
-        const { user } = await store.createUserWithKey({
-          method: PASSWORD_METHOD,
-          subject: email,
-          email,
-          secret: await createPasswordHasher({ pepper: PEPPER }).hash(OTHER_PASSWORD),
-          provenAt: new Date(),
-        })
-        await sql`
-          INSERT INTO users (id, first_name, last_name, mfa, role) VALUES (${user.id}, '', '', 1, 1)
-        `
-        return user.id
-      },
-    })
-  })
-}
-
-/** Starts a guest in a new browser and answers the browser and the guest's user id. */
-async function startGuest(fixture: Fixture): Promise<{ browser: Browser; userId: number }> {
-  const browser = fixture.browser()
-  const started = await browser.call("POST", "/auth/guest")
-  expect(started).toMatchObject({ status: 201, body: { guest: "started" } })
-  const me = await browser.call("GET", "/auth/me")
-  expect(me.status).toBe(200)
-  return { browser, userId: me.body.id as number }
-}
-
-/** Keeps the guest of `browser` with `email` by the sign-up code path. */
-async function keepByEmail(fixture: Fixture, browser: Browser, email: string): Promise<Answer> {
-  const requested = await browser.call("POST", "/auth/password/sign-up", {
-    email,
-    password: PASSWORD,
-    [HONEYPOT_FIELD_NAME]: "",
-  })
-  expect(requested.status).toBe(200)
-  return await browser.call("POST", "/auth/password/sign-up/verify", {
-    code: await fixture.codeFor(email),
-  })
-}
-
 Deno.test("try it now makes a guest with a first group, starter data and a year-long cookie", async () => {
   await withFixture(async (fixture) => {
     const browser = fixture.browser()
     const started = await browser.call("POST", "/auth/guest")
-    expect(started).toMatchObject({ status: 201, body: { guest: "started" } })
+    expect([started.status, started.body]).toEqual([201, { guest: "started" }])
     const session = started.setCookies.find((line) => /max-age=\d+/i.test(line))!
     const maxAge = Number(/max-age=(\d+)/i.exec(session)![1])
     expect(maxAge).toBeGreaterThan((GUEST_SESSION_DAYS - 1) * 24 * 60 * 60)
@@ -329,9 +91,9 @@ for (const [header, expected] of [["de", "Persönlich"], [undefined, "Personal"]
 
 Deno.test("a browser that already has a session makes no second account", async () => {
   await withFixture(async (fixture) => {
-    const { browser } = await startGuest(fixture)
+    const { browser, userId } = await startGuest(fixture)
     const again = await browser.call("POST", "/auth/guest")
-    expect(again).toMatchObject({ status: 200, body: { guest: "already-guest" } })
+    expect([again.status, again.body]).toEqual([200, { guest: "already-guest", userId }])
 
     await fixture.account("ada@example.com")
     const full = fixture.browser()
@@ -341,7 +103,7 @@ Deno.test("a browser that already has a session makes no second account", async 
     })
     expect(signedIn.status).toBe(200)
     const tried = await full.call("POST", "/auth/guest")
-    expect(tried).toMatchObject({ status: 200, body: { guest: "signed-in" } })
+    expect([tried.status, tried.body]).toEqual([200, { guest: "signed-in" }])
     const [{ users }] = await fixture.sql<{ users: number }[]>`
       SELECT count(*)::int AS users FROM users
     `

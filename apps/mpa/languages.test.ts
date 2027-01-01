@@ -224,6 +224,23 @@ describe("a page's head in each language", () => {
     expect(html).toContain(`<meta property="og:locale" content="de_DE"`)
   })
 
+  it("names every other language by its full Open Graph locale (#1881)", async () => {
+    const { html } = await get(pages, `/de/pricing`)
+    const locales = [...html.matchAll(/<meta property="og:locale:alternate" content="([^"]+)"/g)]
+      .map(([, locale]) => locale)
+
+    expect(locales.sort()).toEqual([
+      `ar_AR`,
+      `en_US`,
+      `es_ES`,
+      `fr_FR`,
+      `ja_JP`,
+      `pt_BR`,
+      `ru_RU`,
+      `zh_CN`,
+    ])
+  })
+
   it("translates the title and description", async () => {
     const { html } = await get(pages, `/de/pricing`)
 

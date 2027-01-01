@@ -44,6 +44,36 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
   { only: [PUSH_NOTIFICATION_JOB] },
 ]
 
+/** Dependencies and settings for one outbox processor. */
+interface OutboxProcessorOptions {
+  sql: postgres.Sql
+  mail: Omit<PasswordResetMailDeps, "sql">
+  provider?: BillingProvider | null
+  subscribers?: SubscribersSetup | null
+  graceDays?: number
+  trialRequiresCard?: boolean
+  sampleData?: StarterDataPlan["sampleData"]
+  jobs?: readonly JobDefinition[]
+  files?: ServerFiles | null
+  telegram?: JobDeps["telegram"]
+  imageScratch?: JobDeps["imageScratch"]
+  indexNow?: JobDeps["indexNow"]
+  crosspost?: JobDeps["crosspost"]
+  fetcher?: JobDeps["fetch"]
+  shareResults?: JobDeps["shareResults"]
+  autoPost?: JobDeps["autoPost"]
+  rates?: JobDeps["rates"]
+  catalogPages?: JobDeps["catalogPages"]
+  notes?: JobDeps["notes"]
+  push?: JobDeps["push"]
+  lane?: OutboxKindFilter
+  log?: Logger
+  aiProvider?: JobDeps["aiProvider"]
+  budgets?: JobDeps["budgets"]
+  videoSenders?: JobDeps["videoSenders"]
+  referrals?: JobDeps["referrals"]
+}
+
 /**
  * The worker's outbox processor: group changes go to the notifier, and jobs to the handlers of
  * {@link JOBS} (`registry.ts`, docs/jobs.md), each built here from the worker's dependencies. A job
@@ -96,34 +126,34 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  *
  * @throws Error when two jobs share a kind: one handler would silently replace the other.
  */
-export function createOutboxProcessor(
-  sql: postgres.Sql,
-  mail: Omit<PasswordResetMailDeps, "sql">,
-  provider: BillingProvider | null = null,
-  subscribers: SubscribersSetup | null = null,
+export function createOutboxProcessor({
+  sql,
+  mail,
+  provider = null,
+  subscribers = null,
   graceDays = 0,
   trialRequiresCard = true,
-  sampleData: StarterDataPlan["sampleData"] = null,
-  jobs: readonly JobDefinition[] = JOBS,
-  files: ServerFiles | null = null,
-  telegram: JobDeps["telegram"] = null,
-  imageScratch: JobDeps["imageScratch"] = null,
-  indexNow: JobDeps["indexNow"] = null,
-  crosspost: JobDeps["crosspost"] = null,
-  fetcher: JobDeps["fetch"] = globalThis.fetch,
-  shareResults: JobDeps["shareResults"] = null,
-  autoPost: JobDeps["autoPost"] = undefined,
-  rates: JobDeps["rates"] = null,
-  catalogPages: JobDeps["catalogPages"] = undefined,
-  notes: JobDeps["notes"] = NOTES_ON,
-  push: JobDeps["push"] = null,
-  lane?: OutboxKindFilter,
-  log: Logger = createLogger({ fields: { service: `worker` } }),
-  aiProvider: JobDeps["aiProvider"] = null,
-  budgets: JobDeps["budgets"] = null,
-  videoSenders: JobDeps["videoSenders"] = undefined,
-  referrals: JobDeps["referrals"] = false,
-): OutboxProcessor {
+  sampleData = null,
+  jobs = JOBS,
+  files = null,
+  telegram = null,
+  imageScratch = null,
+  indexNow = null,
+  crosspost = null,
+  fetcher = globalThis.fetch,
+  shareResults = null,
+  autoPost,
+  rates = null,
+  catalogPages,
+  notes = NOTES_ON,
+  push = null,
+  lane,
+  log = createLogger({ fields: { service: `worker` } }),
+  aiProvider = null,
+  budgets = null,
+  videoSenders,
+  referrals = false,
+}: OutboxProcessorOptions): OutboxProcessor {
   const notifier = new GroupChangeNotifier(sql)
   const deps: JobDeps = {
     sql,

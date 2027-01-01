@@ -2,7 +2,7 @@
 # of ci.yml so they run at the same time as its steps, each workflow in its own checkout with its
 # own services (https://github.com/spy4x/ringmaster-prototype/issues/297).
 # Runs on every pull request, every release tag `v<digit>*` (release.yml waits for it) and the
-# nightly cron run on `main` (docs/woodpecker-ci-setup.md, "The nightly run"). A push to `main`
+# nightly and hourly crons (docs/woodpecker-ci-setup.md, "The nightly run"). A push to `main`
 # runs no browser step, so it does not create this workflow, and a deploy on a push (deploy.yml.example) waits for
 # ci.yml alone. The nightly run takes the full Lighthouse run here; the whole browser suite runs
 # after this workflow in e2e-full.yml, in four shards.
@@ -49,6 +49,9 @@ when:
     ref: refs/tags/v[0-9]*
   - event: cron
     cron: nightly
+  - event: cron
+    cron: hourly
+    branch: main
 
 # One row, so the status keeps its name. Its values turn the last line of `labels` into a merge of
 # the event's `route_` anchor.
