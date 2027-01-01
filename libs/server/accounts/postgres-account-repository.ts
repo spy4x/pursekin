@@ -392,7 +392,8 @@ export class PostgresAccountRepository implements AccountRepository {
           "The account has entries: archive it instead",
         )
       }
-      // So does a repeating entry's rule, live or in the trash, for the same reason.
+      // So does a live repeating entry's rule. One in the trash is refused below, with the other
+      // deleted rows.
       if (usedBy === "rules") {
         throw new AccountError(
           "ACCOUNT_HAS_RECURRING_RULES",

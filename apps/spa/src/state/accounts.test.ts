@@ -503,23 +503,71 @@ describe("accounts store", () => {
     expect(store.listError.value).toBeNull()
   })
 
-  it("does not carry a refusal into a household opened while the list was read again", async () => {
-    let answer: (all: AccountItem[]) => void = () => {}
-    let reads = 0
+  it("drops the message of a failed read of the deleted accounts once the list is read again", async () => {
+    let fail = true
     const { store } = harness({
-      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
-      fetchList: () =>
-        ++reads === 2 ? new Promise((resolve) => answer = resolve) : Promise.resolve([item("a")]),
+      fetchList: (_, deleted) =>
+        deleted && fail ? Promise.reject(new Error("offline")) : Promise.resolve([item("a")]),
     })
     await store.open(groupId)
-    const archiving = store.archive("a", true)
-    await settle()
+    await store.showDeleted(true)
+    expect(store.listError.value).not.toBeNull()
+
+    fail = false
+    await store.refresh()
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("does not carry a failed read of the deleted accounts into the next household", async () => {
+    let fail: (cause: Error) => void = () => {}
+    const { store } = harness({
+      fetchList: (_, deleted) =>
+        deleted ? new Promise((_, reject) => fail = reject) : Promise.resolve([item("a")]),
+    })
+    await store.open(groupId)
+    const reading = store.showDeleted(true)
     await store.open("g-new")
-    answer([item("a")])
-    await archiving
+    fail(new Error("offline"))
+    await reading
 
     expect(store.listError.value).toBeNull()
   })
+
+  it("drops a refusal when a value is updated", async () => {
+    const { store } = harness({ archive: () => Promise.reject(refused("VERSION_CONFLICT")) })
+    await store.open(groupId)
+    await store.archive("a", true)
+
+    await store.setValue("a", 900)
+    expect(store.listError.value).toBeNull()
+  })
+
+  for (
+    const [change, run] of [
+      ["an archive", (store: Store) => store.archive("a", true)],
+      ["a restore", (store: Store) => store.restore("a")],
+    ] as const
+  ) {
+    it(`does not carry the refusal of ${change} into a household opened while the list was read again`, async () => {
+      let answer: (all: AccountItem[]) => void = () => {}
+      let reads = 0
+      const conflict = () => Promise.reject(refused("VERSION_CONFLICT"))
+      const { store } = harness({
+        archive: conflict,
+        restore: conflict,
+        fetchList: () =>
+          ++reads === 2 ? new Promise((resolve) => answer = resolve) : Promise.resolve([item("a")]),
+      })
+      await store.open(groupId)
+      const changing = run(store)
+      await settle()
+      await store.open("g-new")
+      answer([item("a")])
+      await changing
+
+      expect(store.listError.value).toBeNull()
+    })
+  }
 
   it("takes a deleted account out of the list, lists it in the trash, and Undo brings it back", async () => {
     const { store } = harness()

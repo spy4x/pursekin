@@ -265,7 +265,8 @@ export function createAccountsStore(
       const rows = await dependencies.fetchList(id, true)
       if (groupId.value === id && deleted.value !== null) deleted.value = rows
     } catch (cause) {
-      listError.value = describeError(cause, ACCOUNT_MESSAGES.load)
+      if (groupId.value !== id) return
+      listError.value = readError = describeError(cause, ACCOUNT_MESSAGES.load)
     }
   }
 
@@ -489,6 +490,7 @@ export function createAccountsStore(
     const started = resets
     pendingId.value = id
     valueError.value = null
+    listError.value = null
     try {
       const { version, value } = await plan(forGroup)
       if (resets !== started) return null
