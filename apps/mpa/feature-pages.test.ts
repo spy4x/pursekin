@@ -18,6 +18,7 @@ import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { HISTORY_APPS } from "@ui/imports/history-import.tsx"
 
 /** Per language, the words that point up or down the page ("see below"). */
 const POINTS_UP_OR_DOWN: Record<Language, RegExp> = {
@@ -402,6 +403,21 @@ describe("the feature pages", () => {
           expect(answer, `${language} ${page.slug}`).toMatch(openings[language])
         }
       }
+    }
+  })
+
+  it("ends the answer about bringing your history with the cloud's paid plan, which a self-hosted copy leaves out, in every language", () => {
+    const page = KEYED_PAGES.find(({ slug }) => slug === `import`)!
+    for (const language of SITE_LANGUAGES) {
+      const [cloud, copy] = [true, false].map((billing) =>
+        featurePageIn(siteTranslator(language), page, billing).questions
+          .find(({ id }) => id === `faq-history`)!.answer
+      )
+      expect(cloud.startsWith(copy), language).toBe(true)
+      const plan = cloud.slice(copy.length)
+      expect(plan, language).toContain(`Pursekin`)
+      expect(copy, language).not.toContain(plan.trim())
+      for (const name of HISTORY_APPS) expect(copy, language).toContain(name)
     }
   })
 

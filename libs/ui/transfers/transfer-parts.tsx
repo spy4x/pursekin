@@ -67,15 +67,18 @@ export function transferRowName(
  * names flow as text, and a no-break space keeps the arrow on the line where the second name
  * starts, so a long name never leaves "Card →" alone on a line.
  */
-export function TransferAccounts({ row }: { row: TransferRow }): JSX.Element {
+export function TransferAccounts(
+  { from, to }: { from: ComponentChildren; to: ComponentChildren },
+): JSX.Element {
+  const t = useAppText()
   return (
     <span class="min-w-0 break-words font-medium" data-e2e="transfer-accounts">
-      <bdi>{row.fromAccountName}</bdi>{" "}
+      <bdi>{from}</bdi> <span class="sr-only">{t.t(`TransferRow.to`)}</span>{" "}
       <span class="whitespace-nowrap" data-e2e="transfer-arrow">
         <IconArrowRight class="inline size-4 align-[-0.125em] text-muted" />
         &nbsp;
       </span>
-      <bdi>{row.toAccountName}</bdi>
+      <bdi>{to}</bdi>
     </span>
   )
 }
@@ -119,7 +122,7 @@ export function TransferListRow(
         data-e2e="transfer-row"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <TransferAccounts row={row} />
+          <TransferAccounts from={row.fromAccountName} to={row.toAccountName} />
           {meta.length > 0 && (
             <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transfer-meta">
               {meta.map((part, index) => (

@@ -916,7 +916,7 @@ export default {
   "FeaturePageImport.summary":
     "Traga um extrato bancário, confira cada linha e desfaça tudo de uma vez.",
   "FeaturePageImport.how1":
-    "Escolha a conta do extrato, uma categoria para o dinheiro que sai e outra para o que entra. O Pursekin lê o arquivo e associa as colunas à data, ao valor, ao favorecido, à descrição e à referência do banco. Você pode mudar essa associação, e cada linha mostra se será importada ou pulada.",
+    "Escolha a conta do extrato, uma categoria para o dinheiro que sai e outra para o que entra. O Pursekin lê no arquivo a data, o valor, o favorecido, a descrição e a referência do banco. Se não conhecer o CSV do seu banco, ele pergunta o que é cada coluna. Cada linha pulada mostra o motivo.",
   "FeaturePageImport.how2":
     "Uma linha recebe a categoria que você escolheu da última vez para o favorecido ou, se não houver, a que você indicou para o dinheiro que sai ou entra. Quando outra conta sua tem o valor oposto na mesma moeda com até 3 dias de diferença, a linha é sugerida como transferência, para o dinheiro contar uma vez só. A importação salva as linhas juntas, e Desfazer a importação as remove juntas.",
   "FeaturePageImport.duplicatesQuestion":
@@ -932,7 +932,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Posso trazer meu histórico do Firefly III, YNAB ou Actual Budget?",
   "FeaturePageImport.historyAnswer":
-    "Sim. Na página Contas, abra o menu de três pontos e escolha Importar de outro app. Ele aceita a exportação do Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, com suas contas, categorias e transferências.",
+    "Sim. Na página Contas, abra o menu de três pontos e escolha Importar de outro app. As contas, categorias e transferências vêm com o arquivo. No Firefly III, exporte todas as transações como CSV. No YNAB, use Export Plan: o zip, ou o registro como CSV ou TSV. No Actual Budget, use Exportar dados e não descompacte o zip. No Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exporte as transações como CSV, com todas as contas e todas as datas se o app perguntar. Na nuvem do Pursekin, esta importação exige um plano pago; no seu próprio servidor, nenhum.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "Sim. Na página Contas, abra o menu de três pontos e escolha Importar de outro app. As contas, categorias e transferências vêm com o arquivo. No Firefly III, exporte todas as transações como CSV. No YNAB, use Export Plan: o zip, ou o registro como CSV ou TSV. No Actual Budget, use Exportar dados e não descompacte o zip. No Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exporte as transações como CSV, com todas as contas e todas as datas se o app perguntar.",
   "FeaturePageImport.pdfQuestion": "Posso importar um extrato em PDF?",
   "FeaturePageImport.pdfAnswer":
     "Não. O Pursekin recusa PDF e pede o arquivo que seu banco exporta em CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
@@ -992,6 +994,8 @@ export default {
   "Alternative.caption": "Pursekin e {name}, lado a lado",
   "Alternative.better": "Quando outra ferramenta serve melhor",
   "Alternative.moving": "Como sair do {name}",
+  "Alternative.importPlan":
+    "Na nuvem do Pursekin, importar de outro app exige um plano pago; no seu próprio servidor, nenhum.",
   "Alternative.next": "Experimente o Pursekin",
   "Alternative.demo": "Testar a demo",
   "Alternative.selfHost": "Ler o guia de hospedagem própria",
@@ -1458,7 +1462,19 @@ export default {
   "AlternativeSpendee.better":
     "Se você quer que os pagamentos cheguem sozinhos do banco, fique no <spendee>Spendee</spendee>: o plano Premium faz isso por $35,99 por ano nos Estados Unidos. Ele também tem apps na App Store e no Google Play, e você pode compartilhar uma carteira com seu par e deixar as outras só para você. Se você só anota gastos em dinheiro, o plano grátis talvez baste.",
   "AlternativeSpendee.moving":
-    "Exporte antes de remover uma conexão com o banco no Spendee: <removal>removê-la apaga as carteiras e os lançamentos dela</removal> para sempre. No app do Spendee no celular, abra Mais, toque em Exportar e escolha todas as carteiras, depois <export>Últimos 365 dias, ou Todo o Histórico com um plano pago</export>, e CSV. O arquivo chega por e-mail. Depois, na página Contas do Pursekin, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo. Cada carteira vira uma conta na própria moeda, com suas categorias e transferências. Etiquetas, orçamentos e saldos iniciais não vêm junto, então informe você mesmo quanto havia em cada carteira no começo. <import>Saiba mais sobre a importação do seu histórico</import>.",
+    "Exporte antes de remover uma conexão com o banco no Spendee: <removal>removê-la apaga as carteiras e os lançamentos dela</removal> para sempre.",
+  "AlternativeSpendee.stepExport": "Exporte suas carteiras do Spendee",
+  "AlternativeSpendee.stepExportText":
+    "Se duas carteiras têm o mesmo nome, renomeie uma delas primeiro; senão, elas viram uma conta só. No app do Spendee no celular, abra Mais, toque em Exportar e escolha todas as carteiras, depois <export>Últimos 365 dias, ou Todo o Histórico se você paga o Spendee</export>, e depois CSV, não Excel. O arquivo chega por e-mail. O que for mais antigo que o arquivo fica só no Spendee.",
+  "AlternativeSpendee.stepImport": "Importe o arquivo no Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "Na página Contas, abra o menu de três pontos, escolha Importar de outro app e envie o arquivo. Confira as linhas e depois importe. Cada carteira vira uma conta na própria moeda, com suas categorias e transferências. <import>Saiba mais sobre a importação do seu histórico</import>.",
+  "AlternativeSpendee.stepBalances": "Adicione os saldos iniciais",
+  "AlternativeSpendee.stepBalancesText":
+    "Etiquetas, orçamentos e saldos iniciais não vêm no arquivo. Edite cada conta e informe quanto havia na carteira antes do primeiro lançamento do arquivo.",
+  "AlternativeSpendee.stepClose": "Compare os saldos e só então saia do Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "Compare cada conta com a carteira dela no Spendee. Só remova conexões com o banco ou encerre sua conta no Spendee quando os saldos baterem e você não precisar de nada mais antigo que o arquivo.",
   "AlternativeSpendee.freeQuestion": "O Spendee é grátis?",
   "AlternativeSpendee.freeAnswer":
     "Em parte. O plano grátis tem uma carteira de dinheiro vivo que você preenche à mão e um orçamento total. Mais carteiras, orçamentos por categoria e carteiras compartilhadas pedem o Plus. A conexão com o banco e a leitura de recibos pedem o Premium.",

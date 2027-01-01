@@ -162,9 +162,9 @@ Der Import von Pursekin hat an dieser Stelle einen [bekannten Fehler][bug]. Das 
 - **Beide Konten heißen „Karte“.** Keine Umbuchung. Es entsteht eine Ausgabe von 9.000 Rubel, und die
   100 Dollar landen auf demselben Rubelkonto. Weil die Währung nicht passt, überspringt der Import
   diese Zeile. Darum das Umbenennen vor dem Export.
-- **Die Bank nimmt eine Gebühr.** Von der Karte gehen 10.100 Rubel ab, 10.000 kommen an. Pursekin
-  speichert eine Umbuchung über 10.100, auf dem Sparkonto liegen also 100 zu viel. Ändere nach dem
-  vollständigen Import die Umbuchung auf 10.000 und leg eine Ausgabe über 100 an.
+- **Die Bank nimmt eine Gebühr.** Von der Karte gehen 10.100 Rubel ab, 10.000 kommen an. Damals
+  landeten 100 zu viel auf dem Sparkonto. Das ist inzwischen behoben: Pursekin speichert jetzt eine
+  Umbuchung über 10.000 und eine Ausgabe über 100, und beide Kontostände stimmen.
 
 ![Zwei gleiche blaue Koffer auf dem Gepäckband. Aus dem einen quellen Filzstiefel, aus dem anderen Badelatschen und eine Taucherbrille.](/shots/blog-pereezd-chemodany.svg)
 

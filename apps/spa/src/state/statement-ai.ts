@@ -23,6 +23,7 @@ export interface StatementAiCalls {
 
 const CODES: readonly StatementAiErrorCode[] = [
   `AI_UNAVAILABLE`,
+  `PROVIDER_CHANGED`,
   `HOUSEHOLD_LIMIT`,
   `SERVER_LIMIT`,
   `PROVIDER_FAILED`,
@@ -55,12 +56,18 @@ export function createStatementAiPort(
         throw ownError(error)
       }
     },
-    async send() {
+    async send(provider?: string, target?: string) {
       let result: StatementAiResult
       try {
-        result = await calls.command<StatementAiResult>(`statement.aiSend`, payload, {
-          newKey: uuidV7,
-        })
+        result = await calls.command<StatementAiResult>(
+          `statement.aiSend`,
+          {
+            ...payload,
+            ...(provider ? { provider } : {}),
+            ...(target ? { target } : {}),
+          },
+          { newKey: uuidV7 },
+        )
       } catch (error) {
         throw ownError(error)
       }

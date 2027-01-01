@@ -34,7 +34,7 @@ import { transfersStore } from "./transfers.ts"
  * Empties every store that holds a signed-in person's data, so the next person on this device
  * sees none of it. The app runs it on sign-out, and while a second factor is still owed.
  */
-export function resetSignedInStores(): void {
+export function resetSignedInStores(options?: { keepCache?: boolean }): void {
   groupsStore.reset()
   membersStore.reset()
   notesStore.reset()
@@ -56,14 +56,14 @@ export function resetSignedInStores(): void {
   billReminderStore.reset()
   budgetMessageStore.reset()
   profileStore.reset()
-  selectionStore.reset()
+  selectionStore.reset(options)
   emailStore.reset()
   billingStore.reset()
   refusalsBillingStore.reset()
   invitationsStore.reset()
   notificationsStore.reset()
   onboardingStore.reset()
-  preferencesState.reset()
+  preferencesState.reset(options)
   newNoteStore.reset()
   feedbackStore.reset()
   importsStore.reset()

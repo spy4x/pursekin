@@ -1,7 +1,7 @@
 import { type } from "arktype"
 import { AccountKind } from "@domain/accounts"
 import { canWrite } from "@domain/groups"
-import { ImportError } from "@domain/imports"
+import { fieldReason, fieldReasons, ImportError, type ImportReason } from "@domain/imports"
 import {
   parsePositionRequest,
   POSITION_IMPORT_KIND,
@@ -97,14 +97,14 @@ export const positionImportKind = importKind<PositionFields>({
     const currency = cellOf(row, mapping, `currency`).toUpperCase() ||
       (options as PositionOptions).currency
     const cost = cellOf(row, mapping, `averageCost`)
-    const problems: string[] = []
-    if (ticker === ``) problems.push(`The row has no ticker`)
-    if (quantity === ``) problems.push(`The quantity is not a number`)
+    const problems: ImportReason[] = []
+    if (ticker === ``) problems.push(fieldReason(`fieldEmpty`, `ticker`))
+    if (quantity === ``) problems.push(fieldReason(`fieldEmpty`, `quantity`))
     let averageCost: number | null = null
     if (cost !== `` && isCurrencyCode(currency)) {
       const amount = parseAmount(plainNumber(cost), currency, { decimal: `.`, group: `` })
       if (amount.ok && amount.value >= 0) averageCost = amount.value
-      else problems.push(`The average cost is not an amount in ${currency}`)
+      else problems.push({ code: `amountInvalid`, values: { field: `averageCost`, currency } })
     }
     if (problems.length > 0) return err(problems)
     try {
@@ -116,7 +116,7 @@ export const positionImportKind = importKind<PositionFields>({
         averageCost,
       }))
     } catch (error) {
-      if (error instanceof PositionError) return err(error.message.split(`\n`))
+      if (error instanceof PositionError) return err(fieldReasons(error.fields ?? {}))
       throw error
     }
   },
@@ -146,8 +146,8 @@ export const positionImportKind = importKind<PositionFields>({
     const listed = new Set<string>()
     return values.map((value) => {
       const key = holdingKey({ ticker: value.ticker, exchange: value.exchange ?? `` })
-      if (seen.has(key)) return { skip: `Already in this account`, suggestions: {} }
-      if (listed.has(key)) return { skip: `Listed twice in this file`, suggestions: {} }
+      if (seen.has(key)) return { skip: { code: `positionHeld` }, suggestions: {} }
+      if (listed.has(key)) return { skip: { code: `listedTwice` }, suggestions: {} }
       listed.add(key)
       return { skip: null, suggestions: {} }
     })

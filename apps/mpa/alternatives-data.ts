@@ -139,6 +139,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeYnab.better`,
     betterLinks: { ynab: YNAB.site, actual: ACTUAL.site, sure: SURE },
     moving: `AlternativeYnab.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-multiple-currencies`,
@@ -226,6 +227,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeActual.better`,
     betterLinks: { actual: ACTUAL.site, sure: SURE },
     moving: `AlternativeActual.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-multiple-currencies`,
@@ -311,6 +313,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       sure: SURE,
     },
     moving: `AlternativeFirefly.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-own-login`,
@@ -739,6 +742,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       sure: SURE,
     },
     moving: `AlternativeFireflyActualSure.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-household`,

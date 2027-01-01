@@ -14,7 +14,7 @@ export function apiPoolOptions(env: Record<string, string | undefined>) {
       applicationName: "app-backend",
       // In Compose these are connections to PgBouncer, which holds the connections to Postgres
       // (docs/stack.md, "Database connections"). 10 is the driver's own default
-      // (postgres@4.2.0 src/index.js:516), kept explicitly over the package's 15.
+      // (postgres@4.3.0 src/index.js:528), kept explicitly over the package's 15.
       max: 10,
     }),
     // Seconds a query or a transaction waits for a free connection before the driver rejects it

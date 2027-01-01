@@ -7,6 +7,7 @@ import {
   IMPORT_INPUT_PAYLOAD_MAX_BYTES,
   IMPORT_ROW_ERRORS_MAX,
   ImportError,
+  type ImportReason,
 } from "@domain/imports"
 import { err, ok } from "@spy4x/platform/universal/result"
 import type postgres from "postgres"
@@ -27,6 +28,8 @@ import {
   valuesToSave,
 } from "./import-kind.ts"
 
+const NOT_A_NUMBER: ImportReason = { code: `amountInvalid`, values: { field: `amount` } }
+
 /** A kind whose row needs a number in its `amount` column. */
 function amounts(overrides: Partial<ImportKind<number>> = {}): ImportKind<number> {
   return {
@@ -39,7 +42,7 @@ function amounts(overrides: Partial<ImportKind<number>> = {}): ImportKind<number
     read: () => ok({ columns: null, rows: [], mapping: {} }),
     check: (row, mapping) => {
       const value = Number(cellOf(row, mapping, `amount`))
-      return Number.isFinite(value) ? ok(value) : err([`Not a number`, `Still not a number`])
+      return Number.isFinite(value) ? ok(value) : err([NOT_A_NUMBER, { code: `amountZero` }])
     },
     commit: () => Promise.resolve([]),
     undo: () => Promise.resolve(),
@@ -129,17 +132,33 @@ describe("checking every row", () => {
       rowCount: 3,
       valid: 2,
       withErrors: 1,
-      rows: [{ row: 2, errors: [`Not a number`, `Still not a number`] }],
+      rows: [{ row: 2, errors: [NOT_A_NUMBER, { code: `amountZero` }] }],
+      filled: [`amount`],
     })
   })
 
   it("caps the refused rows and each row's errors, yet counts every row", () => {
-    const noisy = importKind(amounts({ check: () => err(Array(50).fill(`Wrong`)) }))
+    const noisy = importKind(amounts({ check: () => err(Array(50).fill(NOT_A_NUMBER)) }))
     const rows = Array.from({ length: IMPORT_CHECK_ROWS_MAX + 5 }, () => [`x`])
     const { result } = checkRows(noisy, rows, { amount: 0 })
     expect(result.withErrors).toBe(IMPORT_CHECK_ROWS_MAX + 5)
     expect(result.rows).toHaveLength(IMPORT_CHECK_ROWS_MAX)
     expect(result.rows[0].errors).toHaveLength(IMPORT_ROW_ERRORS_MAX)
+  })
+
+  it("names the fields with a value on any row, listed, refused or past the listed ones", () => {
+    const blank = Array.from({ length: IMPORT_CHECK_ROWS_MAX + 5 }, () => [`1`, ` `, ``])
+    const mapping = { amount: 0, memo: 1, note: 2 }
+    expect(checkRows(kind, blank, mapping).result.filled).toEqual([`amount`])
+    expect(checkRows(kind, [...blank, [`1`, `Rent`]], mapping).result.filled)
+      .toEqual([`amount`, `memo`])
+    expect(checkRows(kind, [[`x`, `Rent`]], mapping).result.filled).toEqual([`amount`, `memo`])
+  })
+
+  it("names a refused row's line of the person's file when a field holds it", () => {
+    const { result } = checkRows(kind, [[`x`, `12`], [`x`, ``]], { amount: 0, line: 1 })
+    expect(result.rows.map(({ row, line }) => ({ row, line })))
+      .toEqual([{ row: 1, line: 12 }, { row: 2, line: undefined }])
   })
 })
 
@@ -210,7 +229,7 @@ describe("a review", () => {
       [10, 20, 30],
       [1, 3, 4],
       [
-        { skip: `Saved before`, suggestions: { category: `food` } },
+        { skip: { code: `savedBefore` } as const, suggestions: { category: `food` } },
         { skip: null, suggestions: { category: `rent`, note: `x` } },
         { skip: null, suggestions: { category: `fun` } },
       ],
@@ -228,8 +247,8 @@ describe("a review", () => {
       [10, 20],
       [1, 2],
       [
-        { skip: `Matches a transfer`, suggestions: { category: `food` }, overridable: true },
-        { skip: `Matches a transfer`, suggestions: { category: `rent` }, overridable: true },
+        { skip: { code: `matchesTransfer` }, suggestions: { category: `food` }, overridable: true },
+        { skip: { code: `matchesTransfer` }, suggestions: { category: `rent` }, overridable: true },
       ],
       { "1": { note: `mine` } },
       [1],
@@ -242,7 +261,7 @@ describe("a review", () => {
   })
 
   it("leaves a kept row out when its skip is not overridable", () => {
-    const final = { skip: `Saved before`, suggestions: {} }
+    const final = { skip: { code: `savedBefore` } as const, suggestions: {} }
     expect(valuesToSave([10, 20], [1, 2], [final, { ...final, overridable: false }], {}, [1, 2]))
       .toEqual({ values: [], choices: [], skipped: 2 })
   })

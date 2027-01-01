@@ -152,7 +152,9 @@ Rules:
 - Each part's category is checked like the entry's, and parts left stale by an edit are refused:
   [`checkEntryParts`](../../libs/domain/transactions/+lib.ts).
 - A new entry starts in the person's last account while it is open, else the default account, else
-  the first open one: [`entryDefaults`](../../libs/domain/transactions/+lib.ts).
+  the first open one: [`entryDefaults`](../../libs/domain/transactions/+lib.ts). It takes the last
+  entry's category only while the account is that entry's, and never an archived one:
+  [`prefillEntry`](../../apps/spa/src/state/transactions.ts).
 - The ledger converts each row at its day's rate, leaves a currency with no rate out and names it,
   and counts an income in an expense category as a refund that lowers spending:
   [`summarizeLedger`](../../libs/domain/transactions/+lib.ts).

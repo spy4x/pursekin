@@ -381,11 +381,12 @@ import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
 import {
   ClipReadCommand,
+  EntryReadCommand,
   StatementAiSampleQuery,
   StatementAiSendCommand,
 } from "@domain/transactions"
-import { createClipReadHandler } from "../features/clips/handlers.ts"
-import { clipDependencies } from "./clip-dependencies.ts"
+import { createClipReadHandler, createEntryReadHandler } from "../features/clips/handlers.ts"
+import { clipDependencies, entryReadDependencies } from "./clip-dependencies.ts"
 import {
   createStatementAiSampleHandler,
   createStatementAiSendHandler,
@@ -601,6 +602,7 @@ commandBus.register(BillingPortalCommand, createBillingPortalHandler(billingDepe
 commandBus.register(BillingPurchaseCommand, createBillingPurchaseHandler(billingDependencies))
 commandBus.register(StatementAiSendCommand, createStatementAiSendHandler(statementAiDependencies))
 commandBus.register(ClipReadCommand, createClipReadHandler(clipDependencies))
+commandBus.register(EntryReadCommand, createEntryReadHandler(entryReadDependencies))
 commandBus.register(
   PersonalBillingCheckoutCommand,
   createPersonalBillingCheckoutHandler(personalBillingDependencies),

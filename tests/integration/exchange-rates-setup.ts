@@ -3,7 +3,7 @@ import { expect } from "@std/expect"
 import type postgres from "postgres"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { RATE_SOURCES } from "@domain/money"
-import type { ExchangeRateSource, RatesResult } from "@spy4x/integrations/exchange-rates"
+import type { RatesResult } from "@spy4x/integrations/exchange-rates"
 import { ratesBackfillJob, ratesFetchJob, type RatesJobDeps } from "@server/jobs/exchange-rates.ts"
 import type { JobHandler } from "@server/jobs/jobs.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
@@ -15,7 +15,7 @@ import saturdayEcb from "../../libs/server/money/fixtures/frankfurter-saturday-e
 import ecbLacksVndAed from "../../libs/server/money/fixtures/frankfurter-ecb-lacks-vnd-aed.json" with {
   type: "json",
 }
-import paidHistory from "../../libs/server/money/fixtures/exchangerate-api-history-eur-2026-10-31.json" with {
+import paidLatest from "../../libs/server/money/fixtures/exchangerate-api-latest-eur-2026-10-31.json" with {
   type: "json",
 }
 import saturdayBlend from "../../libs/server/money/fixtures/frankfurter-saturday-blend.json" with {
@@ -30,7 +30,7 @@ export const SATURDAY_16H = new Date("2026-10-31T16:00:00Z")
 export const FIXTURES = {
   "frankfurter-saturday-ecb.json": saturdayEcb,
   "frankfurter-ecb-lacks-vnd-aed.json": ecbLacksVndAed,
-  "exchangerate-api-history-eur-2026-10-31.json": paidHistory,
+  "exchangerate-api-latest-eur-2026-10-31.json": paidLatest,
   "frankfurter-saturday-blend.json": saturdayBlend,
 }
 
@@ -151,11 +151,11 @@ export function fakeSources(
   const blendRanges: typeof ranges = []
   const paidCalls: string[] = []
   const unused = () => Promise.reject(new Error(`daily must not be called`))
-  const paid: ExchangeRateSource = {
+  const paid: NonNullable<RatesSetup["fallback"]>["source"] = {
     id: RATE_SOURCES.fallback,
-    daily: (date) => {
-      paidCalls.push(date)
-      return unused()
+    latest: (_base, quotes) => {
+      paidCalls.push(quotes.join())
+      return Promise.reject(new Error(`latest must not be called`))
     },
   }
   const setup: RatesSetup = {
