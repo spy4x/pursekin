@@ -432,7 +432,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
     if (!value || !queue) return
     const every = repeat?.on ? repeat.every : null
     const repeats = every !== null
-    const checked = entryFields(value, lists, every)
+    const checked = entryFields(value, { ...lists, today: today(lists) }, every)
     if (`errors` in checked) {
       setErrors(checked.errors)
       return

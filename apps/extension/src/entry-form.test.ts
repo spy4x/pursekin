@@ -216,6 +216,39 @@ describe(`entryFields`, () => {
     expect(entryFields(value, LISTS)).toHaveProperty(`fields`)
   })
 
+  for (const every of [`week`, `month`, `year`] as const) {
+    it(`refuses a ${every}ly repeat starting 366 days ago, under the date`, () => {
+      const value = { ...blank, amount: 1250, date: `2025-12-20` }
+
+      expect(entryFields(value, LISTS, every)).toMatchObject({
+        errors: { date: `RecurringMessages.startTooOld` },
+      })
+    })
+  }
+
+  for (
+    const [name, date, every] of [
+      [`a repeat starting exactly 365 days ago`, `2025-12-21`, `month`],
+      [`a repeat starting in the future`, `2027-03-01`, `month`],
+      [`an ordinary purchase years old`, `2019-05-04`, null],
+    ] as const
+  ) {
+    it(`accepts ${name}`, () => {
+      expect(entryFields({ ...blank, amount: 1250, date }, LISTS, every)).toHaveProperty(`fields`)
+    })
+  }
+
+  it(`names the leap day before the age of a yearly repeat from an old 29 February`, () => {
+    const value = { ...blank, amount: 1250, date: `2024-02-29` }
+
+    expect(entryFields(value, LISTS, `year`)).toMatchObject({
+      errors: { date: `RecurringMessages.leapDay` },
+    })
+    expect(entryFields(value, LISTS, `month`)).toMatchObject({
+      errors: { date: `RecurringMessages.startTooOld` },
+    })
+  })
+
   it(`refuses to repeat a split, under the split`, () => {
     const parts = [{ categoryId: null, amount: 1000 }, { categoryId: `food`, amount: 250 }]
 
