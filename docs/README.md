@@ -122,9 +122,9 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   page (notes when on).
 - [The Clipper](extension.md): the Chrome extension that saves an online purchase in one click: how
   to build and load it, and what it sends.
-- [Connect an AI assistant](mcp.md): the MCP endpoint, whose tools are notes tools today (Pursekin's
-  own come in #503), claude.ai connected by your approval, and Claude Code, Claude Desktop or
-  another MCP client set up with a personal token.
+- [Connect an AI assistant](mcp.md): the MCP endpoint and its tools for accounts, categories,
+  entries and transfers, and Claude Code, Claude Desktop or another MCP client set up with a
+  personal token. Approving claude.ai or Gemini works only while notes are on.
 - [Security headers](security-headers.md)
 - [Files and identity reference](files-reference.md): profile picture state, routes, audit codes and
   the upload ledger.
@@ -169,7 +169,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   offline level and the rules each enforces.
 - [Finance glossary](pursekin/glossary.md): the finance words of Pursekin's screens in all nine
   languages, next to the shared glossary in `i18n/TRANSLATING.md`.
-- [Exchange rates](pursekin/exchange-rates.md): where the daily rates come from, the paid
+- [Exchange rates](pursekin/exchange-rates.md): where the daily rates come from, the optional
   fallback and its cap, and how a rate is chosen.
 - [The Android app](pursekin/android.md): its app id, name and address, and how its icon and
   splash are made from Pursekin's logo.

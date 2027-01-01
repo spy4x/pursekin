@@ -863,8 +863,7 @@ Every error carries a `requestId`. Quote it when you ask for help.
 - Repeating entries can only be created through the API: listing, reading, updating and deleting
   them is for the app.
 - Accounts and categories are read only.
-- The MCP endpoint has no tools for accounts, categories, entries, transfers, repeating entries or
-  the purchase read yet.
+- The MCP endpoint has no tools for repeating entries or the purchase read yet.
 - A group's details, members and invitations cannot be changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.

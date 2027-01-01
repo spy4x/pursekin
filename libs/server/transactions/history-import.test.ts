@@ -376,6 +376,72 @@ Deno.test("history check: a foreign amount going the other way from the amount i
   }])
 })
 
+/** The Zenmoney export with `sent` leaving Checking and `income` reaching Savings. */
+function zenmoneyReceiving(sent: string, income: string, currency: string) {
+  const csv = PHONE_APP_EXPORTS.find(({ format }) => format === `zenmoney`)!.csv()
+  return encode(
+    new TextDecoder().decode(csv).replace(
+      `;Checking;100;EUR;Savings;100;EUR;`,
+      `;Checking;${sent};EUR;Savings;${income};${currency};`,
+    ),
+  )
+}
+
+for (
+  const [difference, sent, income, account, amount] of [
+    [`less than was sent saves the fee as an expense`, `1010`, `1000`, `Checking`, -1000],
+    [`more than was sent saves the rest as an income`, `1000`, `1010`, `Savings`, 1000],
+  ] as const
+) {
+  Deno.test(`history check: a one-currency transfer that arrived ${difference}`, async () => {
+    const values = await valuesOf(zenmoneyReceiving(sent, income, `EUR`))
+    expect(values.slice(2)).toMatchObject([
+      {
+        kind: `transfer`,
+        date: `2024-03-17`,
+        amount: 100000,
+        foreignAmount: null,
+        account: { name: `Checking` },
+        to: { name: `Savings` },
+      },
+      {
+        kind: `entry`,
+        date: `2024-03-17`,
+        amount,
+        currency: `EUR`,
+        account: { name: account },
+        category: null,
+        memo: `Saving`,
+      },
+    ])
+  })
+}
+
+Deno.test("history check: a transfer into another currency keeps what arrived, in one row", async () => {
+  const values = await valuesOf(zenmoneyReceiving(`1010`, `1100`, `USD`))
+  expect(values).toHaveLength(3)
+  expect(values[2]).toMatchObject({
+    kind: `transfer`,
+    amount: 101000,
+    foreignAmount: 110000,
+    foreignCurrency: `USD`,
+  })
+})
+
+Deno.test("history check: a transfer stating zero in its own currency stays one transfer", async () => {
+  const values = await valuesOf(fireflyCsv([
+    { ...FIREFLY_ROWS[2], foreign_currency_code: `EUR`, foreign_amount: `0.00` },
+  ]))
+  expect(values).toMatchObject([{ kind: `transfer`, amount: 10000, foreignAmount: null }])
+})
+
+Deno.test("history check: an entry's foreign amount in its own currency is ignored", async () => {
+  const values = await valuesOf(fireflyCsv([
+    { ...FIREFLY_ROWS[0], foreign_currency_code: `EUR`, foreign_amount: `'-99.00` },
+  ]))
+  expect(values).toMatchObject([{ amount: -1234, foreignAmount: null, foreignCurrency: null }])
+})
+
 Deno.test("history check: a row on the export's expense or revenue account is refused: it is a payee", async () => {
   const rows = await rowsOf(fireflyCsv(FIREFLY_ROWS))
   const row = [...rows[0]]

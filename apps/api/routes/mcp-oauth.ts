@@ -65,8 +65,8 @@ export interface McpOAuthOptions {
   /** `normal` covers every caller, signed in or not; `strictByUser` each password check. */
   rateLimits: Pick<AuthRateLimits, "normal" | "strictByUser">
   /**
-   * Whether the product keeps the notes example, whose tools are the MCP endpoint's only ones: off,
-   * nobody can approve an app, as it could do nothing with the access (docs/mcp.md).
+   * Whether the product keeps the notes example. Approval was built for the notes' tools: off,
+   * nobody can approve an app, and an assistant connects with a personal token (docs/mcp.md).
    */
   notes: NotesSetup
   /** Told when an approval failed and the person was shown the page again. */

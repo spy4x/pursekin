@@ -160,9 +160,9 @@ fizeram em 28 de dezembro de 2026:
 - **As duas contas se chamam "Cartão".** Nada de transferência. Aparece um gasto de 9.000 rublos, e os
   100 dólares vão para a mesma conta em rublos, onde a importação pula a linha porque a moeda não
   combina. Por isso pedi para trocar os nomes.
-- **O banco cobra tarifa.** Saem 10.100 rublos do cartão e chegam 10.000. O Pursekin registra uma
-  transferência de 10.100, e sobram 100 na poupança. Depois de importar todo o histórico, corrija a
-  transferência para 10.000 e lance um gasto de 100.
+- **O banco cobra tarifa.** Saem 10.100 rublos do cartão e chegam 10.000. Naquele dia sobraram 100 na
+  poupança. Isso já foi corrigido: agora o Pursekin registra uma transferência de 10.000 e um gasto
+  de 100, e os dois saldos batem.
 
 ![Duas malas azuis idênticas na esteira do aeroporto. Uma se abriu e mostra botas de feltro; a outra, chinelos e uma máscara de mergulho.](/shots/blog-pereezd-chemodany.svg)
 

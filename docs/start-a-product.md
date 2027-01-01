@@ -316,8 +316,8 @@ merge cleanly. The API then answers 404 to every note and note attachment route,
 personal-token API's note routes, and refuses their operations over the socket and `/api/call` as
 unknown ones. The personal-token API (`/api/v1`) itself stays on, for the product's own routes
 ([Adding routes for a product](token-api.md#adding-routes-for-a-product)), and a token may no longer
-send a note message. The notes' tools are the MCP endpoint's only ones, so no app can be approved to
-connect to it either: `/authorize` and the discovery files answer 404
+send a note message. The MCP endpoint keeps the product's own tools, reached with a personal token,
+but no app can be approved to connect to it: `/authorize` and the discovery files answer 404
 ([Connect an AI assistant](mcp.md)). Tags stay on: a product tags its own records without the
 notes, so `/api/groups/:groupId/tags` and the `tag.*` operations keep working (a tag's note count is
 0). The changes pull and the Telegram bot's `/notes` leave the notes out too, and the admin app's

@@ -76,8 +76,8 @@ export interface AdminModuleContext {
    */
   siteUrl: string | null
   /**
-   * The exchange rates module's settings: the paid fallback's monthly cap, `null` while it is off,
-   * and whether coin and security prices are on. No key reaches the API.
+   * The exchange rates module's settings: the optional fallback's monthly cap, `null` while it is
+   * off, and whether coin and security prices are on. No key reaches the API.
    */
   rates: { fallbackCap: number | null; coinPrices: boolean; securityPrices: boolean }
   /**
