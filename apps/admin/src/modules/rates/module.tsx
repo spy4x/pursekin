@@ -37,7 +37,7 @@ function RatesView({ context }: { context: AdminContext }): JSX.Element {
   )
 }
 
-/** The Exchange rates module: the daily rates, what has none today, and the paid fallback. */
+/** The Exchange rates module: the daily rates, what has none today, and the optional fallback. */
 export const ratesModule: AdminModule = {
   id: `rates`,
   nav: { name: `AdminNav.rates`, href: ADMIN_RATES_PATH, Icon: IconDollar },

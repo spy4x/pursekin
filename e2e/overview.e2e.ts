@@ -100,7 +100,6 @@ test.describe("group overview", () => {
   })
 
   test("Customise keeps Tab inside and gives focus back to More actions on Done, the ✕ and Escape", async ({ page, request }) => {
-    test.setTimeout(90_000)
     const email = `e2e-overview-${uuidV7().slice(-8)}@example.com`
     try {
       const signUp = await signUpWithCode(request, `${appBase}/api/auth/password/sign-up`, {

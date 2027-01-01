@@ -42,10 +42,18 @@ describe(`the AI read's calls`, () => {
     const { sent, port } = calls({ status: `refused`, failure: `invalid-reply`, guess: null })
     const ai = createStatementAiPort(GROUP, IMPORT, port, () => {})
     await ai.send()
-    await ai.send()
+    await ai.send(`llm.example.com`, `ollama@https://llm.example.com`)
     expect(sent.map(({ name, payload }) => ({ name, payload }))).toEqual([
       { name: `statement.aiSend`, payload: { groupId: GROUP, importId: IMPORT } },
-      { name: `statement.aiSend`, payload: { groupId: GROUP, importId: IMPORT } },
+      {
+        name: `statement.aiSend`,
+        payload: {
+          groupId: GROUP,
+          importId: IMPORT,
+          provider: `llm.example.com`,
+          target: `ollama@https://llm.example.com`,
+        },
+      },
     ])
     const [first, second] = sent.map((call) => call.options?.newKey?.())
     expect(first).toMatch(/^[0-9a-f-]{36}$/)

@@ -285,12 +285,12 @@ describe("one import, ready to save", () => {
     // The mapper marks the row and says its problem in a row under it.
     const problemRow = find(`#${IMPORT_MAPPER_ID}-line-3`).closest(`tr`)!
     expect(problemRow.textContent).toContain(`Problem`)
-    expect(problemRow.nextElementSibling!.textContent).toContain(`Give the note a title.`)
+    expect(problemRow.nextElementSibling!.textContent).toContain(`Title: empty`)
     expect(find(`#${IMPORT_MAPPER_ID}-line-2`).closest(`tr`)!.textContent).toContain(`First`)
     expect(texts(`[data-e2e="import-line"]`)).toEqual([`10`, `15`])
     expect(texts(`[data-e2e="import-problem"]`)).toEqual([
-      `Give the note a title.`,
-      `The title is too long.`,
+      `Title: empty`,
+      `Title: longer than 200 characters`,
     ])
     expect(find(`[data-e2e="import-check"]`).textContent).toBe(`27 of 30 rows can be imported.`)
     expect(find(`[data-e2e="import-submit"]`).textContent).toContain(`Import 27 notes`)
@@ -452,7 +452,10 @@ describe("one import's review", () => {
     let commits = 0
     const skipped = {
       ...REVIEWED,
-      reviews: REVIEWED.reviews!.map((review) => ({ ...review, skip: `Saved before` })),
+      reviews: REVIEWED.reviews!.map((review) => ({
+        ...review,
+        skip: { code: `savedBefore` as const },
+      })),
     }
     await mount(bankScreen({ check: skipped, onCommit: () => commits++ }))
     expect(find(`[data-e2e="import-submit"]`).textContent).toContain(`Import 0 notes`)

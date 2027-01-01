@@ -63,10 +63,6 @@ import {
   createPersonalBillingRoute,
 } from "./routes/billing.ts"
 import { createBillingWebhookRoute } from "./routes/billing-webhook.ts"
-import {
-  createPublicBillingOffersRead,
-  createPublicBillingOffersRoute,
-} from "./routes/billing-offers.ts"
 import { billingSetup } from "./services/billing.ts"
 import { freePlanAllowsNothing } from "@domain/billing"
 import { createMutationGuards } from "./middlewares/mutation-guards.ts"
@@ -117,16 +113,8 @@ import {
   createBillReminderTokens,
   turnOffBillReminderMail,
 } from "@server/notifications/bill-reminder-mail.ts"
-import { createPublicBlogReads, createPublicBlogRoute } from "./routes/blog.ts"
-import { createBlogCommentsRoute } from "./routes/blog-comments.ts"
-import { createBlogCommentRateLimit } from "./middlewares/blog-comment-rate-limit.ts"
-import { PostgresBlogComments } from "@server/blog/postgres-comments.ts"
-import {
-  createPublicContactLinksRead,
-  createPublicContactLinksRoute,
-} from "./routes/contact-links.ts"
+import { mountPublicReadRoutes } from "./routes/public-reads.ts"
 import { createSubscriberRateLimits } from "./middlewares/subscriber-rate-limits.ts"
-import { createPublicReadRateLimit } from "./middlewares/public-read-rate-limit.ts"
 import { DEFAULT_PROXY_HOSTS } from "./middlewares/proxy-peer.ts"
 import { createProxyPeers } from "@spy4x/server/http/trusted-proxy"
 import {
@@ -408,6 +396,7 @@ mountAdminArea(app, {
     files: serverFiles,
     websiteStats,
     aiReview: config.ai?.review ?? null,
+    aiTarget: config.ai ? { provider: config.ai.provider, host: config.ai.host } : null,
     rates: {
       fallbackCap: rateFallbackCap,
       coinPrices: rateKeys?.coins ?? false,
@@ -628,44 +617,17 @@ app.route(
     expectedOrigin,
   }),
 )
-// One budget per client IP for the blog, the contact links and the catalog.
-const publicReadLimit = createPublicReadRateLimit({
-  store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),
-  onStoreError: (error) =>
-    log("error: public read rate limit store failed and was let pass", error),
-  onStoreRecovered: (outageMs, letThrough) =>
-    log("public read rate limit store recovered", { outageMs, letThrough }),
+const publicReadLimit = mountPublicReadRoutes(app, {
+  sql,
+  kv,
+  db,
+  readFile: serverFiles.read,
+  logger,
+  log,
+  auth: signIn.auth,
+  mutationGuards,
+  founding: billingSetup.provider && db.founding,
 })
-// The public website reads the blog's live posts; drafts and scheduled posts are never answered.
-app.route(
-  "/blog",
-  createPublicBlogRoute(createPublicBlogReads(sql, serverFiles.read, logger), publicReadLimit),
-)
-// A signed-in person writes a comment; it waits for an operator before anyone reads it.
-app.route(
-  "/blog/posts/:slug/comments",
-  createBlogCommentsRoute({
-    auth: signIn.auth,
-    mutationGuards,
-    limit: createBlogCommentRateLimit({
-      store: (keyPrefix) => createRedisRateLimitStore(kv, { keyPrefix }),
-    }),
-    create: (slug, userId, body) => new PostgresBlogComments(sql).create(slug, userId, body),
-  }),
-)
-// The public website names the contact links in its footer and its structured data.
-app.route(
-  "/contact-links",
-  createPublicContactLinksRoute(createPublicContactLinksRead(sql), publicReadLimit),
-)
-// The public website shows how many places each founding rate has left.
-app.route(
-  "/billing/offers",
-  createPublicBillingOffersRoute(
-    createPublicBillingOffersRead(billingSetup.provider && db.founding),
-    publicReadLimit,
-  ),
-)
 // The public website shows the catalog's published items, while the catalog is on.
 mountPublicCatalogRoute(
   app,
@@ -781,10 +743,9 @@ await listenForPictureStates(listenSql, notifyUser, () => realtime.refreshInboxe
 realtime.startRevalidation(REALTIME_REVALIDATE_INTERVAL_MS)
 
 // Each API process sweeps expired sessions hourly. A worker job would sweep once for all instances.
-const SESSION_EXPIRE_INTERVAL = ONE_HOUR_IN_MILLISECONDS
 startIntervalRunner({
   task: () => signIn.expireSessions(),
-  intervalMs: SESSION_EXPIRE_INTERVAL,
+  intervalMs: ONE_HOUR_IN_MILLISECONDS,
   onError: (error) => log(`error: session expiry failed, retrying next tick`, error),
 })
 // Any sign-in name can add a wrong-password counter. Prune stale counters hourly.

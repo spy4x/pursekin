@@ -102,9 +102,9 @@ export function convertAmount(
 /**
  * The sources a rate row names, as the ts-libs clients name themselves: the ECB through
  * Frankfurter, Frankfurter's blend of official sources for the currencies the ECB lacks, and the
- * paid fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback rate
- * never leaves the server: its provider's terms forbid serving it through an API. `demo` labels the
- * public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
+ * optional fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback
+ * rate never leaves the server: its provider's terms forbid serving it through an API. `demo` labels
+ * the public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
  * under their label.
  */
 export const RATE_SOURCES = {
@@ -199,6 +199,13 @@ export function defaultHouseholdSettings(groupId: string): HouseholdSettings {
   }
 }
 
+/** The AI provider preset and custom host a household consents to when turning AI on. */
+export interface AiConsentTarget {
+  provider: string
+  /** Custom host when `AI_BASE_URL` differs from the preset's origin, else `null`. */
+  host: string | null
+}
+
 /**
  * What the settings section reads: the settings, the latest free rate of each currency the group
  * uses with its date, every currency this server has a daily rate for, and today's price of each
@@ -212,8 +219,10 @@ export interface HouseholdSettingsView {
   coinPrices: CoinPrice[]
   /** Whether the server has an AI provider set (`AI_PROVIDER`), so the review can run at all. */
   aiAvailable: boolean
-  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`), or `null` with none. */
+  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`) or custom host, or `null` with none. */
   aiProvider: string | null
+  /** Whether AI review was paused because the server's AI provider or host changed. */
+  aiProviderChanged?: boolean
 }
 
 export type HouseholdErrorCode =
@@ -401,6 +410,8 @@ export interface HouseholdSettingsUpdateInput {
 export interface HouseholdSettingsRepository {
   /** The group's settings, the default when nobody saved. */
   get(groupId: string): Promise<HouseholdSettings>
+  /** Whether AI review is paused because the server's AI provider or host changed. */
+  isAiProviderChanged?(groupId: string): Promise<boolean>
   /**
    * Throws `GROUP_NOT_FOUND` for a removed member or a deleted group, `ROLE_INSUFFICIENT` for a
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
@@ -485,6 +496,7 @@ const viewShape = type({
   coinPrices: coinPriceShape.array(),
   aiAvailable: "boolean",
   aiProvider: "string | null",
+  "aiProviderChanged?": "boolean",
 })
 
 /** The settings view the API sent, or `null` when it is not one (a client reads untrusted JSON). */
@@ -502,7 +514,7 @@ export function readHouseholdSettings(value: unknown): HouseholdSettings | null 
 
 /**
  * The admin's Exchange rates page (`GET /api/admin/rates`): the daily job's last run, each
- * source's last fetch, the main currencies in use with no rate on the latest rate day, the paid
+ * source's last fetch, the main currencies in use with no rate on the latest rate day, the optional
  * fallback's calls this month, the last 7 days, the coin prices and the security prices' job
  * state. It names no household and counts none.
  */
@@ -513,7 +525,7 @@ export interface AdminRatesSnapshot {
   fetches: { source: string; fetchedAt: string; count: number }[]
   /** The main currencies in use with no rate on `date`: the latest ECB day, else today. */
   missing: { date: string; currencies: string[] }
-  /** The paid fallback's calls this month, or `null` while it is off. */
+  /** The optional fallback's calls this month, or `null` while it is off. */
   fallback: { used: number; cap: number; resetsOn: string } | null
   /** The last 7 days, newest first; a day no source has rates for has no rows. */
   days: { date: string; rows: { source: string; currencies: number; fetchedAt: string }[] }[]

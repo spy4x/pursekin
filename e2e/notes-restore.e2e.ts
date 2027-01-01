@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
@@ -32,7 +33,6 @@ async function signInOnline(page: Page, email: string): Promise<void> {
 
 test.describe("restoring deleted notes", () => {
   test("a deleted note comes back with Undo or from Show deleted notes, and a viewer's tab follows", async ({ browser, request }) => {
-    test.setTimeout(90_000)
     const owner = "e2e_notes_restore_owner@example.com"
     const member = "e2e_notes_restore_viewer@example.com"
     const baseURL = test.info().project.use.baseURL
@@ -55,11 +55,12 @@ test.describe("restoring deleted notes", () => {
       })
       expect(added.status(), await added.text()).toBe(200)
       const noteId = uuidV7()
-      const note = await ownerPage.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-        headers,
-        data: { id: noteId, title: "Trip", body: "passport" },
+      await seedNote(ownerPage.request, headers, {
+        groupId,
+        id: noteId,
+        title: "Trip",
+        body: "passport",
       })
-      expect(note.status(), await note.text()).toBe(201)
 
       const memberPage = await memberContext.newPage()
       await signInOnline(memberPage, member)

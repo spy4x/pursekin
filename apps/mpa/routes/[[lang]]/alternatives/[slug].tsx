@@ -10,6 +10,7 @@ import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
+import { Steps } from "@spy4x/preact-ui/steps"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
@@ -143,6 +144,14 @@ function AlternativeBody(
   )
   const externals = (links: Readonly<Record<string, string>>) =>
     Object.fromEntries(Object.entries(links).map(([tag, link]) => [tag, external(link)]))
+  const movingLinks = {
+    ...externals(page.movingLinks ?? {}),
+    import: external(
+      language === `en`
+        ? href(`/docs/import-from-another-app#which-file-to-export`)
+        : `${href(featurePath(`import`))}#faq-history`,
+    ),
+  }
   return (
     <>
       <article
@@ -212,21 +221,21 @@ function AlternativeBody(
             <PostLine path={alternativePath(page.slug)} posts={posts} />
           </Section>
           <Section id="moving" label={label(`moving`)}>
-            <p class="text-pretty">
-              {rich(page.moving, {
-                ...externals(page.movingLinks ?? {}),
-                import: (text) => (
-                  <a
-                    href={language === `en`
-                      ? href(`/docs/import-from-another-app#which-file-to-export`)
-                      : `${href(featurePath(`import`))}#faq-history`}
-                    class="font-medium text-primary underline underline-offset-4"
-                  >
-                    {text}
-                  </a>
-                ),
-              })}
-            </p>
+            <p class="text-pretty">{rich(page.moving, movingLinks)}</p>
+            {billing && page.importable && (
+              <p class="text-pretty" data-e2e="alternative-import-plan">
+                {t.t(`Alternative.importPlan`)}
+              </p>
+            )}
+            {page.steps && (
+              <Steps
+                items={page.steps.map(({ title, text }) => ({
+                  title: t.t(title),
+                  text: rich(text, movingLinks),
+                }))}
+                headingLevel={3}
+              />
+            )}
             <PostLine path={`${alternativePath(page.slug)}#moving`} posts={posts} />
           </Section>
           <Section id="questions" label={label(`questions`)}>

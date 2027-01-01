@@ -16,6 +16,7 @@ import type {
 import type { AppDbBase } from "@api/services/db-base.ts"
 import type { SubscribersSetup } from "@server/subscribers/subscribers.ts"
 import type { AdminIntegrationSettings, SignUpMode } from "@domain/identity"
+import type { AiConsentTarget } from "@domain/money"
 import type { BlogChannelKind } from "@domain/blog"
 import type { APIContext } from "../../_types.ts"
 import type { OpenUploads } from "../../middlewares/open-uploads.ts"
@@ -75,8 +76,8 @@ export interface AdminModuleContext {
    */
   siteUrl: string | null
   /**
-   * The exchange rates module's settings: the paid fallback's monthly cap, `null` while it is off,
-   * and whether coin and security prices are on. No key reaches the API.
+   * The exchange rates module's settings: the optional fallback's monthly cap, `null` while it is
+   * off, and whether coin and security prices are on. No key reaches the API.
    */
   rates: { fallbackCap: number | null; coinPrices: boolean; securityPrices: boolean }
   /**
@@ -110,6 +111,8 @@ export interface AdminModuleContext {
   websiteStats: WebsiteStatsContext
   /** Monthly AI review caps (`config.ai?.review`), or `null` when no AI provider is set. */
   aiReview?: { perHousehold: number; server: number } | null
+  /** The server's AI provider preset and custom host, for matching household AI consent. */
+  aiTarget?: AiConsentTarget | null
 }
 
 /**

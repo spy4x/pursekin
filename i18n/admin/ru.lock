@@ -46,6 +46,7 @@ AdminApiTokens.kindToken	d2089be672953d11
 AdminApiTokens.lastUsed	830ec7f812f9d862
 AdminApiTokens.live	b64ac05f17e64d03
 AdminApiTokens.loading	77702548db2faf07
+AdminApiTokens.manageInProfile	765d94668b2ae538
 AdminApiTokens.never	6300ef800bb88429
 AdminApiTokens.noneExpired	c1a21677854b250b
 AdminApiTokens.noneHint	6e20e9b56f951e65
@@ -76,7 +77,7 @@ AdminApiTokens.selfNamed	1a809da612a6e783
 AdminApiTokens.state	a3b50c476732c740
 AdminApiTokens.subtitle	d633c86d856bf730
 AdminApiTokens.title	a33a8d57e31e70e6
-AdminApiTokens.token	d2089be672953d11
+AdminApiTokens.token	c6dbd0cb6662a068
 AdminApiTokens.tokenRevoked	d6a43b4cd608ca33
 AdminApp.failure	4def98c892406e31
 AdminApp.keepEditing	e76fd2add01005ae
@@ -528,6 +529,7 @@ AdminBlogChannels.addressOther	dec4cdf15b0af75c
 AdminBlogChannels.addressProfile	b73321f8f8579dc0
 AdminBlogChannels.addressReddit	b35efe42479e73b7
 AdminBlogChannels.addressTelegram	29fdadc9d881810f
+AdminBlogChannels.addressYoutube	ef676ca9fe31f7f7
 AdminBlogChannels.allPosts	af75cd30fc15270b
 AdminBlogChannels.archive	e61d2bc4a844c246
 AdminBlogChannels.archived	bdb86505f8062d15
@@ -724,6 +726,7 @@ AdminBlogEditor.linkCredentials	a5b5c66ee08ec966
 AdminBlogEditor.loadError	e717d7a7a5450cdf
 AdminBlogEditor.loading	07b010c6a2dcc943
 AdminBlogEditor.newPost	7e50e2667b865ad7
+AdminBlogEditor.newsletterSkipped	5c632f562cceb85f
 AdminBlogEditor.notFound	fb44f57948b03516
 AdminBlogEditor.notFoundHint	721af99b7213f449
 AdminBlogEditor.post	a5554622c655c7a7
@@ -1188,6 +1191,7 @@ AdminCatalogItem.coloursEmpty	7f029aef63e4019d
 AdminCatalogItem.copyLink	dbf362d4f210c780
 AdminCatalogItem.copyLinkFor	489d791dcd83aa8e
 AdminCatalogItem.copyText	b0ac9cea86878b84
+AdminCatalogItem.copyTextFor	991f2b377fe38576
 AdminCatalogItem.copying	d250fad8b1a28a6f
 AdminCatalogItem.cover	fa8d84566676ee2e
 AdminCatalogItem.coverLabel	38df63e5b68f6011
@@ -1239,6 +1243,7 @@ AdminCatalogItem.photos	5e3147ab51e0084c
 AdminCatalogItem.photosLater	895edd2f66039253
 AdminCatalogItem.photosRule	f5e1c40e3d70025f
 AdminCatalogItem.postFor	4f4650dcff7f3d8b
+AdminCatalogItem.postReadyFor	dc304becdec2f0c0
 AdminCatalogItem.preparing	5d1fa38bcf0d88ca
 AdminCatalogItem.price	f05208031283d819
 AdminCatalogItem.priceAndPlace	f266353abf116c39
@@ -1291,9 +1296,12 @@ AdminCatalogItem.views	5df83a0fd30be9d5
 AdminCatalogItem.visits	eaca6b77d468ad08
 AdminCatalogItem.weightFrom	ca64e81f0946e055
 AdminCatalogItem.weightTo	a3b1db728628204e
+AdminCatalogItem.writeAgain	0042e4c546557dba
+AdminCatalogItem.writeAgainFor	9dc0544ef4d97ed5
 AdminCatalogItem.writePost	bc4e4709f0357968
 AdminCatalogItem.writePostFor	6c376b7ae577bb02
 AdminCatalogItem.writing	e52fe93bbbf38750
+AdminCatalogItem.writingFor	ca3086bb5200db10
 AdminCatalogSource.back	938a4d2ccab55de5
 AdminCatalogSource.cancel	19766ed6ccb2f4a3
 AdminCatalogSource.linksNote	ff9cfaab03411fcf
@@ -1476,7 +1484,13 @@ AdminEntries.taggedEntries	6e50dad2d9aea53e
 AdminEntries.taggedEntriesHint	e8ed28f57ba408e9
 AdminEntries.title	7cb76b4af12abb80
 AdminEntries.topHouseholds	fd200fb96b7bd104
+AdminFeedback.approve	a832c701056ef615
+AdminFeedback.approveError	1f2f3568c0c680ff
+AdminFeedback.approved	87b42e40c2a290e0
+AdminFeedback.approvedToast	41a0f511f90baee0
+AdminFeedback.approving	e99dcb0a97a2320d
 AdminFeedback.count	03ae8159e54a0bab
+AdminFeedback.demo	7ced744f849a29c3
 AdminFeedback.done	11a6767d5674c7e4
 AdminFeedback.listError	bece0bcb629cabb0
 AdminFeedback.loading	b06ab22a7e9e6b6a
@@ -1489,11 +1503,14 @@ AdminFeedback.new	18fdd549b2ed367a
 AdminFeedback.noName	f5284e57ec6cc0bd
 AdminFeedback.noPicture	6e9a17ba4d70d3b4
 AdminFeedback.noQuoteName	c445d91d7430bf52
+AdminFeedback.noneApproved	086cba2475924f36
 AdminFeedback.noneDone	bb0abf7375054276
 AdminFeedback.noneNew	a5aed102862ba3f8
 AdminFeedback.notSent	ccf614d663552de7
 AdminFeedback.original	8e046f32488a8ace
 AdminFeedback.pages	ce2dcfa5638538f6
+AdminFeedback.preview	baab0e3265c9df4f
+AdminFeedback.previewTitle	aa3a8b1b2b80cb40
 AdminFeedback.quoteName	a0ccdaca5bcbeb26
 AdminFeedback.rating	6fe32dc2273ca5a2
 AdminFeedback.reply	c253f451bdd56431
@@ -1512,6 +1529,10 @@ AdminFeedback.show	0df6f1cad36c49da
 AdminFeedback.subtitle	a41518ce00909be0
 AdminFeedback.title	aac77df347205252
 AdminFeedback.withPicture	c7e758fee41a5a51
+AdminFeedback.withdraw	768387997a16f513
+AdminFeedback.withdrawError	e88cbe89c03a4053
+AdminFeedback.withdrawing	fb22eeb1d88e6749
+AdminFeedback.withdrawn	9c46adbc82a7ea5e
 AdminFrame.codeHint	c8880d111c448d83
 AdminFrame.codeText	ea90c87d6651fe98
 AdminFrame.codeTitle	62fd9988e2dff052
@@ -1633,6 +1654,7 @@ AdminGroup.notesInTrash	c16da8dd20aee4a2
 AdminGroup.nothingRecorded	000b3ce1f9af47af
 AdminGroup.openCustomer	fe3890e6e1fb5afa
 AdminGroup.openInvitations	92599ed3a069e54f
+AdminGroup.openUploader	be6d86aeb6ac5755
 AdminGroup.owned	c03498f1cba43b79
 AdminGroup.ownedBy	9f2f4550d59de6ad
 AdminGroup.owner	4b1b8aa3608a26da
@@ -1709,7 +1731,13 @@ AdminGroupGift.reasonHint	7c8215ed9701f86f
 AdminGroupGift.reasonLabel	f81ab834de5f8491
 AdminGroupGift.reasonRequired	20ab197c0967f651
 AdminGroupGift.unknownOperator	b764cdc0eab71374
-AdminGroupOverview.description	921aa6fc0c0cefc7
+AdminGroupOverview.calls	bc4a2a419e92a3c3
+AdminGroupOverview.callsEmpty	a4500ebac4bb3332
+AdminGroupOverview.callsError	1eed11495007d9ef
+AdminGroupOverview.callsLabel	ab049fe44e6f2fca
+AdminGroupOverview.callsLoading	4998570cf2d41800
+AdminGroupOverview.callsPeak	d9d717d7a2747fb5
+AdminGroupOverview.description	13966d8f07fbbb73
 AdminGroupOverview.gridLabel	7bdbf8de566e883d
 AdminGroupOverview.membersOnly	e2ef658063fd2687
 AdminGroupOverview.noneShown	1ca4dbe4ae23d098
@@ -1884,7 +1912,7 @@ AdminJobs.title	2f17a0f8d518e491
 AdminJobs.whatHappened	483bd49023ae2bfb
 AdminJobs.when	cf9c7aa24a26aac4
 AdminNav.accounts	8a7c8b67fe8bde8b
-AdminNav.apiTokens	fa884c0e7a4a72f3
+AdminNav.apiTokens	a33a8d57e31e70e6
 AdminNav.auditLog	e4d36f9a4e22d3a2
 AdminNav.billing	3ac8bbca9a74cfbd
 AdminNav.blog	8c6bc099534a0251
@@ -2008,7 +2036,7 @@ AdminPersonDigest.turnOffTitle	6537b9e4e31ccba4
 AdminPersonDigest.turnedOff	6dedd4a555d364e2
 AdminPersonDigest.turningOff	c62412a208e1fbbd
 AdminPersonDigest.weekday	8f2364e11b8be3ff
-AdminPersonTab.apiTokens	fa884c0e7a4a72f3
+AdminPersonTab.apiTokens	a33a8d57e31e70e6
 AdminPersonTab.dataExports	b137932aa55f31e2
 AdminPersonTab.devices	4ba5121d4d1be174
 AdminPersonTab.notifications	788011833a5a0f22

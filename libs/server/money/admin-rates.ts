@@ -24,7 +24,7 @@ function dayOf(at: Date, days = 0): string {
 }
 
 /**
- * Reads the admin's Exchange rates page at `now`. `fallbackCap` is the paid fallback's monthly
+ * Reads the admin's Exchange rates page at `now`. `fallbackCap` is the optional fallback's monthly
  * cap, or `null` while it is off; the API reads it from `RATES_FALLBACK_MONTHLY_CAP`, since the
  * key stays with the worker. `coinPrices` is whether CoinGecko's key is set
  * ({@link readAdminRateKeys}); while it is not, the snapshot's coin calls are `null`.
@@ -128,7 +128,7 @@ export function readAdminRateKeys(
 }
 
 /**
- * The paid fallback's monthly cap as the API sees it: `RATES_FALLBACK_MONTHLY_CAP`, or `null`
+ * The optional fallback's monthly cap as the API sees it: `RATES_FALLBACK_MONTHLY_CAP`, or `null`
  * while it is empty, which is the fallback off. The worker holds the key and refuses to start
  * with a key and no cap; the API never gets the key.
  */

@@ -345,6 +345,7 @@ export function statementImportView(data: StatementImportData): ImportKindView {
     // An undo moves the statement's entries to the deleted transactions, which have their own page.
     removed: { href: TRANSACTION_PATHS.deleted },
     words: statementWords,
+    moneyDetails: [`memo`, `reference`],
     options: {
       initial: initialOptions(data),
       render: (props) => <OptionsForm data={data} {...props} />,

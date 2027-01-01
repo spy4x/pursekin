@@ -22,7 +22,7 @@ import {
   DEFAULT_CATEGORY_ICON,
 } from "@domain/categories"
 import { canWrite } from "@domain/groups"
-import { ImportError, ImportStatus } from "@domain/imports"
+import { fieldReason, ImportError, type ImportReason, ImportStatus } from "@domain/imports"
 import {
   APP_HISTORY_IMPORT_KIND,
   categoryFitsKind,
@@ -34,6 +34,7 @@ import {
   type AppExportOptions,
   type HistoryAccount,
   type HistoryAccountKind,
+  type HistoryEntry,
   parseActualBudget,
   parseBudgetBakersWallet,
   parseCashew,
@@ -624,7 +625,11 @@ const FORMAT_NAMES: Record<HistoryFormat, string> = {
   unknown: `an export`,
 }
 
-/** The rows of the kind's fixed columns, in the file's line order; unread rows become refusals. */
+/**
+ * The rows of the kind's fixed columns, in the file's line order; unread rows become refusals.
+ * Both sides of a one-currency transfer are equal (`assertOneCurrencyAmounts`), so one that
+ * arrived as another sum becomes a transfer of the smaller sum and an entry for the difference.
+ */
 export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] {
   const accounts = new Map<string, HistoryAccount>()
   for (const account of history.accounts) {
@@ -641,7 +646,7 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
       ? [``, ``]
       : [moneyDecimalString(amount, currencyDecimals(currency)), currency]
   const rows: { line: number; cells: string[] }[] = []
-  for (const entry of history.entries) {
+  const addEntry = (entry: HistoryEntry) =>
     rows.push({
       line: entry.line,
       cells: [
@@ -661,18 +666,21 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
         String(entry.line),
       ],
     })
-  }
+  for (const entry of history.entries) addEntry(entry)
   for (const transfer of history.transfers) {
+    const sameCurrency = transfer.foreignCurrency === transfer.currency
+    const arrived = sameCurrency ? transfer.foreignAmount ?? 0 : 0
+    const difference = arrived > 0 ? arrived - transfer.amount : 0
     rows.push({
       line: transfer.line,
       cells: [
         `transfer`,
         transfer.date,
-        money(transfer.amount, transfer.currency),
+        money(transfer.amount + Math.min(difference, 0), transfer.currency),
         placeholder ? `` : transfer.currency,
         ...accountCells(transfer.from),
         ...accountCells(transfer.to),
-        ...foreign(transfer.foreignAmount, transfer.foreignCurrency),
+        ...(difference ? [``, ``] : foreign(transfer.foreignAmount, transfer.foreignCurrency)),
         ``,
         ``,
         transfer.description,
@@ -680,6 +688,17 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
         String(transfer.line),
       ],
     })
+    if (difference) {
+      addEntry({
+        ...transfer,
+        account: difference < 0 ? transfer.from : transfer.to,
+        amount: difference,
+        category: undefined,
+        payee: undefined,
+        foreignAmount: undefined,
+        foreignCurrency: undefined,
+      })
+    }
   }
   for (const error of history.rowErrors) {
     const cells = COLUMNS.map(() => ``)
@@ -690,38 +709,31 @@ export function historyRows({ history, placeholder }: ReadHistory): ImportRow[] 
   return rows.sort((a, b) => a.line - b.line).map((row) => row.cells)
 }
 
-/** Checks one row: the value `commit` writes, or each problem in words that quote no cell. */
+/** Checks one row: the value `commit` writes, or each problem, none of them quoting a cell. */
 export function checkHistoryRow(
   row: ImportRow,
   mapping: Record<string, number>,
   options: HistoryOptions | null | undefined,
-): Result<HistoryValue, string[]> {
+): Result<HistoryValue, ImportReason[]> {
   const cell = (key: string) => cellOf(row, mapping, key)
   const kind = cell(`kind`)
-  if (kind === UNREADABLE) {
-    const line = cell(`line`)
-    return err([
-      /^\d{1,9}$/.test(line)
-        ? `Line ${line} of the export could not be read.`
-        : `A line of the export could not be read.`,
-    ])
-  }
-  if (kind !== `entry` && kind !== `transfer`) return err([`The kind is not entry or transfer.`])
-  const problems: string[] = []
+  if (kind === UNREADABLE) return err([{ code: `lineUnreadable` }])
+  if (kind !== `entry` && kind !== `transfer`) return err([fieldReason(`fieldInvalid`, `kind`)])
+  const problems: ImportReason[] = []
   const date = cell(`date`)
-  if (!isCalendarDate(date)) problems.push(`The date is not a date like 2026-01-31.`)
+  if (!isCalendarDate(date)) problems.push({ code: `dateInvalid` })
   const currency = cell(`currency`) || options?.currency || ``
   let amount = 0
   if (!isCurrencyCode(currency)) {
     problems.push(
-      currency === `` ? `Choose the currency the export is in.` : `The currency is not known.`,
+      currency === `` ? { code: `currencyMissing` } : fieldReason(`fieldInvalid`, `currency`),
     )
   } else {
-    const read = readAmount(cell(`amount`), currency)
+    const read = readAmount(`amount`, cell(`amount`), currency)
     if (!read.ok) problems.push(read.error)
-    else if (read.value === 0) problems.push(`An amount of zero cannot be saved.`)
+    else if (read.value === 0) problems.push({ code: `amountZero` })
     else if (kind === `transfer` && read.value < 0) {
-      problems.push(`A transfer's amount is negative.`)
+      problems.push({ code: `transferNegative` })
     } else amount = read.value
   }
   let foreignAmount: number | null = null
@@ -729,44 +741,47 @@ export function checkHistoryRow(
   const statedForeign = cell(`foreignCurrency`)
   const foreignText = cell(`foreignAmount`)
   if (statedForeign !== `` && statedForeign !== currency) {
-    if (!isCurrencyCode(statedForeign)) problems.push(`The foreign currency is not known.`)
-    else {
-      const read = readAmount(foreignText, statedForeign)
-      if (!read.ok) problems.push(`The foreign amount: ${read.error}`)
+    if (!isCurrencyCode(statedForeign)) {
+      problems.push(fieldReason(`fieldInvalid`, `foreignCurrency`))
+    } else {
+      const read = readAmount(`foreignAmount`, foreignText, statedForeign)
+      if (!read.ok) problems.push(read.error)
       else if (read.value === 0 || (amount !== 0 && Math.sign(read.value) !== Math.sign(amount))) {
-        problems.push(`The foreign amount does not go the same way as the amount.`)
+        problems.push({ code: `foreignSign` })
       } else {
         foreignAmount = read.value
         foreignCurrency = statedForeign
       }
     }
   } else if (statedForeign === `` && foreignText !== ``) {
-    problems.push(`The foreign amount has no currency.`)
+    problems.push(fieldReason(`fieldEmpty`, `foreignCurrency`))
   }
-  const account = accountRef(cell(`account`), cell(`accountIban`), cell(`accountType`))
-  if (typeof account === `string`) problems.push(`The account ${account}`)
+  const account = accountRef(cell, `account`)
+  if (`code` in account) problems.push(account)
   let to: HistoryAccountRef | null = null
   if (kind === `transfer`) {
-    const target = accountRef(cell(`toAccount`), cell(`toAccountIban`), cell(`toAccountType`))
-    if (typeof target === `string`) problems.push(`The account it went to ${target}`)
-    else if (typeof account !== `string` && fold(target.name) === fold(account.name)) {
-      problems.push(`A transfer needs two different accounts.`)
+    const target = accountRef(cell, `toAccount`)
+    if (`code` in target) problems.push(target)
+    else if (!(`code` in account) && fold(target.name) === fold(account.name)) {
+      problems.push({ code: `sameAccount` })
     } else to = target
   }
   let category: string | null = null
   if (kind === `entry`) {
     const name = oneLine(cell(`category`))
     if (Array.from(name).length > CATEGORY_NAME_MAX_LENGTH) {
-      problems.push(`The category is longer than ${CATEGORY_NAME_MAX_LENGTH} characters.`)
+      problems.push(fieldReason(`fieldTooLong`, `category`, CATEGORY_NAME_MAX_LENGTH))
     } else if (hasUnsafeTextCharacters(name)) {
-      problems.push(`The category holds control or invisible characters.`)
+      problems.push(fieldReason(`fieldUnsafe`, `category`))
     } else if (name !== ``) category = name
   }
-  const memo = memoOf([cell(`payee`), cell(`description`), cell(`notes`)])
+  const parts = [`payee`, `description`, `notes`]
+  const memo = memoOf(parts.map(cell))
   if (hasUnsafeTextCharacters(memo)) {
-    problems.push(`The payee, description or notes hold control or invisible characters.`)
+    const field = parts.find((key) => hasUnsafeTextCharacters(oneLine(cell(key))))!
+    problems.push(fieldReason(`fieldUnsafe`, field))
   }
-  if (problems.length > 0 || typeof account === `string`) return err(problems)
+  if (problems.length > 0 || `code` in account) return err(problems)
   return ok({
     kind,
     date,
@@ -782,14 +797,11 @@ export function checkHistoryRow(
 }
 
 /** An amount the read wrote with `.` decimals, in `currency`'s smallest unit, or why not. */
-function readAmount(text: string, currency: string): Result<number, string> {
+function readAmount(field: string, text: string, currency: string): Result<number, ImportReason> {
   const read = parseAmount(text, currency, { decimal: `.`, group: `` })
   if (read.ok) return read
-  return err(
-    read.error.type === `too-many-decimals`
-      ? `The amount has more decimal places than ${currency} has.`
-      : `The amount is not a sum in ${currency}.`,
-  )
+  const code = read.error.type === `too-many-decimals` ? `amountDecimals` : `amountInvalid`
+  return err({ code, values: { field, currency } })
 }
 
 const ACCOUNT_TYPES: readonly HistoryAccountKind[] = [
@@ -800,22 +812,21 @@ const ACCOUNT_TYPES: readonly HistoryAccountKind[] = [
   `other`,
 ]
 
-/** The account a row names, or the end of a sentence saying what is wrong with it. */
+/** The account the cells of `field` name, or what is wrong with it. */
 function accountRef(
-  nameCell: string,
-  ibanCell: string,
-  typeCell: string,
-): HistoryAccountRef | string {
-  const name = oneLine(nameCell)
-  if (name === ``) return `has no name.`
+  cell: (key: string) => string,
+  field: `account` | `toAccount`,
+): HistoryAccountRef | ImportReason {
+  const name = oneLine(cell(field))
+  if (name === ``) return fieldReason(`fieldEmpty`, field)
   if (Array.from(name).length > ACCOUNT_NAME_MAX_LENGTH) {
-    return `name is longer than ${ACCOUNT_NAME_MAX_LENGTH} characters.`
+    return fieldReason(`fieldTooLong`, field, ACCOUNT_NAME_MAX_LENGTH)
   }
-  if (hasUnsafeTextCharacters(name)) return `name holds control or invisible characters.`
-  const type = ACCOUNT_TYPES.find((one) => one === typeCell) ?? null
+  if (hasUnsafeTextCharacters(name)) return fieldReason(`fieldUnsafe`, field)
+  const type = ACCOUNT_TYPES.find((one) => one === cell(`${field}Type`)) ?? null
   // The export's expense and revenue accounts are who was paid or who paid: a payee.
-  if (type === `expense` || type === `revenue`) return `is a payee in the export, not an account.`
-  const iban = ibanCell.replace(/\s+/g, ``).toUpperCase()
+  if (type === `expense` || type === `revenue`) return fieldReason(`accountIsPayee`, field)
+  const iban = cell(`${field}Iban`).replace(/\s+/g, ``).toUpperCase()
   return { name, iban: IBAN.test(iban) ? iban : null, type }
 }
 
@@ -876,8 +887,8 @@ export interface RowPlan {
   to: Target | null
   /** An entry's category; `null` for a transfer. */
   category: Target | null
-  /** Why the row cannot be saved here, in words, or `null`. */
-  problem: string | null
+  /** Why the row cannot be saved here, or `null`. */
+  problem: ImportReason | null
 }
 
 /** Where every row goes, and the accounts and categories that takes, each once. */
@@ -971,17 +982,18 @@ export function planHistory(
         category: category(value.category ?? UNCATEGORIZED, kind),
         problem: held === value.currency
           ? null
-          : `The account is in ${held}, the row in ${value.currency}`,
+          : { code: `accountCurrency`, values: { held, stated: value.currency } },
       }
     }
     const received = value.foreignCurrency ?? value.currency
     const to = account(value.to!, received)
-    let problem: string | null = null
-    if (sameTarget(from, to)) problem = `Both sides are the same account`
-    else if (currencyOf(from) !== value.currency) {
-      problem = `The account it left is in ${currencyOf(from)}, the row in ${value.currency}`
-    } else if (currencyOf(to) !== received) {
-      problem = `The account it went to is in ${currencyOf(to)}, the row in ${received}`
+    const [left, reached] = [currencyOf(from), currencyOf(to)]
+    let problem: ImportReason | null = null
+    if (sameTarget(from, to)) problem = { code: `sameAccount` }
+    else if (left !== value.currency) {
+      problem = { code: `fromCurrency`, values: { held: left, stated: value.currency } }
+    } else if (reached !== received) {
+      problem = { code: `toCurrency`, values: { held: reached, stated: received } }
     }
     return { account: from, to, category: null, problem }
   })

@@ -488,7 +488,7 @@ describe("NotesScreen in the browser", () => {
   const row = (note: { id: string }) => `[data-e2e=note-${note.id}]`
   const keyOf = (button: Element) => [
     button.getAttribute("aria-keyshortcuts"),
-    button.querySelector("[data-hotkey-hint]")?.textContent ?? null,
+    button.nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent ?? null,
   ]
 
   it("shows and announces N on New note while the single keys are on", async () => {
@@ -506,6 +506,15 @@ describe("NotesScreen in the browser", () => {
     expect(count("[data-e2e=note-new]")).toBe(0)
   })
   const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
+
+  it("sets automatic direction on linked and selectable note titles", async () => {
+    await mount(<NotesScreen {...listDefaults} />)
+    const title = `${row(trip)} [data-e2e=note-item-title]`
+    expect(find(title).getAttribute("dir")).toBe("auto")
+    await click("[data-e2e=notes-menu]")
+    await click("[data-e2e=notes-select]")
+    expect(find(title).getAttribute("dir")).toBe("auto")
+  })
 
   it("says the notes are loading, with a skeleton, only after 300 ms", async () => {
     await mount(<NotesScreen {...listDefaults} notes={[]} loading />)
@@ -744,10 +753,10 @@ describe("NotesScreen in the browser", () => {
     const add = () => find("[data-e2e=note-new]")
     await mount(<NotesScreen {...listDefaults} singleKeys />)
     expect(add().getAttribute("aria-keyshortcuts")).toBe("N")
-    expect(add().querySelector("[data-hotkey-hint]")?.textContent).toBe("N")
+    expect(add().nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent).toBe("N")
     await rerender(<NotesScreen {...listDefaults} singleKeys={false} />)
     expect(add().hasAttribute("aria-keyshortcuts")).toBe(false)
-    expect(add().querySelector("[data-hotkey-hint]")).toBe(null)
+    expect(document.querySelector("[data-hotkey-hint]")).toBe(null)
   })
 
   it("leaves focus where the person put it when a refused delete's note leaves the list later", async () => {
@@ -1030,6 +1039,11 @@ describe("NotesScreen deleted notes", () => {
     expect(html).not.toContain("Groceries")
     expect(html).toContain("stay here for 30 days")
     expect(html).not.toContain(`data-e2e="note-menu"`)
+  })
+
+  it("sets automatic direction on deleted note titles", async () => {
+    await mount(<NotesScreen {...deletedDefaults} />)
+    expect(find(`${row(plan)} [data-e2e=note-item-title]`).getAttribute("dir")).toBe("auto")
   })
 
   it("restores a note from its row", async () => {
@@ -1415,6 +1429,23 @@ describe("NoteEditorScreen", () => {
 })
 
 describe("NoteEditorScreen in the browser", () => {
+  for (const field of ["title", "body"]) {
+    it(`sets automatic direction on the editable ${field}`, async () => {
+      await mount(<NoteEditorScreen {...editorDefaults} />)
+      expect(find(`#note-${field}`).getAttribute("dir")).toBe("auto")
+    })
+
+    it(`sets automatic direction on the ${field} after losing access`, async () => {
+      await mount(<NoteEditorScreen {...editing} group={null} lostAccess />)
+      expect(find(`#note-${field}`).getAttribute("dir")).toBe("auto")
+    })
+  }
+
+  it("sets automatic direction on the read-only note body", async () => {
+    await mount(<NoteEditorScreen {...editing} group={viewerOfTeam} />)
+    expect(find("[data-e2e=note-read-body]").getAttribute("dir")).toBe("auto")
+  })
+
   it("draws the form's footer in Tab order: Cancel then Save, stacked on a phone, a right-aligned row from sm up", async () => {
     await mount(<NoteEditorScreen {...editorDefaults} />)
 

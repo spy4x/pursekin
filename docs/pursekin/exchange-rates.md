@@ -20,12 +20,15 @@ More than 150 currencies have a daily rate, with no key.
   rates gets the blend for its past days too: the job opens a backfill request for them.
   `RATES_FRANKFURTER_URL` points both calls at a self-hosted Frankfurter instead of the public one;
   one that reads only the ECB answers the second with nothing.
-- **A paid fallback, only if you turn it on.** With `RATES_FALLBACK_KEY` set, the same job asks
-  [exchangerate-api.com](https://www.exchangerate-api.com) once a day for the main currencies
-  households use that neither free source has. `RATES_FALLBACK_MONTHLY_CAP` is required with the
-  key: the most calls in one calendar month. Each call is counted before it is made, and at the cap
-  no call is made until the next month. A failed paid call is not retried. Its rates stay on the
-  server: the provider's terms forbid serving them, so the app's household settings carry ECB and
+- **An optional fallback, only if you turn it on.** With `RATES_FALLBACK_KEY` set, the same job
+  asks [exchangerate-api.com](https://www.exchangerate-api.com) once a day for the main currencies
+  households use that neither free source has. A free account is enough: the job asks only for the
+  current rates, never for history. A rate keeps the provider's own date, which may be before
+  today, and one dated after today is refused. `RATES_FALLBACK_MONTHLY_CAP` is required with the
+  key: the most calls in one calendar month. One call a day means 31 covers a month. Each call is
+  counted before it is made, and at the cap no call is made until the next month. A failed fallback
+  call is not retried. Its rates stay on the server:
+  the provider's terms forbid serving them, so the app's household settings carry ECB and
   blended rates and coin prices, never a fallback rate. The blend may be served: Frankfurter allows
   commercial use and says a provider's terms do not carry over to its blends.
 
@@ -148,8 +151,8 @@ The worker's `rates.backfill` job (**Past exchange rates** in Jobs) runs every h
 It takes the open requests oldest first and asks Frankfurter for each one's ECB rates over the
 range, then for the blend of the currencies the ECB lacks (a long range takes several calls). It
 stores them, skipping any rate stored already, and deletes the request in the same transaction. A
-failed call is retried, and the request stays open until a call succeeds. The paid fallback is
-never asked for past days, so a backfill costs nothing.
+failed call is retried, and the request stays open until a call succeeds. The fallback is never
+asked for past days, so a backfill costs nothing.
 
 The daily job also opens a request for the stored days of ECB rates that have no blended rate on
 them or in the week before: what a server that held only the ECB's rates needs.

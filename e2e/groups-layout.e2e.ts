@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
@@ -102,8 +103,9 @@ test.describe("group screens in the shared column", () => {
   })
 
   test("groups, each tab of a group and import pass axe-core and fit a phone and a desktop", async ({ page, request }) => {
-    // Six screens at two widths, each through axe-core on the dev server, outgrow the default 30 s.
-    test.setTimeout(90_000)
+    // Fifteen page loads, thirteen of them checked by axe-core: 50 s on a quiet CI host, and a busy
+    // one is up to three times slower.
+    test.setTimeout(240_000)
     const owner = "e2e_groups_layout_owner@example.com"
     const admin = "e2e_groups_layout_admin@example.com"
     for (const email of [owner, admin]) await cleanup(request, email)
@@ -135,11 +137,7 @@ test.describe("group screens in the shared column", () => {
         },
       })
       expect(invited.status(), await invited.text()).toBe(201)
-      const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-        headers,
-        data: { id: uuidV7(), title: "Plan", body: "" },
-      })
-      expect(note.status(), await note.text()).toBe(201)
+      await seedNote(page.request, headers, { groupId, id: uuidV7(), title: "Plan", body: "" })
 
       // The pending invitation loads after the members: axe waits for it.
       const members = {

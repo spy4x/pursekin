@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { CategoryKind } from "@domain/categories"
+import { TransactionKind } from "@domain/transactions"
 import { draftValue, entryFields } from "./entry-form.ts"
 
 const ACCOUNTS = [
@@ -16,6 +17,12 @@ const CATEGORIES = [
 const LISTS = { accounts: ACCOUNTS, categories: CATEGORIES, today: `2026-12-21` }
 
 describe(`draftValue`, () => {
+  it(`leaves an expense uncategorized after income or a deleted category`, () => {
+    for (const categoryId of [`pay`, `deleted`]) {
+      expect(draftValue({ ...LISTS, draft: null, kept: { categoryId } }).categoryId).toBeNull()
+    }
+  })
+
   it(`fills the form from the read: amount, currency, date and the merchant as memo`, () => {
     const draft = {
       merchant: `Bookshop`,
@@ -73,6 +80,28 @@ describe(`entryFields`, () => {
     ...LISTS,
     draft: null,
     kept: { accountId: `card`, categoryId: `food` },
+  })
+
+  it(`rejects income categories on expenses and repeats but accepts income and refunds`, () => {
+    const value = { ...blank, amount: 1250, categoryId: `pay` }
+    for (const every of [null, `month`] as const) {
+      expect(entryFields(value, LISTS, every)).toMatchObject({
+        errors: { category: `TransactionMessages.categoryRequired` },
+      })
+      for (const categoryId of [`pay`, `food`]) {
+        const income = { ...value, categoryId, kind: TransactionKind.INCOME }
+        expect(entryFields(income, LISTS, every)).toMatchObject({ fields: { categoryId } })
+      }
+    }
+  })
+
+  it(`rejects an income or missing category in an expense split`, () => {
+    for (const categoryId of [`pay`, `deleted`, null]) {
+      const parts = [{ categoryId: null, amount: 1000 }, { categoryId, amount: 250 }]
+      expect(entryFields({ ...blank, amount: 1250, parts }, LISTS)).toMatchObject({
+        errors: { parts: `TransactionMessages.categoryRequired` },
+      })
+    }
   })
 
   it(`names each missing field instead of sending`, () => {
@@ -185,6 +214,39 @@ describe(`entryFields`, () => {
     })
     expect(entryFields(value, LISTS, `month`)).toHaveProperty(`fields`)
     expect(entryFields(value, LISTS)).toHaveProperty(`fields`)
+  })
+
+  for (const every of [`week`, `month`, `year`] as const) {
+    it(`refuses a ${every}ly repeat starting 366 days ago, under the date`, () => {
+      const value = { ...blank, amount: 1250, date: `2025-12-20` }
+
+      expect(entryFields(value, LISTS, every)).toMatchObject({
+        errors: { date: `RecurringMessages.startTooOld` },
+      })
+    })
+  }
+
+  for (
+    const [name, date, every] of [
+      [`a repeat starting exactly 365 days ago`, `2025-12-21`, `month`],
+      [`a repeat starting in the future`, `2027-03-01`, `month`],
+      [`an ordinary purchase years old`, `2019-05-04`, null],
+    ] as const
+  ) {
+    it(`accepts ${name}`, () => {
+      expect(entryFields({ ...blank, amount: 1250, date }, LISTS, every)).toHaveProperty(`fields`)
+    })
+  }
+
+  it(`names the leap day before the age of a yearly repeat from an old 29 February`, () => {
+    const value = { ...blank, amount: 1250, date: `2024-02-29` }
+
+    expect(entryFields(value, LISTS, `year`)).toMatchObject({
+      errors: { date: `RecurringMessages.leapDay` },
+    })
+    expect(entryFields(value, LISTS, `month`)).toMatchObject({
+      errors: { date: `RecurringMessages.startTooOld` },
+    })
   })
 
   it(`refuses to repeat a split, under the split`, () => {
