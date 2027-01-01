@@ -568,6 +568,12 @@ export function createFakeBilling(
           : null,
       }
     },
+    readCharge(request) {
+      return Promise.resolve({
+        ok: true,
+        value: { id: request.chargeId, customerId: "cus_fake", createdAt: new Date() },
+      })
+    },
     creditBalance(request) {
       const currency = request.currency.toUpperCase()
       const credit = credits.get(request.idempotencyKey) ?? {
