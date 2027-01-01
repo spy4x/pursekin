@@ -7,6 +7,7 @@ import { TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { sentVersion } from "./sent-version.ts"
+import { sameFields as sameEntryFields } from "./transaction-fields.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
 import type { TransactionForm, TransactionFormValue } from "./transactions.ts"
@@ -207,9 +208,13 @@ export function createTransfersStore(
   const pendingId = signal<string | null>(null)
   const undo = signal<TransferUndoOffer | null>(null)
   const byId = computed(() => new Map(transfers.value.map((item) => [item.id, item])))
+  /** Also true while the entry set aside holds changes: this form may have no field for them. */
   const unsaved = computed(() => {
     const current = form.value
-    return current !== null && !sameFields(current, current.base)
+    if (current === null) return false
+    const { entry } = current
+    return !sameFields(current, current.base) ||
+      entry !== undefined && !sameEntryFields(entry, entry.base)
   })
   let reads = 0
   /** The id of the new transfer in the editor: every Save of that draft sends it. */

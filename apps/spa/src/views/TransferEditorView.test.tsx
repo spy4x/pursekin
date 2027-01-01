@@ -310,6 +310,23 @@ describe("A create page opened again the next day", () => {
       expect(transfersStore.form.value?.date).toBe("2026-12-01")
     }))
 
+  for (
+    const [what, typed] of [
+      ["an amount in another currency", { currency: "USD", amount: 1000 }],
+      ["a category and tags", { categoryId: "fun", tagIds: ["trip"] }],
+    ] as [string, Parameters<typeof toTransfer>[0]][]
+  ) {
+    it(`keeps ${what} carried from an entry, which the transfer page does not show`, () =>
+      overnight(async (nextDay) => {
+        await toTransfer(typed)
+        expect(transfersStore.unsaved.value).toBe(true)
+        await leave()
+        nextDay()
+        await show(<TransferEditorView />)
+        expect(await back()).toMatchObject(typed)
+      }))
+  }
+
   it("keeps a new transfer and a new transaction with unsaved changes", () =>
     overnight(async (nextDay) => {
       await show(<TransferEditorView />)
