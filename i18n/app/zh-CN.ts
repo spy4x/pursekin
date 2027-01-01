@@ -3202,7 +3202,6 @@ export default {
   "AssignDialog.categoryRequired": "请选择一个分类。",
   "AssignDialog.amount": "{month}已分配",
   "AssignDialog.hint": "仅限{month}。剩下的会结转到下个月。",
-  "AssignDialog.parentHint": "给{name}的、任何子分类都未覆盖的钱。子分类有各自的信封。",
   "AssignDialog.amountRange": "请输入零或更大的金额。",
   "AssignDialog.availableNow": "当前可用{amount}",
   "AssignDialog.ready": "待分配{amount}",

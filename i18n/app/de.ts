@@ -3839,8 +3839,6 @@ export default {
   "AssignDialog.categoryRequired": "Wähle eine Kategorie.",
   "AssignDialog.amount": "Zugewiesen im {month}",
   "AssignDialog.hint": "Nur für {month}. Was übrig bleibt, wird in den nächsten Monat übertragen.",
-  "AssignDialog.parentHint":
-    "Geld für {name}, das keine Unterkategorie abdeckt. Unterkategorien haben eigene Umschläge.",
   "AssignDialog.amountRange": "Gib einen Betrag von null oder mehr ein.",
   "AssignDialog.availableNow": "Jetzt verfügbar {amount}",
   "AssignDialog.ready": "Bereit zum Zuweisen {amount}",

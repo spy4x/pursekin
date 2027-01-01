@@ -4214,7 +4214,6 @@ export default {
   "AssignDialog.categoryRequired": "اختر فئة.",
   "AssignDialog.amount": "المُخصَّص في {month}",
   "AssignDialog.hint": "لـ {month} فقط. ما يتبقى ينتقل إلى الشهر التالي.",
-  "AssignDialog.parentHint": "مال لـ {name} لا تغطيه أي فئة فرعية. للفئات الفرعية ظروفها الخاصة.",
   "AssignDialog.amountRange": "اكتب مبلغًا يساوي صفرًا أو أكثر.",
   "AssignDialog.availableNow": "المتاح الآن {amount}",
   "AssignDialog.ready": "الجاهز للتخصيص {amount}",

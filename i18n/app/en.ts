@@ -3623,8 +3623,6 @@ export default {
   "AssignDialog.categoryRequired": "Choose a category.",
   "AssignDialog.amount": "Assigned in {month}",
   "AssignDialog.hint": "For {month} only. What's left carries over to next month.",
-  "AssignDialog.parentHint":
-    "Money for {name} that no subcategory covers. Subcategories have their own envelopes.",
   "AssignDialog.amountRange": "Type an amount of zero or more.",
   "AssignDialog.availableNow": "Available now {amount}",
   "AssignDialog.ready": "Ready to assign {amount}",
