@@ -3088,9 +3088,9 @@ export default {
   "Accounts.balanceTooLarge": "大きすぎて表示できません",
   "Accounts.savedCopyTitle": "口座の保存済みコピー",
   "Accounts.savedCopyBody":
-    "サーバーに接続できません。この端末に保存された残高と純資産を表示しています：{time}。それ以降の変更は含まれていません。",
+    "サーバーに接続できません。このデバイスに保存された残高と純資産を表示しています：{time}。それ以降の変更は含まれていません。",
   "Accounts.waiting": {
-    "other": "取引の変更 {count} 件が送信待ちのため、この残高にはまだ反映されていません。",
+    "other": "取引の変更{count}件が送信待ちのため、この残高にはまだ反映されていません。",
   },
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
