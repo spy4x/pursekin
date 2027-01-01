@@ -59,6 +59,7 @@ export function BudgetsView() {
   const t = useAppText()
   const format = useFormat()
   const store = budgetsStore
+  useEffect(() => online.watch(), [])
   const groupId = useLinkedGroup()
   // A month the overview's budgets card names: the household's first read below asks for it.
   const linked = useLinkedMonth(groupId, (group, at) => void store.open(group, at))
