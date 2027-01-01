@@ -31,7 +31,10 @@ import { partsPayload } from "../../spa/src/state/transaction-parts.ts"
 import type { EntryFields, RuleFields } from "./api.ts"
 import type { Kept } from "./browser.ts"
 
-/** The household's live accounts and categories, as the form offers them. */
+/**
+ * The household's live accounts and categories, as the form offers them, and its time zone; lists
+ * kept without one have none.
+ */
 export interface EntryLists {
   timeZone?: string
   accounts: readonly TransactionAccount[]
@@ -63,8 +66,8 @@ export function entryReferences(lists: EntryLists): EntryFormReferences {
 
 /**
  * The form's first value: an expense from the page's read when there is one, else blank, dated
- * `today`. The account and category are the ones saved with last while they are live, else the
- * first live account and no category.
+ * `today`. The account and category are the ones saved with last while they are live and the
+ * category fits an expense, else the first live account and no category.
  */
 export function draftValue(
   input: EntryLists & {
