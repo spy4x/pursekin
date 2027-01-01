@@ -575,6 +575,12 @@ export interface BudgetMonth {
   /** Under envelopes only: currencies the envelope figures left out for lack of a rate (R8). */
   envelopeLeftOut?: string[]
   /**
+   * Under envelopes only: those of {@link envelopeLeftOut} that what is available lacks. A currency
+   * only an income lacks a rate for changes ready to assign alone, so it is not here. A copy saved
+   * on the device before this field existed lacks it, and is read as {@link envelopeLeftOut}.
+   */
+  availableLeftOut?: string[]
+  /**
    * Under envelopes only: each archived category whose envelope, with its children's, has a figure
    * other than zero this month, in the categories' order. Archiving never changes a month's
    * figures, so what such an envelope still holds stays in view; one that is all zeros is left out.
@@ -983,6 +989,8 @@ export interface EnvelopeMonth {
   archived: ArchivedEnvelope[]
   readyToAssign: number | null
   leftOut: string[]
+  /** {@link BudgetMonth.availableLeftOut}. */
+  availableLeftOut: string[]
   /**
    * The newest date of every rate the run's figures used: its months' income and spending, and
    * each converted assignment and move; `null` when nothing was converted.
@@ -1035,7 +1043,8 @@ export async function envelopeMonth(
       childrenOf.set(category.parentId, [...childrenOf.get(category.parentId) ?? [], category.id])
     }
   }
-  const leftOut = new Set<string>()
+  const availableLeftOut = new Set<string>()
+  const incomeLeftOut = new Set<string>()
   let tooLarge = false
   let newest: string | null = null
   const toBase = async (amount: number, currency: string, rateDate: string): Promise<bigint> => {
@@ -1051,7 +1060,7 @@ export async function envelopeMonth(
       return BigInt(converted.value)
     }
     if (converted.error === "unsafe") tooLarge = true
-    else leftOut.add(currency)
+    else availableLeftOut.add(currency)
     return 0n
   }
 
@@ -1061,7 +1070,8 @@ export async function envelopeMonth(
   let last = new Map<string, EnvelopeSums>()
   for (const { month, ledger, rateDate } of input.months) {
     if (ledger.tooLarge || ledger.income === null) tooLarge = true
-    for (const code of ledger.leftOut) leftOut.add(code)
+    for (const code of ledger.spendingLeftOut) availableLeftOut.add(code)
+    for (const code of ledger.incomeLeftOut) incomeLeftOut.add(code)
     newest = newestDate([newest, ledger.incomeRateDate, ledger.spendingRateDate])
     const ledgerSpent = new Map(
       ledger.categories.map((entry) => [entry.categoryId, BigInt(entry.spending)]),
@@ -1128,7 +1138,8 @@ export async function envelopeMonth(
     envelopes,
     archived,
     readyToAssign: safe(readyToAssign),
-    leftOut: [...leftOut].sort(),
+    leftOut: [...new Set([...availableLeftOut, ...incomeLeftOut])].sort(),
+    availableLeftOut: [...availableLeftOut].sort(),
     rateDate: newest,
   }
 }
@@ -1281,6 +1292,10 @@ export function countedEnvelopes(
   })
 }
 
+/** The currencies an envelope month's available money lacks, see {@link BudgetMonth.availableLeftOut}. */
+const lackingAvailable = (month: BudgetMonth): readonly string[] =>
+  month.availableLeftOut ?? month.envelopeLeftOut ?? []
+
 /**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
  * whose limit is its children's sum is not counted again, as its children are, unless it is over
@@ -1298,7 +1313,7 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   const over: (BudgetOver & { limit: number })[] = []
   let total = 0
   let tooLarge = false
-  const counted = month.method === BudgetMethod.ENVELOPES ? [...month.envelopeLeftOut ?? []] : []
+  const counted = month.method === BudgetMethod.ENVELOPES ? [...lackingAvailable(month)] : []
   if (month.method === BudgetMethod.ENVELOPES) {
     for (const { categoryId, envelope: { available } } of countedEnvelopes(month)) {
       total++
@@ -1364,7 +1379,7 @@ export async function budgetLeft(
     const counted = countedEnvelopes(month)
     if (counted.length === 0) return { skip: "none" }
     if (counted.some(({ envelope }) => envelope.available === null)) return { skip: "tooLarge" }
-    if ((month.envelopeLeftOut ?? []).length > 0) return { skip: "leftOut" }
+    if (lackingAvailable(month).length > 0) return { skip: "leftOut" }
     for (const { envelope: { available } } of counted) {
       if (available !== null) left.push({ amount: available, currency: month.baseCurrency })
     }

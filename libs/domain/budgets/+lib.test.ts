@@ -974,6 +974,24 @@ describe("a month of envelopes", () => {
     expect(month.leftOut).toEqual(["JPY"])
   })
 
+  it("keeps an income with no rate out of the currencies the envelopes' money lacks", async () => {
+    const jpy = { currency: "JPY", date: "2026-11-10" }
+    const incomeOnly = await run({
+      rows: [{ ...earned(9000), ...jpy }, spent(rent, 30000)],
+      assignments: [assigned(rent, 40000)],
+    })
+
+    expect(incomeOnly.envelopes.get(rent)).toMatchObject({ available: 10000 })
+    expect(incomeOnly).toMatchObject({ leftOut: ["JPY"], availableLeftOut: [] })
+
+    const lacking = [
+      await run({ rows: [spent(rent, 9000, "JPY")] }),
+      await run({ assignments: [assigned(rent, 9000, "2026-11", "JPY")] }),
+      await run({ moves: [moved(rent, 9000, 0, "2026-11", "JPY")] }),
+    ]
+    expect(lacking.map((month) => month.availableLeftOut)).toEqual([["JPY"], ["JPY"], ["JPY"]])
+  })
+
   it("rolls a parent's own envelope up with its children's, each with its own balance (R13)", async () => {
     const month = await run({
       rows: [spent(groceries, 6000), spent(food, 1000)],
@@ -1869,6 +1887,15 @@ describe("what is left to spend this month", () => {
       today,
     )
     expect(left).toEqual({ skip: "leftOut" })
+  })
+
+  it("counts an envelope month whose only missing rate is an income's, as the overview does", async () => {
+    const read = envelopes([envelopeRow(food, 50)], {
+      envelopeLeftOut: ["THB"],
+      availableLeftOut: [],
+    })
+    expect(await budgetLeft(read, noRate, today)).toEqual({ amount: 50 })
+    expect(budgetStanding(read).leftOut).toEqual([])
   })
 
   it("says there is no budget under limits when no row has a limit", async () => {
