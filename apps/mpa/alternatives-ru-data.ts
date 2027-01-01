@@ -83,6 +83,7 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeZenmoney.better`,
     betterLinks: { zenmoney: ZENMONEY.site, coinkeeper: COINKEEPER.site },
     moving: `AlternativeZenmoney.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-computer`,

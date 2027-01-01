@@ -10,8 +10,8 @@ import {
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { Field } from "@spy4x/preact-ui/field"
 import { Input } from "@spy4x/preact-ui/input"
-import { type FigureFrame, figureTranslator, PostFigure } from "../../components/post-figure.tsx"
-import { sitePrice } from "../../site-price.ts"
+import { type FigureFrame, figureTranslator, PostFigure } from "../post-figure.tsx"
+import { sitePrice } from "../site-price.ts"
 
 /** The decimals a typed rate may have: 1.15 dollars for one euro is held as 11500. */
 const RATE_DECIMALS = 4

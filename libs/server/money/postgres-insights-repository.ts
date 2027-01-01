@@ -32,7 +32,7 @@ export const AI_IMPORT_COUNTS: AiCountTable = {
   lock: 101_0001,
 }
 
-/** The purchase read's counts, for the clip read of page text. */
+/** The counts of the clip read of page text and the entry read of a typed line. */
 export const AI_CLIP_COUNTS: AiCountTable = {
   table: `ai_clip_counts`,
   column: `reads`,

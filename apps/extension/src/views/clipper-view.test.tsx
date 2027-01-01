@@ -58,12 +58,13 @@ describe("ClipperView with the household's AI on", () => {
     expect(find(`[data-e2e="clipper-notice"]`).textContent).toContain("Filled in from this page")
   })
 
-  it("sends nothing but the AI check, the two lists and the page text before Save", async () => {
+  it(`requests only the AI check, household, lists and page read before Save`, async () => {
     const { sent } = fakes({ connection: CONNECTION })
 
     await popup()
 
     expect(sent.map((call) => `${call.method} ${call.path}`).sort()).toEqual([
+      `GET `,
       "GET /accounts",
       "GET /categories",
       "POST /clips/read",

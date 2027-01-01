@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { CategoryKind } from "@domain/categories"
+import { TransactionKind } from "@domain/transactions"
 import { draftValue, entryFields } from "./entry-form.ts"
 
 const ACCOUNTS = [
@@ -16,6 +17,12 @@ const CATEGORIES = [
 const LISTS = { accounts: ACCOUNTS, categories: CATEGORIES, today: `2026-12-21` }
 
 describe(`draftValue`, () => {
+  it(`leaves an expense uncategorized after income or a deleted category`, () => {
+    for (const categoryId of [`pay`, `deleted`]) {
+      expect(draftValue({ ...LISTS, draft: null, kept: { categoryId } }).categoryId).toBeNull()
+    }
+  })
+
   it(`fills the form from the read: amount, currency, date and the merchant as memo`, () => {
     const draft = {
       merchant: `Bookshop`,
@@ -73,6 +80,28 @@ describe(`entryFields`, () => {
     ...LISTS,
     draft: null,
     kept: { accountId: `card`, categoryId: `food` },
+  })
+
+  it(`rejects income categories on expenses and repeats but accepts income and refunds`, () => {
+    const value = { ...blank, amount: 1250, categoryId: `pay` }
+    for (const every of [null, `month`] as const) {
+      expect(entryFields(value, LISTS, every)).toMatchObject({
+        errors: { category: `TransactionMessages.categoryRequired` },
+      })
+      for (const categoryId of [`pay`, `food`]) {
+        const income = { ...value, categoryId, kind: TransactionKind.INCOME }
+        expect(entryFields(income, LISTS, every)).toMatchObject({ fields: { categoryId } })
+      }
+    }
+  })
+
+  it(`rejects an income or missing category in an expense split`, () => {
+    for (const categoryId of [`pay`, `deleted`, null]) {
+      const parts = [{ categoryId: null, amount: 1000 }, { categoryId, amount: 250 }]
+      expect(entryFields({ ...blank, amount: 1250, parts }, LISTS)).toMatchObject({
+        errors: { parts: `TransactionMessages.categoryRequired` },
+      })
+    }
   })
 
   it(`names each missing field instead of sending`, () => {

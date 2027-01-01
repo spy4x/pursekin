@@ -8,6 +8,21 @@ A server reads `infra/envs/.env.prod`, which the deploy copies there
 "Empty" means the line is there with no value. A value in the example column is a placeholder or a
 default, never a value to keep for a secret.
 
+## Change a setting after launch
+
+- **`DOMAIN`**. Passkeys belong to the app's hostname. Before moving, ask anyone who uses
+  only a passkey to add and test another sign-in method on the old host. On the new host,
+  sign in that way and register a new passkey.
+- **`DB_PASS`**. Postgres uses the env file's password only when it initializes the database.
+  Changing it in the file alone locks clients out. Plan a maintenance window. First change the
+  `DB_USER` role's password in Postgres with `ALTER ROLE` (use the `\password` prompt in
+  `psql` to keep it out of shell history). Then set the same `DB_PASS` and redeploy PgBouncer
+  and all database clients together.
+- **`AUTH_PEPPER`**. Leave it alone unless it leaked. Changing it invalidates every password
+  and personal token. Before rotating it, verify password reset mail and arrange another way
+  in for accounts without mail. Afterward, have people reset their passwords and create
+  replacement personal tokens for their integrations.
+
 ## Project and hosts
 
 | Variable               | What it does                                                                                                 | Example            | Guide                                          |
@@ -225,6 +240,7 @@ The worker sends the mail, such as sign-in and password reset codes.
 | `BILLING_GRACE_DAYS`          | Days a group whose payment failed keeps its plan, 0 to 90. Empty: 7.                                           | empty   | [Billing](billing.md) |
 | `BILLING_TRIAL_REQUIRES_CARD` | Whether a trial asks for a card. Empty: `true`. With `false`, a trial that ends without one goes back to Free. | empty   | [Billing](billing.md) |
 | `BILLING_PROMOTION_CODES` | Whether checkout takes a promotion code made in Stripe. Empty: `false`. | empty | [Billing](billing.md#promotion-codes) |
+| `BILLING_REFERRALS` | `true` enables referral links and a month's credit for both groups on a qualifying referral. Requires billing. Unset or empty means `false`. | empty | [Billing](billing.md#referrals) |
 | `BILLING_TAX` | Whether checkout collects EU and UK VAT with Stripe Tax. Empty: `false`. | empty | [Billing](billing.md#tax-eu-and-uk-vat) |
 | `STRIPE_PRICE_CREDITS` | The one-time `credits` product's price id. Empty: it cannot be bought. | empty | [Billing](billing.md#one-time-purchases) |
 | `STRIPE_PRICE_PRO_LIFETIME_LAUNCH` | The lifetime plan's launch price id. Empty: that price is not sold. | empty | [Billing](billing.md#the-lifetime-plan) |
@@ -287,6 +303,16 @@ credentials or query strings. Tokens are secret read-only bearer tokens.
 Unset in production, the secret turns subscriptions off. With `ENV=dev`, unset signs with a public
 development value.
 
+## Bot check
+
+Set both keys to enable the [bot check](bot-check.md). Leaving both unset or empty turns it off.
+The API refuses to start with only one key.
+
+| Variable | What it does |
+| -------- | ------------ |
+| `TURNSTILE_SITE_KEY` | Public key for the Turnstile widget on the website and in the app. |
+| `TURNSTILE_SECRET_KEY` | Secret the API uses to verify the widget's response. |
+
 ## Sign-in providers
 
 A provider is on only when both of its values are set. Otherwise its button is hidden and its
@@ -334,7 +360,8 @@ link, and the API accepts the app's passkeys.
 ## AI
 
 The operator sets one provider for the whole server; a household only turns its AI on or off (its
-settings, admin or owner), which gates the AI review and the purchase read. The review sends the
+settings, admin or owner), which gates the AI review, the purchase read and the entry read. The
+review sends the
 household's computed figures and its category names, never a memo, a bank reference, the payee
 memory, an account's name or a member's name or address. A review is counted before its one call,
 which is never retried; a failed call keeps its count.
@@ -355,18 +382,24 @@ The same provider also reads a purchase from a shop page's text sent with a read
 ([Token API](token-api.md), "Read a purchase from a page"). The household's AI switch gates it as
 it gates the review, and it has caps of its own, counted and kept the same way.
 
+The entry read turns a line typed in the app ("coffee 4.50 card yesterday") into a draft entry and
+saves nothing. It sends the provider the typed line, the day, the currency, and the names of the
+household's accounts and categories that are not archived or deleted. The household's AI switch
+gates it, it shares the purchase read's caps, and no API token may send it. As with every command,
+an accepted read sent with an idempotency key keeps its answer with that key for seven days.
+
 | Variable                         | What it does                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call.                        |
-| `AI_BASE_URL`                    | Another host for the preset, such as `http://ollama:11434/v1`. A key is sent only over https or to `localhost`.  |
+| `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call. Changing it pauses AI until an admin or owner turns it back on. |
+| `AI_BASE_URL`                    | Another host for the preset, such as `http://ollama:11434/v1`. Screens show that host instead of the preset name; changing its origin pauses AI until an admin or owner turns it back on. A key is sent only over https or to `localhost`. |
 | `AI_API_KEY`                     | The provider's key. Required unless `AI_PROVIDER=ollama`; the API refuses to start without it.                   |
 | `AI_MODEL`                       | The model name, such as `deepseek-chat`. Required with a provider.                                               |
 | `AI_REVIEWS_PER_HOUSEHOLD_MONTH` | The most reviews one household gets in a UTC month, `0` to `1000000`. Empty: `10`.                               |
 | `AI_REVIEWS_SERVER_MONTH`        | The most reviews the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                          |
 | `AI_IMPORTS_PER_HOUSEHOLD_MONTH` | The most statement reads one household sends in a UTC month, `0` to `1000000`. Empty: `20`.                      |
 | `AI_IMPORTS_SERVER_MONTH`        | The most statement reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                  |
-| `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.                      |
-| `AI_CLIPS_SERVER_MONTH`          | The most purchase reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.                  |
+| `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase and entry reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.            |
+| `AI_CLIPS_SERVER_MONTH`          | The most purchase and entry reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.        |
 
 ## Error tracking and the SPA's modules
 
@@ -381,6 +414,7 @@ it gates the review, and it has caps of its own, counted and kept the same way.
 | `SOURCEMAPS_ORG`, `SOURCEMAPS_PROJECT` | The organization's slug and the SPA's project slug (empty: `spa`) the maps go to. | [The stack](stack.md#error-tracking) |
 | `SPA_REALTIME`                   | `false` or `0` turns the WebSocket off: the page uses HTTP and checks for changes every 30 seconds. | [Offline](offline.md)                |
 | `SPA_OFFLINE`                    | `false` or `0` turns the offline layer off: no device copy and no queue of writes.                  | [Offline](offline.md)                |
+| `SPA_OFFLINE_WINDOW` | How many of each group's newest notes the device keeps, from 1 to 100000. Unset or empty keeps them all. | [Offline data](offline-data.md#a-window-of-the-newest-notes) |
 | `SPA_NOTES`                      | `false` or `0` hides the notes example's screens, with the API's `NOTES=false`.                     | [Start a product](start-a-product.md#settings) |
 | `SPA_CPU_LIMIT`, `SPA_MEM_LIMIT` | The SPA container's limits. Example: `4`, `4G`, which the development Vite server needs. On a server, `1` and `512M`: Docker refuses more CPUs than the server has. |                                      |
 | `ADMIN_DEV_MEM_LIMIT` | The development admin container's memory limit, for its Vite server. `1G` when empty. |  |

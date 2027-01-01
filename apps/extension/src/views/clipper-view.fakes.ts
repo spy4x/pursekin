@@ -32,6 +32,8 @@ export function fakes(
   store: Kept,
   server: {
     ai?: string
+    timeZone?: string
+    foodKind?: CategoryKind
     refuse?: string
     /** Refuses each save with this status and reason. */
     refuseSave?: [number, string]
@@ -92,10 +94,14 @@ export function fakes(
       if (path === "/clips/read") {
         return json(200, { status: "read", draft: { ...DRAFT, ...server.draft } })
       }
+      if (path === ``) return json(200, { group: { timeZone: server.timeZone } })
       if (path === "/accounts") {
         if (server.refuse === "TOKEN_SCOPE") return json(200, { accounts: [] })
         return json(200, {
-          accounts: [{ id: "card", name: "Card", currency: "USD", archivedAt: null }],
+          accounts: [
+            { id: "card", name: "Card", currency: "USD", archivedAt: null },
+            { id: `euro`, name: `Euro card`, currency: `EUR`, archivedAt: null },
+          ],
         })
       }
       if (path === "/categories") {
@@ -103,7 +109,7 @@ export function fakes(
           categories: [["food", "Food"], ["home", "Home"]].map(([id, name]) => ({
             id,
             name,
-            kind: CategoryKind.EXPENSE,
+            kind: id === `food` && server.foodKind ? server.foodKind : CategoryKind.EXPENSE,
             parentId: null,
             archivedAt: null,
           })),

@@ -148,10 +148,13 @@ function sent(mapping: ColumnMap): ImportMapping {
   return out
 }
 
-/** The mapper's map of a read import: every field, on its saved or guessed column or on none. */
+/**
+ * The mapper's map of a read import: every field, on its saved or guessed column or on none. A saved
+ * field the kind no longer has stays, because it says the import is out of date.
+ */
 function mappingOf(summary: ImportSummary): ColumnMap {
-  const saved = summary.preview?.mapping ?? {}
-  return Object.fromEntries(summary.fields.map((field) => [field.key, saved[field.key] ?? null]))
+  const none = Object.fromEntries(summary.fields.map((field) => [field.key, null]))
+  return { ...none, ...summary.preview?.mapping }
 }
 
 /**
@@ -180,6 +183,8 @@ export function createImportsStore(
   const mapping = signal<ColumnMap>({})
   const check = signal<ImportCheckResult | null>(null)
   const checking = signal(false)
+  /** The check refused a complete match: the kind's fields changed since the file was read. */
+  const outdated = signal(false)
   const committing = signal(false)
   const answering = signal(false)
   const undoing = signal(false)
@@ -307,6 +312,9 @@ export function createImportsStore(
    * second check of an import while one runs (429). A change while one runs waits for its answer,
    * drops it as stale and sends one more check with the latest mapping. Another device's check
    * refuses this one too: `patiently` sends it again.
+   *
+   * A 400 while a required field has no column waits for that column; with every required field on
+   * one, the match itself is {@link outdated}.
    */
   async function runCheck(): Promise<void> {
     const group = groupId.value
@@ -331,8 +339,13 @@ export function createImportsStore(
       return
     }
     checking.value = false
+    outdated.value = false
     if (result?.ok) check.value = result.data
-    else if (result?.status === 409 || result?.status === 404) refused(result)
+    else if (result?.status === 400) {
+      outdated.value = current.value?.fields.every((field) =>
+        !field.required || field.choice || mapping.value[field.key] !== null
+      ) ?? false
+    } else refused(result ?? { ok: false, status: 0, error: `` })
   }
 
   function cancelCheck(): void {
@@ -352,6 +365,7 @@ export function createImportsStore(
     mapping,
     check,
     checking,
+    outdated,
     committing,
     answering,
     undoing,
@@ -437,6 +451,7 @@ export function createImportsStore(
       mapping.value = {}
       check.value = null
       checking.value = false
+      outdated.value = false
       committing.value = false
       answering.value = false
       undoing.value = false
@@ -587,6 +602,7 @@ export function createImportsStore(
       gone.value = false
       mapping.value = {}
       check.value = null
+      outdated.value = false
       error.value = null
       choices.value = {}
       keep.value = []
