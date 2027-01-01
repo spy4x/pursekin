@@ -14,8 +14,6 @@ async function signInOnline(page: Page, email: string): Promise<void> {
 }
 
 test.describe("savings goals", () => {
-  test.describe.configure({ timeout: 90_000 })
-
   test("the goals read once online still show after an offline reload", async ({ browser, request }) => {
     const user = "e2e_goals_offline@example.com"
     await cleanup(request, user)
