@@ -351,7 +351,7 @@ link, and the API accepts the app's passkeys.
 | Variable                     | What it does                                                                                                                      | Guide                                            |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | `RATES_FRANKFURTER_URL`      | A self-hosted Frankfurter. Empty: `https://api.frankfurter.dev`. The free rates need no key.                                      | [Exchange rates](pursekin/exchange-rates.md)      |
-| `RATES_FALLBACK_KEY`         | The exchangerate-api.com key of the paid fallback, worker only. Empty turns the fallback off.                                     | [Exchange rates](pursekin/exchange-rates.md)      |
+| `RATES_FALLBACK_KEY`         | The exchangerate-api.com key of the optional fallback, worker only; a free account's is enough. Empty turns the fallback off.     | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_FALLBACK_MONTHLY_CAP` | Required with the key: the most fallback calls in one calendar month, `0` to `1000000`. The worker refuses to start without it; `GET /api/admin/rates` returns the calls against it.   | [Exchange rates](pursekin/exchange-rates.md)      |
 | `RATES_COINGECKO_KEY` | The CoinGecko key that prices the listed coins once a day, worker only. Empty turns coin prices off and deletes the stored ones at the next run. | [Exchange rates](pursekin/exchange-rates.md) |
 | `RATES_COINGECKO_PLAN` | The key's CoinGecko plan: `demo` (empty) or `pro`. | [Exchange rates](pursekin/exchange-rates.md) |
