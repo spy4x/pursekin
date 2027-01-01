@@ -20,7 +20,7 @@ import { groupsStore } from "../state/groups.ts"
 import { membersStore } from "../state/members.ts"
 import { selectionStore } from "../state/selection.ts"
 import { tagsStore } from "../state/tags.ts"
-import { transactionsStore } from "../state/transactions.ts"
+import { type TransactionFormValue, transactionsStore } from "../state/transactions.ts"
 import { transfersStore } from "../state/transfers.ts"
 import { TransactionEditorView } from "./TransactionEditorView.tsx"
 import { TransferEditorView } from "./TransferEditorView.tsx"
@@ -314,7 +314,7 @@ describe("A create page opened again the next day", () => {
     const [what, typed] of [
       ["an amount in another currency", { currency: "USD", amount: 1000 }],
       ["a category and tags", { categoryId: "fun", tagIds: ["trip"] }],
-    ] as [string, Parameters<typeof toTransfer>[0]][]
+    ] as [string, Partial<TransactionFormValue>][]
   ) {
     it(`keeps ${what} carried from an entry, which the transfer page does not show`, () =>
       overnight(async (nextDay) => {
