@@ -294,7 +294,10 @@ describe("accounts store", () => {
 
       expect(await store.save()).toBeNull()
       expect(calls).toEqual([])
-      expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.amountRequired)
+      expect(store.formErrors.value).toMatchObject({
+        startingBalance: ACCOUNT_MESSAGES.amountRequired,
+        form: null,
+      })
     })
   }
 
@@ -306,10 +309,10 @@ describe("accounts store", () => {
     await store.save()
 
     store.change({ ...store.form.value!, name: `House` })
-    expect(store.formErrors.value.form).toBe(ACCOUNT_MESSAGES.amountRequired)
+    expect(store.formErrors.value.startingBalance).toBe(ACCOUNT_MESSAGES.amountRequired)
 
     store.change({ ...store.form.value!, startingBalance: 600 })
-    expect(store.formErrors.value.form).toBeNull()
+    expect(store.formErrors.value.startingBalance).toBeNull()
   })
 
   it("moves the balance with a changed starting balance, since the balance is derived from it", async () => {

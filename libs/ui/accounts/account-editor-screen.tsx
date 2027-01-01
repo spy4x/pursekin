@@ -53,6 +53,8 @@ export interface AccountFormErrors {
   /** A refusal of the aliases: too many, too long, or a character that is not allowed. */
   aliases?: Message | null
   currency: Message | null
+  /** A saved account's amount was left empty. */
+  startingBalance?: Message | null
   form: Message | null
   /** The household's plan refused the new account; shown with a way to the plan. */
   plan?: PlanRefusal | null
@@ -147,6 +149,9 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   useEffect(() => {
     if (errors.name) name.current?.focus()
   }, [errors.name])
+  useEffect(() => {
+    if (errors.startingBalance) document.getElementById(`account-starting-balance`)?.focus()
+  }, [errors.startingBalance])
   // A crypto account offers only the listed coins, every other kind only ISO currencies.
   const crypto = value.kind === AccountKind.CRYPTO
   // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
@@ -209,6 +214,8 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   }
   // The server's error wins over the notice a kind switch left.
   const currencyError = messageText(t, errors.currency) ?? kindCleared
+  const amountError = messageText(t, errors.startingBalance ?? null)
+  const startingError = amountError ?? cleared
   const showFooter = canWrite && (account === null || props.dirty)
   const action = valued && !account.archived && canWrite && props.onUpdateValue && (
     <PageAction
@@ -223,12 +230,14 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
     />
   )
   // An existing asset's or liability's starting balance moves with each value update, so it means
-  // nothing to a person; its balance is changed through "Update value" instead. On a new one, the
-  // field is the value today. A changed currency shows the field, since it may have cleared the amount.
+  // nothing to a person; its balance is changed through "Update value" instead. A changed currency
+  // shows the field, since it may have cleared the amount. There, and on a new one, the field is the
+  // value today: the server refuses a new currency once an account has entries.
   const startingField = !valued || value.currency !== account.currency
-  const startingLabel = account === null && value.kind === AccountKind.ASSET
+  const valueToday = account === null || valued
+  const startingLabel = valueToday && value.kind === AccountKind.ASSET
     ? t.t(`AccountEditor.valueNow`)
-    : account === null && value.kind === AccountKind.LIABILITY
+    : valueToday && value.kind === AccountKind.LIABILITY
     ? t.t(`AccountEditor.balanceNow`)
     : t.t(`AccountEditor.startingBalance`)
   const menu = canWrite && account && (
@@ -414,12 +423,12 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                   <Field
                     id="account-starting-balance"
                     label={startingLabel}
-                    error={cleared}
+                    error={startingError}
                     hint={value.currency === null
                       ? t.t(`AccountEditor.chooseCurrencyFirst`)
                       : value.kind === AccountKind.LIABILITY
                       ? t.t(`AccountEditor.liabilityHint`)
-                      : value.kind === AccountKind.ASSET && account === null
+                      : value.kind === AccountKind.ASSET && valueToday
                       ? t.t(`AccountEditor.assetHint`)
                       : t.t(`AccountEditor.startingBalanceHint`)}
                   >
@@ -427,7 +436,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                       <MoneyInput
                         id={wiring.id}
                         aria-describedby={wiring["aria-describedby"]}
-                        aria-invalid={cleared !== null}
+                        aria-invalid={startingError !== null}
                         // An amount needs its currency's decimals to be drawn, so the field stays
                         // empty, and disabled, until a currency is chosen.
                         value={value.currency === null ? null : value.startingBalance}
@@ -464,7 +473,11 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
           </fieldset>
           {errors.plan
             ? <PlanRefusalNotice groupId={group.id} refusal={errors.plan} navigate={navigate} />
-            : <ErrorState message={messageText(t, errors.form)} />}
+            : (
+              <ErrorState
+                message={messageText(t, errors.form) ?? (startingField ? null : amountError)}
+              />
+            )}
           {showFooter && (
             <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
               {account

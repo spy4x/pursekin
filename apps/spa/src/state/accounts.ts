@@ -109,6 +109,7 @@ export interface AccountFormErrors {
   name: Message | null
   aliases: Message | null
   currency: Message | null
+  startingBalance: Message | null
   form: Message | null
   /**
    * The household's plan refused the new account: it has no paid plan, or it has reached its
@@ -121,6 +122,7 @@ const NO_ERRORS: AccountFormErrors = {
   name: null,
   aliases: null,
   currency: null,
+  startingBalance: null,
   form: null,
   plan: null,
 }
@@ -286,10 +288,8 @@ export function createAccountsStore(
 
   function change(next: AccountFormValue): void {
     if (form.value) form.value = { ...form.value, ...next }
-    if (
-      next.startingBalance !== null && formErrors.value.form === ACCOUNT_MESSAGES.amountRequired
-    ) {
-      formErrors.value = NO_ERRORS
+    if (next.startingBalance !== null && formErrors.value.startingBalance) {
+      formErrors.value = { ...formErrors.value, startingBalance: null }
     }
   }
 
@@ -330,7 +330,7 @@ export function createAccountsStore(
       return null
     }
     if (current.id !== null && current.startingBalance === null) {
-      formErrors.value = { ...NO_ERRORS, form: ACCOUNT_MESSAGES.amountRequired }
+      formErrors.value = { ...NO_ERRORS, startingBalance: ACCOUNT_MESSAGES.amountRequired }
       return null
     }
     const fields: AccountFields = {
