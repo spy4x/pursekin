@@ -149,8 +149,10 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   useEffect(() => {
     if (errors.name) name.current?.focus()
   }, [errors.name])
+  const startingRow = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (errors.startingBalance) document.getElementById(`account-starting-balance`)?.focus()
+    if (!errors.startingBalance) return
+    startingRow.current?.querySelector<HTMLElement>(`#account-starting-balance`)?.focus()
   }, [errors.startingBalance])
   // A crypto account offers only the listed coins, every other kind only ISO currencies.
   const crypto = value.kind === AccountKind.CRYPTO
@@ -419,7 +421,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
               </Field>
               {/* The test hook stays outside Field, which would wire a wrapper instead of the input. */}
               {startingField && (
-                <div data-e2e="account-starting-balance">
+                <div data-e2e="account-starting-balance" ref={startingRow}>
                   <Field
                     id="account-starting-balance"
                     label={startingLabel}
