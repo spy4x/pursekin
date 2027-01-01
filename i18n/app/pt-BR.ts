@@ -4491,6 +4491,8 @@ export default {
   "RecurringEditor.loading": "Carregando o lançamento recorrente…",
   "RecurringEditor.notFound": "Lançamento recorrente não encontrado",
   "RecurringEditor.notFoundHint": "Talvez ele tenha sido excluído ou seja de outra casa.",
+  "RecurringEditor.splitDropped":
+    "A divisão não foi copiada, porque um lançamento recorrente não pode ser dividido. O valor inteiro vai para a categoria abaixo.",
   "RecurringEditor.accountAmountHint":
     "Deixe vazio para converter cada lançamento pela cotação da própria data.",
   "RecurringEditor.repeat": "Repetição",

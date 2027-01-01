@@ -4147,6 +4147,8 @@ export default {
   "RecurringEditor.loading": "Loading the repeating entry…",
   "RecurringEditor.notFound": "Repeating entry not found",
   "RecurringEditor.notFoundHint": "It may have been deleted, or it belongs to another household.",
+  "RecurringEditor.splitDropped":
+    "The split wasn't copied, because a repeating entry can't be split. The whole amount goes to the category below.",
   "RecurringEditor.accountAmountHint":
     "Leave empty to convert each entry at the rate of its own date.",
   "RecurringEditor.repeat": "Repeat",

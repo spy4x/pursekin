@@ -4522,6 +4522,8 @@ export default {
   "RecurringEditor.loading": "Cargando el movimiento recurrente…",
   "RecurringEditor.notFound": "No se encontró el movimiento recurrente",
   "RecurringEditor.notFoundHint": "Puede que se haya eliminado o que sea de otro hogar.",
+  "RecurringEditor.splitDropped":
+    "La división no se ha copiado, porque un movimiento recurrente no se puede dividir. Todo el importe va a la categoría de abajo.",
   "RecurringEditor.accountAmountHint":
     "Déjalo vacío para convertir cada movimiento al tipo de cambio de su fecha.",
   "RecurringEditor.repeat": "Repetición",
