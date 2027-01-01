@@ -8,7 +8,7 @@ import { noteAttachmentsStore } from "../state/attachments.ts"
 import { moveTargetsOf } from "@ui/notes/notes-screen.tsx"
 import { NOTE_PATHS } from "@ui/shell/progressive.tsx"
 import { groupsStore } from "../state/groups.ts"
-import { reviewChanges } from "./review-changes.ts"
+import { reviewGroup } from "./review-entries.ts"
 import { membersStore } from "../state/members.ts"
 import { leaveGuard } from "../state/leave.ts"
 import { notesStore } from "../state/notes.ts"
@@ -237,7 +237,7 @@ export function NoteEditorView(
               groupId={groupId}
               groups={groupsStore.groups.value}
               onResolved={() => void store.refresh().catch(() => {})}
-              onReview={(id) => reviewChanges(id, navigate)}
+              onReview={(id, reviewAt) => reviewGroup(id, reviewAt, navigate)}
             />
           </>
         )}

@@ -17,7 +17,7 @@ import {
   type NoteSort,
 } from "@ui/notes/notes-filter.ts"
 import { groupsStore } from "../state/groups.ts"
-import { reviewChanges } from "./review-changes.ts"
+import { reviewGroup } from "./review-entries.ts"
 import { membersStore } from "../state/members.ts"
 import { notesStore } from "../state/notes.ts"
 import { sessionState } from "../state/session.ts"
@@ -168,7 +168,7 @@ export function NotesView({ planSources }: { planSources?: PlanRefusalSources } 
               groupId={groupId}
               groups={groupsStore.groups.value}
               onResolved={() => void store.refresh().catch(() => {})}
-              onReview={(id) => reviewChanges(id, navigate)}
+              onReview={(id, reviewAt) => reviewGroup(id, reviewAt, navigate)}
             />
           )}
           <OnboardingView planSources={planSources} />
