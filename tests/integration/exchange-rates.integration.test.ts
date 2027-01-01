@@ -1,5 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
+import type postgres from "postgres"
 import { RATE_SOURCES } from "@domain/money"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { ecbQuotes } from "@server/jobs/exchange-rates.ts"
@@ -338,7 +339,7 @@ Deno.test("rates.fetch: without a fallback key the paid source is never called",
     await chooseCurrency(sql, groupId, `VND`, owner)
     const fake = fakeFetch({
       [ECB_HOST]: fixture(`frankfurter-ecb-lacks-vnd-aed.json`),
-      [PAID_HOST]: fixture(`exchangerate-api-history-eur-2026-10-31.json`),
+      [PAID_HOST]: fixture(`exchangerate-api-latest-eur-2026-10-31.json`),
     })
     await fetchOnce({
       sql,
@@ -357,7 +358,7 @@ Deno.test("rates.fetch: the fallback asks once for the household currencies the 
     await chooseCurrency(sql, groupId, `VND`, owner)
     const fake = fakeFetch({
       [ECB_HOST]: fixture(`frankfurter-ecb-lacks-vnd-aed.json`),
-      [PAID_HOST]: fixture(`exchangerate-api-history-eur-2026-10-31.json`),
+      [PAID_HOST]: fixture(`exchangerate-api-latest-eur-2026-10-31.json`),
     })
     const lines: string[] = []
     const run = (at: Date) =>
@@ -373,11 +374,12 @@ Deno.test("rates.fetch: the fallback asks once for the household currencies the 
 
     await run(SATURDAY_16H)
     expect(fake.calls[PAID_HOST]).toBe(1)
-    const paid = await sql<{ quote: string; source: string }[]>`
-      SELECT quote, source FROM exchange_rates WHERE source = ${RATE_SOURCES.fallback}
-    `
+    // The free plan's current-rates address, never the history one. The key is left out.
+    const asked = fake.urls.filter((url) => url.host === PAID_HOST)
+    expect(asked.map((url) => url.pathname.split(`/`).slice(3).join(`/`))).toEqual([`latest/EUR`])
+    expect(fake.urls.some((url) => url.pathname.includes(`/history/`))).toBe(false)
     // AED, GBP, JPY and USD are in the reply, but only VND was asked for.
-    expect(paid).toEqual([{ quote: `VND`, source: RATE_SOURCES.fallback }])
+    expect(await fallbackRows(sql)).toEqual([`2026-10-31 VND`])
 
     // A rerun the same day finds VND rated and calls nobody.
     await run(SATURDAY_16H)
@@ -397,7 +399,7 @@ Deno.test("rates.fetch: at the fallback's monthly cap no paid call is made, and 
     `
     const fake = fakeFetch({
       [ECB_HOST]: fixture(`frankfurter-ecb-lacks-vnd-aed.json`),
-      [PAID_HOST]: fixture(`exchangerate-api-history-eur-2026-10-31.json`),
+      [PAID_HOST]: fixture(`exchangerate-api-latest-eur-2026-10-31.json`),
     })
     const lines: string[] = []
     await fetchOnce({
@@ -416,6 +418,81 @@ Deno.test("rates.fetch: at the fallback's monthly cap no paid call is made, and 
     expect(await new PostgresRateRepository(sql).callsIn(RATE_SOURCES.fallback, `2026-10-01`)).toBe(
       1,
     )
+  })
+})
+
+/** The stored fallback rates, as "day quote". */
+async function fallbackRows(sql: postgres.Sql): Promise<string[]> {
+  const rows = await sql<{ line: string }[]>`
+    SELECT to_char(rate_date, 'YYYY-MM-DD') || ' ' || quote AS line
+    FROM exchange_rates WHERE source = ${RATE_SOURCES.fallback} ORDER BY rate_date, quote
+  `
+  return rows.map((row) => row.line)
+}
+
+/** One Saturday run for a household in dong, the fallback answering `reply`, under `cap`. */
+async function runWithFallback(sql: postgres.Sql, reply: string, cap = `1`) {
+  const { groupId, owner } = await team(sql)
+  await chooseCurrency(sql, groupId, `VND`, owner)
+  const fake = fakeFetch({
+    [ECB_HOST]: fixture(`frankfurter-ecb-lacks-vnd-aed.json`),
+    [PAID_HOST]: reply,
+  })
+  const lines: string[] = []
+  await fetchOnce({
+    sql,
+    setup: readRatesSetup(
+      env({ RATES_FALLBACK_KEY: `testkey12345`, RATES_FALLBACK_MONTHLY_CAP: cap }),
+      fake.fetch,
+    ),
+    log: (line) => lines.push(line),
+    now: () => SATURDAY_16H,
+  })
+  return { calls: fake.calls[PAID_HOST] ?? 0, lines }
+}
+
+/** The recorded current-rates reply, updated by the provider at `updated`. */
+function updatedAt(updated: string): string {
+  const reply = JSON.parse(fixture(`exchangerate-api-latest-eur-2026-10-31.json`))
+  return JSON.stringify({ ...reply, time_last_update_unix: Date.parse(updated) / 1000 })
+}
+
+Deno.test("rates.fetch: a fallback rate from the day before keeps the provider's date", async () => {
+  await withSchema(async (sql) => {
+    const { lines } = await runWithFallback(sql, updatedAt(`2026-10-30T00:00:01Z`))
+    expect(await fallbackRows(sql)).toEqual([`2026-10-30 VND`])
+    expect(lines).toEqual([])
+  })
+})
+
+Deno.test("rates.fetch: a fallback rate dated after today is refused and not stored", async () => {
+  await withSchema(async (sql) => {
+    const { lines } = await runWithFallback(sql, updatedAt(`2026-11-01T00:00:01Z`))
+    expect(lines).toEqual([
+      `exchange rates: refused exchangerate-api EUR/VND 2026-11-01: the date is after today`,
+    ])
+    expect(await fallbackRows(sql)).toEqual([])
+  })
+})
+
+Deno.test("rates.fetch: a fallback cap of 0 makes no request", async () => {
+  await withSchema(async (sql) => {
+    const reply = fixture(`exchangerate-api-latest-eur-2026-10-31.json`)
+    const { calls, lines } = await runWithFallback(sql, reply, `0`)
+    expect(calls).toBe(0)
+    expect(lines).toEqual([
+      `exchange rates: exchangerate-api not asked, its monthly cap of 0 is reached`,
+    ])
+  })
+})
+
+Deno.test("rates.fetch: a refused fallback call stores nothing and logs only the code", async () => {
+  await withSchema(async (sql) => {
+    const reply = JSON.stringify({ result: `error`, "error-type": `plan-upgrade-required` })
+    const { calls, lines } = await runWithFallback(sql, reply)
+    expect(calls).toBe(1)
+    expect(lines).toEqual([`exchange rates: exchangerate-api answered plan-limit`])
+    expect(await fallbackRows(sql)).toEqual([])
   })
 })
 
