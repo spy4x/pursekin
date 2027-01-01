@@ -2270,7 +2270,7 @@ CREATE TABLE recurring_rules (
     -- (2027_01_05_0001_recurring_rules_ended.sql); the job skips the rule while it is current.
     ended_version INT4,
     -- What earlier schedules used of the count: {"through": date, "used": n}, saved on a change of
-    -- schedule (2027_02_10_0012_recurring_rules_progress.sql).
+    -- schedule (2027_02_10_0016_recurring_rules_progress.sql).
     progress JSONB,
     CONSTRAINT recurring_rules_account_fkey FOREIGN KEY (group_id, account_id)
         REFERENCES accounts (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
