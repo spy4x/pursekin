@@ -78,6 +78,7 @@ interface AccountFields {
 export const ACCOUNT_MESSAGES = {
   nameRequired: `AccountMessages.nameRequired`,
   currencyRequired: `AccountMessages.currencyRequired`,
+  amountRequired: `TransactionMessages.amountRequired`,
   conflict: `AccountMessages.conflict`,
   gone: `AccountMessages.gone`,
   load: `AccountMessages.load`,
@@ -108,6 +109,7 @@ export interface AccountFormErrors {
   name: Message | null
   aliases: Message | null
   currency: Message | null
+  startingBalance: Message | null
   form: Message | null
   /**
    * The household's plan refused the new account: it has no paid plan, or it has reached its
@@ -120,6 +122,7 @@ const NO_ERRORS: AccountFormErrors = {
   name: null,
   aliases: null,
   currency: null,
+  startingBalance: null,
   form: null,
   plan: null,
 }
@@ -288,7 +291,13 @@ export function createAccountsStore(
   }
 
   function change(next: AccountFormValue): void {
+    if (form.value && next.currency !== form.value.currency && formErrors.value.currency) {
+      formErrors.value = { ...formErrors.value, currency: null }
+    }
     if (form.value) form.value = { ...form.value, ...next }
+    if (next.startingBalance !== null && formErrors.value.startingBalance) {
+      formErrors.value = { ...formErrors.value, startingBalance: null }
+    }
   }
 
   function revert(): void {
@@ -325,6 +334,10 @@ export function createAccountsStore(
         name: name ? null : ACCOUNT_MESSAGES.nameRequired,
         currency: current.currency === null ? ACCOUNT_MESSAGES.currencyRequired : null,
       }
+      return null
+    }
+    if (current.id !== null && current.startingBalance === null) {
+      formErrors.value = { ...NO_ERRORS, startingBalance: ACCOUNT_MESSAGES.amountRequired }
       return null
     }
     const fields: AccountFields = {

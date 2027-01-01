@@ -284,6 +284,53 @@ describe("accounts store", () => {
     expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
   })
 
+  for (const kind of [AccountKind.ASSET, AccountKind.LIABILITY, AccountKind.BANK]) {
+    it(`refuses a cleared starting balance on a saved ${AccountKind[kind]}`, async () => {
+      const { store, calls } = harness({
+        fetchList: () => Promise.resolve([item(`a`, { kind, startingBalance: 1234 })]),
+      })
+      await store.open(groupId)
+      store.startEdit(`a`)
+      store.change({ ...store.form.value!, startingBalance: null })
+
+      expect(await store.save()).toBeNull()
+      expect(calls).toEqual([])
+      expect(store.formErrors.value).toMatchObject({
+        startingBalance: ACCOUNT_MESSAGES.amountRequired,
+        form: null,
+      })
+    })
+  }
+
+  it(`drops the missing amount's message once the amount is filled, not before`, async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startEdit(`a`)
+    store.change({ ...store.form.value!, startingBalance: null })
+    await store.save()
+
+    store.change({ ...store.form.value!, name: `House` })
+    expect(store.formErrors.value.startingBalance).toBe(ACCOUNT_MESSAGES.amountRequired)
+
+    store.change({ ...store.form.value!, startingBalance: 600 })
+    expect(store.formErrors.value.startingBalance).toBeNull()
+  })
+
+  it(`drops the currency's message once another currency is set, not on other edits`, async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startEdit(`a`)
+    const saved = store.form.value!
+    store.change({ ...saved, kind: AccountKind.CRYPTO, currency: null, startingBalance: null })
+    await store.save()
+
+    store.change({ ...store.form.value!, name: `House` })
+    expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
+
+    store.change(saved)
+    expect(store.formErrors.value.currency).toBeNull()
+  })
+
   it("moves the balance with a changed starting balance, since the balance is derived from it", async () => {
     const { store } = harness()
     await store.open(groupId)
