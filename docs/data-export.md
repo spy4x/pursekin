@@ -71,7 +71,7 @@ seven:
   else what moved in the account, converted at that day's rate when the account is in another
   currency. So the rate is from the account's currency to the main currency, and it is empty when no
   conversion was needed. An entry with no rate keeps its row with empty conversion cells. A rate
-  from the paid fallback provider is left out, because its terms forbid passing it on; the converted
+  from the fallback provider is left out, because its terms forbid passing it on; the converted
   amount, the rate's date and its source stay. Adding up the rounded rows can differ slightly from a
   screen's total, because the ledger rounds once per day and category. The tags column names the
   entry's tags, sorted and joined with `, `;

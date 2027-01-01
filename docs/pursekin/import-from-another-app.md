@@ -56,7 +56,8 @@ The other six apps name a currency on every row, and Pursekin uses that one.
 
 ## What is skipped or left out
 
-Under **Check the rows**, a skipped row shows its reason:
+**Check the rows** lists each row once, with its date, amount, category, payee and account.
+**New:** marks an account or category Pursekin will create. A skipped row shows its reason:
 
 - **Saved before**: the household already has the same entry, so you can import a file twice, or
   two files that overlap, without doubles.
@@ -64,7 +65,8 @@ Under **Check the rows**, a skipped row shows its reason:
   Rename one of the two and import again.
 - **Both sides are the same account**: the file uses two names for one account.
 
-A row Pursekin can't read, or one with an amount of zero, is not imported either.
+A row Pursekin can't read, or one with an amount of zero, is not imported either. These are listed
+below the others, under **Rows with a problem**, with their line in your file and the reason.
 
 Some things don't come over at all:
 
@@ -91,14 +93,13 @@ This small YNAB file has four rows, in US dollars:
 1. Open **Accounts**, then **More actions**, and choose **Import from another app…**.
 2. Set **Currency of the export** to US Dollar.
 3. Press **Choose a file** and pick the file. Nothing is saved yet.
-4. Pursekin has matched the columns already, so leave them and go down to **Check the rows**. It
-   says **3 to import · 0 skipped**, because the transfer's two rows became one. **New: Checking**
-   and **New: Savings** are accounts the import will create. A name without **New** is an account
-   you have. **Currency** says **Empty** because the file names none. Pursekin uses the one you
+4. Go to **Check the rows**. It says **3 to import · 0 skipped**, because the transfer's two rows
+   became one. **New: Checking** and **New: Savings** are accounts the import will create. A name
+   without **New** is an account you have. The file names no currency, so Pursekin uses the one you
    chose in step 2.
 
-   ![The first row of the example: an entry of 15 March 2024 for minus 12.34, going to a
-   new account called Checking](/shots/help-import-from-another-app.webp)
+   ![The first row of the example: minus 12.34 US dollars at Cafe on 15 March 2024, with
+   a new category and a new account called Checking](/shots/help-import-from-another-app.webp)
 
 5. Press **Import 3 entries**.
 6. Open **Accounts** and compare each balance with the other app. Here Checking has $1,387.66, which
@@ -121,8 +122,10 @@ income of $7.00 to Checking by hand, undo removes Savings and leaves Checking wi
 
 - **"The file is not a … export Pursekin can read".** Check that you took the export named in the
   table. A file you opened and saved in a spreadsheet may have changed.
-- **A balance is off after a Zenmoney import.** Look at the transfers first. One that lost a fee on
-  the way arrives with only the amount sent. Correct it by hand.
+- **A Zenmoney transfer arrives with an extra expense.** One that lost a fee on the way is saved as
+  a transfer of what arrived and an expense for the fee, in Uncategorized. Both balances are right.
+  An import made before this was added credited the full amount sent. Undo it before you import the
+  file again, or that transfer is saved twice.
 - **A Spendee or Cashew transfer looks different.** One that lost a fee arrives as an expense and an
   income, and transfers made at the same moment can be matched to the wrong partner. The balances
   stay right.

@@ -109,6 +109,7 @@ export function ImportView({ importId }: { importId: string }) {
       onMap={store.map}
       check={store.check.value}
       checking={store.checking.value}
+      outdated={store.outdated.value}
       committing={store.committing.value}
       answering={store.answering.value}
       undoing={store.undoing.value}

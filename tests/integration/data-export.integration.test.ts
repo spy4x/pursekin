@@ -1484,22 +1484,16 @@ Deno.test("data export: deleting an account for good deletes its export ZIP righ
     `
     expect(expireJobs.length).toBe(1)
 
-    const processor = createOutboxProcessor(
+    const processor = createOutboxProcessor({
       sql,
-      {
+      mail: {
         store: createPostgresAuthStore(sql),
         sender: null,
         brand: { webAppUrl: `https://example.test` },
         log: () => {},
       },
-      null,
-      null,
-      0,
-      true,
-      null,
-      JOBS,
       files,
-    )
+    })
     while ((await processor.drainOnce()).claimed > 0) continue
     expect(stored.has(dataExportKey(output.id))).toBe(false)
   })
@@ -1523,22 +1517,16 @@ Deno.test("data export: deleting a guest account deletes its export ZIP right aw
 
     expect(await sql.begin((tx) => deleteGuest(tx, guestId))).toBe(true)
 
-    const processor = createOutboxProcessor(
+    const processor = createOutboxProcessor({
       sql,
-      {
+      mail: {
         store: createPostgresAuthStore(sql),
         sender: null,
         brand: { webAppUrl: `https://example.test` },
         log: () => {},
       },
-      null,
-      null,
-      0,
-      true,
-      null,
-      JOBS,
       files,
-    )
+    })
     while ((await processor.drainOnce()).claimed > 0) continue
     expect(stored.has(dataExportKey(output.id))).toBe(false)
   })

@@ -1,5 +1,6 @@
 import {
   parseStatementAiRequest,
+  parseStatementAiSendRequest,
   type StatementAiResult,
   type StatementAiSample,
   StatementAiSampleQuery,
@@ -49,7 +50,7 @@ export function createStatementAiOperations(
         await dependencies.send(
           new StatementAiSendCommand({
             actor,
-            ...parseStatementAiRequest(payload),
+            ...parseStatementAiSendRequest(payload),
             requestId,
             idempotencyKey,
           }),

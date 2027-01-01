@@ -170,6 +170,7 @@ const STATEMENT_AI_ERROR_CODES: Record<
 > = {
   INVALID_REQUEST: "bad_request",
   AI_UNAVAILABLE: "forbidden",
+  PROVIDER_CHANGED: "conflict",
   HOUSEHOLD_LIMIT: "forbidden",
   SERVER_LIMIT: "forbidden",
   PROVIDER_FAILED: "conflict",

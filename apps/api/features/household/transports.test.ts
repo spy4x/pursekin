@@ -64,7 +64,9 @@ const ECB_USD = {
 
 const BTC_PRICE = { coin: "BTC", price: "69608.44966893936", date: "2026-10-30" }
 
-function stack(ai: { provider: string } | null = { provider: "deepseek" }) {
+function stack(
+  ai: { provider: string; displayProvider?: string } | null = { provider: "deepseek" },
+) {
   const members = new Map<string, GroupRole>([
     [`${groupId}:${OWNER}`, GroupRole.OWNER],
     [`${groupId}:${ADMIN}`, GroupRole.ADMIN],
@@ -300,6 +302,23 @@ for (const [via, open] of TRANSPORTS) {
           coinPrices: [BTC_PRICE],
           aiAvailable: true,
           aiProvider: "deepseek",
+          aiProviderChanged: false,
+        },
+      })
+      as.shutdown()
+    })
+
+    it("reports aiProviderChanged and the custom host when the server's AI provider changed", async () => {
+      const s = stack({ provider: "deepseek", displayProvider: "llm.example.com" })
+      s.settings.providerChanged.add(groupId)
+      const as = open(s, VIEWER)
+      expect(await as.query("household.settings", { groupId })).toMatchObject({
+        kind: "server.result",
+        payload: {
+          settings: { aiReview: false },
+          aiAvailable: true,
+          aiProvider: "llm.example.com",
+          aiProviderChanged: true,
         },
       })
       as.shutdown()
@@ -310,7 +329,7 @@ for (const [via, open] of TRANSPORTS) {
       const as = open(s, VIEWER)
       expect(await as.query("household.settings", { groupId })).toMatchObject({
         kind: "server.result",
-        payload: { aiAvailable: false, aiProvider: null },
+        payload: { aiAvailable: false, aiProvider: null, aiProviderChanged: false },
       })
       as.shutdown()
     })

@@ -22,7 +22,7 @@ export function createAdminRatesRoutes(
     .get(`/rates`, dependencies.limit, async (c) => c.json(await dependencies.read()))
 }
 
-/** The Exchange rates module: the daily rates, what has none today, and the paid fallback. */
+/** The Exchange rates module: the daily rates, what has none today, and the optional fallback. */
 export const ratesAdminModule: AdminApiModule = {
   id: `rates`,
   routes: ({ sql, limit, now, rates }) =>

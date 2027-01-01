@@ -161,17 +161,43 @@ export function GroupAiReviewSettings(props: GroupAiReviewSettingsProps): JSX.El
   const t = useAppText()
   if (!view?.aiAvailable) return null
   const on = saving ?? view.settings.aiReview
+  const providerChanged = Boolean(view.aiProviderChanged) && !on
+  const describedBy = [
+    providerChanged ? `group-ai-review-provider-changed` : null,
+    offline ? `group-ai-review-offline` : null,
+  ].filter(Boolean).join(` `) || undefined
   return (
     <SettingGroup
       title={t.t(`GroupAiReview.label`)}
-      description={t.t(`GroupAiReview.description`, {
-        provider: aiProviderName(t, view.aiProvider),
-        providerStart: aiProviderName(t, view.aiProvider, true),
-      })}
+      description={
+        <span class="wrap-anywhere">
+          {t.t(`GroupAiReview.description`, {
+            provider: aiProviderName(t, view.aiProvider),
+            providerStart: aiProviderName(t, view.aiProvider, true),
+          })}
+        </span>
+      }
       dataE2E="group-ai-review"
     >
+      {providerChanged && (
+        <Notice
+          id="group-ai-review-provider-changed"
+          tone="warning"
+          title={t.t(`GroupAiReview.providerChangedTitle`)}
+          live={false}
+          class="wrap-anywhere"
+          data-e2e="group-ai-review-provider-changed"
+        >
+          {t.t(
+            canChange
+              ? `GroupAiReview.providerChangedAdmin`
+              : `GroupAiReview.providerChangedMember`,
+            { provider: aiProviderName(t, view.aiProvider) },
+          )}
+        </Notice>
+      )}
       <p class="text-sm text-muted">{t.t(`GroupAiReview.never`)}</p>
-      <p class="text-sm text-muted">
+      <p class="text-sm text-muted wrap-anywhere">
         {t.t(`GroupAiReview.apps`, { provider: aiProviderName(t, view.aiProvider) })}
       </p>
       <SettingList>
@@ -188,7 +214,7 @@ export function GroupAiReviewSettings(props: GroupAiReviewSettingsProps): JSX.El
               value={on}
               ariaLabel={t.t(`GroupAiReview.label`)}
               disabled={offline}
-              aria-describedby={offline ? `group-ai-review-offline` : undefined}
+              aria-describedby={describedBy}
               onChange={props.onChange}
             />
           )}

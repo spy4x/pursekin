@@ -63,7 +63,13 @@ function summary(overrides: Partial<ImportSummary> = {}): ImportSummary {
   }
 }
 
-const CHECK: ImportCheckResult = { rowCount: 1, valid: 1, withErrors: 0, rows: [] }
+const CHECK: ImportCheckResult = {
+  rowCount: 1,
+  valid: 1,
+  withErrors: 0,
+  filled: [`title`],
+  rows: [],
+}
 
 const ok = <T>(data: T): ImportsResult<T> => ({ ok: true, data })
 const refusal = (status: number, code?: string, error = `Refused.`): ImportsResult<never> => ({
@@ -146,6 +152,12 @@ function manualTimer() {
       await Promise.resolve()
     },
   }
+}
+
+/** A store over {@link fake} answers, with its timer fired by hand. */
+function setup(answers: Parameters<typeof fake>[0]) {
+  const clock = manualTimer()
+  return { store: createImportsStore(fake(answers).transport, clock.timer), fire: clock.fire }
 }
 
 /** Lets a settled answer and the check it starts run to their end. */
@@ -270,6 +282,69 @@ describe(`the imports store`, () => {
     await ticks()
     expect(of(`check`)).toHaveLength(1)
     expect(store.check.value).toEqual(CHECK)
+  })
+
+  it(`calls an import out of date when its check refuses a complete match, until a later check passes`, async () => {
+    const { store, fire } = setup({ check: [refusal(400), ok(CHECK)] })
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.outdated.value).toBe(true)
+    expect(store.error.value).toBe(null)
+    store.map(`body`, 1)
+    await fire()
+    await ticks()
+    expect(store.outdated.value).toBe(false)
+    expect(store.check.value).toEqual(CHECK)
+  })
+
+  it(`forgets that an import is out of date when another one opens, or at sign-out`, async () => {
+    const { store } = setup({ check: [refusal(400), ok(CHECK), refusal(400)] })
+    await store.open(GROUP, ID)
+    await ticks()
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.outdated.value).toBe(false)
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.outdated.value).toBe(true)
+    store.reset()
+    expect(store.outdated.value).toBe(false)
+  })
+
+  it(`keeps a saved field the kind no longer has, so the page can say the import is out of date`, async () => {
+    const preview = { ...summary().preview!, mapping: { title: 0, gone: 1 } }
+    const { transport, of } = fake({ get: [ok(summary({ preview }))], check: [refusal(400)] })
+    const store = createImportsStore(transport, manualTimer().timer)
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.mapping.value).toEqual({ title: 0, body: null, gone: 1 })
+    expect(of(`check`)[0].args[2]).toEqual({ title: 0, gone: 1 })
+    expect(store.outdated.value).toBe(true)
+  })
+
+  it(`waits for the missing column when a check is refused because a required field has none`, async () => {
+    const preview = { ...summary().preview!, mapping: {} }
+    const { store } = setup({ get: [ok(summary({ preview }))], check: [refusal(400)] })
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.outdated.value).toBe(false)
+    expect(store.error.value).toBe(null)
+  })
+
+  it(`says a check failed when no answer came or the server broke, until a check passes`, async () => {
+    const { store, fire } = setup({ check: [refusal(0, undefined, ``), ok(CHECK)] })
+    await store.open(GROUP, ID)
+    await ticks()
+    expect(store.error.value).toEqual({ key: `Import.failed` })
+    expect(store.checking.value).toBe(false)
+    store.map(`body`, 1)
+    await fire()
+    await ticks()
+    expect(store.error.value).toBe(null)
+    const broken = setup({ check: [refusal(500, undefined, ``)] })
+    await broken.store.open(GROUP, ID)
+    await ticks()
+    expect(broken.store.error.value).toEqual({ key: `Import.failed` })
   })
 
   it(`sends no follow-up check for an import the page left while its check ran`, async () => {

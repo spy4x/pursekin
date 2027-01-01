@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test"
 // The npm name of `@spy4x/preact-system`: Playwright loads this file itself and finds only
 // packages in `node_modules`, where a `jsr:` import puts nothing.
 import { playwrightBaseConfig } from "@jsr/spy4x__preact-system/playwright"
+import { configureTraceStreams } from "./e2e/fixtures/trace-streams.ts"
+
+configureTraceStreams()
 
 /**
  * Playwright Configuration for SPA E2E Tests
@@ -20,6 +23,6 @@ export default defineConfig({
   // A machine running several stacks at once is slow: the base 30 s per test, 5 s per assertion and
   // 10 s per action or navigation (`use` above) fail healthy specs there. A real hang still fails,
   // only later.
-  timeout: 60_000,
+  timeout: 120_000,
   expect: { timeout: 10_000 },
 })

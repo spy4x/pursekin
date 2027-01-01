@@ -27,6 +27,7 @@ export interface BillReminderMailDeps {
 
 interface ReminderRow extends postgres.Row {
   userId: number
+  groupId: string
   groupName: string
   title: string
   amount: string
@@ -47,7 +48,7 @@ export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
   const { sql, log } = deps
   return async (event) => {
     const [row] = await sql<ReminderRow[]>`
-      SELECT sent.user_id, groups.name AS group_name,
+      SELECT sent.user_id, groups.id AS group_id, groups.name AS group_name,
         COALESCE(NULLIF(rules.memo, ''), categories.name) AS title,
         rules.amount::text AS amount, rules.currency, settings.days_before AS days, (
           SELECT auth_keys.proven_email FROM auth_keys
@@ -79,6 +80,7 @@ export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
     const result = await deps.sender.send(billReminderMail(deps.brand, {
       to: row.email,
       title: row.title,
+      groupId: row.groupId,
       groupName: row.groupName,
       amount: Number(row.amount),
       currency: row.currency,

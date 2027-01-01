@@ -29,7 +29,7 @@ export interface HouseholdHandlerDependencies {
   rates: HouseholdRateReader
   groups: GroupRoleLookup
   /** The server's AI provider (`AI_PROVIDER`), `null` when none is set. */
-  ai: { provider: string } | null
+  ai: { provider: string; displayProvider?: string } | null
 }
 
 /**
@@ -131,13 +131,17 @@ export function createHouseholdSettingsHandler(
   return async ({ data }) => {
     assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
     const ratedCurrencies = await rates.ratedCurrencies()
+    const current = await settings.get(data.groupId)
+    const aiProviderChanged = ai !== null &&
+      ((await settings.isAiProviderChanged?.(data.groupId)) ?? false)
     return {
-      settings: await settings.get(data.groupId),
+      settings: current,
       rates: await rates.latestServedRates(ratedCurrencies),
       ratedCurrencies,
       coinPrices: await rates.coinPrices(),
       aiAvailable: ai !== null,
-      aiProvider: ai?.provider ?? null,
+      aiProvider: ai ? (ai.displayProvider ?? ai.provider) : null,
+      aiProviderChanged,
     }
   }
 }

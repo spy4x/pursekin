@@ -145,7 +145,9 @@ function suggestedName(
   suggestion: string,
   text: string,
 ): string | null {
-  if (suggestion === NEW_RECORD) return t.t(`ImportHistory.newRecord`, { name: text })
+  if (suggestion === NEW_RECORD) {
+    return text ? t.t(`ImportHistory.newRecord`, { name: text }) : t.t(`ImportHistory.newUnnamed`)
+  }
   if (field === `category`) {
     const category = data.categories.find((candidate) => candidate.id === suggestion)
     return category ? categoryLabel(category, data.categories) : null
@@ -178,6 +180,7 @@ export function historyImportView(data: StatementImportData): ImportKindView {
     removed: { href: TRANSACTION_PATHS.deleted },
     words: historyWords,
     fixedColumns: true,
+    moneyDetails: [`description`, `notes`],
     options: {
       initial: {},
       render: (props) => <OptionsForm {...props} />,

@@ -164,9 +164,9 @@ L’import de Pursekin a ici un [défaut connu][bug]. Voici ce qu’ont donné m
 - **Les deux comptes s’appellent « Carte ».** Pas de virement. Vous obtenez 9 000 roubles de dépense
   et 100 dollars rattachés au même compte en roubles, une ligne que l’import ignore parce que la
   devise ne correspond pas. D’où le changement de nom.
-- **La banque prélève des frais.** 10 100 roubles quittent la carte, 10 000 arrivent. Pursekin
-  enregistre un virement de 10 100 et l’épargne affiche 100 de trop. Après l’import complet,
-  corrigez le virement à 10 000 et ajoutez une dépense de 100.
+- **La banque prélève des frais.** 10 100 roubles quittent la carte, 10 000 arrivent. Ce jour-là,
+  l’épargne affichait 100 de trop. C’est corrigé : Pursekin enregistre maintenant un virement de
+  10 000 et une dépense de 100, et les deux soldes sont justes.
 
 ![Deux valises bleues identiques sur un tapis à bagages. L’une s’est ouverte sur des bottes de feutre, l’autre sur des tongs et un masque de plongée.](/shots/blog-pereezd-chemodany.svg)
 

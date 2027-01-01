@@ -84,6 +84,7 @@ export const REVIEWED: ImportCheckResult = {
   rowCount: 3,
   valid: 3,
   withErrors: 0,
+  filled: [`date`, `amount`, `payee`],
   rows: [],
   reviews: [
     {
@@ -96,14 +97,14 @@ export const REVIEWED: ImportCheckResult = {
     {
       row: 2,
       cells: [`2026-11-02`, `-900.00`, `Landlord`],
-      skip: `Saved before`,
+      skip: { code: `savedBefore` },
       suggestions: {},
       overridable: false,
     },
     {
       row: 3,
       cells: [`2026-11-03`, `-50.00`, `Savings`],
-      skip: `Matches a transfer`,
+      skip: { code: `matchesTransfer` },
       suggestions: { transfer: `t1` },
       overridable: true,
     },
@@ -116,6 +117,7 @@ export function manyReviewed(count: number): ImportCheckResult {
     rowCount: count,
     valid: count,
     withErrors: 0,
+    filled: [`date`, `amount`, `payee`],
     rows: [],
     reviews: Array.from({ length: count }, (_, index) => ({
       row: index + 1,
@@ -181,10 +183,11 @@ export const CHECK: ImportCheckResult = {
   rowCount: 30,
   valid: 27,
   withErrors: 3,
+  filled: [`title`, `body`],
   rows: [
-    { row: 2, errors: [`Give the note a title.`] },
-    { row: 9, errors: [`Give the note a title.`] },
-    { row: 14, errors: [`The title is too long.`] },
+    { row: 2, errors: [{ code: `fieldEmpty`, values: { field: `title` } }] },
+    { row: 9, errors: [{ code: `fieldEmpty`, values: { field: `title` } }] },
+    { row: 14, errors: [{ code: `fieldTooLong`, values: { field: `title`, max: 200 } }] },
   ],
 }
 

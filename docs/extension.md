@@ -49,7 +49,8 @@ The popup does nothing until it is opened. Each time it opens, it sends the draf
 and, to the same server, only:
 
 1. The same empty-text read, which says whether the household's AI is on.
-2. The list of accounts and the list of categories, for the form.
+2. A read of the household's details, for its time zone, and the lists of accounts and categories,
+   for the form. A purchase without a date gets the household's day, not the device's.
 3. Only when the AI is on: the visible text of the open tab, cut to 20 000 characters, to
    `clips/read`. It is `document.body.innerText`, read while every dropdown, text area and editable
    area is hidden with transitions turned off, so neither a dropdown's options nor text typed into
@@ -67,7 +68,7 @@ When the page states a price per week, month or year, the form shows a switch, o
 that says how the entry repeats and from which date. With it on, Add transaction sends one repeating
 entry to `POST /recurring-rules` instead of the entry, with an id and a key in the same way.
 Pursekin then adds the entries on their dates, from the form's date on. A split entry cannot
-repeat.
+repeat. A repeating entry can start at most 365 days back.
 
 The token stays in the extension's own storage and in the `Authorization` header of these calls.
 It is never in an address, a message on screen or a log.
@@ -77,10 +78,10 @@ It is never in an address, a message on screen or a log.
 Every Save, of an entry or a repeating one, is first written to a queue in the extension's
 IndexedDB, one per server and household, and then sent. The token is never written there.
 
-- **No connection.** The popup offers a blank entry from the account and category lists of its last
-  successful open of the same server and household. It needs one such open: before it, there is only
-  the "can't open your household" screen. Add transaction then says the entry is kept on this
-  device.
+- **No connection.** The popup offers a blank entry from the account and category lists and the time
+  zone of its last successful open of the same server and household. It needs one such open: before
+  it, there is only the "can't open your household" screen. Add transaction then says the entry is
+  kept on this device.
 - **When it is sent.** Only while the popup is open: each time it opens, and when the browser
   reports the connection is back. There is no background worker. Drafts go out in the order they
   were saved, and the top of the popup says how many wait. A draft sent twice is added once, by its

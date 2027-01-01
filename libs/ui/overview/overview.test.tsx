@@ -319,11 +319,11 @@ describe("the group overview", () => {
   })
 
   it("gives the range picker's trigger a 44 px touch target on a phone", async () => {
-    await mount()
+    await mount(READY, { singleKeys: true })
 
-    expect(find("[data-e2e=overview-range]").parentElement!.className).toContain(
-      "[&>button]:min-h-11",
-    )
+    const classes = [...find("button[data-e2e=overview-range]").classList]
+    expect(classes).toContain("min-h-11")
+    expect(classes).toContain("sm:min-h-9")
   })
 
   it("labels the chart's axis in whole notes when the group has only a few", async () => {
@@ -443,11 +443,11 @@ describe("the group overview", () => {
     const range = () => find("[data-e2e=overview-range]")
     await mount(READY, { singleKeys: true })
     expect(range().getAttribute("aria-keyshortcuts")).toBe("D")
-    expect(range().querySelector("[data-hotkey-hint]")?.textContent).toBe("D")
+    expect(range().nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent).toBe("D")
     await act(() => render(null, root!))
     await mount(READY, { singleKeys: false })
     expect(range().hasAttribute("aria-keyshortcuts")).toBe(false)
-    expect(range().querySelector("[data-hotkey-hint]")).toBe(null)
+    expect(document.querySelector("[data-hotkey-hint]")).toBe(null)
   })
 
   it("returns focus to More actions when Customise closes with Done or the ✕", async () => {
@@ -658,7 +658,7 @@ describe("the admin group page's overview widgets", () => {
 
     expect(text("[data-e2e=admin-group-overview] h2")).toBe("Overview widgets")
     expect(text("[data-e2e=admin-group-overview]")).toContain(
-      "their own layouts aren't shown here.",
+      "Only operators see token API calls.",
     )
     expect(document.querySelectorAll("[data-widget-status=ready]")).toHaveLength(3)
     expect(document.querySelectorAll("[data-widget-status] button[aria-haspopup]").length).toBe(0)
@@ -690,7 +690,7 @@ describe("the admin group page's overview widgets", () => {
     )
   })
 
-  it("shows a member overview's empty card under the title when there is no widget at all, as with the notes off", async () => {
+  it("shows a member overview's empty card under the title when there is no widget at all", async () => {
     await mountAdmin([])
 
     expect(text("[data-e2e=admin-group-overview] h2")).toBe("Overview widgets")

@@ -551,6 +551,9 @@ LAUNCH=""
 cat >"$COPY_DIR/playwright.config.ts" <<CONFIG
 import { defineConfig, devices } from "@playwright/test"
 import { playwrightBaseConfig } from "@jsr/spy4x__preact-system/playwright"
+import { configureTraceStreams } from "./fixtures/trace-streams.ts"
+
+configureTraceStreams()
 
 export default defineConfig({
   ...playwrightBaseConfig({
@@ -572,7 +575,7 @@ export default defineConfig({
   outputDir: "$COPY_DIR/results",
   // The same limits as the root playwright.config.ts: a loaded machine fails healthy specs at the
   // base 30 s per test, 5 s per assertion and 10 s per action or navigation (\`use\` above).
-  timeout: 60_000,
+  timeout: 120_000,
   expect: { timeout: 10_000 },
 })
 CONFIG
