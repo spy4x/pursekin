@@ -9,7 +9,7 @@ import { refusedField } from "../i18n.ts"
 import { sentVersion } from "./sent-version.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
-import type { TransactionFormValue } from "./transactions.ts"
+import type { TransactionForm, TransactionFormValue } from "./transactions.ts"
 import { callCommand, callQuery, canCall, currentLayer, offlineTransfers } from "../modules.ts"
 
 /** A transfer as the API sends it: dates are ISO strings, the sequence a decimal string. */
@@ -129,6 +129,8 @@ export interface TransferForm extends TransferFormValue {
   id: string | null
   version: number
   base: TransferFormValue
+  /** The new entry the kind control set aside for this transfer, to reopen as it was. */
+  entry?: TransactionForm
 }
 
 /** The transfer a person just deleted and may still take back. */
@@ -266,10 +268,10 @@ export function createTransfersStore(
     }
   }
 
-  /** Opens the editor for a new transfer with `value` filled in. */
-  function startCreate(value: TransferFormValue): void {
+  /** Opens the editor for a new transfer with `value` filled in; it keeps `entry` for the way back. */
+  function startCreate(value: TransferFormValue, entry?: TransactionForm): void {
     draftId = dependencies.newId()
-    form.value = { id: null, ...value, version: 0, base: value }
+    form.value = { id: null, ...value, version: 0, base: value, entry }
     formErrors.value = NO_TRANSFER_ERRORS
   }
 
@@ -651,18 +653,23 @@ export function transferFromEntry(
 /**
  * What the transfer create page carries back to a new transaction when the person picks Expense
  * or Income: From as the account, with its currency and the sent amount, the date and the memo.
+ * When an entry was set aside for the transfer (`entry`), one in a currency other than its
+ * account's never carried its amount over, so it keeps its own amount and currency unless the
+ * transfer now has a sent amount.
  */
 export function entryFromTransfer(
   transfer: TransferFormValue,
   accountCurrency: (accountId: string) => string | undefined,
+  entry?: EntryCarried,
 ): Partial<EntryCarried> {
   const currency = transfer.fromAccountId === null
     ? undefined
     : accountCurrency(transfer.fromAccountId)
+  const amountMoved = !entry || transfer.sentAmount !== null ||
+    (entry.accountId !== null && accountCurrency(entry.accountId) === entry.currency)
   return {
-    ...(currency === undefined
-      ? {}
-      : { accountId: transfer.fromAccountId, currency, amount: transfer.sentAmount }),
+    ...(currency === undefined ? {} : { accountId: transfer.fromAccountId }),
+    ...(currency !== undefined && amountMoved ? { currency, amount: transfer.sentAmount } : {}),
     date: transfer.date,
     memo: transfer.memo,
   }
