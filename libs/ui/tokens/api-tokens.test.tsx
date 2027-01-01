@@ -171,19 +171,6 @@ describe("ApiTokens", () => {
     expect(document.querySelectorAll(".border-dashed").length).toBe(0)
   })
 
-  it("offers a token alone, and names no assistant, where no app can be connected", async () => {
-    await section({ tokens: [reader], connectApps: false })
-    find(`[data-e2e=api-token-revoke-${reader.id}]`).focus()
-    await section({ tokens: [], connectApps: false })
-
-    const text = find("[data-e2e=api-tokens]").textContent
-    expect(document.querySelectorAll("[data-e2e=app-connect-open]").length).toBe(0)
-    expect(text).toContain("Nothing has access yet")
-    expect(text).not.toMatch(/Claude|Gemini|connect/i)
-    // The last token's row is gone: focus goes to the one action left.
-    expect(focused()).toBe("api-token-create-open")
-  })
-
   it("says that changing or resetting the password revokes every token", async () => {
     await mount(<ApiTokens {...tokensProps([])} />)
 

@@ -1,7 +1,8 @@
 /**
- * The way back to an app's approval page (`/authorize?…`) in a product whose notes are off, so no
- * app can be connected: each view that signs a person in leaves the approval out. In a browser DOM
- * (happy-dom) over a fake API; `approval-return.test.tsx` covers the way back with notes on.
+ * The way back to an app's approval page (`/authorize?…`) in a product whose notes are off:
+ * each view that signs a person in keeps the approval return address, just as with notes on.
+ * In a browser DOM (happy-dom) over a fake API; `approval-return.test.tsx` covers the full flow
+ * with notes on.
  */
 import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from "@std/testing/bdd"
@@ -10,7 +11,6 @@ import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
 import { Router } from "wouter-preact"
 import { memoryLocation } from "wouter-preact/memory-location"
-import appEn from "@i18n/app/en.ts"
 import { memoryStorage } from "@spy4x/platform/browser/storage"
 import { withNext } from "@ui/shell/progressive.tsx"
 import { sessionState, type SessionUser } from "../state/session.ts"
@@ -168,7 +168,7 @@ const links = () =>
 const waiting = (email: string | null) => () => Response.json({ email })
 const pendingSignUp = () => Response.json({ pending: { email: `ada@example.com` } })
 
-describe(`an app's approval with the notes off, when no app can be connected`, () => {
+describe(`an app's approval with the notes off`, () => {
   beforeEach(() => configureModules({ notes: false }))
 
   const views: [string, () => VNode][] = [
@@ -180,23 +180,38 @@ describe(`an app's approval with the notes off, when no app can be connected`, (
     [`/sign-up/confirm`, () => <ConfirmSignUpView />],
   ]
   for (const [path, view] of views) {
-    it(`is left out of ${path}, signed out and signed in`, async () => {
+    it(`keeps the approval address on ${path}, signed out and signed in`, async () => {
+      const redirectsOnSession = path !== `/forgot-password` && path !== `/sign-up/confirm`
       for (const user of [null, ACCOUNT]) {
+        forgetApprovalSignIn()
+        tabKept = memoryStorage()
+        loads = []
         sessionState.value = { ...sessionState.value, user }
         await open(view(), withNext(path, APPROVAL), {
-          "GET /api/auth/password/sign-up": pendingSignUp,
+          "GET /api/auth/password/sign-up": () =>
+            path === `/sign-up/code` && user === null
+              ? Response.json({ pending: null })
+              : pendingSignUp(),
         })
-        expect(links().filter((link) => link?.includes(`authorize`))).toEqual([])
-        expect(root.textContent).not.toContain(appEn["AuthScreen.connectAgain"])
+        if (user !== null && redirectsOnSession) {
+          expect(loads).toEqual([APPROVAL])
+        } else {
+          expect(
+            links().some((link) =>
+              link?.includes(encodeURIComponent(APPROVAL)) ||
+              link === APPROVAL
+            ),
+          ).toBe(true)
+          expect(loads).toEqual([])
+        }
         await act(() => render(null, root))
         root.remove()
       }
-      expect(loads).toEqual([])
     })
   }
 
-  it(`signs in to the app itself, and still to any other page asked for`, async () => {
-    for (const [next, landing] of [[APPROVAL, `/`], [`/invite/abc`, `/invite/abc`]]) {
+  it(`signs in to the approval page, and still to any other page asked for`, async () => {
+    for (const [next, landing] of [[APPROVAL, APPROVAL], [`/invite/abc`, `/invite/abc`]]) {
       loads = []
       sessionState.value = { ...sessionState.value, user: null }
       await open(<AuthView screen="sign-in" />, withNext(`/sign-in`, next), {
@@ -211,18 +226,18 @@ describe(`an app's approval with the notes off, when no app can be connected`, (
     }
   })
 
-  it(`is left out of the /keep address a guest's e-mail step carries, which stays`, async () => {
+  it(`keeps the approval inside the /keep address a guest's e-mail step carries`, async () => {
     signedInAs(GUEST)
     const history = await open(<SignUpCodeView />, withNext(`/sign-up/code`, withKept(APPROVAL)), {
       "GET /api/auth/password/sign-up": pendingSignUp,
       "POST /api/auth/password/sign-up/verify": () => Response.json(ACCOUNT),
     })
     await type(`[data-e2e=mailed-code-step-code]`, `Ab3_-x9Z`)
-    expect(history.at(-1)).toBe(withKept(null))
+    expect(history.at(-1)).toBe(withKept(APPROVAL))
     expect(loads).toEqual([])
   })
 
-  it(`is left out when a guest's address belongs to another account, on both code pages`, async () => {
+  it(`keeps the approval when a guest's address belongs to another account, on both code pages`, async () => {
     const taken = () => Response.json({ guestTaken: true })
     const pages: [string, () => VNode][] = [
       [`/sign-up/code`, () => <SignUpCodeView />],
@@ -237,20 +252,21 @@ describe(`an app's approval with the notes off, when no app can be connected`, (
         "POST /api/auth/code/verify": taken,
       })
       await type(`[data-e2e=mailed-code-step-code]`, `Ab3_-x9Z`)
-      expect(history.at(-1)).toBe(`/keep/taken`)
+      expect(history.at(-1)).toBe(withNext(`/keep/taken`, APPROVAL))
       await act(() => render(null, root))
       root.remove()
     }
   })
 
-  it(`is not opened by "Done" on /keep, from the address or kept for a provider`, async () => {
+  it(`opens the approval from "Done" on /keep, from the address or kept for a provider`, async () => {
     for (const kept of [false, true]) {
+      loads = []
       signedInAs(ACCOUNT)
       if (kept) rememberKeep({ method: `google`, next: APPROVAL })
       const path = kept ? `/keep?oauth=kept` : withKept(APPROVAL)
-      const history = await open(<KeepView />, path)
+      await open(<KeepView />, path)
       await press(`[data-e2e=keep-done-button]`)
-      expect({ loads, at: history.at(-1) }).toEqual({ loads: [], at: `/profile` })
+      expect(loads).toEqual([APPROVAL])
       await act(() => render(null, root))
       root.remove()
     }
