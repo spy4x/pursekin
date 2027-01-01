@@ -3949,8 +3949,6 @@ export default {
   "AssignDialog.categoryRequired": "Elige una categoría.",
   "AssignDialog.amount": "Asignado en {month}",
   "AssignDialog.hint": "Solo para {month}. Lo que sobre pasa al mes siguiente.",
-  "AssignDialog.parentHint":
-    "Dinero para {name} que no cubre ninguna subcategoría. Las subcategorías tienen sus propios sobres.",
   "AssignDialog.amountRange": "Escribe un importe de cero o más.",
   "AssignDialog.availableNow": "Disponible ahora {amount}",
   "AssignDialog.ready": "Listo para asignar {amount}",
