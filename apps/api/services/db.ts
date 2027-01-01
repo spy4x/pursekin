@@ -36,7 +36,12 @@ export const listenSql: Sql = (() => {
 
 export class DbService extends AppDbBase {
   constructor() {
-    super({ sql, userCache: publicAPICache.user, notes: config.notes })
+    super({
+      sql,
+      userCache: publicAPICache.user,
+      notes: config.notes,
+      aiTarget: config.ai ? { provider: config.ai.provider, host: config.ai.host } : null,
+    })
   }
 }
 

@@ -55,6 +55,7 @@ import {
 } from "@domain/groups"
 import { ADMIN_FILE_AUDIT_KINDS, type UserRole } from "@domain/identity"
 import { attachmentFiles, type AttachmentKind } from "@server/attachments/kind.ts"
+import type { AiConsentTarget } from "@domain/money"
 import { attachmentKinds } from "@server/attachments/registry.ts"
 import { readPurchasesOf } from "@server/billing/purchases.ts"
 import { readAdminReferrals } from "@server/billing/referrals.ts"
@@ -422,6 +423,7 @@ function exportFormatOf(details: AuditDetails): AdminGroupExport["format"] {
 export interface ReadAdminGroupOptions {
   now?: Date
   aiReviewCap?: number | null
+  aiTarget?: AiConsentTarget | null
 }
 
 /**
@@ -436,7 +438,7 @@ export async function readAdminGroup(
   kinds: readonly AttachmentKind[] = attachmentKinds(NOTES_ON),
   products: readonly Product[] = PRODUCTS,
   plans: readonly Plan[] = PLANS,
-  { now = new Date(), aiReviewCap = null }: ReadAdminGroupOptions = {},
+  { now = new Date(), aiReviewCap = null, aiTarget = null }: ReadAdminGroupOptions = {},
 ): Promise<AdminGroupDetail | null> {
   const month = `${now.toISOString().slice(0, 7)}-01`
   const [group] = await sql<GroupRowRaw[]>`
@@ -473,7 +475,17 @@ export async function readAdminGroup(
         WHERE i.group_id = ${groupId} AND ${invitationState(sql)} = 'pending'
       ) AS pending_invitations,
       COALESCE(
-        (SELECT hs.ai_review FROM household_settings hs WHERE hs.group_id = ${groupId}),
+        (
+          SELECT hs.ai_review AND (
+            ${aiTarget === null}::boolean
+            OR hs.ai_review_provider IS NULL
+            OR (
+              hs.ai_review_provider = ${aiTarget?.provider ?? null}::text
+              AND hs.ai_review_host IS NOT DISTINCT FROM ${aiTarget?.host ?? null}::text
+            )
+          )
+          FROM household_settings hs WHERE hs.group_id = ${groupId}
+        ),
         false
       ) AS ai_review_enabled,
       COALESCE(

@@ -160,7 +160,7 @@ describe("reading a notes file", () => {
 })
 
 describe("checking a note row", () => {
-  it("refuses a row without a title and one whose title is too long, in words", () => {
+  it("refuses a row without a title and one whose title is too long, saying which", () => {
     const { result } = checkRows(noteImportKind, [[``, `body`], [
       `x`.repeat(NOTE_TITLE_MAX_LENGTH + 1),
     ]], {
@@ -169,7 +169,10 @@ describe("checking a note row", () => {
     })
     expect(result.withErrors).toBe(2)
     expect(result.rows.map((row) => row.row)).toEqual([1, 2])
-    expect(result.rows.every((row) => row.errors.length === 1)).toBe(true)
+    expect(result.rows.map((row) => row.errors)).toEqual([
+      [{ code: `fieldEmpty`, values: { field: `title` } }],
+      [{ code: `fieldTooLong`, values: { field: `title`, max: NOTE_TITLE_MAX_LENGTH } }],
+    ])
   })
 
   it("lets only an editor or above import notes", () => {

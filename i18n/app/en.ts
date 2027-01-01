@@ -335,6 +335,11 @@ export default {
     "Someone else turned the AI review on while you were here. It's on now.",
   "GroupAiReview.changedElsewhereOff":
     "Someone else turned the AI review off while you were here. It's off now.",
+  "GroupAiReview.providerChangedTitle": "The AI service changed",
+  "GroupAiReview.providerChangedAdmin":
+    "The AI review is off so nothing is sent to {provider}. Turn it back on to use it.",
+  "GroupAiReview.providerChangedMember":
+    "The AI review is off so nothing is sent to {provider}. Ask an admin or the owner to turn it back on.",
   "AiReview.providerUnknown": "this server's AI service",
   "AiReview.providerUnknownStart": "This server's AI service",
   "AiReview.title": "AI review",
@@ -671,6 +676,38 @@ export default {
   "Import.viewer": "You're a viewer in {group}. Ask an admin or the owner for the editor role.",
   "Import.offline": "You're offline. You need a connection to import a file.",
   "Import.failed": "Something went wrong, and nothing changed. Try again.",
+  "Import.problems": "Rows with a problem",
+  "Import.seeProblems": {
+    "one": "See {count} row with a problem",
+    "other": "See {count} rows with a problem",
+  },
+  "Import.checkingRows": "Checking the rows…",
+  "Import.outdated": "This preview is out of date. Upload the file again.",
+  "Import.noValidFixed": "Every row has a problem. Fix the file and upload it again.",
+  "ImportReason.savedBefore": "Saved before",
+  "ImportReason.matchesTransfer": "Matches a transfer",
+  "ImportReason.noteTitleTaken": "A note with this title exists",
+  "ImportReason.positionHeld": "Already in this account",
+  "ImportReason.listedTwice": "Listed twice in this file",
+  "ImportReason.accountCurrency": "The account is in {held}, the row in {stated}",
+  "ImportReason.fromCurrency": "The account it left is in {held}, the row in {stated}",
+  "ImportReason.toCurrency": "The account it went to is in {held}, the row in {stated}",
+  "ImportReason.sameAccount": "Both sides are the same account",
+  "ImportReason.lineUnreadable": "This line could not be read",
+  "ImportReason.dateInvalid": "The date is not valid",
+  "ImportReason.currencyMissing":
+    "No currency. Upload the file again and choose the export's currency.",
+  "ImportReason.amountZero": "The amount is zero",
+  "ImportReason.transferNegative": "A transfer's amount is negative",
+  "ImportReason.foreignSign": "The foreign amount does not go the same way as the amount",
+  "ImportReason.accountIsPayee": "{field}: this is a payee in the export, not an account",
+  "ImportReason.amountInvalid": "{field}: not an amount in {currency}",
+  "ImportReason.amountDecimals": "{field}: more decimals than {currency} has",
+  "ImportReason.fieldEmpty": "{field}: empty",
+  "ImportReason.fieldTooLong": "{field}: longer than {max} characters",
+  "ImportReason.fieldUnsafe": "{field}: contains control or invisible characters",
+  "ImportReason.fieldInvalid": "{field}: not valid",
+  "ImportReason.skipped": "Skipped",
   "ImportNotes.title": "Import notes",
   "ImportNotes.fieldTitle": "Title",
   "ImportNotes.fieldBody": "Body",
@@ -826,6 +863,8 @@ export default {
     "Your household has used this month's AI reads. Choose the columns below.",
   "ImportStatement.aiServerLimit":
     "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderChanged":
+    "The server's AI service changed. Review the sample again before sending.",
   "ImportStatement.aiProviderFailed":
     "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
   "ImportStatement.aiUnavailable":
@@ -855,6 +894,7 @@ export default {
   "ImportHistory.currencyHint":
     "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
   "ImportHistory.newRecord": "New: {name}",
+  "ImportHistory.newUnnamed": "New",
   "ImportHistory.fieldKind": "Kind",
   "ImportHistory.fieldAccount": "Account",
   "ImportHistory.fieldAccountIban": "Account IBAN",
@@ -4008,6 +4048,7 @@ export default {
   "TransferRow.name": "Transfer of {sent} from {from} to {to}, {date}",
   "TransferRow.nameAcross": "Transfer of {sent} from {from} to {to}, {received} received, {date}",
   "TransferRow.received": "{amount} received",
+  "TransferRow.to": "to",
   "TransferRow.sent": "{amount} sent",
   "TransferRow.what": "{amount} from {from} to {to}",
   "TransferEditor.title": "Transfer",

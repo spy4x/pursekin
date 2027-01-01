@@ -288,7 +288,7 @@ describe("GroupAiReviewSettings", () => {
     const sent = await drawSwitch()
     expect(find("[data-e2e=group-ai-review] h2").textContent).toBe("AI review")
     expect(find("[data-e2e=group-ai-review]").textContent).toContain(
-      "Reviews are written by DeepSeek. DeepSeek receives your category names",
+      "Reviews are written by \u2068DeepSeek\u2069. \u2068DeepSeek\u2069 receives your category names",
     )
     const paragraphs = [...find("[data-e2e=group-ai-review]").querySelectorAll("p")]
       .map((paragraph) => paragraph.textContent?.replace(/[\u2068\u2069]/g, ""))
@@ -350,6 +350,49 @@ describe("GroupAiReviewSettings", () => {
     expect(find("[data-e2e=group-ai-review-changed]").textContent).toContain(
       "Someone else turned the AI review on while you were here.",
     )
+  })
+
+  it("shows a warning when the AI provider changed, linked to the switch, with admin and member copy", async () => {
+    await drawSwitch({
+      view: { ...AI_VIEW, aiProvider: "llm.example.com", aiProviderChanged: true },
+    })
+    const warning = find("[data-e2e=group-ai-review-provider-changed]")
+    expect(warning.textContent).toContain("The AI service changed")
+    expect(warning.textContent).toContain(
+      "The AI review is off so nothing is sent to \u2066llm.example.com\u2069. Turn it back on to use it.",
+    )
+    expect(toggle().getAttribute("aria-describedby")).toBe("group-ai-review-provider-changed")
+
+    await act(() => render(null, root!))
+    await drawSwitch({
+      canChange: false,
+      view: { ...AI_VIEW, aiProvider: "llm.example.com", aiProviderChanged: true },
+    })
+    expect(find("[data-e2e=group-ai-review-provider-changed]").textContent).toContain(
+      "The AI review is off so nothing is sent to \u2066llm.example.com\u2069. Ask an admin or the owner to turn it back on.",
+    )
+  })
+
+  it("links both the provider-changed warning and the offline hint when offline", async () => {
+    await drawSwitch({
+      offline: true,
+      view: { ...AI_VIEW, aiProvider: "llm.example.com", aiProviderChanged: true },
+    })
+    expect(toggle().getAttribute("aria-describedby")).toBe(
+      "group-ai-review-provider-changed group-ai-review-offline",
+    )
+  })
+
+  it("hides the provider-changed warning once turned back on", async () => {
+    await drawSwitch({
+      view: {
+        ...AI_VIEW,
+        aiProvider: "llm.example.com",
+        aiProviderChanged: true,
+        settings: { ...VIEW.settings, aiReview: true },
+      },
+    })
+    expect(document.querySelector("[data-e2e=group-ai-review-provider-changed]")).toBeNull()
   })
 
   it("draws after Money when given as the section's child", async () => {

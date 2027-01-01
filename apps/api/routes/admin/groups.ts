@@ -30,6 +30,7 @@ import { type AdminApiModule, servedAttachmentKinds } from "./module.ts"
 import { NOTE_WIDGETS, NoteError, parseNoteWidgetRequest } from "@domain/notes"
 import { NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import { entitlementsOf } from "@domain/billing"
+import type { AiConsentTarget } from "@domain/money"
 import { createPlanOf } from "../../features/billing/config.ts"
 import { NOTE_WIDGET_READERS, type NoteWidgetRequest } from "../../features/notes/widgets.ts"
 import { codeForStatus, errorResponse, validationResponse } from "../../services/error-response.ts"
@@ -426,7 +427,7 @@ export function createAdminGroups(
   fileCaps: AdminFileCaps,
   readFile: AdminGroupsService[`readFile`],
   widgets: AdminWidgets,
-  aiReview?: { now(): Date; perHousehold: number | null },
+  aiReview?: { now(): Date; perHousehold: number | null; target?: AiConsentTarget | null },
 ): AdminGroupsService {
   return {
     async list(filter) {
@@ -437,6 +438,7 @@ export function createAdminGroups(
       db.adminGroups.find(groupId, billing.graceDays, {
         now: aiReview ? aiReview.now() : undefined,
         aiReviewCap: aiReview?.perHousehold ?? null,
+        ...(aiReview?.target !== undefined ? { aiTarget: aiReview.target } : {}),
       }),
     revokeInvitation: (operator, groupId, invitationId) =>
       db.adminGroups.revokeInvitation(operator, groupId, invitationId),
@@ -478,7 +480,7 @@ export function createAdminGroups(
 export const groupsAdminModule: AdminApiModule = {
   id: `groups`,
   routes: (context) => {
-    const { db, limit, thumbnailLimit, billing, readFile, notes, now, aiReview } = context
+    const { db, limit, thumbnailLimit, billing, readFile, notes, now, aiReview, aiTarget } = context
     // Read on the first call: the routes are built before any database is reached.
     const fileCaps: AdminFileCaps = async (groupId) => {
       const plan = await createPlanOf(db.billing, billing)(groupId)
@@ -495,7 +497,7 @@ export const groupsAdminModule: AdminApiModule = {
         fileCaps,
         readFile,
         ADMIN_WIDGETS,
-        { now, perHousehold: aiReview?.perHousehold ?? null },
+        { now, perHousehold: aiReview?.perHousehold ?? null, target: aiTarget },
       ),
       notes,
       attachments: servedAttachmentKinds(context).length > 0,

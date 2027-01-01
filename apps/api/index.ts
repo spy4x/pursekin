@@ -408,6 +408,7 @@ mountAdminArea(app, {
     files: serverFiles,
     websiteStats,
     aiReview: config.ai?.review ?? null,
+    aiTarget: config.ai ? { provider: config.ai.provider, host: config.ai.host } : null,
     rates: {
       fallbackCap: readAdminFallbackCap(processEnv),
       coinPrices: readAdminCoinPrices(processEnv),

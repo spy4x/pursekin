@@ -347,6 +347,11 @@ export default {
     "Otra persona activó la revisión con IA mientras estabas aquí. Ahora está activada.",
   "GroupAiReview.changedElsewhereOff":
     "Otra persona desactivó la revisión con IA mientras estabas aquí. Ahora está desactivada.",
+  "GroupAiReview.providerChangedTitle": "Cambió el servicio de IA",
+  "GroupAiReview.providerChangedAdmin":
+    "La revisión con IA está desactivada para no enviar nada a {provider}. Vuelve a activarla para usarla.",
+  "GroupAiReview.providerChangedMember":
+    "La revisión con IA está desactivada para no enviar nada a {provider}. Pide a un administrador o al propietario que la vuelva a activar.",
   "AiReview.providerUnknown": "el servicio de IA de este servidor",
   "AiReview.providerUnknownStart": "El servicio de IA de este servidor",
   "AiReview.title": "Revisión con IA",
@@ -681,6 +686,40 @@ export default {
     "En {group} tienes el rol de lector. Pide a un administrador o al propietario el rol de editor.",
   "Import.offline": "No tienes conexión. Necesitas conexión para importar un archivo.",
   "Import.failed": "Algo salió mal y no cambió nada. Inténtalo de nuevo.",
+  "Import.problems": "Filas con un problema",
+  "Import.seeProblems": {
+    "one": "Ver {count} fila con un problema",
+    "many": "Ver {count} filas con un problema",
+    "other": "Ver {count} filas con un problema",
+  },
+  "Import.checkingRows": "Revisando las filas…",
+  "Import.outdated": "Esta vista previa está desactualizada. Vuelve a subir el archivo.",
+  "Import.noValidFixed":
+    "Todas las filas tienen un problema. Corrige el archivo y vuelve a subirlo.",
+  "ImportReason.savedBefore": "Ya guardada",
+  "ImportReason.matchesTransfer": "Coincide con una transferencia",
+  "ImportReason.noteTitleTaken": "Ya existe una nota con este título",
+  "ImportReason.positionHeld": "Ya está en esta cuenta",
+  "ImportReason.listedTwice": "Aparece dos veces en este archivo",
+  "ImportReason.accountCurrency": "La cuenta está en {held}, la fila en {stated}",
+  "ImportReason.fromCurrency": "La cuenta de origen está en {held}, la fila en {stated}",
+  "ImportReason.toCurrency": "La cuenta de destino está en {held}, la fila en {stated}",
+  "ImportReason.sameAccount": "Los dos lados son la misma cuenta",
+  "ImportReason.lineUnreadable": "No se pudo leer esta línea",
+  "ImportReason.dateInvalid": "La fecha no es válida",
+  "ImportReason.currencyMissing":
+    "Sin moneda. Vuelve a subir el archivo y elige la moneda de la exportación.",
+  "ImportReason.amountZero": "El importe es cero",
+  "ImportReason.transferNegative": "El importe de una transferencia es negativo",
+  "ImportReason.foreignSign": "El importe en otra moneda no va en el mismo sentido que el importe",
+  "ImportReason.accountIsPayee": "{field}: en la exportación es un beneficiario, no una cuenta",
+  "ImportReason.amountInvalid": "{field}: no es un importe en {currency}",
+  "ImportReason.amountDecimals": "{field}: más decimales de los que tiene {currency}",
+  "ImportReason.fieldEmpty": "{field}: vacío",
+  "ImportReason.fieldTooLong": "{field}: más de {max} caracteres",
+  "ImportReason.fieldUnsafe": "{field}: contiene caracteres de control o invisibles",
+  "ImportReason.fieldInvalid": "{field}: no válido",
+  "ImportReason.skipped": "Omitida",
   "ImportNotes.title": "Importar notas",
   "ImportNotes.fieldTitle": "Título",
   "ImportNotes.fieldBody": "Texto",
@@ -861,6 +900,8 @@ export default {
     "Tu hogar ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
   "ImportStatement.aiServerLimit":
     "Este servidor ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiProviderChanged":
+    "Cambió el servicio de IA del servidor. Revisa la muestra de nuevo antes de enviarla.",
   "ImportStatement.aiProviderFailed":
     "{provider} no respondió, y el intento cuenta para las lecturas con IA de este mes. Elige las columnas de abajo o inténtalo de nuevo más tarde.",
   "ImportStatement.aiUnavailable":
@@ -890,6 +931,7 @@ export default {
   "ImportHistory.currencyHint":
     "Solo para una exportación de YNAB o Actual Budget, que no indica moneda. Si lo dejas vacío, se usa la moneda principal del hogar. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew y Zenmoney indican la moneda de cada fila.",
   "ImportHistory.newRecord": "Nueva: {name}",
+  "ImportHistory.newUnnamed": "Nueva",
   "ImportHistory.fieldKind": "Tipo",
   "ImportHistory.fieldAccount": "Cuenta",
   "ImportHistory.fieldAccountIban": "IBAN de la cuenta",
@@ -4378,6 +4420,7 @@ export default {
   "TransferRow.nameAcross":
     "Transferencia de {sent} de {from} a {to}, {received} recibidos, {date}",
   "TransferRow.received": "{amount} recibidos",
+  "TransferRow.to": "a",
   "TransferRow.sent": "{amount} enviados",
   "TransferRow.what": "{amount} de {from} a {to}",
   "TransferEditor.title": "Transferencia",

@@ -14,6 +14,7 @@ import {
   type ImportInputRequest,
   type ImportMapping,
   type ImportPlanLimits,
+  type ImportReason,
 } from "@domain/imports"
 import type { Result } from "@spy4x/platform/universal/result"
 
@@ -117,8 +118,8 @@ export interface ImportReviewContext {
 
 /** What a kind's review says of one checked value. */
 export interface ImportReview {
-  /** Why a save leaves the row out, in words (such as "Saved before"), or `null` to save it. */
-  skip: string | null
+  /** Why a save leaves the row out (such as `savedBefore`), or `null` to save it. */
+  skip: ImportReason | null
   /** Values proposed for the kind's choice fields; the person's choices override them. */
   suggestions: Record<string, string>
   /**
@@ -193,10 +194,10 @@ export interface ImportKind<V = unknown> {
     context: ImportReadContext,
   ): ImportReadAnswer | Promise<ImportReadAnswer>
   /**
-   * Checks one row under `mapping`: the value to write, or each problem in words. `options` is
-   * what `readOptions` answered, `null` for none.
+   * Checks one row under `mapping`: the value to write, or each problem. `options` is what
+   * `readOptions` answered, `null` for none.
    */
-  check(row: ImportRow, mapping: ImportMapping, options?: unknown): Result<V, string[]>
+  check(row: ImportRow, mapping: ImportMapping, options?: unknown): Result<V, ImportReason[]>
   /**
    * Optional. Reads the upload's `options` query inside the upload's transaction, after the role
    * check, and answers what is stored and handed to every later step. Throws `ImportError` to
@@ -310,7 +311,7 @@ export function columnCount(read: Pick<ImportRead, "columns" | "rows">): number 
 /**
  * Checks every row with the kind's `check`: the values a save writes, in file order, and what the
  * person is shown, with at most {@link IMPORT_CHECK_ROWS_MAX} refused rows of at most
- * {@link IMPORT_ROW_ERRORS_MAX} errors each.
+ * {@link IMPORT_ROW_ERRORS_MAX} errors each, and the fields that have a value anywhere in the file.
  */
 export function checkRows(
   kind: ImportKind,
@@ -321,8 +322,11 @@ export function checkRows(
   const values: unknown[] = []
   const valueRows: number[] = []
   const refused: ImportCheckResult["rows"] = []
+  // The fields no row had a value for so far: each leaves at its first value.
+  const empty = new Set(Object.keys(mapping))
   let withErrors = 0
   rows.forEach((row, index) => {
+    for (const key of empty) if (cellOf(row, mapping, key) !== ``) empty.delete(key)
     const checked = kind.check(row, mapping, options)
     if (checked.ok) {
       values.push(checked.value)
@@ -331,13 +335,24 @@ export function checkRows(
     }
     withErrors++
     if (refused.length < IMPORT_CHECK_ROWS_MAX) {
-      refused.push({ row: index + 1, errors: checked.error.slice(0, IMPORT_ROW_ERRORS_MAX) })
+      const line = Number(cellOf(row, mapping, `line`))
+      refused.push({
+        row: index + 1,
+        ...(line > 0 && { line }),
+        errors: checked.error.slice(0, IMPORT_ROW_ERRORS_MAX),
+      })
     }
   })
   return {
     values,
     valueRows,
-    result: { rowCount: rows.length, valid: values.length, withErrors, rows: refused },
+    result: {
+      rowCount: rows.length,
+      valid: values.length,
+      withErrors,
+      rows: refused,
+      filled: Object.keys(mapping).filter((key) => !empty.has(key)),
+    },
   }
 }
 

@@ -22,10 +22,19 @@ export interface AiCaps {
  */
 export interface AiSetup {
   provider: AiProviderName
+  /** Custom origin (e.g. `https://llm.example.com`) when `AI_BASE_URL` moves the preset to another origin, else `null`. */
+  host: string | null
+  /** What screens show as the recipient: the custom host if set, else the preset name. */
+  displayProvider: string
   client: ChatClient
   review: AiCaps
   imports: AiCaps
   clips: AiCaps
+}
+
+/** Stable consent/target key distinguishing preset and custom origin (including scheme). */
+export function aiTargetKey(ai: { provider: string; host: string | null }): string {
+  return ai.host ? `${ai.provider}@${ai.host}` : ai.provider
 }
 
 /** The environment variables of the AI provider, by name; docs/settings.md lists them. */
@@ -72,14 +81,34 @@ function isProvider(name: string): name is AiProviderName {
   return Object.hasOwn(LLM_PRESETS, name)
 }
 
+function customAiUrl(provider: AiProviderName, rawBaseUrl: string): URL | null {
+  if (rawBaseUrl === ``) return null
+  let parsed: URL
+  try {
+    parsed = new URL(rawBaseUrl)
+  } catch {
+    throw new Error(`${AI_ENV.baseUrl} must be an http or https address without credentials`)
+  }
+  if (
+    (parsed.protocol !== `http:` && parsed.protocol !== `https:`) ||
+    parsed.username !== `` ||
+    parsed.password !== ``
+  ) {
+    throw new Error(`${AI_ENV.baseUrl} must be an http or https address without credentials`)
+  }
+  return parsed.origin === new URL(LLM_PRESETS[provider].baseUrl).origin ? null : parsed
+}
+
 /**
- * Only the provider's name from `AI_PROVIDER`, `null` while it is empty: what the worker reads, so
- * its question for a CSV's columns can say the AI read is on offer. The worker never calls the
- * provider, so it gets no key.
- *
- * @throws Error when the name is not a preset.
+ * Returns the host of `rawBaseUrl` when it points at a different origin than the preset's default
+ * URL, else `null`. Throws an error naming only `AI_BASE_URL` when the URL is malformed, uses a
+ * non-http(s) scheme, or carries credentials.
  */
-export function readAiProviderName(
+export function customAiHost(provider: AiProviderName, rawBaseUrl: string): string | null {
+  return customAiUrl(provider, rawBaseUrl)?.host ?? null
+}
+
+function readPresetName(
   env: { get(name: string): string | undefined },
 ): AiProviderName | null {
   const provider = env.get(AI_ENV.provider)?.trim() ?? ``
@@ -88,6 +117,23 @@ export function readAiProviderName(
     throw new Error(`${AI_ENV.provider} must be one of ${Object.keys(LLM_PRESETS).join(`, `)}`)
   }
   return provider
+}
+
+/**
+ * Only the provider's display name from `AI_PROVIDER` and `AI_BASE_URL` (the custom host when set,
+ * else the preset), `null` while `AI_PROVIDER` is empty: what the worker reads, so its question for
+ * a CSV's columns can say the AI read is on offer. The worker never calls the provider, so it gets
+ * no key.
+ *
+ * @throws Error when the name is not a preset or `AI_BASE_URL` is malformed.
+ */
+export function readAiProviderName(
+  env: { get(name: string): string | undefined },
+): string | null {
+  const provider = readPresetName(env)
+  if (provider === null) return null
+  const rawBaseUrl = env.get(AI_ENV.baseUrl)?.trim() ?? ``
+  return customAiHost(provider, rawBaseUrl) ?? provider
 }
 
 /**
@@ -103,16 +149,18 @@ export function readAiSetup(
   env: { get(name: string): string | undefined },
   fetch?: typeof globalThis.fetch,
 ): AiSetup | null {
-  const provider = readAiProviderName(env)
+  const provider = readPresetName(env)
   if (provider === null) return null
   const preset = LLM_PRESETS[provider]
+  const rawBaseUrl = env.get(AI_ENV.baseUrl)?.trim() ?? ``
+  const customUrl = customAiUrl(provider, rawBaseUrl)
   const model = env.get(AI_ENV.model)?.trim() ?? ``
   if (model === ``) throw new Error(`${AI_ENV.model} is required when ${AI_ENV.provider} is set`)
   const apiKey = env.get(AI_ENV.apiKey)?.trim() || undefined
   if (apiKey === undefined && preset.keyRequired) {
     throw new Error(`${AI_ENV.apiKey} is required for ${AI_ENV.provider}=${provider}`)
   }
-  const baseUrl = env.get(AI_ENV.baseUrl)?.trim() || preset.baseUrl
+  const baseUrl = rawBaseUrl || preset.baseUrl
   let client: ChatClient
   try {
     client = createChatClient({
@@ -130,6 +178,8 @@ export function readAiSetup(
   }
   return {
     provider,
+    host: customUrl?.origin ?? null,
+    displayProvider: customUrl?.host ?? provider,
     client,
     review: {
       perHousehold: readCap(
