@@ -473,6 +473,7 @@ describe("accounts store", () => {
     await store.archive("a", true)
     expect(store.listError.value).toBe(ACCOUNT_MESSAGES.conflict)
     await store.restore("b")
+    await settle()
     expect(store.listError.value).toMatchObject({ key: "AccountMessages.limit" })
   })
 
