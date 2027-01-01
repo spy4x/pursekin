@@ -451,7 +451,12 @@ export const historyImportKind = importKind<HistoryValue>({
           AND NOT EXISTS (
             SELECT 1 FROM transactions
             WHERE transactions.group_id = categories.group_id
-              AND transactions.category_id = categories.id
+              AND (transactions.category_id = categories.id OR EXISTS (
+                SELECT 1 FROM transaction_parts
+                WHERE transaction_parts.group_id = categories.group_id
+                  AND transaction_parts.transaction_id = transactions.id
+                  AND transaction_parts.category_id = categories.id
+              ))
               AND transactions.import_batch_id IS DISTINCT FROM ${context.importId}::uuid
               AND (transactions.deleted_at IS NULL OR NOT EXISTS (
                 SELECT 1 FROM imports
@@ -1033,8 +1038,8 @@ async function storedRecords(tx: postgres.TransactionSql, groupId: string) {
  * The categories `plan` puts entries in that an import's undo archived, so the save brings them
  * back. A category a person archived is not among them and stays archived: an undo archives in the
  * transaction that stamps `undone_at`, so only its own categories carry that exact time, and one a
- * person brought back and archived since carries a later one. A category whose parent is archived
- * cannot be live, so it stays archived too.
+ * person brought back and archived since carries a later one. Keep it archived too if someone
+ * edited it since the undo or its parent is archived.
  */
 async function archivedByUndo(
   tx: postgres.TransactionSql,
@@ -1053,6 +1058,7 @@ async function archivedByUndo(
         SELECT 1 FROM imports JOIN import_records ON import_records.import_id = imports.id
         WHERE imports.group_id = categories.group_id
           AND imports.undone_at = categories.archived_at
+          AND categories.updated_at = categories.archived_at
           AND import_records.record_id = categories.id
       )
       AND NOT EXISTS (

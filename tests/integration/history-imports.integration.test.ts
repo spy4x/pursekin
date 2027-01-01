@@ -465,6 +465,30 @@ Deno.test("history imports: undo keeps an account the household has used since, 
   })
 })
 
+Deno.test("history imports: undo keeps a category used only by a split part outside the batch", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const first = await importAgain(sql, h)
+    const { checking, starter, rent } = await actualRecords(sql, h.groupId)
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: checking,
+      categoryId: starter,
+      parts: [{ categoryId: starter, amount: 300 }, { categoryId: rent, amount: 200 }],
+      kind: TransactionKind.EXPENSE,
+      amount: 500,
+      currency: `USD`,
+      memo: ``,
+      date: `2024-04-01`,
+      allowance: null,
+    }, h.userId)
+
+    expect((await undo(sql, h, first.id)).status).toBe(ImportStatus.UNDONE)
+    expect((await snapshot(sql, h.groupId)).categories).toContain(`Rent`)
+  })
+})
+
 Deno.test("history imports: an export whose new accounts pass the household's cap is refused before it writes", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
@@ -733,6 +757,15 @@ for (
         await setArchived(sql, r.rent, null)
         await setArchived(sql, r.rent, 1)
       },
+    ],
+    [
+      `a person edited after the undo`,
+      () => Promise.resolve(),
+      (sql: postgres.Sql, r: Records) =>
+        sql`
+          UPDATE categories SET color = '#123456', updated_at = archived_at + INTERVAL '1 minute'
+          WHERE id = ${r.rent}
+        `,
     ],
     [
       `of a parent a person archived`,
