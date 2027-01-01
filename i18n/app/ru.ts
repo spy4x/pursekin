@@ -4095,8 +4095,6 @@ export default {
   "AssignDialog.categoryRequired": "Выберите категорию.",
   "AssignDialog.amount": "Распределено на месяц {month}",
   "AssignDialog.hint": "Только на месяц {month}. Остаток перейдёт на следующий месяц.",
-  "AssignDialog.parentHint":
-    "Деньги для «{name}», которые не покрывает ни одна подкатегория. У подкатегорий свои конверты.",
   "AssignDialog.amountRange": "Введите сумму от нуля и больше.",
   "AssignDialog.availableNow": "Сейчас доступно {amount}",
   "AssignDialog.ready": "К распределению {amount}",

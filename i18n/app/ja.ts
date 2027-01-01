@@ -3513,8 +3513,6 @@ export default {
   "AssignDialog.categoryRequired": "カテゴリを選んでください。",
   "AssignDialog.amount": "{month}の割り当て額",
   "AssignDialog.hint": "{month}だけの分です。残った分は翌月に繰り越されます。",
-  "AssignDialog.parentHint":
-    "どのサブカテゴリにも含まれない{name}のお金です。サブカテゴリにはそれぞれの袋があります。",
   "AssignDialog.amountRange": "0以上の金額を入力してください。",
   "AssignDialog.availableNow": "いま使える額{amount}",
   "AssignDialog.ready": "割り当て可能{amount}",

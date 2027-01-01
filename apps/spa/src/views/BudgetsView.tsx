@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { entitlementsOf } from "@domain/billing"
-import { BudgetMethod } from "@domain/budgets"
+import { BudgetMethod, ownFigures } from "@domain/budgets"
 import { canRename, canWrite, groupTimeZone } from "@domain/groups"
 import { amountDecimals } from "@domain/money"
 import { isolate } from "@spy4x/preact-ui/bdi"
@@ -63,6 +63,7 @@ export function BudgetsView() {
   const t = useAppText()
   const format = useFormat()
   const store = budgetsStore
+  useEffect(() => online.watch(), [])
   const groupId = useLinkedGroup()
   // A month the overview's budgets card names: the household's first read below asks for it.
   const linked = useLinkedMonth(groupId, (group, at) => void store.open(group, at))
@@ -187,9 +188,9 @@ export function BudgetsView() {
       const categoryId = store.assignForm.value?.categoryId
       const assigned = await store.assign()
       const after = store.budgets.value
-      const available = after?.rows.find((row) => row.categoryId === categoryId)?.envelope
-        ?.available
       if (assigned && categoryId && after) {
+        // The category's own balance, as the dialog showed it.
+        const available = ownFigures(after, "available").get(categoryId)
         const money = (amount: number | null | undefined) =>
           typeof amount === "number"
             ? isolate(formatMoney(amount, after.baseCurrency, format.locale, {
@@ -234,7 +235,8 @@ export function BudgetsView() {
     month,
     thisMonth,
     saved: store.savedAt.value !== null,
-    online: online.online.value,
+    // A drop never closes a dialog someone is filling in.
+    online: online.online.value || store.moveForm.value !== null,
   })
   /**
    * The toast that says a move happened; `back` adds its Move it back, which a move back lacks, as
@@ -332,7 +334,9 @@ export function BudgetsView() {
       saving={store.saving.value}
       actions={writable ? actions : undefined}
       assignForm={store.assignForm.value}
-      assignActions={writable && online.online.value ? assignActions : undefined}
+      assignActions={writable && (online.online.value || store.assignForm.value !== null)
+        ? assignActions
+        : undefined}
       assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
