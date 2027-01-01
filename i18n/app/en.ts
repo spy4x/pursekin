@@ -335,6 +335,11 @@ export default {
     "Someone else turned the AI review on while you were here. It's on now.",
   "GroupAiReview.changedElsewhereOff":
     "Someone else turned the AI review off while you were here. It's off now.",
+  "GroupAiReview.providerChangedTitle": "The AI service changed",
+  "GroupAiReview.providerChangedAdmin":
+    "The AI review is off so nothing is sent to {provider}. Turn it back on to use it.",
+  "GroupAiReview.providerChangedMember":
+    "The AI review is off so nothing is sent to {provider}. Ask an admin or the owner to turn it back on.",
   "AiReview.providerUnknown": "this server's AI service",
   "AiReview.providerUnknownStart": "This server's AI service",
   "AiReview.title": "AI review",
@@ -858,6 +863,8 @@ export default {
     "Your household has used this month's AI reads. Choose the columns below.",
   "ImportStatement.aiServerLimit":
     "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderChanged":
+    "The server's AI service changed. Review the sample again before sending.",
   "ImportStatement.aiProviderFailed":
     "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
   "ImportStatement.aiUnavailable":

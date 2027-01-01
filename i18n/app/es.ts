@@ -347,6 +347,11 @@ export default {
     "Otra persona activó la revisión con IA mientras estabas aquí. Ahora está activada.",
   "GroupAiReview.changedElsewhereOff":
     "Otra persona desactivó la revisión con IA mientras estabas aquí. Ahora está desactivada.",
+  "GroupAiReview.providerChangedTitle": "Cambió el servicio de IA",
+  "GroupAiReview.providerChangedAdmin":
+    "La revisión con IA está desactivada para no enviar nada a {provider}. Vuelve a activarla para usarla.",
+  "GroupAiReview.providerChangedMember":
+    "La revisión con IA está desactivada para no enviar nada a {provider}. Pide a un administrador o al propietario que la vuelva a activar.",
   "AiReview.providerUnknown": "el servicio de IA de este servidor",
   "AiReview.providerUnknownStart": "El servicio de IA de este servidor",
   "AiReview.title": "Revisión con IA",
@@ -895,6 +900,8 @@ export default {
     "Tu hogar ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
   "ImportStatement.aiServerLimit":
     "Este servidor ya agotó las lecturas con IA de este mes. Elige las columnas de abajo.",
+  "ImportStatement.aiProviderChanged":
+    "Cambió el servicio de IA del servidor. Revisa la muestra de nuevo antes de enviarla.",
   "ImportStatement.aiProviderFailed":
     "{provider} no respondió, y el intento cuenta para las lecturas con IA de este mes. Elige las columnas de abajo o inténtalo de nuevo más tarde.",
   "ImportStatement.aiUnavailable":

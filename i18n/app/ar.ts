@@ -376,6 +376,11 @@ export default {
     "شغّل شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي مُفعّلة الآن.",
   "GroupAiReview.changedElsewhereOff":
     "أوقف شخص آخر مراجعة الذكاء الاصطناعي بينما كنت هنا. هي متوقفة الآن.",
+  "GroupAiReview.providerChangedTitle": "تغيّرت خدمة الذكاء الاصطناعي",
+  "GroupAiReview.providerChangedAdmin":
+    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. أعد تشغيلها لاستخدامها.",
+  "GroupAiReview.providerChangedMember":
+    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. اطلب من أحد المسؤولين أو المالك إعادة تشغيلها.",
   "AiReview.providerUnknown": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.providerUnknownStart": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.title": "مراجعة الذكاء الاصطناعي",
@@ -1047,6 +1052,8 @@ export default {
     "استنفدت أسرتك قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
   "ImportStatement.aiServerLimit":
     "استنفد هذا الخادم قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه.",
+  "ImportStatement.aiProviderChanged":
+    "تغيّرت خدمة الذكاء الاصطناعي على الخادم. راجع العينة مرة أخرى قبل الإرسال.",
   "ImportStatement.aiProviderFailed":
     "لم يردّ {provider}، وتُحتسب هذه المحاولة ضمن قراءات الذكاء الاصطناعي لهذا الشهر. اختر الأعمدة أدناه، أو حاول مرة أخرى لاحقًا.",
   "ImportStatement.aiUnavailable":

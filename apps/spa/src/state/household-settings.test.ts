@@ -33,7 +33,9 @@ const viewOf = (groupId: string, baseCurrency = "EUR", version = 0) => ({
 })
 
 /** A server holding one group's settings, which counts the saves it was sent. */
-function server(start = viewOf(HOME)) {
+function server(
+  start: ReturnType<typeof viewOf> & { aiProviderChanged?: boolean } = viewOf(HOME),
+) {
   let current = start
   const saves: { baseCurrency: string; version: number }[] = []
   /** The AI review switch's saves, with the currency each one carried. */
@@ -544,5 +546,15 @@ describe("whose AI review switch it was", () => {
     expect(workReads).toBe(1)
     expect(store.view.value?.settings).toMatchObject({ groupId: WORK, aiReview: false })
     expect(store.aiChangedElsewhere.value).toBeNull()
+  })
+
+  it("clears aiProviderChanged when turning the AI review back on", async () => {
+    const api = server({ ...viewOf(HOME, "EUR", 2), aiProviderChanged: true })
+    const store = createHouseholdSettingsStore(api.dependencies)
+    await store.open(HOME)
+    expect(store.view.value?.aiProviderChanged).toBe(true)
+    await store.saveAiReview(true)
+    expect(store.view.value?.settings.aiReview).toBe(true)
+    expect(store.view.value?.aiProviderChanged).toBe(false)
   })
 })

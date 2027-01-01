@@ -365,6 +365,11 @@ export default {
     "Quelqu’un d’autre a activé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant activée.",
   "GroupAiReview.changedElsewhereOff":
     "Quelqu’un d’autre a désactivé l’analyse par IA pendant que vous étiez sur cette page. Elle est maintenant désactivée.",
+  "GroupAiReview.providerChangedTitle": "Le service d’IA a changé",
+  "GroupAiReview.providerChangedAdmin":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Réactivez-la pour l’utiliser.",
+  "GroupAiReview.providerChangedMember":
+    "L’analyse par IA est désactivée pour ne rien envoyer à {provider}. Demandez à un administrateur ou au propriétaire de la réactiver.",
   "AiReview.providerUnknown": "le service d’IA de ce serveur",
   "AiReview.providerUnknownStart": "Le service d’IA de ce serveur",
   "AiReview.title": "Analyse par IA",
@@ -912,6 +917,8 @@ export default {
     "Votre foyer a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
   "ImportStatement.aiServerLimit":
     "Ce serveur a épuisé les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous.",
+  "ImportStatement.aiProviderChanged":
+    "Le service d’IA du serveur a changé. Vérifiez à nouveau l’échantillon avant de l’envoyer.",
   "ImportStatement.aiProviderFailed":
     "{provider} n’a pas répondu, et cet essai compte dans les lectures par IA de ce mois-ci. Choisissez les colonnes ci-dessous, ou réessayez plus tard.",
   "ImportStatement.aiUnavailable":

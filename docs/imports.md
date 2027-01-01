@@ -493,8 +493,8 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
 
 | Request              | Answer                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------ |
-| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none.    |
-| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. |
+| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none. `provider` is the custom `AI_BASE_URL` host when set, else the preset name. |
+| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. Takes optional `provider` from the sample and refuses with `PROVIDER_CHANGED` if the server's AI provider or host changed. |
 
 - **What leaves the server.** Only `inferProfile`'s prompt from `@spy4x/bank-statements/infer`:
   at most 20 lines from a few lines above the header, every letter an x and every digit a 9 except

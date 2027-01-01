@@ -344,6 +344,11 @@ export default {
     "Jemand anderes hat die KI-Auswertung eingeschaltet, während du hier warst. Sie ist jetzt an.",
   "GroupAiReview.changedElsewhereOff":
     "Jemand anderes hat die KI-Auswertung ausgeschaltet, während du hier warst. Sie ist jetzt aus.",
+  "GroupAiReview.providerChangedTitle": "Der KI-Dienst hat sich geändert",
+  "GroupAiReview.providerChangedAdmin":
+    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Schalte sie wieder ein, um sie zu nutzen.",
+  "GroupAiReview.providerChangedMember":
+    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Bitte einen Admin oder den Inhaber, sie wieder einzuschalten.",
   "AiReview.providerUnknown": "der KI-Dienst dieses Servers",
   "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
   "AiReview.title": "KI-Auswertung",
@@ -847,6 +852,8 @@ export default {
     "Dein Haushalt hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
   "ImportStatement.aiServerLimit":
     "Dieser Server hat die KI-Lesevorgänge für diesen Monat aufgebraucht. Wähle die Spalten unten selbst.",
+  "ImportStatement.aiProviderChanged":
+    "Der KI-Dienst des Servers hat sich geändert. Prüfe die Stichprobe vor dem Senden erneut.",
   "ImportStatement.aiProviderFailed":
     "{provider} hat nicht geantwortet, und der Versuch zählt trotzdem zu den KI-Lesevorgängen dieses Monats. Wähle die Spalten unten selbst oder versuche es später noch einmal.",
   "ImportStatement.aiUnavailable":

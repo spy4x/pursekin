@@ -364,8 +364,8 @@ an accepted read sent with an idempotency key keeps its answer with that key for
 
 | Variable                         | What it does                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call.                        |
-| `AI_BASE_URL`                    | Another host for the preset, such as `http://ollama:11434/v1`. A key is sent only over https or to `localhost`.  |
+| `AI_PROVIDER`                    | `openai`, `deepseek`, `gemini` or `ollama`. Empty turns AI off: the server makes no call. Changing it pauses AI until an admin or owner turns it back on. |
+| `AI_BASE_URL`                    | Another host for the preset, such as `http://ollama:11434/v1`. Screens show that host instead of the preset name; changing its origin pauses AI until an admin or owner turns it back on. A key is sent only over https or to `localhost`. |
 | `AI_API_KEY`                     | The provider's key. Required unless `AI_PROVIDER=ollama`; the API refuses to start without it.                   |
 | `AI_MODEL`                       | The model name, such as `deepseek-chat`. Required with a provider.                                               |
 | `AI_REVIEWS_PER_HOUSEHOLD_MONTH` | The most reviews one household gets in a UTC month, `0` to `1000000`. Empty: `10`.                               |

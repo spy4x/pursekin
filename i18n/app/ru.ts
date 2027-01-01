@@ -364,6 +364,11 @@ export default {
     "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
   "GroupAiReview.changedElsewhereOff":
     "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "GroupAiReview.providerChangedTitle": "Сервис ИИ изменился",
+  "GroupAiReview.providerChangedAdmin":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Включите его снова, чтобы продолжить пользоваться.",
+  "GroupAiReview.providerChangedMember":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Попросите администратора или владельца включить его снова.",
   "AiReview.providerUnknown": "ИИ-сервис этого сервера",
   "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
   "AiReview.title": "ИИ-разбор",
@@ -953,6 +958,8 @@ export default {
     "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
   "ImportStatement.aiServerLimit":
     "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderChanged":
+    "Сервис ИИ на сервере изменился. Проверьте образец ещё раз перед отправкой.",
   "ImportStatement.aiProviderFailed":
     "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
   "ImportStatement.aiUnavailable":
