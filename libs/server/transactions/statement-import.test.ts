@@ -398,6 +398,65 @@ Deno.test("statement read: a file of more rows than the kind takes is refused be
   if (!result.ok) expect(result.error).toContain(`more than 5000 entries`)
 })
 
+/** Builds an uncompressed text PDF of `rowCount` balanced rows matching {@link PDF_FORMAT}. */
+function pdfWithRows(rowCount: number): Uint8Array {
+  const perPage = 101
+  const pageCount = Math.ceil(rowCount / perPage)
+  const objects: string[] = [
+    `<< /Type /Catalog /Pages 2 0 R >>`,
+    ``, // filled below once page object ids are known
+    `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`,
+  ]
+  const kids: string[] = []
+  let row = 0
+  for (let page = 0; page < pageCount; page++) {
+    const ops: string[] = [`BT`, `/F1 6 Tf`]
+    for (let i = 0; i < perPage && row < rowCount; i++, row++) {
+      const y = 800 - i * 7
+      const balance = (10_000 - (row + 1)).toFixed(2)
+      ops.push(
+        `1 0 0 1 10 ${y} Tm (02.01.2026) Tj`,
+        `1 0 0 1 130 ${y} Tm (Coffee) Tj`,
+        `1 0 0 1 350 ${y} Tm (-1.00) Tj`,
+        `1 0 0 1 450 ${y} Tm (${balance}) Tj`,
+      )
+    }
+    ops.push(`ET`)
+    const stream = ops.join(`\n`)
+    const contentId = objects.length + 1
+    objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`)
+    const pageId = objects.length + 1
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 842] ` +
+        `/Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`,
+    )
+    kids.push(`${pageId} 0 R`)
+  }
+  objects[1] = `<< /Type /Pages /Kids [${kids.join(` `)}] /Count ${pageCount} >>`
+  let body = `%PDF-1.4\n`
+  const offsets: number[] = []
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(body.length)
+    body += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`
+  }
+  const xref = body.length
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const offset of offsets) body += `${String(offset).padStart(10, `0`)} 00000 n \n`
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return encode(body)
+}
+
+Deno.test("statement read: a PDF of more rows than the kind takes is refused before its rows are kept", async () => {
+  const { result } = await readPdf(pdfWithRows(BANK_STATEMENT_IMPORT_KIND.maxRows + 1), [
+    PDF_FORMAT,
+  ])
+  expect(result).toEqual({
+    ok: false,
+    error: `The statement holds more than ${BANK_STATEMENT_IMPORT_KIND.maxRows} entries ` +
+      `or is too deeply nested. Split it into smaller files.`,
+  })
+})
+
 Deno.test("statement read: an XML file with a DTD is refused", async () => {
   const result = await read(
     `<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]>` +

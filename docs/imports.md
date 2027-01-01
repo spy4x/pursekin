@@ -443,18 +443,20 @@ entries. The format comes from the bytes, never the file name.
   Both are in both exports too (`learnedByAi`, `maskedSample`).
 - **PDF.** The parse job reads a PDF's text lines (`extractPdfLines` of
   `@spy4x/bank-statements/pdf`, at most 5 MiB, 50 pages and 1,000,000 characters of text), never
-  the upload request. It then tries the household's saved formats whose profile has a `pdf`
-  layout, the 20 most recently saved, each in the account's currency, and takes the first whose
-  read has entries and whose balances do not fail the check; a saved format that no longer
-  validates is skipped. A scanned PDF ("This PDF is a scanned image. Download a CSV or a text PDF
-  from your bank."), a password-protected one, a broken one, one with too many pages or too much
-  on them, and one no saved format reads ("Pursekin cannot read this PDF's layout yet.") are
-  refused in words, with no question and no AI call. Reading the text is also capped at 10 seconds,
-  so a small file whose page unpacks into far more drawing commands is refused as too large. On
-  Deno and Bun it is read in a worker, which the cap can stop (run from the server bundle, the
-  worker is `dist/server/pdf-worker.js`). **On Node it is not stopped:** Node has no `Worker`, so
-  the file is read in the job worker's own thread, a page made to be slow holds that thread and its
-  CPU until it is read to the end, and only then is the file refused.
+  the upload request. Before pdf.js opens the file, non-image streams with a direct Flate filter
+  are refused as too large past 4 MiB of inflated data. It then tries the household's saved formats
+  whose profile has a `pdf` layout, the 20 most recently saved, each in the account's currency, and
+  takes the first whose read has entries and whose balances do not fail the check; a saved format
+  that no longer validates is skipped. A scanned PDF ("This PDF is a scanned image. Download a CSV
+  or a text PDF from your bank."), a password-protected one, a broken one, one with too many pages
+  or too much on them, and one no saved format reads ("Pursekin cannot read this PDF's layout
+  yet.") are refused in words, with no question and no AI call. Reading the text is also capped at
+  10 seconds, so a small file using indirect filters or other encodings whose page unpacks into far
+  more drawing commands is refused as too large. On Deno and Bun it is read in a worker, which the
+  cap can stop (run from the server bundle, the worker is `dist/server/pdf-worker.js`). **On Node
+  it is not stopped:** Node has no `Worker`, so the file is read in the job worker's own thread, a
+  page made to be slow holds that thread and its CPU until it is read to the end, and only then is
+  the file refused.
 - **Refused files.** A file in no known format, a statement whose balances do not add up, and one
   without entries are refused in words, and so are the PDFs above. A refusal names line numbers
   only, never a cell, because the admin panel shows it.
