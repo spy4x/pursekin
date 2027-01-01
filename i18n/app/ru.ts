@@ -3603,6 +3603,15 @@ export default {
   "Accounts.valueAsOf": "Стоимость на {date}",
   "Accounts.balanceAsOf": "Остаток на {date}",
   "Accounts.balanceTooLarge": "Слишком большая сумма",
+  "Accounts.savedCopyTitle": "Сохранённая копия счетов",
+  "Accounts.savedCopyBody":
+    "Нет связи с сервером. Показаны балансы и чистые активы, сохранённые на этом устройстве: {time}. Изменений, сделанных с тех пор, здесь нет.",
+  "Accounts.waiting": {
+    "one": "{count} изменение в операциях ждёт отправки, поэтому в балансах его пока нет.",
+    "few": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "many": "{count} изменений в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "other": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+  },
   "Accounts.updateValue": "Обновить стоимость…",
   "Accounts.updateBalance": "Обновить остаток…",
   "AccountEditor.valueSummary": "Стоимость {amount} · на {date}",
@@ -4690,6 +4699,8 @@ export default {
   "RecurringEditor.loading": "Загружаем регулярную операцию…",
   "RecurringEditor.notFound": "Регулярная операция не найдена",
   "RecurringEditor.notFoundHint": "Возможно, её удалили, или она относится к другой группе.",
+  "RecurringEditor.splitDropped":
+    "Разбивка не скопирована: регулярную операцию нельзя разбить. Вся сумма попадёт в категорию ниже.",
   "RecurringEditor.accountAmountHint":
     "Оставьте пустым, чтобы каждая операция пересчитывалась по курсу своей даты.",
   "RecurringEditor.repeat": "Повтор",
