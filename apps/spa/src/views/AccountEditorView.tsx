@@ -10,7 +10,7 @@ import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
 import { AccountEditorScreen } from "@ui/accounts/account-editor-screen.tsx"
 import { ACCOUNT_PATHS } from "@ui/shell/progressive.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
-import { accountsStore } from "../state/accounts.ts"
+import { ACCOUNT_MESSAGES, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
@@ -107,7 +107,7 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
           : undefined}
         errors={{
           ...store.formErrors.value,
-          form: store.formErrors.value.form ?? (account ? store.listError.value : null),
+          form: store.formErrors.value.form ?? (accountId === null ? null : store.listError.value),
         }}
         saving={store.saving.value}
         dirty={store.unsaved.value}
@@ -139,6 +139,8 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
         onDelete={actions && account
           ? async () => {
             await actions.onDelete(account.id)
+            // Someone else deleted it first: this page says so, while the list would clear the reason.
+            if (store.listError.value === ACCOUNT_MESSAGES.gone) return
             if (!store.byId.value.has(account.id)) navigate(ACCOUNT_PATHS.list)
           }
           : undefined}

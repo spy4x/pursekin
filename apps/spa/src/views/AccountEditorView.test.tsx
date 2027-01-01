@@ -10,7 +10,7 @@ import { render } from "preact"
 import { act } from "preact/test-utils"
 import { AccountKind } from "@domain/accounts"
 import { GroupRole } from "@domain/groups"
-import { type AccountItem, accountsStore } from "../state/accounts.ts"
+import { ACCOUNT_MESSAGES, type AccountItem, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { positionsStore } from "../state/positions.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -61,6 +61,7 @@ const wallet: AccountItem = {
 }
 
 const realSave = accountsStore.save
+const realRemove = accountsStore.remove
 let root: HTMLElement | null = null
 
 beforeEach(() => {
@@ -85,6 +86,7 @@ afterEach(async () => {
   root?.remove()
   root = null
   accountsStore.save = realSave
+  accountsStore.remove = realRemove
   accountsStore.reset()
   groupsStore.reset()
   selectionStore.groupId.value = null
@@ -131,6 +133,40 @@ describe("AccountEditorView", () => {
     await save()
 
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-saved"])
+  })
+
+  describe("deleting the account", () => {
+    /** Clicks Delete; the store drops the account and holds `reason`, as its real `remove` does. */
+    async function remove(answer: AccountItem | null, reason: string | null): Promise<void> {
+      window.history.replaceState(null, ``, `/accounts/${wallet.id}`)
+      accountsStore.remove = () => {
+        accountsStore.accounts.value = []
+        accountsStore.listError.value = reason
+        accountsStore.loading.value = false
+        return Promise.resolve(answer)
+      }
+      await mount(wallet.id)
+      await act(async () => {
+        root!.querySelector<HTMLElement>("[data-e2e=account-editor-delete]")!.click()
+        await Promise.resolve()
+      })
+    }
+
+    afterEach(() => window.history.replaceState(null, ``, `/accounts/new`))
+
+    it("opens the list once it is deleted", async () => {
+      await remove(wallet, null)
+
+      expect(window.location.pathname).toBe(`/accounts`)
+    })
+
+    it("stays and says that the account does not exist when it was deleted already", async () => {
+      await remove(null, ACCOUNT_MESSAGES.gone)
+
+      expect(window.location.pathname).toBe(`/accounts/${wallet.id}`)
+      expect(root!.querySelector("[data-e2e=account-not-found]")?.textContent)
+        .toContain("This account no longer exists.")
+    })
   })
 
   describe("positions", () => {
