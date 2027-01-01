@@ -1819,8 +1819,16 @@ CREATE TABLE household_settings (
     -- #111: whether the household lets the server send its review to the AI provider; see the
     -- migration 2027_01_03_0001_ai_review.sql.
     ai_review BOOLEAN DEFAULT false NOT NULL,
+    -- The provider preset and custom host the household consented to; see the migration
+    -- 2027_02_10_0013_ai_provider_consent.sql.
+    ai_review_provider TEXT,
+    ai_review_host TEXT,
     CONSTRAINT household_settings_base_currency_check CHECK (base_currency ~ '^[A-Z]{3}$'),
-    CONSTRAINT household_settings_version_check CHECK (version >= 1)
+    CONSTRAINT household_settings_version_check CHECK (version >= 1),
+    CONSTRAINT household_settings_ai_review_provider_check
+        CHECK (ai_review_provider IS NULL OR length(ai_review_provider) BETWEEN 1 AND 64),
+    CONSTRAINT household_settings_ai_review_host_check
+        CHECK (ai_review_host IS NULL OR (ai_review_provider IS NOT NULL AND length(ai_review_host) BETWEEN 1 AND 255))
 );
 
 CREATE INDEX idx_household_settings_updated_by ON household_settings (updated_by_user_id);

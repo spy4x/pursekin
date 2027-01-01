@@ -1191,6 +1191,9 @@ GroupAiReview.never	81c80515c546beb1
 GroupAiReview.off	ca7981b46ecf2c17
 GroupAiReview.offline	0966520ca730a720
 GroupAiReview.on	130011756125313c
+GroupAiReview.providerChangedAdmin	0b0ead79fae11984
+GroupAiReview.providerChangedMember	c3b88eacf3991d4b
+GroupAiReview.providerChangedTitle	b021f07b0533e154
 GroupAiReview.readOnly	1ff6ab9730cd84d8
 GroupBillingPanel.cancelFree	6c63ffe7354921cb
 GroupBillingPanel.cancelKeep	8c78770014f074ae
@@ -1838,6 +1841,7 @@ ImportStatement.aiMasking	fa281ba7e2ae301f
 ImportStatement.aiNoCall	46fced9ce2cd354a
 ImportStatement.aiOffer	f7691ae4479a3e98
 ImportStatement.aiOfferButton	27d242e6fe13727a
+ImportStatement.aiProviderChanged	71d484c6f82434c4
 ImportStatement.aiProviderFailed	859a386bc34bbeb5
 ImportStatement.aiReadFile	827c90b6d31afa90
 ImportStatement.aiRefused	18e8316105b3cff5

@@ -32,6 +32,8 @@ export type StatementAiErrorCode =
   | `INVALID_REQUEST`
   /** The server has no AI provider set. */
   | `AI_UNAVAILABLE`
+  /** The server's AI provider changed since the sample was shown. */
+  | `PROVIDER_CHANGED`
   /** The household used its AI reads for this month. */
   | `HOUSEHOLD_LIMIT`
   /** The server used its AI reads for this month. */
@@ -51,10 +53,18 @@ export class StatementAiError extends Error {
   }
 }
 
-/** The payload of `statement.aiSample` and `statement.aiSend`: the import that asks its columns. */
+/** The payload of `statement.aiSample`: the import that asks its columns. */
 export const statementAiPayloadSchema = type({
   groupId: UUID_PATTERN,
   importId: UUID_PATTERN,
+  "+": `reject`,
+})
+
+/** The payload of `statement.aiSend`: the import and optionally the provider shown in the sample. */
+export const statementAiSendPayloadSchema = type({
+  groupId: UUID_PATTERN,
+  importId: UUID_PATTERN,
+  "provider?": `string`,
   "+": `reject`,
 })
 
@@ -67,10 +77,23 @@ export function parseStatementAiRequest(value: unknown): typeof statementAiPaylo
   return result
 }
 
+/** Validates a send payload; throws `StatementAiError("INVALID_REQUEST")` naming the failed fields. */
+export function parseStatementAiSendRequest(
+  value: unknown,
+): typeof statementAiSendPayloadSchema.infer {
+  const result = statementAiSendPayloadSchema(value)
+  if (result instanceof type.errors) {
+    throw new StatementAiError(`INVALID_REQUEST`, result.summary, fieldErrors(result))
+  }
+  return result
+}
+
 export interface StatementAiPayload {
   actor: Actor
   groupId: string
   importId: string
+  /** The provider the person consented to in `statement.aiSample`. */
+  provider?: string
   /** The request this came from. */
   requestId?: string
   /** Makes a retried send safe; see the idempotency middleware on the command bus. */

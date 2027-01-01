@@ -340,6 +340,11 @@ export default {
     "Outra pessoa ativou a revisão por IA enquanto você estava aqui. Agora ela está ativada.",
   "GroupAiReview.changedElsewhereOff":
     "Outra pessoa desativou a revisão por IA enquanto você estava aqui. Agora ela está desativada.",
+  "GroupAiReview.providerChangedTitle": "O serviço de IA mudou",
+  "GroupAiReview.providerChangedAdmin":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Ative-a novamente para usar.",
+  "GroupAiReview.providerChangedMember":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Peça a um administrador ou ao proprietário para ativá-la novamente.",
   "AiReview.providerUnknown": "o serviço de IA deste servidor",
   "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
   "AiReview.title": "Revisão por IA",
@@ -883,6 +888,8 @@ export default {
     "Sua família já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
   "ImportStatement.aiServerLimit":
     "Este servidor já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
+  "ImportStatement.aiProviderChanged":
+    "O serviço de IA do servidor mudou. Revise a amostra novamente antes de enviar.",
   "ImportStatement.aiProviderFailed":
     "O {provider} não respondeu, e a tentativa conta nas leituras por IA deste mês. Escolha as colunas abaixo ou tente de novo mais tarde.",
   "ImportStatement.aiUnavailable":

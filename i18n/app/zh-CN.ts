@@ -269,6 +269,11 @@ export default {
   "GroupAiReview.failed": "无法保存 AI 分析设置。请重试。",
   "GroupAiReview.changedElsewhereOn": "你查看此页面时，其他人开启了 AI 分析。现在它是开启状态。",
   "GroupAiReview.changedElsewhereOff": "你查看此页面时，其他人关闭了 AI 分析。现在它是关闭状态。",
+  "GroupAiReview.providerChangedTitle": "AI 服务已更改",
+  "GroupAiReview.providerChangedAdmin":
+    "AI 分析已关闭，以免向 {provider} 发送任何内容。重新开启即可继续使用。",
+  "GroupAiReview.providerChangedMember":
+    "AI 分析已关闭，以免向 {provider} 发送任何内容。请让管理员或所有者重新开启。",
   "AiReview.providerUnknown": "此服务器的 AI 服务",
   "AiReview.providerUnknownStart": "此服务器的 AI 服务",
   "AiReview.title": "AI 分析",
@@ -669,6 +674,7 @@ export default {
   "ImportStatement.aiUnusable": "AI 的回答无法使用。请在下方选择各列。",
   "ImportStatement.aiHouseholdLimit": "你的家庭已用完本月的 AI 读取次数。请在下方选择各列。",
   "ImportStatement.aiServerLimit": "这台服务器已用完本月的 AI 读取次数。请在下方选择各列。",
+  "ImportStatement.aiProviderChanged": "服务器的 AI 服务已更改。发送前请重新查看示例。",
   "ImportStatement.aiProviderFailed":
     "{provider} 没有回应，这次尝试也计入本月的 AI 读取次数。请在下方选择各列，或稍后重试。",
   "ImportStatement.aiUnavailable": "这台服务器已关闭 AI 读取。请在下方选择各列。",

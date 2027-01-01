@@ -40,17 +40,21 @@ const PROVIDER_NAMES: Readonly<Record<string, string>> = {
 }
 
 /**
- * The provider's name for a sentence: a preset's brand, else "this server's AI service", with a
- * capital when `start` puts it at the start of a sentence.
+ * The provider's name for a sentence: a preset's brand, a custom host verbatim (isolated for bidi),
+ * or "this server's AI service" when empty, with a capital when `start` puts it at the start of a
+ * sentence.
  */
 export function aiProviderName(
   t: Translator<string>,
   provider: string | null,
   start = false,
 ): string {
-  const brand = provider === null ? undefined : PROVIDER_NAMES[provider]
-  if (brand) return brand
-  return t.t(start ? `AiReview.providerUnknownStart` : `AiReview.providerUnknown`)
+  const trimmed = provider?.trim() ?? ``
+  if (trimmed === ``) {
+    return t.t(start ? `AiReview.providerUnknownStart` : `AiReview.providerUnknown`)
+  }
+  if (Object.hasOwn(PROVIDER_NAMES, trimmed)) return isolate(PROVIDER_NAMES[trimmed])
+  return isolate(trimmed)
 }
 
 /**
@@ -349,12 +353,14 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
             >
               {t.t(`AiReview.findingsTitle`)}
             </h3>
-            <p class="text-sm text-muted">
+            <p class="text-sm text-muted wrap-anywhere">
               {t.t(`AiReview.findingsNote`, { provider: aiProviderName(t, provider) })}
             </p>
           </Stack>
         )
-        : !loading && <p class="text-muted">{t.t(`AiReview.intro`, { providerStart })}</p>}
+        : !loading && (
+          <p class="text-muted wrap-anywhere">{t.t(`AiReview.intro`, { providerStart })}</p>
+        )}
       {showsButton && (
         <Cluster gap="sm" class="items-center">
           {result?.status === `ready` && (
@@ -406,6 +412,7 @@ export function AiReviewSection(props: AiReviewSectionProps): JSX.Element {
             tone={failure.tone}
             title={failure.title}
             live={false}
+            class="wrap-anywhere"
             data-e2e="ai-review-failure"
             action={failure.action === `retry`
               ? (

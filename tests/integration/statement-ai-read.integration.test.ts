@@ -591,3 +591,31 @@ Deno.test(`statement AI read: a reply whose amounts group digits only past the s
     expect(saved.profile.numberFormat.group).toBe(`.`)
   })
 })
+
+Deno.test(`statement AI read: sample returns the custom AI_BASE_URL host and send refuses with PROVIDER_CHANGED when the provider changed`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const llm = provider()
+    const customApi = api(sql, llm.fetch, { AI_BASE_URL: `https://llm.example.com/v1` })
+    const read = await uploaded(sql, customApi, h)
+
+    const shown = await sample(customApi, h, read.id)
+    expect(shown.provider).toBe(`llm.example.com`)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, h.groupId)).toBe(0)
+
+    const movedApi = api(sql, llm.fetch, { AI_BASE_URL: `https://other.example.com/v1` })
+    const refusal = await movedApi.send(
+      new StatementAiSendCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: read.id,
+        provider: shown.provider,
+      }),
+    ).catch((error: unknown) => error) as StatementAiError
+    expect(refusal.code).toBe(`PROVIDER_CHANGED`)
+    expect(refusal.message).not.toMatch(/deepseek|llm\.example\.com|other\.example\.com/i)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, h.groupId)).toBe(0)
+  })
+})

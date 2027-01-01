@@ -50,6 +50,7 @@ import { transferMovable } from "@server/transfers/transfer-movable.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
 import { transferChanges } from "@server/transfers/transfer-changes.ts"
 import { PostgresBillReminderRepository } from "@server/money/postgres-bill-reminder-repository.ts"
+import type { AiConsentTarget } from "@domain/money"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { PostgresAttachmentRepository } from "@server/attachments/postgres-attachment-repository.ts"
@@ -209,6 +210,11 @@ export interface AppDbBaseOptions {
    * and import leave notes and tags out. Sign-up queues the starter data either way. Defaults to on.
    */
   notes?: NotesSetup
+  /**
+   * The server's AI provider preset and custom host, used to check whether a household's stored AI
+   * consent still matches. Defaults to `null`.
+   */
+  aiTarget?: AiConsentTarget | null
 }
 
 /**
@@ -229,11 +235,14 @@ export class AppDbBase extends DbServiceBase {
   private readonly userCache: RowCache<User>
   /** Not `#private` either, for the same reason. */
   private readonly notes: NotesSetup
+  /** Not `#private` either, for the same reason. */
+  private readonly aiTarget: AiConsentTarget | null
 
   constructor(options: AppDbBaseOptions) {
     super({ sql: options.sql })
     this.userCache = options.userCache ?? noCache
     this.notes = options.notes ?? NOTES_ON
+    this.aiTarget = options.aiTarget ?? null
   }
 
   /**
@@ -357,7 +366,7 @@ export class AppDbBase extends DbServiceBase {
 
   /** A household's main currency. Built per access, like `note`. */
   get householdSettings(): PostgresHouseholdSettingsRepository {
-    return new PostgresHouseholdSettingsRepository(this.sql)
+    return new PostgresHouseholdSettingsRepository(this.sql, this.aiTarget)
   }
 
   /** Each member's bill reminder choice. Built per access, like `note`. */
