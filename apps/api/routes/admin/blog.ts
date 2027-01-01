@@ -41,6 +41,7 @@ import {
   type SharingGaps,
 } from "@server/blog/postgres-sharing-repository.ts"
 import { createWebsiteStats } from "../../services/website-stats.ts"
+import { createAdminBlogImageRoutes, createAdminBlogImages } from "./blog-images.ts"
 import { createAdminSharingRoutes } from "./blog-sharing.ts"
 import { createBlogVideoApprovalRoutes } from "./blog-video-approval.ts"
 import { createBlogVideoApproval } from "../../services/blog-video-approval.ts"
@@ -365,7 +366,19 @@ export function blogNewsletterEnabled(setup: SubscribersSetup | null): boolean {
 export const blogAdminModule: AdminApiModule = {
   id: `blog`,
   routes: (
-    { db, sql, files, subscribers, limit, now, siteUrl, websiteStats, linkedinExpiresAt },
+    {
+      db,
+      sql,
+      files,
+      subscribers,
+      limit,
+      uploads,
+      now,
+      siteUrl,
+      websiteStats,
+      linkedinExpiresAt,
+      autoPostMissingKeys,
+    },
   ) => {
     const sharing = new PostgresSharingRepository(sql)
     const stats = createWebsiteStats({
@@ -389,6 +402,7 @@ export const blogAdminModule: AdminApiModule = {
         siteUrl,
         pathVisits: (path, since) => stats.pathVisits(path, since),
         linkedinExpiresAt: linkedinExpiresAt ?? null,
+        autoPostMissingKeys: autoPostMissingKeys ?? {},
       }),
     ).route(
       `/`,
@@ -396,6 +410,9 @@ export const blogAdminModule: AdminApiModule = {
         limit,
         approval: createBlogVideoApproval({ db, sql, files }),
       }),
+    ).route(
+      `/`,
+      createAdminBlogImageRoutes({ limit, uploads, images: createAdminBlogImages(sql, files) }),
     )
   },
 }

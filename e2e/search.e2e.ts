@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -33,11 +34,7 @@ async function groupWithNote(page: Page, name: string, title: string, body: stri
   })
   expect(group.status(), await group.text()).toBe(201)
   await payForGroup(page.request, apiBase, groupId)
-  const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-    headers,
-    data: { id: noteId, title, body },
-  })
-  expect(note.status(), await note.text()).toBe(201)
+  await seedNote(page.request, headers, { groupId, id: noteId, title, body })
   return { groupId, noteId }
 }
 
@@ -72,7 +69,7 @@ test.describe("search", () => {
       await signIn(page, user, password)
       const visa = await groupWithNote(
         page,
-        "Home in Da Nang",
+        "Home in Hanoi",
         "Visa renewal",
         "Passport, two photos and the contract",
       )

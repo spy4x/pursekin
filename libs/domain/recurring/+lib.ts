@@ -3,8 +3,8 @@ import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
   type AdminGroupPerson,
-  canMutateNotes,
   canRead,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   plainEntryProblem,
@@ -65,8 +65,8 @@ export const RECURRING_COUNT_MAX = 1000
 export const RECURRING_SKIPPED_MAX = 500
 
 /**
- * The most entries the job makes for one rule in one run. A rule that started long ago catches up
- * over several runs, so it never holds the job up.
+ * The most entries the job makes for one household in one run. Its rules share this limit
+ * and catch up over several runs.
  */
 export const RECURRING_MAKE_MAX = 100
 
@@ -156,6 +156,8 @@ export interface RecurringRule {
   endDate: string | null
   /** How many entries the rule makes in all; `null` for no count. Never set with `endDate`. */
   count: number | null
+  /** Slots consumed through the last schedule edit, including skipped occurrences. */
+  progress?: { through: string; used: number } | null
   /** Occurrences that make no entry, in date order. */
   skippedDates: string[]
   /** The last day the job made entries through; `null` until it first runs. */
@@ -261,7 +263,7 @@ function refuse(
  *
  * - `FREQ` is daily, weekly, monthly or yearly, and `INTERVAL` at most
  *   {@link RECURRING_INTERVAL_MAX}.
- * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number and each once.
+ * - Weekly names its weekdays (`BYDAY=MO,TH`), without a number; one named twice is kept once.
  * - Monthly names its days (`BYMONTHDAY`; one named twice is kept once), from 1 to 28 or -1 for
  *   the last day of the month: day 29, 30 or 31 would leave out the months that lack it.
  * - Daily and yearly take no `BY` part; yearly repeats on the start date's day, which therefore
@@ -298,10 +300,6 @@ export function parseRecurrence(text: string, startDate: string): string {
       `invalid`,
       `A repeat takes no BYMONTH and starts its week on Monday`,
     )
-  }
-  // The parser keeps a weekday named twice (`BYDAY=MO,MO`) and drops a repeated day of the month.
-  if (new Set(rule.byDay.map((day) => day.weekday)).size !== rule.byDay.length) {
-    refuse(`rrule`, `invalid`, `A repeat names each weekday once`)
   }
   if (rule.freq === RruleFreq.Weekly && rule.byDay.length === 0) {
     refuse(`rrule`, `invalid`, `A weekly repeat names its weekdays`)
@@ -405,7 +403,7 @@ export function assertCanReadRecurringRules(role: GroupRole | null): void {
 /** Throws unless `role` may add, change, skip, delete or restore rules (R16). */
 export function assertCanWriteRecurringRules(role: GroupRole | null): void {
   assertCanReadRecurringRules(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new RecurringRuleError(
       `ROLE_INSUFFICIENT`,
       `Only an editor can change repeating entries`,
@@ -415,6 +413,15 @@ export function assertCanWriteRecurringRules(role: GroupRole | null): void {
 // #endregion Authorization
 
 // #region Rules
+/** A rule may keep its original start. New or changed starts can go back 365 calendar days. */
+export function recurringStartTooOld(
+  startDate: string,
+  today: string,
+  existingStartDate?: string,
+): boolean {
+  return startDate !== existingStartDate && startDate < addDays(today, -365)
+}
+
 /** What a rule stores of what a person sets, after parsing: no end is `null`. */
 export interface RecurringRuleFields {
   accountId: string
@@ -434,13 +441,16 @@ export interface RecurringRuleFields {
  * Checks what a rule's entries will point at, as an entry's are checked (R12, R17): another
  * household's account or category answers `ACCOUNT_NOT_FOUND` or `CATEGORY_NOT_FOUND`, and an
  * expense takes an expense category. In the account's own currency a stated account amount must be
- * the amount, as on an entry. Throws `TransactionError`.
+ * the amount, as on an entry. With `convert: false` a rule in another currency must state it, since
+ * the job converts an entry that lacks it. Throws `TransactionError`.
  */
 export function assertRuleReferences(
-  fields: Pick<
-    RecurringRuleFields,
-    `kind` | `amount` | `currency` | `accountAmount`
-  >,
+  fields:
+    & Pick<
+      RecurringRuleFields,
+      `kind` | `amount` | `currency` | `accountAmount`
+    >
+    & RecurringRuleConversion,
   references: EntryReferences,
 ): void {
   assertEntryReferences(fields.kind, references)
@@ -455,6 +465,47 @@ export function assertRuleReferences(
       { accountAmount: { code: `mismatch` } },
     )
   }
+  if (
+    fields.convert === false &&
+    fields.currency !== references.account.currency &&
+    fields.accountAmount === null
+  ) {
+    throw new TransactionError(
+      `INVALID_REQUEST`,
+      `State the account amount: this rule is in another currency than its account`,
+      { accountAmount: { code: `required` } },
+    )
+  }
+}
+
+interface Schedule extends Pick<RecurringRule, `startDate` | `rrule` | `count` | `progress`> {}
+
+/**
+ * Freeze the slots covered by the job under the old schedule before changing it. Even an
+ * open-ended repeat needs at most the largest count a household could later choose.
+ */
+export function progressAfterEdit(
+  rule: Schedule & Pick<RecurringRule, `madeThrough` | `endDate`>,
+  next: Schedule & Pick<RecurringRule, `endDate`>,
+): NonNullable<RecurringRule[`progress`]> | null {
+  const through = rule.madeThrough
+  if (through === null) return null
+  if (
+    rule.startDate === next.startDate && rule.rrule === next.rrule &&
+    rule.count === next.count && rule.endDate === next.endDate
+  ) return rule.progress ?? null
+  const used = rule.progress?.used ?? 0
+  const from = rule.progress ? addDays(rule.progress.through, 1) : rule.startDate
+  const found = occurrencesOf(
+    { ...rule, count: rule.count ?? RECURRING_COUNT_MAX },
+    from,
+    through,
+    RECURRING_COUNT_MAX,
+  )
+  if (!found?.success) {
+    throw new RecurringRuleError(`INVALID_REQUEST`, `The repeat cannot be stepped`)
+  }
+  return { through, used: used + found.output.length }
 }
 
 /**
@@ -462,7 +513,7 @@ export function assertRuleReferences(
  * past its count, and a day its repeat selects. A skipped date is still an occurrence.
  */
 export function isOccurrence(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `endDate` | `count`>,
+  rule: Schedule & Pick<RecurringRule, `endDate`>,
   date: string,
 ): boolean {
   const found = occurrencesOf(rule, date, date, 1)
@@ -470,25 +521,39 @@ export function isOccurrence(
 }
 
 /**
- * The occurrences of `rule` from `from` to `to`, both included, as `occurrencesBetween` answers
- * them; `null` for a repeat that does not parse. Its end date and count bound the series, and the
- * count counts from the start date.
+ * Start a remaining count on the first matching date after the edit. Using the original start
+ * to find it keeps the interval in phase. Weekly and monthly repeats name their days explicitly.
  */
+function seriesOf(rule: Schedule, endDate: string | null) {
+  const parsed = parseRrule(rule.rrule)
+  if (!parsed.success) return null
+  const series: Rrule = parsed.output
+  const start = { kind: IcalDateKind.Date as const, date: rule.startDate }
+  if (endDate !== null) series.until = { kind: IcalDateKind.Date, date: endDate }
+  if (rule.count !== null) {
+    if (rule.progress) {
+      const next = nextOccurrence(series, {
+        start,
+        after: new Date(`${rule.progress.through}T00:00:00Z`),
+      })
+      if (!next.success) return null
+      if (next.output) start.date = next.output.date
+      series.count = next.output ? Math.max(0, rule.count - rule.progress.used) : 0
+    } else series.count = rule.count
+  }
+  return { series, start }
+}
+
 function occurrencesOf(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `endDate` | `count`>,
+  rule: Schedule & Pick<RecurringRule, `endDate`>,
   from: string,
   to: string,
   limit: number,
 ): ReturnType<typeof occurrencesBetween> | null {
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return null
-  const series: Rrule = { ...parsed.output }
-  if (rule.count !== null) series.count = rule.count
-  if (rule.endDate !== null) {
-    series.until = { kind: IcalDateKind.Date, date: rule.endDate }
-  }
-  return occurrencesBetween(series, {
-    start: { kind: IcalDateKind.Date, date: rule.startDate },
+  const repeat = seriesOf(rule, rule.endDate)
+  if (!repeat) return null
+  return occurrencesBetween(repeat.series, {
+    start: repeat.start,
     from: new Date(`${from}T00:00:00Z`),
     to: new Date(`${to}T00:00:00Z`),
     limit,
@@ -513,10 +578,7 @@ export interface DueOccurrences {
  * does not parse, or that the series cannot step, throws `RecurringRuleError("INVALID_REQUEST")`.
  */
 export function dueOccurrences(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates` | `madeThrough`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates` | `madeThrough`>,
   today: string,
   max: number = RECURRING_MAKE_MAX,
 ): DueOccurrences | null {
@@ -545,14 +607,14 @@ export function dueOccurrences(
  * without a count, and whenever the series cannot be stepped, so a doubt never ends a rule.
  */
 export function countUsedUp(
-  rule: Pick<RecurringRule, `rrule` | `startDate` | `count`>,
+  rule: Schedule,
   through: string,
 ): boolean {
   if (rule.count === null) return false
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return false
-  const next = nextOccurrence({ ...parsed.output, count: rule.count }, {
-    start: { kind: IcalDateKind.Date, date: rule.startDate },
+  const repeat = seriesOf(rule, null)
+  if (!repeat) return false
+  const next = nextOccurrence(repeat.series, {
+    start: repeat.start,
     after: new Date(`${through}T00:00:00Z`),
   })
   return next.success && next.output === null
@@ -565,22 +627,14 @@ export function countUsedUp(
  * the device, so they read offline. A repeat that does not parse has none.
  */
 export function upcomingDates(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates` | `madeThrough`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates` | `madeThrough`>,
   from: string,
   max: number,
   to?: string,
 ): string[] {
-  const parsed = parseRrule(rule.rrule)
-  if (!parsed.success) return []
-  const series: Rrule = { ...parsed.output }
-  if (rule.count !== null) series.count = rule.count
-  if (rule.endDate !== null) {
-    series.until = { kind: IcalDateKind.Date, date: rule.endDate }
-  }
-  const start = { kind: IcalDateKind.Date, date: rule.startDate } as const
+  const repeat = seriesOf(rule, rule.endDate)
+  if (!repeat) return []
+  const { series, start } = repeat
   const first = rule.madeThrough !== null && rule.madeThrough >= from
     ? addDays(rule.madeThrough, 1)
     : from
@@ -608,7 +662,7 @@ export function pauseReasonOf(
   account: { archived: boolean } | null,
   category: { archived: boolean },
 ): RecurringPauseReason | null {
-  if (authorRole === null || !canMutateNotes(authorRole)) {
+  if (authorRole === null || !canWrite(authorRole)) {
     return RecurringPauseReason.AUTHOR_CANNOT_WRITE
   }
   if (account === null || account.archived) return RecurringPauseReason.ACCOUNT_ARCHIVED
@@ -622,10 +676,7 @@ export function pauseReasonOf(
  * {@link RECURRING_SKIPPED_MAX} dates. Throws `RecurringRuleError("INVALID_REQUEST")`.
  */
 export function skipDate(
-  rule: Pick<
-    RecurringRule,
-    `rrule` | `startDate` | `endDate` | `count` | `skippedDates`
-  >,
+  rule: Schedule & Pick<RecurringRule, `endDate` | `skippedDates`>,
   date: string,
 ): string[] | null {
   if (rule.skippedDates.includes(date)) return null
@@ -760,8 +811,21 @@ interface RecurringRuleAllowance {
   allowance: number | null
 }
 
+/**
+ * `convert: false` for a rule made with an API token, which is served no rate: the job would
+ * convert its entries, and the token can read them ({@link assertRuleReferences}). Left out, the
+ * job converts.
+ */
+interface RecurringRuleConversion {
+  convert?: boolean
+}
+
 export interface RecurringRuleCreateInput
-  extends RecurringRuleInputBase, RecurringRuleFields, RecurringRuleAllowance {}
+  extends
+    RecurringRuleInputBase,
+    RecurringRuleFields,
+    RecurringRuleAllowance,
+    RecurringRuleConversion {}
 
 export interface RecurringRuleUpdateInput extends RecurringRuleInputBase, RecurringRuleFields {
   expectedVersion: number

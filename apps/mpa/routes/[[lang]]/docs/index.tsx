@@ -4,7 +4,7 @@
 import type { JSX } from "preact"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
-import { apiDocsOn } from "@ui/progressive.tsx"
+import { apiDocsOn } from "@ui/shell/progressive.tsx"
 import { API_DOCS_PATH } from "../../../api-docs.ts"
 import { DOC_SLUGS, DOCS_INDEX, DOCS_PATH, PUBLISHED_DOCS, readDoc } from "../../../docs-site.ts"
 import { DEFAULT_LANGUAGE } from "../../../languages.ts"
@@ -37,17 +37,16 @@ export default define.page(function DocsIndex({ state }) {
   const groups = PUBLISHED_DOCS.map((group, index) => ({
     title: group.title,
     cards: [
-      ...group.docs.filter(({ slug }) => slug !== FIRST_DOC).map(({ slug, summary }): DocCard => ({
-        href: href(`${DOCS_PATH}/${slug}`),
-        title: readDoc(slug, href)!.title,
-        summary,
-      })),
+      ...group.docs.filter(({ slug }) => slug !== FIRST_DOC).map(({ slug }): DocCard => {
+        const { title, summary } = readDoc(slug, href, true, state.billing)!
+        return { href: href(`${DOCS_PATH}/${slug}`), title, summary }
+      }),
       ...(index === PUBLISHED_DOCS.length - 1 && apiDocsOn(state.notes)
         ? [{
           href: href(API_DOCS_PATH),
           title: `API reference`,
-          summary: `Personal API tokens and the accounts, categories, entries and transfers ` +
-            `endpoints, with examples.`,
+          summary: `Personal API tokens and the accounts, categories, repeating entries, ` +
+            `entries and transfers endpoints, with examples.`,
         }]
         : []),
     ],

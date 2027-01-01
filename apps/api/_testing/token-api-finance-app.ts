@@ -1,5 +1,5 @@
 /**
- * The token API's finance resources (accounts, categories, entries and transfers) over real
+ * The token API's finance resources (accounts, categories, entries, repeating rules and transfers) over real
  * buses, the real session gate, idempotency store and entitlement gate, and the real handlers,
  * with the records in memory, for `routes/token-api-finance*.test.ts`. Only the token lookup is a
  * stand-in; `tests/integration/api-tokens.integration.test.ts` covers it.
@@ -35,6 +35,7 @@ import {
   TransactionKind,
   TransactionListQuery,
 } from "@domain/transactions"
+import { RecurringRuleCreateCommand } from "@domain/recurring"
 import { TransferCreateCommand, TransferGetQuery, TransferListQuery } from "@domain/transfers"
 import type { LiveApiToken } from "@server/api-tokens/api-tokens.ts"
 import { NOTES_OFF, type NotesSetup } from "@server/notes/setup.ts"
@@ -42,6 +43,7 @@ import { createTransactionListCursor } from "@server/transactions/transaction-li
 import { createTransferListCursor } from "@server/transfers/transfer-list-cursor.ts"
 import { createSessionGate } from "../cqrs/session-gate.ts"
 import { useCommandMiddleware } from "../cqrs/command-middleware.ts"
+import { createGuestGate } from "../cqrs/guest-gate.ts"
 import {
   createEntitlementGate,
   type EntitlementGateDependencies,
@@ -54,6 +56,7 @@ import {
   createCategoryGetHandler,
   createCategoryListHandler,
 } from "../features/categories/handlers.ts"
+import { createRecurringRuleCreateHandler } from "../features/recurring/handlers.ts"
 import {
   createTransactionCreateHandler,
   createTransactionGetHandler,
@@ -66,12 +69,14 @@ import {
 } from "../features/transfers/handlers.ts"
 import { MemoryAccountRepository } from "./memory-accounts.ts"
 import { MemoryCategoryRepository } from "./memory-categories.ts"
+import { MemoryRecurringRuleRepository } from "./memory-recurring-rules.ts"
 import { MemoryTransactionRepository } from "./memory-transactions.ts"
 import { MemoryTransferRepository } from "./memory-transfers.ts"
 import { roles } from "./memory-notes.ts"
 import { buildAuthData } from "./fake-auth.ts"
 import { apiError } from "./api-error.ts"
 import type { APIContext } from "../_types.ts"
+import { OpenReads } from "../middlewares/open-reads.ts"
 import { createTokenRateLimits } from "../middlewares/token-rate-limits.ts"
 import { createTokenApiRoute } from "../routes/token-api.ts"
 
@@ -312,11 +317,13 @@ async function seedTransfers(transfers: MemoryTransferRepository) {
  * The token API with `notes`, over a household that keeps yen and dollars (its base currency is
  * the default, so at least one account is not in it), a deleted account, a deleted entry, and
  * records of a group its owner belongs to but no token is for. `usage` is the test plan catalog's
- * (`testUsage()`), which only a test file may import.
+ * (`testUsage()`), which only a test file may import. With `billingEnabled` the household has no
+ * paid plan.
  */
 export async function buildFinanceApp(
   usage: EntitlementGateDependencies[`usage`],
   notes: NotesSetup = NOTES_OFF,
+  billingEnabled = false,
 ) {
   const memberships: Record<string, GroupRole> = {
     [`${groupId}:${OWNER}`]: GroupRole.OWNER,
@@ -351,13 +358,18 @@ export async function buildFinanceApp(
       { groupId: a.groupId, currency: a.currency, deleted: a.id === deletedAccountId },
     ]),
   )
+  const categoryReferences = new Map([
+    ...categoryList.map((c) => [c.id, { groupId: c.groupId, kind: c.kind }] as const),
+    // Only the viewer's entry is filed under it; the category list is not asked about it.
+    [viewerCategoryId, { groupId: viewerGroupId, kind: CategoryKind.EXPENSE }],
+  ])
+  const recurring = new MemoryRecurringRuleRepository({
+    accounts: references,
+    categories: categoryReferences,
+  })
   const transactions = new MemoryTransactionRepository({
     accounts: references,
-    categories: new Map([
-      ...categoryList.map((c) => [c.id, { groupId: c.groupId, kind: c.kind }] as const),
-      // Only the viewer's entry is filed under it; the category list is not asked about it.
-      [viewerCategoryId, { groupId: viewerGroupId, kind: CategoryKind.EXPENSE }],
-    ]),
+    categories: categoryReferences,
     timeZones: new Map(),
     rates: lookupRate,
   })
@@ -385,7 +397,10 @@ export async function buildFinanceApp(
   const transferCursor = await createTransferListCursor(COOKIE_SECRET)
   const resources = createTokenApiResources({
     notes,
+    filesOn: true,
     noteListCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    activityCursor: { encode: () => Promise.reject(), decode: () => Promise.reject() },
+    exportByUser: (_c, next) => next(),
     transactionListCursor: cursor,
     transferListCursor: transferCursor,
   })
@@ -393,9 +408,10 @@ export async function buildFinanceApp(
   const commands = new CommandBus()
   commands.use(sessionGate)
   useCommandMiddleware(commands, {
+    guests: createGuestGate({ isGuest: () => Promise.resolve(false) }),
     idempotency: createIdempotencyMiddleware({ store: new MemoryIdempotencyStore({}) }),
     entitlements: createEntitlementGate({
-      billingEnabled: false,
+      billingEnabled,
       planOf: () => Promise.resolve(FREE_PLAN_ID),
       roleOf: groups.roleOf,
       usage,
@@ -403,6 +419,10 @@ export async function buildFinanceApp(
   })
   const writes = { transactions, transfers, groups, now: () => NOW }
   commands.register(TransactionCreateCommand, createTransactionCreateHandler(writes))
+  commands.register(
+    RecurringRuleCreateCommand,
+    createRecurringRuleCreateHandler({ rules: recurring, groups }),
+  )
   commands.register(TransferCreateCommand, createTransferCreateHandler(writes))
   const queries = new QueryBus()
   queries.use(sessionGate)
@@ -426,11 +446,15 @@ export async function buildFinanceApp(
   })
   const route = createTokenApiRoute({
     authenticate: (_c, presented) => Promise.resolve(TOKENS.get(presented ?? ``) ?? null),
+    authenticateGrant: () => Promise.resolve(null),
+    resourceMetadataUrl: `https://app.example.com/.well-known/oauth-protected-resource/api/v1/mcp`,
     commandBus: commands,
     queryBus: queries,
     limitByIp: limits.failuresByIp,
     limitByToken: limits.byToken,
     auditRefusal: () => Promise.resolve(),
+    countCall: () => Promise.resolve(),
+    openReads: new OpenReads(),
     reportError: (_c, error) => {
       throw error
     },
@@ -469,11 +493,13 @@ export async function buildFinanceApp(
     resources,
     storedEntries,
     storedTransfers,
+    storedRules: () => recurring.rules.size,
     cursor,
     transferCursor,
     transfers,
     memberships,
     rateLookups,
+    categoryReferences,
   }
 }
 
@@ -527,6 +553,7 @@ export function transfer(from: string, to: string, sentAmount: number, extra = {
 
 export const ENTRIES = `/groups/${groupId}/entries`
 export const TRANSFERS = `/groups/${groupId}/transfers`
+export const RULES = `/groups/${groupId}/recurring-rules`
 
 /** The `reason` of an error answer, or an empty string. */
 export async function reason(response: Response): Promise<string> {

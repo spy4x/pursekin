@@ -5,6 +5,8 @@ import {
   deleteGuestAccount,
   hideGuestBanner,
   isGuestBannerHidden,
+  isGuestTaskDone,
+  markGuestTaskDone,
   nextPacificMidnight,
 } from "./guest.ts"
 import { sessionState, signOutChosen } from "./session.ts"
@@ -25,9 +27,11 @@ describe("refusedAction", () => {
   it("names the limited action from the refused request's path", () => {
     expect(refusedAction("/api/groups/0190/invitations")).toBe("invite")
     expect(refusedAction("/api/groups/0190/billing/checkout")).toBe("billing")
+    expect(refusedAction("/api/groups/0190/billing/purchase")).toBe("billing")
     expect(refusedAction("/api/groups/import/check")).toBe("upload")
     expect(refusedAction("/api/groups/0190/imports?kind=notes&name=a.csv")).toBe("upload")
     expect(refusedAction("/api/tokens")).toBe("api-token")
+    expect(refusedAction("/api/app-credentials")).toBe("api-token")
     expect(refusedAction("/api/push?device=1")).toBe("push")
     expect(refusedAction("/api/notes")).toBeNull()
   })
@@ -58,15 +62,35 @@ describe("the guest banner's hide", () => {
   })
 })
 
+describe("the guest banner's task", () => {
+  it("stays done per account, and a blocked storage never marks it done", () => {
+    const storage = memoryStorage()
+    expect(isGuestTaskDone(7, storage)).toBe(false)
+    markGuestTaskDone(7, storage)
+    expect(isGuestTaskDone(7, storage)).toBe(true)
+    expect(isGuestTaskDone(8, storage)).toBe(false)
+    expect(isGuestBannerHidden(7, storage)).toBe(false)
+
+    const blocked = memoryStorage(true)
+    markGuestTaskDone(7, blocked)
+    expect(isGuestTaskDone(7, blocked)).toBe(false)
+  })
+})
+
 describe("deleting a guest account", () => {
   it("signs the page out as the person's own choice", async () => {
     const realFetch = globalThis.fetch
     const signedIn = sessionState.value
     globalThis.fetch = () => Promise.resolve(Response.json({ success: true }))
-    sessionState.value = { ...signedIn, user: { id: 3 } as typeof signedIn.user }
+    sessionState.value = {
+      ...signedIn,
+      viewAs: { operatorId: 7, operatorName: "Ada" },
+      user: { id: 3 } as typeof signedIn.user,
+    }
     try {
       expect(await deleteGuestAccount("DELETE")).toEqual({ ok: true })
       expect(sessionState.value.user).toBeNull()
+      expect(sessionState.value.viewAs).toBeUndefined()
       expect(signOutChosen.value).toBe(true)
     } finally {
       globalThis.fetch = realFetch

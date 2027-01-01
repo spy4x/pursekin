@@ -831,7 +831,7 @@ for (const [via, open] of TRANSPORTS) {
       for (const as of [owner, editor, otherOwner]) as.shutdown()
     })
 
-    it("refuses a move by a viewer, into the envelope it comes from, or with an income, archived, another household's or unknown category", async () => {
+    it("refuses a move by a viewer, into the envelope it comes from or an archived one, or with an income, another household's or unknown category, and moves money out of an archived one", async () => {
       const s = stack()
       const viewer = open(s, VIEWER)
       const editor = open(s, EDITOR)
@@ -840,9 +840,15 @@ for (const [via, open] of TRANSPORTS) {
         await viewer.command("budget.move", move()),
         await editor.command("budget.move", move({ toCategoryId: food })),
         await editor.command("budget.move", move({ toCategoryId: salary })),
-        await editor.command("budget.move", move({ fromCategoryId: old })),
+        await editor.command("budget.move", move({ toCategoryId: old })),
         await editor.command("budget.move", move({ toCategoryId: otherCategory })),
         await editor.command("budget.move", move({ fromCategoryId: uuidV7() })),
+        await editor.command("budget.move", move({ fromCategoryId: salary })),
+        // From is checked first: its refusal answers, whatever is wrong with To.
+        await editor.command(
+          "budget.move",
+          move({ fromCategoryId: otherCategory, toCategoryId: old }),
+        ),
       ]
 
       expect(answers).toMatchObject([
@@ -852,8 +858,16 @@ for (const [via, open] of TRANSPORTS) {
         refused("conflict", "CATEGORY_ARCHIVED"),
         refused("not_found", "CATEGORY_NOT_FOUND"),
         refused("not_found", "CATEGORY_NOT_FOUND"),
+        refused("bad_request", "BUDGET_INCOME_CATEGORY"),
+        refused("not_found", "CATEGORY_NOT_FOUND"),
       ])
       expect(s.budgets.writes).toBe(0)
+
+      await editor.command("budget.move", move({ fromCategoryId: old }))
+
+      expect([...s.budgets.moves.values()]).toMatchObject([
+        { fromCategoryId: old, toCategoryId: groceries, amount: 5000 },
+      ])
       viewer.shutdown()
       editor.shutdown()
     })

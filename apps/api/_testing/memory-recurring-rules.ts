@@ -64,7 +64,7 @@ export class MemoryRecurringRuleRepository implements RecurringRuleRepository {
     }
     assertRuleReferences(input, this.#referencesOf(input))
     await this.#assertRoom(input.groupId, input.allowance)
-    const { allowance: _allowance, requestId: _requestId, ...fields } = input
+    const { allowance: _allowance, requestId: _requestId, convert: _convert, ...fields } = input
     const rule: RecurringRule = {
       ...fields,
       skippedDates: [],

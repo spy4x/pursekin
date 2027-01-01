@@ -1,190 +1,256 @@
 /**
- * The member's overview page around its money cards: no "No notes yet" card above a household's
- * figures, and card links that name the overview's own household.
+ * An open overview in a browser DOM (happy-dom): when the selected group changes under it, with the
+ * notes off, because `/overview/:groupId` is then where every visit lands; and its Undo message. A
+ * fake `fetch` refuses every read, so the page never reaches a server.
  */
+import { signal } from "@preact/signals"
 import { expect } from "@std/expect"
-import { afterEach, describe, it } from "@std/testing/bdd"
-import { renderToString } from "preact-render-to-string"
-import { Router } from "wouter-preact"
-import { ACCOUNT_WIDGET_IDS, AccountKind, type AccountWidgetResult } from "@domain/accounts"
-import { BUDGET_WIDGET_IDS, BudgetMethod, type BudgetWidgetResult } from "@domain/budgets"
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render } from "preact"
+import { act } from "preact/test-utils"
+import { Route, Router } from "wouter-preact"
+import { memoryLocation } from "wouter-preact/memory-location"
 import { GroupRole } from "@domain/groups"
-import { NOTE_WIDGET_IDS } from "@domain/notes"
-import {
-  type CategoryWidgetResult,
-  type LedgerFigures,
-  MONEY_WIDGET_IDS,
-  type MonthWidgetResult,
-} from "@domain/transactions"
-import { OVERVIEW_PATHS } from "@ui/progressive.tsx"
+import type { Preferences } from "@domain/identity"
+import { configureModules } from "../modules.ts"
 import { groupsStore } from "../state/groups.ts"
-import { overviewStore } from "../state/overview.ts"
+import { preferencesState } from "../state/preferences.ts"
+import { toasts } from "../state/toasts.ts"
 import { selectionStore } from "../state/selection.ts"
 import { OverviewView } from "./OverviewView.tsx"
 
-const A = "019a0000-0000-7000-8000-00000000000a"
-const B = "019a0000-0000-7000-8000-00000000000b"
+const window = new Window({ url: "http://app.localhost/" })
+const NAMES = [
+  "document",
+  "location",
+  "history",
+  "getComputedStyle",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "HTMLElement",
+  "Element",
+  "fetch",
+] as const
+const own = Object.fromEntries(
+  NAMES.map((name) => [name, (globalThis as Record<string, unknown>)[name]]),
+)
 
-afterEach(() => {
-  groupsStore.reset()
-  overviewStore.reset()
-  selectionStore.groupId.value = null
+const PERSONAL = "0190a000-0000-7000-8000-0000000000a1"
+const SAMPLE = "0190a000-0000-7000-8000-0000000000a2"
+const OTHER = "0190a000-0000-7000-8000-0000000000a3"
+
+let root: HTMLElement | null = null
+
+beforeAll(() => {
+  Object.assign(
+    globalThis,
+    Object.fromEntries(NAMES.map((name) => {
+      if (name === "fetch") {
+        return [name, () => Promise.resolve(Response.json({}, { status: 503 }))]
+      }
+      const value = (window as unknown as Record<string, unknown>)[name]
+      return [
+        name,
+        typeof value === "function" && !/^[A-Z]/.test(name) ? value.bind(window) : value,
+      ]
+    })),
+  )
 })
 
-/** A ledger of the range in EUR with nothing in it. */
-const EMPTY: LedgerFigures = {
-  currency: "EUR",
-  from: "2026-11-01",
-  to: "2026-11-30",
-  income: 0,
-  spending: 0,
-  net: 0,
-  leftOut: [],
-  incomeLeftOut: [],
-  spendingLeftOut: [],
-  rateDate: null,
-  incomeRateDate: null,
-  spendingRateDate: null,
-  tooLarge: false,
-}
+beforeEach(() => {
+  configureModules({ notes: false })
+  groupsStore.groups.value = [[PERSONAL, "Personal"], [SAMPLE, "Sample"], [OTHER, "Other"]].map((
+    [id, name],
+  ) => ({ id, name, role: GroupRole.OWNER, changeSequence: "1" } as (
+    typeof groupsStore.groups.value[0]
+  )))
+  groupsStore.loading.value = false
+})
 
-/** November with no budget set. */
-const NO_BUDGETS: BudgetWidgetResult = {
-  budgets: {
-    month: "2026-11",
-    from: "2026-11-01",
-    to: "2026-11-30",
-    baseCurrency: "EUR",
-    rows: [],
-    method: BudgetMethod.LIMITS,
-    methodVersion: null,
-    rateDate: null,
-  },
-  categories: [],
-}
+afterEach(async () => {
+  if (root) await act(() => render(null, root!))
+  root?.remove()
+  root = null
+  configureModules({})
+  groupsStore.discard()
+  groupsStore.groups.value = []
+  groupsStore.loading.value = true
+  selectionStore.reset()
+})
 
-/** One category that spent, and one more behind "and N more". */
-const WHERE_IT_WENT: CategoryWidgetResult = {
-  currency: `EUR`,
-  total: 1500,
-  converted: false,
-  top: [{
-    categoryId: `019a5b0e-1af5-7f04-8ae4-b1ee5d114001`,
-    name: `Rent`,
-    spending: 1000,
-    converted: false,
-  }],
-  more: 1,
-  spendingLeftOut: [],
-  spendingRateDate: null,
-  tooLarge: false,
-}
+afterAll(async () => {
+  Object.assign(globalThis, own)
+  await window.happyDOM.close()
+})
 
-/** Two days of December, against two days of November. */
-const SO_FAR: MonthWidgetResult = {
-  currency: `EUR`,
-  today: `2026-12-02`,
-  days: [`2026-12-01`, `2026-12-02`],
-  current: [500, 1000],
-  previousDays: [`2026-11-01`, `2026-11-02`],
-  previous: [800, 1600],
-  compare: { date: `2026-11-02`, amount: 1600, wholeMonth: false },
-  converted: false,
-  spendingLeftOut: [],
-  spendingRateDate: null,
-  tooLarge: false,
-}
-
-/** One euro account. */
-const BALANCES: AccountWidgetResult = {
-  accounts: [{
-    id: `019a5b0e-1af5-7f04-8ae4-b1ee5d114101`,
-    name: `Main`,
-    kind: AccountKind.BANK,
-    currency: `EUR`,
-    balance: 1500,
-    archived: false,
-  }],
-  total: {
-    amount: 1500,
-    currency: `EUR`,
-    rateDate: null,
-    coinPriceDate: null,
-    priceDate: null,
-    positionsLeftOut: 0,
-    leftOut: [],
-    tooLarge: false,
-    assets: 1500,
-    debts: 0,
-  },
-}
-
-/**
- * Household A's overview, with B selected, its notes count 0 and its money, budgets, where the
- * money went and its balances loaded.
- */
-function overviewOfA(): string {
-  groupsStore.groups.value = [
-    { id: A, name: `Home`, role: GroupRole.OWNER },
-    { id: B, name: `Work`, role: GroupRole.OWNER },
-  ] as unknown as typeof groupsStore.groups.value
-  selectionStore.groupId.value = B
-  const ready = (data: unknown) => ({ status: "ready" as const, data, savedAt: null })
-  overviewStore.loads.value = {
-    [NOTE_WIDGET_IDS.total]: ready({ current: 0, previous: null }),
-    [MONEY_WIDGET_IDS.net]: ready({ current: EMPTY, previous: null }),
-    [MONEY_WIDGET_IDS.income]: ready({ current: EMPTY, previous: null }),
-    [MONEY_WIDGET_IDS.spending]: ready({ current: EMPTY, previous: null }),
-    [MONEY_WIDGET_IDS.month]: ready(SO_FAR),
-    [BUDGET_WIDGET_IDS.month]: ready(NO_BUDGETS),
-    [MONEY_WIDGET_IDS.categories]: ready(WHERE_IT_WENT),
-    [ACCOUNT_WIDGET_IDS.balances]: ready(BALANCES),
-  }
-  return renderToString(
-    <Router ssrPath={OVERVIEW_PATHS.group(A)}>
-      <OverviewView groupId={A} />
-    </Router>,
+/** Opens `path` with `selected` as the selected group; the addresses visited since. */
+async function open(path: string, selected: string): Promise<string[]> {
+  selectionStore.groupId.value = selected
+  const { hook, history } = memoryLocation({ path, record: true })
+  root = window.document.createElement("div") as unknown as HTMLElement
+  window.document.body.appendChild(root as never)
+  await act(() =>
+    render(
+      <Router hook={hook}>
+        <Route path="/overview/:groupId">
+          {(params) => <OverviewView key={params.groupId} groupId={params.groupId} />}
+        </Route>
+      </Router>,
+      root!,
+    )
   )
+  return history
 }
 
-describe("the overview with its money cards", () => {
-  it("shows no 'No notes yet' card above the money cards of a household with no notes", () => {
-    const html = overviewOfA()
+const select = (groupId: string | null) => act(() => void (selectionStore.groupId.value = groupId))
 
-    expect(html).toContain(`data-e2e="overview-widget-${MONEY_WIDGET_IDS.net}"`)
-    expect(html).not.toContain(`data-e2e="overview-empty-group"`)
+describe("an open overview when the selected group changes", () => {
+  it("moves on to the newly selected group each time, keeping the range", async () => {
+    const history = await open(`/overview/${PERSONAL}?preset=last-7-days`, PERSONAL)
+    await select(SAMPLE)
+    expect(history).toEqual([`/overview/${SAMPLE}?preset=last-7-days`])
+    await select(OTHER)
+    expect(history).toEqual([`/overview/${OTHER}?preset=last-7-days`])
   })
 
-  it("links each money card and each category row to the overview's household, not the selected one", () => {
-    const hrefs = [...overviewOfA().matchAll(/href="(\/transactions[^"]*)"/g)].map((m) => m[1])
-
-    // Net, Income, Spending, the one category row and "and 1 more".
-    expect(hrefs.length).toBe(5)
-    for (const href of hrefs) expect(href).toContain(`group=${A}`)
+  it("stays on a group that was opened by its address and is not the selected one", async () => {
+    const history = await open(`/overview/${OTHER}`, PERSONAL)
+    await select(SAMPLE)
+    expect(history).toEqual([`/overview/${OTHER}`])
   })
 
-  it("puts this month's spending right after Spending, then the budgets card, then where the money went, linked to the overview's household and month", () => {
-    const html = overviewOfA()
-    const at = (id: string) => html.indexOf(`data-e2e="overview-widget-${id}"`)
-
-    expect(at(MONEY_WIDGET_IDS.month)).toBeGreaterThan(at(MONEY_WIDGET_IDS.spending))
-    expect(at(BUDGET_WIDGET_IDS.month)).toBeGreaterThan(at(MONEY_WIDGET_IDS.month))
-    expect(html).toContain(`data-e2e="month-widget-sentence"`)
-    expect(at(MONEY_WIDGET_IDS.spending)).toBeGreaterThan(-1)
-    expect(at(MONEY_WIDGET_IDS.categories)).toBeGreaterThan(at(BUDGET_WIDGET_IDS.month))
-    expect(html).not.toContain(`data-e2e="overview-empty-group"`)
-    expect([...html.matchAll(/href="(\/budgets[^"]*)"/g)].map((m) => m[1].replaceAll("&amp;", "&")))
-      .toEqual([`/budgets?group=${A}&month=2026-11`])
+  it("moves on from a group that was selected only after its page was opened", async () => {
+    const history = await open(`/overview/${OTHER}`, PERSONAL)
+    await select(OTHER)
+    await select(SAMPLE)
+    expect(history).toEqual([`/overview/${SAMPLE}`])
   })
 
-  it("puts the balances card last of the money cards, before the notes, linked to the overview's household", () => {
-    const html = overviewOfA()
-    const at = (id: string) => html.indexOf(`data-e2e="overview-widget-${id}"`)
+  it("waits for the list of groups to name a group it has not read yet", async () => {
+    const groups = groupsStore.groups.value
+    groupsStore.groups.value = groups.filter(({ id }) => id !== SAMPLE)
+    const history = await open(`/overview/${PERSONAL}`, PERSONAL)
+    await select(SAMPLE)
+    expect(history).toEqual([`/overview/${PERSONAL}`])
+    await act(() => void (groupsStore.groups.value = groups))
+    expect(history).toEqual([`/overview/${SAMPLE}`])
+  })
 
-    expect(at(ACCOUNT_WIDGET_IDS.balances)).toBeGreaterThan(at(MONEY_WIDGET_IDS.categories))
-    expect(at(MONEY_WIDGET_IDS.categories)).toBeGreaterThan(-1)
-    expect(at(NOTE_WIDGET_IDS.total)).toBeGreaterThan(at(ACCOUNT_WIDGET_IDS.balances))
-    expect([...html.matchAll(/href="(\/accounts[^"]*)"/g)].map((m) => m[1]))
-      .toEqual([`/accounts?group=${A}`])
+  it("stays when the selection is forgotten, as on sign-out", async () => {
+    const history = await open(`/overview/${PERSONAL}`, PERSONAL)
+    await select(null)
+    expect(history).toEqual([`/overview/${PERSONAL}`])
+  })
+})
+
+describe("the Undo message of an overview", () => {
+  const { save, value } = preferencesState
+  /** What the next saves answer: `true` until a test says otherwise. */
+  let saves = true
+
+  beforeEach(() => {
+    configureModules({})
+    saves = true
+    const record = signal(value.peek())
+    // The real store needs a signed-in session; this one keeps what it is given, or refuses it.
+    Object.assign(preferencesState, {
+      value: record,
+      save: (patch: Partial<Preferences>) => {
+        if (saves) record.value = { ...record.value, ...patch }
+        return Promise.resolve({ ok: saves })
+      },
+    })
+  })
+
+  afterEach(() => {
+    Object.assign(preferencesState, { save, value })
+    toasts.clear()
+  })
+
+  const cards = () =>
+    ["total", "added", "over-time"].filter((name) =>
+      root!.querySelector(`[data-e2e="overview-widget-notes.${name}"]`)
+    )
+  const bodies = () => toasts.list.value.map((toast) => toast.body)
+  const undo = () => act(async () => void await toasts.list.value.at(-1)!.action!.onAction())
+
+  const click = (element: unknown) =>
+    act(async () => {
+      if (!element) throw new Error("nothing to click")
+      ;(element as HTMLElement).dispatchEvent(
+        new window.MouseEvent("click", { bubbles: true, cancelable: true }) as unknown as Event,
+      )
+      await Promise.resolve()
+    })
+
+  async function press(label: string, within: string): Promise<void> {
+    const button = [...window.document.querySelectorAll(
+      `${within} button, ${within} [role=menuitem]`,
+    )]
+      .find((candidate) =>
+        candidate.textContent?.trim() === label || candidate.getAttribute("aria-label") === label
+      )
+    if (!button) throw new Error(`nothing reads ${label} in ${within}`)
+    await click(button)
+  }
+
+  async function hide(name: string, title: string): Promise<void> {
+    const card = `[data-e2e="overview-widget-notes.${name}"]`
+    await press(`Actions for ${title}`, card)
+    await press("Hide widget", card)
+  }
+
+  it("keeps one message, for the last card hidden, and its Undo brings back only that card", async () => {
+    await open(`/overview/${PERSONAL}`, PERSONAL)
+    expect(cards()).toEqual(["total", "added", "over-time"])
+
+    await hide("added", "Notes added")
+    const first = toasts.list.value[0].id
+    await hide("total", "Notes")
+
+    expect(bodies()).toEqual(["Notes hidden."])
+    // A new message, not the old one with new words: that one would keep the time it had left.
+    expect(toasts.list.value[0].id).not.toBe(first)
+
+    await undo()
+    expect(cards()).toEqual(["total", "over-time"])
+  })
+
+  it("keeps a card hidden after the message appeared when Undo is pressed", async () => {
+    await open(`/overview/${PERSONAL}`, PERSONAL)
+    await hide("added", "Notes added")
+    // Another device hides a second card while the message is still on screen.
+    await act(() =>
+      void preferencesState.save({
+        overview: [{ id: "notes.total", hidden: true }, { id: "notes.added", hidden: true }],
+      })
+    )
+
+    await undo()
+    expect(cards()).toEqual(["added", "over-time"])
+  })
+
+  it("takes the message of a hide away when the layout is reset, and Undo brings the layout back", async () => {
+    await open(`/overview/${PERSONAL}`, PERSONAL)
+    await hide("added", "Notes added")
+    await click(root!.querySelector(`[data-e2e="overview-menu"]`))
+    await press("Reset layout", "body")
+
+    expect(bodies()).toEqual(["Default layout restored."])
+    expect(cards()).toEqual(["total", "added", "over-time"])
+
+    await undo()
+    expect(cards()).toEqual(["total", "over-time"])
+  })
+
+  it("says so when an Undo could not be saved", async () => {
+    await open(`/overview/${PERSONAL}`, PERSONAL)
+    await hide("added", "Notes added")
+    saves = false
+
+    await undo()
+    expect(toasts.list.value.at(-1)!.dataE2E).toBe("overview-save-failed")
+    expect(cards()).toEqual(["total", "over-time"])
   })
 })

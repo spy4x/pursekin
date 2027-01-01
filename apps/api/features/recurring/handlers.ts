@@ -70,6 +70,8 @@ export function createRecurringRuleCreateHandler(
         groupId: data.groupId,
         id: data.id,
         requestId: data.requestId,
+        // A token is served no rate: its rule in another currency states the amount.
+        convert: data.actor.token === undefined,
         ...ruleFields(data),
       },
       data.actor.userId,

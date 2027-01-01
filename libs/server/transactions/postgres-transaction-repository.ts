@@ -38,6 +38,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
+import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
@@ -171,7 +172,10 @@ export class PostgresTransactionRepository implements TransactionRepository {
 
   private readonly sql: postgres.Sql
 
-  /** Takes the pool or a transaction handle; see {@link asPool}. */
+  /**
+   * Takes the pool or a transaction handle; see {@link asPool}. `rates` serves reads only: a write
+   * reads rates on its own transaction.
+   */
   constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
     this.sql = asPool(sql)
     this.rates = rates ?? new PostgresRateRepository(sql)
@@ -301,7 +305,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
 
   async create(input: TransactionCreateInput, actorId: number): Promise<TransactionWriteResult> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction, this.rates)
+      const repository = new PostgresTransactionRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       const existing = await repository.find(input.groupId, input.id)
       if (existing) {
@@ -376,7 +380,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
 
   async update(input: TransactionUpdateInput, actorId: number): Promise<Transaction> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction, this.rates)
+      const repository = new PostgresTransactionRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       const current = (
         await transaction<TransactionRow[]>`
@@ -424,7 +428,7 @@ export class PostgresTransactionRepository implements TransactionRepository {
 
   async delete(input: TransactionDeleteInput, actorId: number): Promise<Transaction> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction, this.rates)
+      const repository = new PostgresTransactionRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       // A person's own delete is not an import's: the import's Undo never brings the entry back.
       const [row] = await transaction<{ id: string }[]>`
@@ -458,11 +462,11 @@ export class PostgresTransactionRepository implements TransactionRepository {
 
   async restore(input: TransactionRestoreInput, actorId: number): Promise<Transaction> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction, this.rates)
+      const repository = new PostgresTransactionRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       // Restored by hand, the entry no longer waits on the import that replaced it, so a later
       // delete by hand is not undone by that import's Undo.
-      const [row] = await transaction<{ id: string }[]>`
+      const [row] = await transaction<{ accountId: string }[]>`
         UPDATE transactions
         SET deleted_at = NULL,
             version = version + 1,
@@ -470,10 +474,11 @@ export class PostgresTransactionRepository implements TransactionRepository {
             updated_at = CURRENT_TIMESTAMP,
             replaced_by_import_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
-        RETURNING id
+        RETURNING account_id AS "accountId"
       `
       if (!row) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
       await repository.assertRoom(input.groupId, input.allowance, role)
+      await restoreNamedAccounts(transaction, input, [row.accountId], actorId)
       return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.restored)
     })
   }

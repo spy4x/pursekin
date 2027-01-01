@@ -1,6 +1,8 @@
 import type { ChangesAnswer, ChangesCopy } from "@spy4x/realtime/changes"
 import type { NoteItem } from "../state/notes.ts"
 import type { TagItem } from "../state/tags.ts"
+import type { TransactionItem } from "../state/transactions.ts"
+import type { TransferItem } from "../state/transfers.ts"
 import type { ChangesRows } from "./device-copy.ts"
 
 /**
@@ -21,6 +23,7 @@ export function createMemoryChangesCopy(): ChangesCopy<ChangesRows> {
     return rows.get(key)!
   }
   return {
+    groupIds: () => Promise.resolve([...cursors.keys()]),
     cursor: (groupId) => Promise.resolve(cursors.get(groupId)),
     read: (kind, groupId) =>
       Promise.resolve([...of(kind, groupId).values()].map((row) => structuredClone(row)) as never),
@@ -59,29 +62,34 @@ export function createMemoryChangesCopy(): ChangesCopy<ChangesRows> {
   }
 }
 
-/** A server's notes and tags, as a test sets them, answering `group.changes` for them. */
+/** A server's rows, as a test sets them, answering `group.changes` for them. */
 export interface ChangesServer {
   notes: NoteItem[]
   tags: TagItem[]
+  transactions: TransactionItem[]
+  transfers: TransferItem[]
   /** The answer to `group.changes` of `groupId` after `after`. */
   answer(groupId: string, after: number): ChangesAnswer
 }
 
 /**
- * A server whose sequence moves whenever `notes` or `tags` changed since its last answer, and that
- * answers every cursor but the current one "too old": the device reads in full whenever anything
- * changed. Real cursors are covered by `device-copy.test.ts` and the integration tests.
+ * A server whose sequence moves whenever its rows changed since its last answer, and that answers
+ * every cursor but the current one "too old": the device reads in full whenever anything changed.
+ * Real cursors are covered by `device-copy.test.ts` and the integration tests.
  */
 export function createChangesServer(
-  initial: { notes?: NoteItem[]; tags?: TagItem[] } = {},
+  initial: Partial<Omit<ChangesServer, "answer">> = {},
 ): ChangesServer {
   let current = 1
   let seen = ""
   const server: ChangesServer = {
     notes: initial.notes ?? [],
     tags: initial.tags ?? [],
+    transactions: initial.transactions ?? [],
+    transfers: initial.transfers ?? [],
     answer(groupId, after) {
-      const now = JSON.stringify([server.notes, server.tags])
+      const { notes, tags, transactions, transfers } = server
+      const now = JSON.stringify([notes, tags, transactions, transfers])
       if (seen !== "" && now !== seen) current++
       seen = now
       if (after !== 0 && after !== current) return { status: "too-old", current }
@@ -95,6 +103,8 @@ export function createChangesServer(
         upserts: {
           notes: full ? server.notes.filter((note) => note.groupId === groupId) : [],
           tags: full ? server.tags.filter((tag) => tag.groupId === groupId) : [],
+          transactions: full ? server.transactions.filter((row) => row.groupId === groupId) : [],
+          transfers: full ? server.transfers.filter((row) => row.groupId === groupId) : [],
         },
         tombstones: [],
       }

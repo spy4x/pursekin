@@ -2,7 +2,7 @@ import type postgres from "postgres"
 import { entitlementsOf, groupPlanId, type Plan, PlanError } from "@domain/billing"
 import { NoteError } from "@domain/notes"
 import { CategoryError, STARTER_CATEGORIES, type StarterCategory } from "@domain/categories"
-import { isLanguage } from "@domain/identity"
+import type { Language } from "@domain/identity"
 import { PostgresCategoryRepository } from "../categories/postgres-category-repository.ts"
 import { readMailReader } from "../mail/reader.ts"
 import { translatorFor } from "../mail/mail.ts"
@@ -30,19 +30,16 @@ export const WELCOME_NOTE_BODY = [
  * Records that a new account is owed its starter data and queues the job that gives it, both in the
  * caller's transaction, the sign-up's own. The job runs in the worker, so a slow or failing job
  * never holds up or undoes a sign-up. The outbox names a job by a UUID, so the job points at this
- * row rather than at the user. `language` is the sign-up page's, kept for the starter categories'
- * names; only a language the apps offer is kept.
+ * row rather than at the user. `language` is the sign-up's, kept for the starter categories' names.
  */
 export async function scheduleStarterData(
   tx: postgres.Sql | postgres.TransactionSql,
   userId: number,
-  language: string | null = null,
+  language?: Language,
 ): Promise<void> {
   const id = uuidV7()
-  await tx`
-    INSERT INTO starter_data_requests (id, user_id, language)
-    VALUES (${id}, ${userId}, ${isLanguage(language) ? language : null})
-  `
+  await tx`INSERT INTO starter_data_requests (id, user_id, language)
+    VALUES (${id}, ${userId}, ${language ?? null})`
   await enqueueJob(tx, STARTER_DATA_JOB, id, { inMs: 0 })
 }
 
@@ -67,13 +64,14 @@ export interface StarterDataPlan {
 }
 
 /**
- * Writes `plan.sampleData`, if any, creates the welcome note in the person's first group and
- * writes Pursekin's starter categories there, then sets `done_at`. With the notes off it does the
- * same without the note. The note's id is the request's id, so a job that runs twice (a forced
- * retry, a crash between the note and the marker) adds one note: the second insert finds the first
- * and does nothing. Once `done_at` is set the job does not look at the notes again, so a note the
- * person deleted stays deleted. A person with no active group left gets nothing; a group at its
- * plan's note cap gets the categories but no note. Either way the request is closed.
+ * Writes `plan.sampleData`, if any, creates the welcome note in the first group the person owns,
+ * never a team they joined, and writes Pursekin's starter categories there, then sets `done_at`.
+ * With the notes off it does the same without the note. The note's id is the request's id, so a job
+ * that runs twice (a forced retry, a crash between the note and the marker) adds one note: the
+ * second insert finds the first and does nothing. Once `done_at` is set the job does not look at
+ * the notes again, so a note the person deleted stays deleted. A person who owns no active group
+ * gets nothing; a group at its plan's note cap gets the categories but no note. Either way the
+ * request is closed.
  */
 export function starterDataJob(sql: postgres.Sql, plan: StarterDataPlan = {}): JobHandler {
   const billing = new PostgresBillingRepository(sql)
@@ -93,6 +91,7 @@ export function starterDataJob(sql: postgres.Sql, plan: StarterDataPlan = {}): J
       INNER JOIN groups ON groups.id = group_members.group_id AND groups.deleted_at IS NULL
       INNER JOIN users ON users.id = group_members.user_id AND users.deleted_at IS NULL
       WHERE group_members.user_id = ${request.userId}
+        AND groups.owner_user_id = ${request.userId}
       ORDER BY groups.created_at, groups.id
       LIMIT 1
     `

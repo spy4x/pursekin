@@ -126,8 +126,10 @@ entries. An entry keeps what was paid (`amount` in `currency`) next to what move
   tags.
 - Offline level 3:
   [`transactions-collection.ts`](../../apps/spa/src/offline/transactions-collection.ts) queues
-  writes, and [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts)
-  keeps the list. The deleted list is online only.
+  writes over the shared
+  [`aggregate-collection.ts`](../../apps/spa/src/offline/aggregate-collection.ts), and
+  [`transactions-cache.ts`](../../apps/spa/src/offline/transactions-cache.ts) keeps the list. The
+  deleted list is online only.
 
 Rules:
 
@@ -145,7 +147,9 @@ Rules:
 - Each part's category is checked like the entry's, and parts left stale by an edit are refused:
   [`checkEntryParts`](../../libs/domain/transactions/+lib.ts).
 - A new entry starts in the person's last account while it is open, else the default account, else
-  the first open one: [`entryDefaults`](../../libs/domain/transactions/+lib.ts).
+  the first open one: [`entryDefaults`](../../libs/domain/transactions/+lib.ts). It takes the last
+  entry's category only while the account is that entry's, and never an archived one:
+  [`prefillEntry`](../../apps/spa/src/state/transactions.ts).
 - The ledger converts each row at its day's rate, leaves a currency with no rate out and names it,
   and counts an income in an expense category as a refund that lowers spending:
   [`summarizeLedger`](../../libs/domain/transactions/+lib.ts).
@@ -161,8 +165,10 @@ record.
 
 - Points at: the account the money left (`fromAccountId`) and the one it reached (`toAccountId`).
 - Offline level 3: [`transfers-collection.ts`](../../apps/spa/src/offline/transfers-collection.ts)
-  and [`transfers-cache.ts`](../../apps/spa/src/offline/transfers-cache.ts). The deleted list is
-  online only.
+  over the shared
+  [`aggregate-collection.ts`](../../apps/spa/src/offline/aggregate-collection.ts), and
+  [`transfers-cache.ts`](../../apps/spa/src/offline/transfers-cache.ts). The deleted list is online
+  only.
 
 Rules:
 
@@ -192,6 +198,11 @@ Rules:
 
 - An income category takes no limit, and an archived one takes no new amount but may lose its
   limit: [`assertBudgetCategory`](../../libs/domain/budgets/+lib.ts).
+- Under envelopes, money moves out of an archived category's envelope but never into one:
+  [`BudgetRepository.move`](../../libs/domain/budgets/+lib.ts).
+- A move changes only the category's own envelope, so the move dialog shows a parent without its
+  subcategories, while its row on the page shows them together:
+  [`ownFigures`](../../libs/domain/budgets/+lib.ts).
 - A subcategory's limit may not pass its parent's less its siblings', and a parent's own limit may
   not fall below its children's sum: [`assertBudgetFits`](../../libs/domain/budgets/+lib.ts) and
   [`budgetAllowance`](../../libs/domain/budgets/+lib.ts).
@@ -238,13 +249,15 @@ Rules:
 - The rule's account and category are checked like an entry's:
   [`assertRuleReferences`](../../libs/domain/recurring/+lib.ts).
 - The job makes the dates after the last one made, through today, skipped dates left out, at most
-  100 at a time: [`dueOccurrences`](../../libs/domain/recurring/+lib.ts).
+  100 per household per run: [`dueOccurrences`](../../libs/domain/recurring/+lib.ts).
 - A rule with a count that is used up is never due again:
   [`countUsedUp`](../../libs/domain/recurring/+lib.ts).
 - A date can be skipped only if it is an occurrence:
   [`skipDate`](../../libs/domain/recurring/+lib.ts).
 - The job pauses a rule when its author cannot write, or its account or category is archived or
   gone: [`pauseReasonOf`](../../libs/domain/recurring/+lib.ts).
+  Saving a rule paused for its author's lost access transfers it to the person saving it.
+  Reminders resume immediately. The job skips dates through today in the household's time zone.
 - The next dates a screen lists are computed on the device:
   [`upcomingDates`](../../libs/domain/recurring/+lib.ts).
 

@@ -1,8 +1,11 @@
 import { createDefine } from "@spy4x/preact-server"
 import type { PublicContactLink } from "@domain/contact-links"
+import type { PublicBlogPostSummary } from "@domain/blog"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { SaleOffer } from "./founding.ts"
+import type { LifetimeOffer } from "./lifetime.ts"
 
 /** What the middleware hands every route. */
 export interface State {
@@ -34,6 +37,20 @@ export interface State {
    * Whether the notes example is on, as `MpaConfig.notes`.
    */
   notes: boolean
+  /** Whether the site names the price and offers an account, as `MpaConfig.billing`. */
+  billing: boolean
+  /**
+   * The lifetime plan at the moment of the request (`pageMiddleware`): every page, the sitemap and
+   * `llms.txt` read it from here, never the clock. Missing when none is sold.
+   */
+  lifetime?: LifetimeOffer
+  /**
+   * The founding price and its places left at the moment of the request (`pageMiddleware`), on the
+   * two pages that show the plans. Missing everywhere else, and when none can be bought.
+   */
+  founding?: SaleOffer
+  /** Whether the pages and the search name the referral reward, as `MpaConfig.referrals`. */
+  referrals: boolean
   /**
    * Whether the blog has a live post (`blogLinkMiddleware`); `false` hides the Blog link and the
    * RSS link from every page.
@@ -45,6 +62,17 @@ export interface State {
    */
   blogLanguages?: ReadonlySet<Language>
   /**
+   * The live posts in the page's language, newest first (`blogLinkMiddleware`): the home page shows
+   * the first of them, and `PostLine` links one from a page only while it is here. Missing counts
+   * as none.
+   */
+  blogPosts?: readonly PublicBlogPostSummary[]
+  /**
+   * The address of every live post (`blogLinkMiddleware`), such as `/de/blog/hallo-welt`: a page
+   * links a post only while it is here. Missing counts as none.
+   */
+  livePosts?: ReadonlySet<string>
+  /**
    * Where people reach the product (`contactLinksMiddleware`), in the operator's order; the footer
    * lists them and the home page's structured data names them. Missing or empty shows none.
    */
@@ -54,3 +82,8 @@ export interface State {
 }
 
 export const define = createDefine<State>()
+
+/** A browser opening a page, the only request whose newsletter forms need a ticket. */
+export function isPageView(request: Request): boolean {
+  return request.method === `GET` && (request.headers.get(`accept`) ?? ``).includes(`text/html`)
+}

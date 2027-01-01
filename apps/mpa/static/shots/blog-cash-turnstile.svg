@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="air" x2="0" y2="1">
+      <stop stop-color="#e5edf5" />
+      <stop offset="1" stop-color="#cbdbe8" />
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#374961" stop-opacity=".34" />
+      <stop offset=".65" stop-color="#526580" stop-opacity=".14" />
+      <stop offset="1" stop-color="#637892" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#acb4bb" />
+      <stop offset=".05" stop-color="#d6d8d7" />
+      <stop offset=".21" stop-color="#faf7ee" />
+      <stop offset=".46" stop-color="#e6e5df" />
+      <stop offset=".59" stop-color="#c6c9ca" />
+      <stop offset=".72" stop-color="#959fa9" />
+      <stop offset=".93" stop-color="#788697" />
+      <stop offset="1" stop-color="#9daab6" />
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#485666" />
+      <stop offset=".24" stop-color="#667382" />
+      <stop offset=".65" stop-color="#303f52" />
+      <stop offset="1" stop-color="#202e40" />
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#1853c6" />
+      <stop offset=".25" stop-color="#508cef" />
+      <stop offset=".6" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#0f3785" />
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#699fff" stop-opacity=".65" />
+      <stop offset="1" stop-color="#87baff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glass" cx=".33" cy=".32" r=".74">
+      <stop stop-color="#ecfbff" />
+      <stop offset=".28" stop-color="#9ddaff" />
+      <stop offset=".58" stop-color="#458fff" />
+      <stop offset=".88" stop-color="#1853c6" />
+      <stop offset="1" stop-color="#103c99" />
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1=".3" x2="1" y2=".45">
+      <stop stop-color="#fff8df" />
+      <stop offset=".23" stop-color="#fffcef" />
+      <stop offset=".49" stop-color="#efe4c8" />
+      <stop offset=".76" stop-color="#fff9e3" />
+      <stop offset="1" stop-color="#fffcf0" />
+    </linearGradient>
+    <linearGradient id="pipe" x2="0" y2="1">
+      <stop stop-color="#929eaa" />
+      <stop offset=".16" stop-color="#f8f8f2" />
+      <stop offset=".36" stop-color="#e6e6df" />
+      <stop offset=".69" stop-color="#9ba8b4" />
+      <stop offset="1" stop-color="#57677a" />
+    </linearGradient>
+    <g id="rod">
+      <rect x="-12" y="-12" width="220" height="25" rx="12" fill="#49596f" />
+      <rect x="-12" y="-13" width="219" height="24" rx="12" fill="url(#pipe)" />
+      <path d="M184-13h12a12 12 0 0 1 0 25h-12q9-12 0-25" fill="#354459" />
+      <path d="M187-10h10q5 0 7 5h-14" fill="#738299" />
+      <path d="M174-13q9 12 0 25h6q9-12 0-25" fill="#1853c6" />
+      <path d="M19-16h45q10 15 0 32H19Z" fill="url(#pipe)" stroke="#657384" stroke-width="1.5" />
+    </g>
+    <g id="print">
+      <circle r="18" fill="#385c95" />
+      <circle r="13" fill="none" stroke="#fff5da" stroke-width="2" />
+      <path d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z" fill="#fff5da" />
+    </g>
+    <g id="petals" fill="none" stroke="#365d99" stroke-width="1.5">
+      <ellipse rx="19" ry="71" />
+      <ellipse rx="19" ry="71" transform="rotate(12)" />
+      <ellipse rx="19" ry="71" transform="rotate(24)" />
+      <ellipse rx="19" ry="71" transform="rotate(36)" />
+      <ellipse rx="19" ry="71" transform="rotate(48)" />
+    </g>
+  </defs>
+  <path fill="url(#air)" d="M0 0H1600V900H0Z" />
+  <ellipse cx="811" cy="615" rx="384" ry="130" fill="url(#shade)" opacity=".45" />
+  <ellipse cx="802" cy="564" rx="362" ry="158" fill="none" stroke="#4976bb" stroke-width="9"
+    stroke-dasharray="23 21" stroke-linecap="round" />
+  <g fill="#1853c6" stroke="#1853c6" stroke-linejoin="round" stroke-width="5">
+    <path d="M945 698l49 0-39 24 4-14Z" />
+    <path d="M436 575l24 32-16-5-12 12Z" />
+    <path d="M1084 442l-43 3 31 25-2-15Z" />
+  </g>
+  <ellipse cx="944" cy="596" rx="179" ry="55" fill="url(#shade)" />
+  <ellipse cx="921" cy="591" rx="113" ry="37" fill="url(#shade)" />
+  <!-- Pedestal -->
+  <path fill="url(#rim)" d="M827 571h182v17a91 29 0 0 1-182 0Z" />
+  <ellipse cx="918" cy="571" rx="91" ry="29" fill="#8793a0" />
+  <path fill="url(#steel)" d="M839 306h158v261a79 25 0 0 1-158 0Z" />
+  <path fill="url(#rim)" d="M839 548a79 25 0 0 0 158 0v12a79 25 0 0 1-158 0Z" />
+  <path fill="#243951" opacity=".15" d="M839 307h158v49a79 25 0 0 1-158 0Z" />
+  <path fill="url(#blue)" d="M835 312h166v31a83 26 0 0 1-166 0Z" />
+  <path fill="url(#steel)" d="M830 284h176v37a88 28 0 0 1-176 0Z" />
+  <ellipse cx="918" cy="284" rx="88" ry="28" fill="#f8f6ee" stroke="#fffdf6" stroke-width="3" />
+  <ellipse cx="925" cy="285" rx="69" ry="21" fill="#a6b3c1" />
+  <!-- Beacon -->
+  <circle cx="918" cy="230" r="114" fill="url(#halo)" />
+  <path d="M858 268h120v13a60 18 0 0 1-120 0Z" fill="url(#rim)" />
+  <ellipse cx="918" cy="268" rx="60" ry="18" fill="#8392a6" />
+  <path d="M868 265v-28a50 50 0 0 1 100 0v28a50 15 0 0 1-100 0Z" fill="url(#glass)" stroke="#1853c6"
+    stroke-width="3" />
+  <path d="M879 234q3-26 28-34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+  <path d="M879 247v12" stroke="#e0f5ff" stroke-width="7" stroke-linecap="round" />
+  <path d="M871 259q43 23 94 0" fill="none" stroke="#8ac8ff" stroke-width="3" />
+  <path d="M835 220l-22-8m45-27-16-20m76-5v-26m60 51 16-20m7 55 22-8" stroke="#1853c6"
+    stroke-width="8" fill="none" stroke-linecap="round" />
+  <!-- Stride -->
+  <ellipse cx="687" cy="687" rx="171" ry="33" fill="url(#shade)" />
+  <ellipse cx="766" cy="701" rx="65" ry="15" fill="url(#shade)" />
+  <ellipse cx="594" cy="676" rx="48" ry="13" fill="url(#shade)" />
+  <path d="M636 556q-1 47-17 62l-40 23M698 558l38 54 21 74" stroke="#273448" stroke-width="17"
+    stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <g fill="#202d40">
+    <path d="M585 632q-14-15-23-2l-10 16q-3 6 4 11l47 29q9 5 12-6 3-16-16-27Z" />
+    <path d="M745 675q12 1 22-7l15-6q24-9 32 9 4 9-6 12l-53 20q-8 2-10-5Z" />
+  </g>
+  <path d="M558 650l49 30m146 16 54-20" fill="none" stroke="#546279" stroke-width="4"
+    stroke-linecap="round" />
+  <!-- Engraved note -->
+  <g transform="translate(519 367) skewX(-6)">
+    <path d="M0 0C109-39 181 43 300-8V202C185 253 98 170 0 211Z" fill="#b8a987"
+      transform="translate(-2 5)" />
+    <path d="M0 0C109-39 181 43 300-8V202C185 253 98 170 0 211Z" fill="url(#paper)" stroke="#fffbed"
+      stroke-width="4" />
+    <path d="M14 12C105-17 185 53 286 13V192C185 227 100 157 14 190Z" fill="none" stroke="#345789"
+      stroke-width="4" />
+    <path
+      d="M20 48Q54 47 55 14C114 15 189 53 245 31Q245 64 280 60V154Q244 157 245 193C173 198 122 165 55 176Q54 145 20 149Z"
+      fill="none" stroke="#607fa8" stroke-width="2.5" />
+    <use href="#print" x="34" y="29" />
+    <use href="#print" x="266" y="40" />
+    <use href="#print" x="34" y="166" />
+    <use href="#print" x="266" y="175" />
+    <g stroke="#6985a8" fill="none" stroke-width="2">
+      <path
+        d="M30 73q23 0 44-19M30 81q24 0 42-16M30 89q24 0 39-12M30 97q24 0 37-8M30 105q24 0 37-4M30 113h38M30 121l40 4M30 129l43 10" />
+      <path
+        d="M228 77l42-5m-39 13 39-5m-37 13 37-5m-36 13 36-5m-36 13 36-5m-37 13 37-5m-39 13 39-5m-42 13 42-5m-45 14 45-6" />
+    </g>
+    <g transform="translate(150 104) scale(.94 1)">
+      <use href="#petals" />
+      <use href="#petals" transform="rotate(60)" />
+      <use href="#petals" transform="rotate(120)" />
+      <circle r="51" fill="#325994" stroke="#fffae5" stroke-width="3" />
+      <circle r="44" fill="none" stroke="#faf0d4" stroke-width="2" />
+      <path d="M0-34Q5-6 30 0Q5 6 0 34Q-5 6-30 0Q-5-6 0-34" fill="#fff6dc" />
+    </g>
+  </g>
+  <!-- Rotor -->
+  <ellipse cx="906" cy="439" rx="64" ry="69" fill="#2b3a50" opacity=".22" />
+  <circle cx="901" cy="422" r="61" fill="url(#rim)" />
+  <use href="#rod" transform="translate(893 431) rotate(43)" />
+  <use href="#rod" transform="translate(893 431) rotate(109)" />
+  <use href="#rod" transform="translate(893 431) rotate(157) scale(.86 1)" />
+  <circle cx="891" cy="430" r="56" fill="url(#steel)" stroke="#576779" stroke-width="2" />
+  <circle cx="882" cy="433" r="49" fill="#e8e8e4" stroke="#fffdf8" stroke-width="3" />
+  <circle cx="882" cy="433" r="35" fill="url(#rim)" />
+  <circle cx="882" cy="433" r="26" fill="url(#blue)" />
+  <circle cx="878" cy="435" r="20" fill="#1853c6" stroke="#6396ea" stroke-width="2" />
+  <g fill="#758293">
+    <circle cx="882" cy="391" r="3.5" />
+    <circle cx="846" cy="454" r="3.5" />
+    <circle cx="918" cy="454" r="3.5" />
+  </g>
+</svg>

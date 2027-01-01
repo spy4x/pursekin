@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import en from "../../i18n/site/en.ts"
 import ru from "../../i18n/site/ru.ts"
@@ -62,19 +62,6 @@ const PAGES = [
   },
 ] as const
 
-/**
- * `heading` as the page shows it: the pricing page fills `{monthly}` with the Household price,
- * $4 written for `language` (`4 $` in German).
- */
-function shown(heading: string, language: string): string {
-  const price = new Intl.NumberFormat(language, {
-    style: `currency`,
-    currency: `USD`,
-    trailingZeroDisplay: `stripIfInteger`,
-  }).format(4)
-  return heading.replace(`{monthly}`, price)
-}
-
 test.describe(`the website in every language, without JavaScript`, () => {
   test.use({ javaScriptEnabled: false })
 
@@ -85,7 +72,7 @@ test.describe(`the website in every language, without JavaScript`, () => {
       expect(response?.status()).toBe(200)
       await expect(page.locator(`html`)).toHaveAttribute(`lang`, language)
       await expect(page.locator(`html`)).toHaveAttribute(`dir`, dir)
-      await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(shown(heading, language))
+      await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(heading)
       const canonical = await page.locator(`link[rel=canonical]`).getAttribute(`href`)
       expect(new URL(canonical!).pathname).toBe(path)
       await expect(page.locator(`link[rel=alternate][hreflang]`)).toHaveCount(10)
@@ -100,9 +87,8 @@ test.describe(`the website in every language, without JavaScript`, () => {
     await page.locator(`[data-e2e=site-languages] a[hreflang=de]`).click()
 
     await expect(page).toHaveURL(/\/de\/pricing$/)
-    await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(
-      shown(de[`PricingHero.title`], `de`),
-    )
+    await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(de[`PricingHero.titleOnce`])
+    await expect(page.locator(`#plans`).getByText(`4 $ im Monat`, { exact: true })).toBeVisible()
   })
 
   test(`the header's language menu opens the same page in another language`, async ({ page }) => {
@@ -112,10 +98,19 @@ test.describe(`the website in every language, without JavaScript`, () => {
     await menu.locator(`a[hreflang=zh-CN]`).click()
 
     await expect(page).toHaveURL(/\/zh-CN\/pricing$/)
-    await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(
-      shown(zhCn[`PricingHero.title`], `zh-CN`),
-    )
+    await expect(page.getByRole(`heading`, { level: 1 })).toHaveText(zhCn[`PricingHero.titleOnce`])
+    await expect(page.locator(`#plans`).getByText(`每月 US$4`, { exact: true })).toBeVisible()
   })
+
+  for (const { language, path } of PAGES) {
+    test(`${path} does not scroll sideways on a 320 px phone, and still offers every language`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.goto(path)
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), language).toBe(320)
+      await expect(page.locator(`[data-e2e=site-languages]`)).toBeVisible()
+    })
+  }
 
   test(`a legal page stays English at a translated address and says so`, async ({ page }) => {
     await page.goto(`/de/terms`)
@@ -156,3 +151,61 @@ test(`an Arabic page, read right to left, has no accessibility violations`, asyn
   const result = await new AxeBuilder({ page }).analyze()
   expect(result.violations.map((v) => v.id)).toEqual([])
 })
+
+/**
+ * How a link's text and its arrow sit on the page: the text's lines, whether the arrow is on the
+ * last one, the space between the last word and the arrow in reading direction, and the height.
+ */
+function arrowPlace(link: Locator) {
+  return link.evaluate((element) => {
+    const text = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    let last = text.nextNode() as Text
+    while (text.nextNode()) {
+      if ((text.currentNode as Text).data.trim()) last = text.currentNode as Text
+    }
+    const range = element.ownerDocument.createRange()
+    range.selectNodeContents(last)
+    const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+    const word = /\S+\s*$/.exec(last.data)!
+    range.setStart(last, word.index)
+    range.setEnd(last, last.data.trimEnd().length)
+    const end = range.getBoundingClientRect()
+    const arrow = element.querySelector(`svg`)!.getBoundingClientRect()
+    const middle = (arrow.top + arrow.bottom) / 2
+    return {
+      lines,
+      onLastLine: middle > end.top && middle < end.bottom,
+      gap: getComputedStyle(element).direction === `rtl`
+        ? end.left - arrow.right
+        : arrow.left - end.right,
+      height: element.getBoundingClientRect().height,
+    }
+  })
+}
+
+for (const path of [`/ru`, `/ar`]) {
+  test(`${path}: a link is 44 px high on a phone, and its arrow follows its last word when it wraps`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    const link = page.locator(`[data-e2e=home-self-host]`)
+
+    const short = await arrowPlace(link)
+    expect(short.lines).toBe(1)
+    expect(short.height).toBeGreaterThanOrEqual(44)
+    // The text three times over, so it wraps whatever the translation's length.
+    await link.evaluate((element) => {
+      const text = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        .nextNode() as Text
+      text.data = Array(3).fill(text.data.trim()).join(` `)
+    })
+    // Every width, so that one of them has room for the last word but not for the arrow.
+    for (let width = 160; width <= 320; width += 4) {
+      await link.evaluate((element, width) => element.style.maxWidth = `${width}px`, width)
+      const long = await arrowPlace(link)
+      expect(long.lines, `lines at ${width} px`).toBeGreaterThan(1)
+      expect(long.onLastLine, `the arrow is on the last line at ${width} px`).toBe(true)
+      expect(long.gap, `the arrow is after the last word at ${width} px`).toBeGreaterThanOrEqual(0)
+      expect(long.gap, `the arrow is next to the last word at ${width} px`).toBeLessThan(10)
+    }
+  })
+}

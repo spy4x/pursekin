@@ -6,7 +6,7 @@ import Layout from "./routes/_layout.tsx"
 import { handler as hub } from "./routes/[[lang]]/alternatives/index.tsx"
 import { handler as comparison } from "./routes/[[lang]]/alternatives/[slug].tsx"
 import { handler as feature } from "./routes/[[lang]]/features/[slug].tsx"
-import { planPrice } from "./routes/[[lang]]/pricing.tsx"
+import { planPrice } from "./household.ts"
 import { alternativeIn, alternativePath, ALTERNATIVES_UPDATED, rivals } from "./alternatives.ts"
 import { ALTERNATIVES as KEYED } from "./alternatives-data.ts"
 import { featurePath } from "./features-data.tsx"
@@ -14,9 +14,9 @@ import { SITE_PAGES } from "./pages.ts"
 import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
-import { importKindView } from "@ui/import-kinds.ts"
-import { HISTORY_APPS } from "@ui/history-import.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { importKindView } from "@ui/imports/import-kinds.ts"
+import { HISTORY_APPS } from "@ui/imports/history-import.tsx"
 import { findPlan, PRO_PLAN_ID } from "@domain/billing"
 
 const english = siteEnglishText()
@@ -31,13 +31,18 @@ const info = {
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
-/** The comparison pages behind the website's middleware, with the newsletter on or off. */
-function siteWith(newsletter: () => boolean) {
+/** The comparison pages behind the website's middleware, with the newsletter and billing on or off. */
+function siteWith(newsletter: () => boolean, billing = true) {
   return new App<State>()
     .use(
       pageMiddleware(
-        { apiUrl: "http://api:8000", webAppOrigin: site, apiOrigin: "https://app.example.com" },
-        () => Promise.reject(new Error("the page called the API")),
+        {
+          apiUrl: "http://api:8000",
+          webAppOrigin: site,
+          apiOrigin: "https://app.example.com",
+          billing,
+        },
+        () => Promise.resolve(Response.json({ ticket: "page-ticket" })),
         newsletter,
       ),
     )
@@ -51,10 +56,20 @@ function siteWith(newsletter: () => boolean) {
 const handler = siteWith(() => true)
 /** The same pages while the API takes no subscriptions. */
 const withoutNewsletter = siteWith(() => false)
+/** The same pages on a self-hosted copy that sells nothing. */
+const withoutBilling = siteWith(() => true, false)
 
 async function get(path: string, app = handler) {
-  const response = await app(new Request(`${site}${path}`), info)
+  const response = await app(
+    new Request(`${site}${path}`, { headers: { accept: "text/html" } }),
+    info,
+  )
   return { status: response.status, html: await response.text() }
+}
+
+/** The "Moving from …" section of a comparison page. */
+function movingSection(html: string): string {
+  return html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0] ?? ``
 }
 
 /** The opening tag of the link marked `data-e2e="<name>"`, if the page has one. */
@@ -106,6 +121,7 @@ describe("the comparison pages", () => {
       "Copilot Money": [`copilot.money`],
       "Zenmoney": [`zenmoney.ru`],
       "CoinKeeper": [`coinkeeper.me`],
+      "Spendee": [`spendee.com`],
     }
     /** The host of `href`, followed by the account on GitHub. */
     const siteOf = (href: string) => {
@@ -142,28 +158,25 @@ describe("the comparison pages", () => {
     expect(demo).toContain(`data-umami-event="try-demo"`)
     expect(demo).toContain(`data-umami-event-from="alternative-actual-budget"`)
     expect(header).toContain(english.t(`AudiencePage.demoNote`))
-    // The site's own header keeps its self-host button; the page's content has one filled button.
+    // The site's own header has its sign-up button; the page's content has one filled button.
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ``
     expect(main.match(/<a\b[^>]*bg-primary-fill[^>]*>/g)).toHaveLength(1)
   })
 
-  it("tells the visitor in the closing band where to hear when the cloud opens, while the newsletter is on", async () => {
-    const { html } = await get(`/alternatives/actual-budget`)
-    const band = html.match(/<section[^>]*id="next-steps"[\s\S]*?<\/section>/)?.[0] ?? ``
-    const notify = band.match(/<p[^>]*data-e2e="alternative-notify"[\s\S]*?<\/p>/)?.[0] ?? ``
+  it("offers sign-up in the app in the closing band, with the newsletter on or off", async () => {
+    for (const app of [undefined, withoutNewsletter]) {
+      const { status, html } = await get(`/alternatives/actual-budget`, app)
+      const band = html.match(/<section[^>]*id="next-steps"[\s\S]*?<\/section>/)?.[0] ?? ``
+      const link = linkMarked(band, `alternative-signup`)
 
-    expect(notify).toContain(`The cloud is not open yet.`)
-    expect(notify).toMatch(/<a href="#footer-news"[^>]*>Hear when it opens<\/a>/)
-    expect(html).toContain(`id="footer-news"`)
-  })
-
-  it("leaves the cloud's notify line out of the closing band while the newsletter is off", async () => {
-    const { status, html } = await get(`/alternatives/actual-budget`, withoutNewsletter)
-
-    expect(status).toBe(200)
-    expect(html).toContain(`id="next-steps"`)
-    expect(html).not.toContain(`data-e2e="alternative-notify"`)
-    expect(html).not.toContain(`#footer-news`)
+      expect(status).toBe(200)
+      expect(link).toContain(`href="https://app.example.com/sign-up"`)
+      expect(link).toContain(`data-umami-event="sign-up"`)
+      expect(link).toContain(`data-umami-event-from="alternative-actual-budget"`)
+      expect(band.indexOf(`data-e2e="alternative-signup"`))
+        .toBeLessThan(band.indexOf(`data-e2e="alternative-band-demo"`))
+      expect(band).not.toContain(`#footer-news`)
+    }
   })
 
   it("draws every row's source as a link in the table of a page with one other tool", async () => {
@@ -234,7 +247,7 @@ describe("the comparison pages", () => {
     for (const page of KEYED) {
       expect(listed.get(`/alternatives/${page.slug}`), page.slug).toBe(page.checked)
     }
-    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-20`)
+    expect(ALTERNATIVES_UPDATED).toBe(`2026-12-29`)
     expect(KEYED.map(({ checked }) => checked)).toEqual(
       [
         `2026-11-19`,
@@ -245,6 +258,7 @@ describe("the comparison pages", () => {
         `2026-12-20`,
         `2026-12-11`,
         `2026-12-11`,
+        `2026-12-29`,
         `2026-12-20`,
       ],
     )
@@ -261,7 +275,7 @@ describe("the comparison pages", () => {
     )
   })
 
-  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then Zenmoney, then CoinKeeper, then the three self-hosted tools on the hub", async () => {
+  it("lists YNAB, then Actual Budget, then Firefly III, then Monarch Money, then Copilot Money, then Maybe Finance, then Zenmoney, then CoinKeeper, then Spendee, then the three self-hosted tools on the hub", async () => {
     const { html } = await get(`/alternatives`)
     const list = html.match(/data-e2e="alternatives-list"[\s\S]*?<\/ul>/)?.[0] ?? ``
 
@@ -275,6 +289,7 @@ describe("the comparison pages", () => {
         `maybe-finance-alternative`,
         `zenmoney-alternative`,
         `coinkeeper-alternative`,
+        `spendee`,
         `firefly-iii-vs-actual-budget-vs-sure`,
       ],
     )
@@ -297,6 +312,8 @@ describe("the comparison pages", () => {
         `AlternativeMaybe.costAnswer`,
         `AlternativeZenmoney.costAnswer`,
         `AlternativeCoinkeeper.costAnswer`,
+        `AlternativeSpendee.rowPriceNote`,
+        `AlternativeSpendee.costAnswer`,
         `AlternativeFireflyActualSure.costAnswer`,
       ]
     ) {
@@ -431,15 +448,19 @@ describe("the comparison pages", () => {
       for (const page of ALTERNATIVES) {
         const label = `${language} ${page.slug}`
         const { html } = await get(alternativePath(page.slug, language))
-        const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
-        const link = `href="${featurePath(`import`, language)}#faq-history"`
+        const moving = movingSection(html)
+        // The guide is written in English only, so the other languages open their own import page.
+        const target = language === `en`
+          ? `/docs/import-from-another-app#which-file-to-export`
+          : `${featurePath(`import`, language)}#faq-history`
+        const link = `href="${target}"`
         const importable = ({ name }: { name: string }) => HISTORY_APPS.includes(name)
 
-        expect(moving, label).toBeDefined()
+        expect(moving, label).not.toBe(``)
         if (rivals(page).some(importable)) expect(moving, label).toContain(link)
         else expect(moving, label).not.toContain(link)
         // On a page with several tools, no sentence about one the import cannot read links to it.
-        const sentences = moving!.split(/(?<=[.。!?؟])\s*/)
+        const sentences = moving.split(/(?<=[.。!?؟])\s*/)
         for (const { name } of rivals(page).filter((rival) => !importable(rival))) {
           for (const sentence of sentences.filter((sentence) => sentence.includes(name))) {
             expect(sentence, `${label} ${name}`).not.toContain(link)
@@ -490,6 +511,118 @@ describe("the comparison pages", () => {
         if (language === `ru`) expect(versus?.question).toBe(`Дзен-мани или CoinKeeper?`)
       }
     }
+  })
+
+  it("says on the Spendee page, in every language, that Spendee Premium costs less a year than Pursekin's cloud", () => {
+    const plan = findPlan(PRO_PLAN_ID)!
+    expect(plan.yearlyAmount).toBeGreaterThan(3599)
+    expect(english.t(`AlternativeSpendee.costAnswer`)).toContain(`more than Spendee Premium`)
+    expect(english.t(`AlternativeSpendee.rowPriceNote`)).toContain(`Spendee costs less`)
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      for (const key of [`rowPriceNote`, `costAnswer`, `costAnswerSelfHosted`, `better`]) {
+        expect(t.t(`AlternativeSpendee.${key}`), `${language} ${key}`).toMatch(/\$35[.,]99/)
+      }
+      for (
+        const key of [
+          `rowPriceNote`,
+          `rowPriceNoteSelfHosted`,
+          `costAnswer`,
+          `costAnswerSelfHosted`,
+        ]
+      ) {
+        expect(t.t(`AlternativeSpendee.${key}`), `${language} ${key}`).toMatch(/\$27[.,]99/)
+      }
+    }
+  })
+
+  it("gives the move as steps on the Spendee page only, in order between the plan and the end, in every language", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      for (const { slug } of KEYED) {
+        const label = `${language} ${slug}`
+        const moving = movingSection((await get(alternativePath(slug, language))).html)
+        const steps = [...moving.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(([, title]) => title)
+        if (slug !== `spendee`) {
+          expect(moving, label).not.toContain(`<ol`)
+          expect(steps, label).toEqual([])
+          continue
+        }
+        expect(steps, label).toEqual(
+          [`stepExport`, `stepImport`, `stepBalances`, `stepClose`].map((key) =>
+            t.t(`AlternativeSpendee.${key}`)
+          ),
+        )
+        const items = moving.match(/<li[\s\S]*?<\/li>/g) ?? []
+        for (
+          const [index, key] of [`stepExport`, `stepImport`, `stepBalances`, `stepClose`].entries()
+        ) {
+          const text = t.t(`AlternativeSpendee.${key}Text`)
+          expect(items[index], `${label} ${key}`).toContain(text.split(`<`)[0].slice(0, 40))
+        }
+        const plan = moving.indexOf(`data-e2e="alternative-import-plan"`)
+        expect(plan, label).toBeGreaterThan(moving.indexOf(`disconnect-bank-account`))
+        expect(moving.indexOf(`<ol`), label).toBeGreaterThan(plan)
+        const importStep = moving.match(/<li[\s\S]*?<\/li>/g)?.[1]
+        expect(importStep, label).toContain(
+          language === `en`
+            ? `href="/docs/import-from-another-app#which-file-to-export"`
+            : `href="${featurePath(`import`, language)}#faq-history"`,
+        )
+      }
+    }
+  })
+
+  it("says that the import needs a paid plan on the cloud only where the app can be imported, and never with billing off", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const sentence = siteTranslator(language).t(`Alternative.importPlan`)
+      for (const page of ALTERNATIVES) {
+        const label = `${language} ${page.slug}`
+        const address = alternativePath(page.slug, language)
+        const importable = rivals(page).some(({ name }) => HISTORY_APPS.includes(name))
+        const cloud = movingSection((await get(address)).html)
+        expect(cloud.includes(sentence), label).toBe(importable)
+        const copy = movingSection((await get(address, withoutBilling)).html)
+        expect(copy, label).not.toBe(``)
+        expect(copy, label).not.toContain(sentence)
+      }
+    }
+  })
+
+  it("names what a Spendee export leaves behind: old entries on the free plan, labels, budgets and starting balances", () => {
+    const moving = [`stepExportText`, `stepBalancesText`]
+      .map((key) => english.t(`AlternativeSpendee.${key}`)).join(` `)
+    for (const lost of [`365 days`, `Labels`, `budgets`, `starting balances`]) {
+      expect(moving).toContain(lost)
+    }
+    for (const language of SITE_LANGUAGES) {
+      expect(siteTranslator(language).t(`AlternativeSpendee.stepExportText`), language)
+        .toContain(`365`)
+    }
+  })
+
+  it("links Spendee's help for the export period and for what removing a bank connection deletes, in every language", async () => {
+    expect(english.t(`AlternativeSpendee.stepExportText`)).toContain(
+      `Last 365 days, or All History if you pay Spendee`,
+    )
+    for (const language of SITE_LANGUAGES) {
+      const { html } = await get(alternativePath(`spendee`, language))
+      const moving = movingSection(html)
+      for (const page of [`export-data`, `disconnect-bank-account`]) {
+        expect(moving, language).toContain(`href="https://www.spendee.com/help/${page}/"`)
+      }
+    }
+  })
+
+  it("marks Pursekin without on the Spendee page for each thing only Spendee has", () => {
+    const page = KEYED.find(({ slug }) => slug === `spendee`)
+    const without = page?.rows.filter(({ values }) => values[0] === `no` && values[1] === `yes`)
+    expect(without?.map(({ capability }) => english.t(capability))).toEqual([
+      `Automatic bank sync`,
+      `Apps in the App Store and Google Play`,
+      `Fills in a transaction from a photo of the receipt`,
+      `Lets you choose which accounts to share`,
+    ])
   })
 
   it("links each feature page to the first comparison on the hub that names it, in the page's language", async () => {

@@ -29,9 +29,6 @@ const settingsReady = (page: Page) => page.locator("[data-e2e=group-general-name
 
 test.describe("group invitations", () => {
   test("an admin creates a link that a signed-out person follows, signs in and accepts with its role", async ({ page, browser, request }) => {
-    // Three sign-ups, two browsers and a dozen page loads: close to the default 30 s on a busy
-    // machine, so the test has room; every step still waits for the state it needs.
-    test.setTimeout(60_000)
     const id = uuidV7().slice(-8)
     const owner = `e2e-invite-owner-${id}@example.com`
     const admin = `e2e-invite-admin-${id}@example.com`
@@ -82,7 +79,7 @@ test.describe("group invitations", () => {
       const seat: { seats: number; amount: number; currency: string } | null = billing.seatPrice
       if (seat) {
         expect(seat.seats, "the owner and the admin").toBe(2)
-        // The screen drops a whole amount's zero cents ("€18"), as libs/ui/billing-screen.tsx does.
+        // The screen drops a whole amount's zero cents ("€18"), as libs/ui/billing/billing-screen.tsx does.
         const money = (cents: number) =>
           new Intl.NumberFormat("en", {
             style: "currency",
@@ -164,28 +161,24 @@ test.describe("group invitations", () => {
           data: { id: groupId, name },
         })
         expect(created.status(), await created.text()).toBe(201)
-        const invite = () =>
-          request.post(`${apiBase}/api/groups/${groupId}/invitations`, {
-            headers,
-            data: {
-              role: 1,
-              expiresInDays: 7,
-              maxUses: 1,
-              email,
-              sendEmail: false,
-              acceptSeatPrice: true,
-            },
-          })
-        let invited = await invite()
-        // A catalog whose free plan holds the owner alone: put the group on the paid plan.
-        if (invited.status() === 402) {
-          const upgraded = await request.post(
-            `${apiBase}${BILLING_WEBHOOK_PATH}`,
-            await proWebhook(groupId),
-          )
-          expect(upgraded.status(), await upgraded.text()).toBe(200)
-          invited = await invite()
-        }
+        // A person may own only so many Free groups, counting the one sign-up made: a paid group
+        // leaves room for the next.
+        const upgraded = await request.post(
+          `${apiBase}${BILLING_WEBHOOK_PATH}`,
+          await proWebhook(groupId),
+        )
+        expect(upgraded.status(), await upgraded.text()).toBe(200)
+        const invited = await request.post(`${apiBase}/api/groups/${groupId}/invitations`, {
+          headers,
+          data: {
+            role: 1,
+            expiresInDays: 7,
+            maxUses: 1,
+            email,
+            sendEmail: false,
+            acceptSeatPrice: true,
+          },
+        })
         expect(invited.status(), await invited.text()).toBe(201)
         tokens.push(((await invited.json()) as { token: string }).token)
       }

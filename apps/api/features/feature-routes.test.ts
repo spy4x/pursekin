@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { Hono } from "hono"
 import { GuestReminderKind } from "@domain/identity"
+import { ImportCreateCommand } from "@domain/imports"
 import { NoteCreateCommand, NoteListQuery } from "@domain/notes"
 import { TagListQuery } from "@domain/tags"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
@@ -9,6 +10,8 @@ import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
 import type { APIContext } from "../_types.ts"
 import { buildAuthData } from "../_testing/fake-auth.ts"
 import { API_URL, sameOriginHeaders, WEB_APP_URL } from "../_testing/mutation-requests.ts"
+import { slowBody } from "../_testing/slow-bodies.ts"
+import { OpenUploads } from "../middlewares/open-uploads.ts"
 import {
   FEATURE_ROUTES,
   type FeatureRoute,
@@ -28,6 +31,7 @@ function buildApp(
     features?: readonly FeatureRoute[]
     onQuery?: (query: unknown) => unknown
     onCommand?: (command: unknown) => unknown
+    guest?: boolean
   } = {},
 ) {
   const dispatched: unknown[] = []
@@ -52,6 +56,8 @@ function buildApp(
       reminders.push({ userId, kind })
       return Promise.resolve()
     },
+    uploads: new OpenUploads(),
+    isGuest: () => Promise.resolve(options.guest ?? false),
   }
   const app = new Hono<APIContext>().basePath(`/api`)
   app.use(`*`, async (c, next) => {
@@ -62,6 +68,16 @@ function buildApp(
   mountFeatureRoutes(app, context, options.features)
   return { app, dispatched, reminders }
 }
+
+const STATEMENT = new TextEncoder().encode(`Date,Amount\n2026-12-01,-4.20\n`)
+
+/** POSTs `body` as a file to import into the household. */
+const postImport = (app: ReturnType<typeof buildApp>["app"], body: BodyInit) =>
+  app.request(`${API_URL}/groups/${GROUP}/imports?kind=statement&name=december.csv`, {
+    method: `POST`,
+    headers: sameOriginHeaders,
+    body,
+  })
 
 describe(`feature routes registry`, () => {
   it(`mounts tags and notes routes when notes are on`, async () => {
@@ -152,6 +168,37 @@ describe(`feature routes registry`, () => {
     expect(ok.status).toBe(200)
     expect(await ok.json()).toEqual({ ok: true })
     expect((await app.request(`${API_URL}/groups/${GROUP}/hidden`)).status).toBe(404)
+  })
+
+  it(`refuses a guest's import before it reads the file`, async () => {
+    const { app, dispatched } = buildApp({ guest: true })
+    const file = slowBody(STATEMENT)
+
+    expect((await postImport(app, file.body)).status).toBe(403)
+    expect(file.wasRead()).toBe(false)
+    expect(dispatched).toEqual([])
+  })
+
+  it(`refuses an import before it reads the file when the person may not start one`, async () => {
+    const { app, dispatched } = buildApp({
+      onQuery: () => Promise.reject(new Error(`not a member`)),
+    })
+    const file = slowBody(STATEMENT)
+
+    expect((await postImport(app, file.body)).ok).toBe(false)
+    expect(file.wasRead()).toBe(false)
+    expect(dispatched.some((message) => message instanceof ImportCreateCommand)).toBe(false)
+  })
+
+  it(`refuses a person's second import while the first still arrives`, async () => {
+    const { app } = buildApp({ onCommand: () => ({}) })
+    const first = slowBody(STATEMENT)
+    const pending = postImport(app, first.body)
+    await first.read
+
+    expect((await postImport(app, STATEMENT)).status).toBe(429)
+    first.finish()
+    expect((await pending).status).toBe(201)
   })
 
   it(`refuses a route path that does not start with a slash`, () => {

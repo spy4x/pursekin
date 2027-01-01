@@ -24,7 +24,7 @@ import {
 } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
-import { importCommitJob, importReadJob } from "@server/imports/import-jobs.ts"
+import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { readAiSetup } from "@server/money/ai-setup.ts"
 import {
@@ -55,6 +55,7 @@ import { team, withSchema } from "./group-team.ts"
  */
 
 const KINDS = [statementImportKind]
+const NO_BILLING: ImportJobSetup = { kinds: KINDS, billingEnabled: false, graceDays: 0 }
 const actor = (userId: number) => ({ userId }) as Actor
 const job = (id: string) => ({ id: uuidV7(), aggregateId: id }) as OutboxEvent
 const encode = (text: string) => new TextEncoder().encode(text)
@@ -127,7 +128,7 @@ function api(
     (await sql<{ role: GroupRole }[]>`
       SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
     `)[0]?.role ?? null
-  const imports = new PostgresImportRepository(sql, KINDS)
+  const imports = new PostgresImportRepository(sql, KINDS, NO_BILLING)
   const dependencies: ImportHandlerDependencies = {
     roleOf,
     imports,
@@ -301,7 +302,7 @@ Deno.test(`statement AI read: an accepted reply reads the file, Confirm saves th
         mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
       }),
     )
-    await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(read.id))
+    await importCommitJob(sql, NO_BILLING)(job(read.id))
     expect((await get(a, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     const [saved] = await formats(sql, h.groupId)
     expect(saved.learnedByAi).toBe(true)
@@ -350,7 +351,7 @@ Deno.test(`statement AI read: a reply naming a header line wider than the asked 
         mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
       }),
     )
-    await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(read.id))
+    await importCommitJob(sql, NO_BILLING)(job(read.id))
     expect((await get(a, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     expect((await formats(sql, h.groupId)).map((format) => format.learnedByAi)).toEqual([true])
   })
@@ -531,7 +532,7 @@ async function savedProfile(sql: postgres.Sql, a: Api, h: Household, importId: s
       mapping: { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 },
     }),
   )
-  await importCommitJob(sql, { kinds: KINDS, billingEnabled: false, graceDays: 0 })(job(importId))
+  await importCommitJob(sql, NO_BILLING)(job(importId))
   expect((await get(a, h, importId)).status).toBe(ImportStatus.COMMITTED)
   const [saved] = await sql<{ profile: { delimiter: string; numberFormat: { group: string } } }[]>`
     SELECT profile FROM statement_formats WHERE group_id = ${h.groupId}
@@ -588,5 +589,62 @@ Deno.test(`statement AI read: a reply whose amounts group digits only past the s
     const saved = await savedProfile(sql, a, h, read.id)
     expect(saved.rowCount).toBe(1501)
     expect(saved.profile.numberFormat.group).toBe(`.`)
+  })
+})
+
+Deno.test(`statement AI read: sample returns the custom AI_BASE_URL host and target, and send refuses with PROVIDER_CHANGED when the origin changed`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const llm = provider()
+    const customApi = api(sql, llm.fetch, {
+      AI_PROVIDER: `ollama`,
+      AI_API_KEY: ``,
+      AI_BASE_URL: `https://llm.example.com/v1`,
+    })
+    const read = await uploaded(sql, customApi, h)
+
+    const shown = await sample(customApi, h, read.id)
+    expect(shown.provider).toBe(`llm.example.com`)
+    expect(shown.target).toBe(`ollama@https://llm.example.com`)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, h.groupId)).toBe(0)
+
+    const downgradedApi = api(sql, llm.fetch, {
+      AI_PROVIDER: `ollama`,
+      AI_API_KEY: ``,
+      AI_BASE_URL: `http://llm.example.com/v1`,
+    })
+    const downgradeRefusal = await downgradedApi.send(
+      new StatementAiSendCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: read.id,
+        provider: shown.provider,
+        target: shown.target,
+      }),
+    ).catch((error: unknown) => error) as StatementAiError
+    expect(downgradeRefusal.code).toBe(`PROVIDER_CHANGED`)
+    expect(downgradeRefusal.message).not.toMatch(/ollama|llm\.example\.com/i)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, h.groupId)).toBe(0)
+
+    const movedApi = api(sql, llm.fetch, {
+      AI_PROVIDER: `ollama`,
+      AI_API_KEY: ``,
+      AI_BASE_URL: `https://other.example.com/v1`,
+    })
+    const refusal = await movedApi.send(
+      new StatementAiSendCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: read.id,
+        provider: shown.provider,
+        target: shown.target,
+      }),
+    ).catch((error: unknown) => error) as StatementAiError
+    expect(refusal.code).toBe(`PROVIDER_CHANGED`)
+    expect(refusal.message).not.toMatch(/ollama|llm\.example\.com|other\.example\.com/i)
+    expect(llm.sent).toEqual([])
+    expect(await counted(sql, h.groupId)).toBe(0)
   })
 })

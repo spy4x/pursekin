@@ -2,7 +2,7 @@
 // This page is English at every language's address: a translated reference could say something the
 // English does not, so it is not translated. The frame around it is.
 import { HttpError } from "@spy4x/preact-server"
-import { apiDocsOn } from "@ui/progressive.tsx"
+import { apiDocsOn } from "@ui/shell/progressive.tsx"
 import { Prose, PROSE_LABELS } from "@spy4x/preact-ui/prose"
 import CodeCopy from "../../../islands/code-copy.tsx"
 import { API_DOCS_HEAD, API_DOCS_PATH, API_DOCS_SOURCE, renderApiDocs } from "../../../api-docs.ts"
@@ -23,11 +23,11 @@ export const handler = define.handlers({
 })
 
 /**
- * The API reference: how a personal API token reaches a group's notes. Its text is
+ * The API reference: how a personal API token reaches a group, its notes, files and tags. Its text is
  * `docs/token-api.md`, so the repository and the website say the same thing.
  */
 export default define.page(function ApiDocs({ state }) {
-  const rendered = renderApiDocs(state.spaOrigin)
+  const rendered = renderApiDocs(state.spaOrigin, state.billing)
   const headings = rendered.headings
   // Its links to other docs point at their pages on the site, or at the file on GitHub.
   const html = rewriteDocLinks(rendered.html, (path) => localePath(state.language, path))
@@ -41,7 +41,7 @@ export default define.page(function ApiDocs({ state }) {
       title="API reference"
       headTitle={API_DOCS_HEAD.title}
       description={API_DOCS_HEAD.description}
-      updated="16 December 2026"
+      updated={API_DOCS_HEAD.updated}
       sections={sections}
       lead={
         <p class="text-sm text-muted">

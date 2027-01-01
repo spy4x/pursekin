@@ -2,7 +2,6 @@ import {
   classifyByCode,
   type Collection,
   type CollectionDefinition,
-  defineCollection,
 } from "@spy4x/realtime/collections"
 import type { OutboxStore, SendFailure } from "@spy4x/realtime/outbox"
 import type { TransferFields, TransferItem, TransfersDependencies } from "../state/transfers.ts"
@@ -12,6 +11,7 @@ import {
   type TransfersCache,
   transfersQueueDatabase,
 } from "./transfers-cache.ts"
+import { aggregateCollection, aggregateOps } from "./aggregate-collection.ts"
 import { type DeviceCopy, pullOrKeep } from "./device-copy.ts"
 
 /**
@@ -101,30 +101,22 @@ export function queuedReceived(
 export function transfersCollection(
   { userId, cache, store }: TransfersCollectionOptions,
 ): CollectionDefinition<TransferPayload, TransferItem, TransferItem> {
-  return defineCollection<TransferPayload, TransferItem, TransferItem>({
+  return aggregateCollection<TransferPayload, TransferItem>({
+    userId,
+    cache,
+    store,
     name: TRANSFERS_COLLECTION,
     database: transfersQueueDatabase(userId),
-    store,
-    toCall({ kind, entityId, payload, baseVersion }) {
-      const base = { groupId: payload.groupId, id: entityId }
-      if (kind === "delete") {
-        return { name: "transfer.delete", payload: { ...base, version: baseVersion } }
-      }
-      // The currencies are the device's own note; the server reads them from the accounts.
-      const fields = {
-        fromAccountId: payload.fromAccountId,
-        toAccountId: payload.toAccountId,
-        sentAmount: payload.sentAmount,
-        ...(payload.receivedAmount === null ? {} : { receivedAmount: payload.receivedAmount }),
-        memo: payload.memo,
-        date: payload.date,
-      }
-      return kind === "create"
-        ? { name: "transfer.create", payload: { ...base, ...fields } }
-        : { name: "transfer.update", payload: { ...base, ...fields, version: baseVersion } }
-    },
-    toQuery: (id, payload) => ({ name: "transfer.get", payload: { groupId: payload.groupId, id } }),
-    entityFrom: (answer) => (answer as { transfer?: TransferItem } | undefined)?.transfer,
+    command: "transfer",
+    // The currencies are the device's own note; the server reads them from the accounts.
+    fields: (payload) => ({
+      fromAccountId: payload.fromAccountId,
+      toAccountId: payload.toAccountId,
+      sentAmount: payload.sentAmount,
+      ...(payload.receivedAmount === null ? {} : { receivedAmount: payload.receivedAmount }),
+      memo: payload.memo,
+      date: payload.date,
+    }),
     classify: classifyTransferError,
     // Keys of the `app` catalog, shown by `OfflineStatus` in the person's language at that time. A
     // refusal that carries the server's own words (no rate for the date) keeps those instead of
@@ -134,27 +126,15 @@ export function transfersCollection(
       gone: `TransferSync.gone`,
       rejected: `TransferSync.rejected`,
     },
-    cache: {
-      put: (transfer) => cache.putTransfer(transfer),
-      remove: (transferId) => cache.removeTransfer(transferId),
-    },
-    itemId: (transfer) => transfer.id,
     // A transfer created offline shows with version 0: the server has not seen it.
-    queuedItem: (entry) => ({
-      id: entry.entityId,
-      groupId: entry.payload.groupId,
+    queuedItem: (entry, base) => ({
+      ...base,
       fromAccountId: entry.payload.fromAccountId,
       toAccountId: entry.payload.toAccountId,
       sentAmount: entry.payload.sentAmount,
       ...queuedReceived(entry.payload),
       memo: entry.payload.memo,
       date: entry.payload.date,
-      version: 0,
-      changeSequence: "0",
-      createdByUserId: userId,
-      updatedByUserId: userId,
-      createdAt: entry.queuedAt,
-      updatedAt: entry.queuedAt,
       deletedAt: null,
     }),
     applyEdit: (transfer, entry) => ({
@@ -166,7 +146,6 @@ export function transfersCollection(
       memo: entry.payload.memo,
       date: entry.payload.date,
     }),
-    inScope: (entry, groupId) => entry.payload.groupId === groupId,
   })
 }
 
@@ -190,34 +169,6 @@ export function offlineTransfers(
   current: () => TransfersLayer | null,
   accountCurrency: (accountId: string) => string | undefined,
 ): TransfersDependencies {
-  async function visible(layer: TransfersLayer, groupId: string): Promise<TransferItem[]> {
-    const base = await layer.transfersCache.readTransfers(groupId)
-    return await layer.transfers.overlay(base, groupId)
-  }
-
-  /** The one transfer `id` as `visible` would list it, read from its row and the queue alone. */
-  async function visibleOne(
-    layer: TransfersLayer,
-    groupId: string,
-    id: string,
-  ): Promise<TransferItem | undefined> {
-    const row = await layer.transfersCache.readTransfer(groupId, id)
-    const items = await layer.transfers.overlay(row ? [row] : [], groupId)
-    return items.find((item) => item.id === id)
-  }
-
-  async function answer(
-    layer: TransfersLayer,
-    outcome: Awaited<ReturnType<TransfersCollection["outbox"]["submit"]>>,
-    groupId: string,
-    id: string,
-  ): Promise<{ transfer: TransferItem }> {
-    if (outcome.kind === "failed") throw outcome.error
-    const transfer = await visibleOne(layer, groupId, id)
-    if (!transfer) throw new Error("The transfer is not in the local store")
-    return { transfer }
-  }
-
   function payloadOf(groupId: string, fields: TransferFields): TransferPayload {
     return {
       groupId,
@@ -232,67 +183,60 @@ export function offlineTransfers(
     }
   }
 
+  const ops = aggregateOps<
+    TransfersLayer,
+    TransferPayload,
+    TransferItem,
+    Parameters<TransfersDependencies["create"]>[0]
+  >({
+    parts: (layer) => ({ cache: layer.transfersCache, collection: layer.transfers }),
+    label: "transfer",
+    payload: (input) => payloadOf(input.groupId, input),
+    tombstone: (groupId, known) => ({
+      groupId,
+      fromAccountId: known?.fromAccountId ?? ``,
+      toAccountId: known?.toAccountId ?? ``,
+      sentAmount: known?.sentAmount ?? 0,
+      receivedAmount: null,
+      memo: known?.memo ?? ``,
+      date: known?.date ?? ``,
+      // The conflict screen shows the deleted transfer's amount in its currency.
+      fromCurrency: known ? accountCurrency(known.fromAccountId) ?? `` : ``,
+      toCurrency: known ? accountCurrency(known.toAccountId) ?? `` : ``,
+    }),
+  })
+
   return {
     ...online,
     async fetchList(groupId) {
       const layer = current()
       if (!layer) return await online.fetchList(groupId)
-      await pullOrKeep(layer, groupId)
-      return await visible(layer, groupId)
+      await pullOrKeep(layer, groupId, true)
+      return await ops.list(layer, groupId)
     },
-    async create({ groupId, id, ...fields }) {
+    readSent: (groupId, id) => ops.readSent(current(), groupId, id),
+    async create(input) {
       const layer = current()
-      if (!layer) return await online.create({ groupId, id, ...fields })
-      const outcome = await layer.transfers.outbox.submit({
-        kind: "create",
-        entityId: id,
-        payload: payloadOf(groupId, fields),
-      })
-      return await answer(layer, outcome, groupId, id)
+      return layer ? { transfer: await ops.create(layer, input) } : await online.create(input)
     },
-    async update({ groupId, id, version, ...fields }) {
+    async update(input) {
       const layer = current()
-      if (!layer) return await online.update({ groupId, id, version, ...fields })
-      const outcome = await layer.transfers.outbox.submit({
-        kind: "update",
-        entityId: id,
-        payload: payloadOf(groupId, fields),
-        version,
-      })
-      return await answer(layer, outcome, groupId, id)
+      return layer ? { transfer: await ops.update(layer, input) } : await online.update(input)
     },
     async delete(input) {
       const layer = current()
       if (!layer) return await online.delete(input)
-      const known = await visibleOne(layer, input.groupId, input.id)
-      const outcome = await layer.transfers.outbox.submit({
-        kind: "delete",
-        entityId: input.id,
-        payload: {
-          groupId: input.groupId,
-          fromAccountId: known?.fromAccountId ?? ``,
-          toAccountId: known?.toAccountId ?? ``,
-          sentAmount: known?.sentAmount ?? 0,
-          receivedAmount: null,
-          memo: known?.memo ?? ``,
-          date: known?.date ?? ``,
-          // The conflict screen shows the deleted transfer's amount in its currency.
-          fromCurrency: known ? accountCurrency(known.fromAccountId) ?? `` : ``,
-          toCurrency: known ? accountCurrency(known.toAccountId) ?? `` : ``,
-        },
-        version: input.version,
-      })
-      if (outcome.kind === "failed") throw outcome.error
+      await ops.delete(layer, input)
     },
     async restore(input) {
       const layer = current()
       // Undo of a delete that has not left the device takes the queued delete back.
       if (layer && await layer.transfers.outbox.withdraw(input.id)) {
-        const transfer = await visibleOne(layer, input.groupId, input.id)
+        const transfer = await ops.find(layer, input.groupId, input.id)
         if (transfer) return { transfer }
       }
       const result = await online.restore(input)
-      if (layer) await layer.transfersCache.putTransfer(result.transfer)
+      if (layer) await layer.transfersCache.put(result.transfer)
       return result
     },
   }

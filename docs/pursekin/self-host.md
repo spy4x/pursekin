@@ -49,10 +49,10 @@ On your computer, clone the repository and check out the newest release:
 ```sh
 git clone https://github.com/spy4x/pursekin.git && cd pursekin
 git tag --sort=-v:refname
-git switch --detach v0.3.0
+git switch --detach v0.3.7
 ```
 
-Use the first tag the second command prints in place of `v0.3.0`. A new release comes out with each
+Use the first tag the second command prints in place of `v0.3.7`. A new release comes out with each
 monthly "What's new in Pursekin" post on [pursekin.com/blog](https://pursekin.com/blog), and at once
 for a security fix.
 
@@ -78,7 +78,6 @@ for a security fix.
    | `PROXY_HTTPS_HOST_PORT` | `443`                                          |
    | `PROXY_HTTP_HOST_PORT`  | `80`                                           |
    | `COMPOSE_PROFILES`      | `files`                                        |
-   | `TIMEZONE`              | Your IANA time zone, such as `Europe/Berlin`.  |
    | `SPA_CPU_LIMIT`         | `1`. The example's `4` fails on 2 CPUs.        |
    | `SMTP_*`                | All five: your mail provider's SMTP account.   |
 
@@ -155,26 +154,24 @@ Anyone who reaches `money.example.com` can make an account until you close sign-
 right after the deploy:
 
 1. Open `https://money.example.com`, sign up, and create a group for your household.
-2. In the group's **Members** tab, choose **Invite** for each member, create the invitation and
-   send them its link. They open it, sign up, enter the code from their mail and accept the
-   invitation.
-3. Once everyone has an account, close sign-up. Set this in `infra/envs/.env.prod`, where the
-   example has an empty `SIGN_UP=`, and deploy again:
+2. Close sign-up. Set this in `infra/envs/.env.prod`, where the example has an empty `SIGN_UP=`:
 
    ```sh
    SIGN_UP=invite
    ```
 
+   Then deploy again:
+
    ```sh
    deno task deploy
    ```
 
-People with an account keep signing in as before.
+3. In the group's **Members** tab, choose **Invite** for each member, create the invitation and
+   send them its link. They open it, sign up and enter the code from their mail, and they are in
+   your group.
 
-For now, `SIGN_UP=invite` closes sign-up to everyone, an invitation included, because the sign-up
-screens cannot carry one yet ([seed#913](https://github.com/spy4x/seed/issues/913)). To add a
-member later, empty `SIGN_UP=`, deploy, let them sign up from your invitation, then set it back
-to `invite` and deploy again.
+Your own account keeps signing in as before. To add a member later, send them an invitation:
+sign-up stays closed to everyone without one.
 
 ## 7. Turn on backups
 

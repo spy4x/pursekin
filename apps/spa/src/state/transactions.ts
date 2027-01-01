@@ -1,5 +1,6 @@
 import { computed, signal } from "@preact/signals"
 import { ConnectionLostError, describeError, RealtimeRequestError } from "@spy4x/realtime"
+import { isRefusal } from "@spy4x/realtime/read-cache"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
@@ -10,16 +11,12 @@ import {
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
-import {
-  clearUnfitParts,
-  formParts,
-  partLacksCategory,
-  partsPayload,
-  sameParts,
-} from "./transaction-parts.ts"
+import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
+import { fieldsOf, sameFields } from "./transaction-fields.ts"
+import { sentVersion } from "./sent-version.ts"
 import { splitTypedEntry } from "./typed-entry.ts"
 import { accountsStore } from "./accounts.ts"
 import { categoriesStore } from "./categories.ts"
@@ -99,8 +96,8 @@ interface Versioned {
 
 /** What the transactions store needs from the outside. Injected so tests need no network. */
 export interface TransactionsDependencies {
-  /** A household's live entries, the latest date first. */
-  fetchList(groupId: string): Promise<TransactionItem[]>
+  /** Live entries, newest first. A device can publish its copy before the pull finishes. */
+  fetchList(id: string, publish?: (rows: TransactionItem[]) => void): Promise<TransactionItem[]>
   /** A household's deleted entries, the latest deleted first. Online only. */
   fetchDeleted(groupId: string): Promise<TransactionItem[]>
   create(
@@ -112,6 +109,8 @@ export interface TransactionsDependencies {
   delete(input: Versioned): Promise<void>
   restore(input: { groupId: string; id: string }): Promise<{ transaction: TransactionItem }>
   newId(): string
+  /** The row as the server last answered it, or undefined while a write of it waits here. */
+  readSent?(groupId: string, id: string): Promise<TransactionItem | undefined>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -194,6 +193,8 @@ export interface PrefillSource {
     isDefault: boolean
     archivedAt: string | null
   }[]
+  /** The household's categories: an archived one is not carried into a new entry. */
+  categories: readonly { id: string; archivedAt: string | null }[]
   /** The signed-in person: only their own last entry is followed. */
   userId: number | null
   /** Today in the household's time zone, `YYYY-MM-DD`. */
@@ -202,9 +203,9 @@ export interface PrefillSource {
 
 /**
  * The new entry's fields (R19): the person's last entry in this household on the device's copy
- * gives the kind, account, currency, category and date. With none, or with its account gone or
- * archived, the default account (else the first one) and its currency, today, Expense and no
- * category. The amount and the memo are always empty.
+ * gives the kind, account, currency, category (unless it is archived) and date. With none, or
+ * with its account gone or archived, the default account (else the first one) and its currency,
+ * today, Expense and no category. The amount and the memo are always empty.
  */
 export function prefillEntry(source: PrefillSource): TransactionFormValue {
   const mine = source.transactions
@@ -221,7 +222,9 @@ export function prefillEntry(source: PrefillSource): TransactionFormValue {
       currency: last.currency,
       accountAmount: null,
       accountId: last.accountId,
-      categoryId: last.categoryId,
+      categoryId: source.categories.some((c) => c.id === last.categoryId && c.archivedAt)
+        ? null
+        : last.categoryId,
       date: last.date,
       memo: "",
       tagIds: [],
@@ -254,39 +257,9 @@ function transactionCode(error: unknown): string | null {
   return typeof code === "string" ? code : null
 }
 
-function fieldsOf(entry: TransactionItem, references: TransactionReferences): TransactionFormValue {
-  const sameCurrency = entry.currency === references.accountCurrency(entry.accountId)
-  return {
-    kind: entry.kind,
-    amount: Math.abs(entry.amount),
-    currency: entry.currency,
-    // A converted amount is the server's: the field stays empty, so an unchanged save keeps it. A
-    // stated one is the person's own rate and shows.
-    accountAmount: entry.converted || sameCurrency ? null : Math.abs(entry.accountAmount),
-    accountId: entry.accountId,
-    categoryId: entry.categoryId,
-    date: entry.date,
-    memo: entry.memo,
-    tagIds: [...entry.tagIds],
-    parts: formParts(entry.parts),
-  }
-}
-
-/** Whether two tag sets hold the same tags, in any order. */
-function sameTags(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((id) => b.includes(id))
-}
-
 function formOf(entry: TransactionItem, references: TransactionReferences): TransactionForm {
   const base = fieldsOf(entry, references)
   return { id: entry.id, ...base, version: entry.version, base }
-}
-
-function sameFields(a: TransactionFormValue, b: TransactionFormValue): boolean {
-  return a.kind === b.kind && a.amount === b.amount && a.currency === b.currency &&
-    a.accountAmount === b.accountAmount && a.accountId === b.accountId &&
-    a.categoryId === b.categoryId && a.date === b.date && a.memo === b.memo &&
-    sameTags(a.tagIds, b.tagIds) && sameParts(a.parts, b.parts)
 }
 
 /** What the store reads of the household's accounts and categories, which other stores keep. */
@@ -301,11 +274,7 @@ function typedFields(text: string, currency: string | null): Partial<Transaction
   return amount === null ? { memo } : { memo, amount }
 }
 
-/**
- * The entries of one household: the list (offline-writable, ADR 003 level 3, from the device's
- * copy with the queued writes applied), the deleted list while it is shown, the one editor the
- * transaction pages open, and the Undo a delete offers.
- */
+/** One household's offline-writable entries (ADR 003 level 3), deleted list, editor and Undo. */
 export function createTransactionsStore(
   dependencies: TransactionsDependencies,
   references: TransactionReferences,
@@ -343,16 +312,26 @@ export function createTransactionsStore(
     const id = groupId.value
     if (id === null) return
     const read = ++reads
+    const current = () => read === reads && groupId.value === id
+    let shown = transactions.peek()
+    let livePending = true
+    function publish(saved: TransactionItem[]) {
+      if (current() && transactions.value === shown) transactions.value = shown = saved
+    }
     loading.value = true
     try {
-      const rows = await dependencies.fetchList(id)
-      if (read !== reads || groupId.value !== id) return
+      const rows = await dependencies.fetchList(id, shown.length ? undefined : publish)
+      livePending = false
+      if (!current()) return
+      // A write overtook this read. Read again with the new queue applied.
+      if (transactions.value !== shown) return refresh()
       transactions.value = rows
       loaded.value = true
       listError.value = null
       if (deleted.value !== null) await readDeleted(id)
     } catch (cause) {
-      if (read !== reads || groupId.value !== id) return
+      if (!current()) return
+      if (livePending && isRefusal(cause)) transactions.value = []
       listError.value = describeError(cause, TRANSACTION_MESSAGES.load)
     } finally {
       if (read === reads) loading.value = false
@@ -388,14 +367,15 @@ export function createTransactionsStore(
 
   /**
    * Opens the editor for a new entry with `value` prefilled ({@link prefillEntry}), and with the
-   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency.
+   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency. `base`
+   * is what the entry first opened with, when `value` is a draft that was set aside.
    */
-  function startCreate(value: TransactionFormValue): void {
+  function startCreate(value: TransactionFormValue, base?: TransactionFormValue): void {
     const text = typed
     typed = null
     const filled = text === null ? value : { ...value, ...typedFields(text, value.currency) }
     draftId = dependencies.newId()
-    form.value = { id: null, ...filled, version: 0, base: filled }
+    form.value = { id: null, ...filled, version: 0, base: base ?? filled }
     formErrors.value = NO_ERRORS
   }
 
@@ -538,7 +518,11 @@ export function createTransactionsStore(
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
-          version: current.version,
+          version: await sentVersion(
+            current.version,
+            dependencies.readSent?.(forGroup, current.id),
+            (row) => sameFields(fieldsOf(row, references), current.base),
+          ),
           parts: [],
           ...fields,
         })
@@ -624,7 +608,12 @@ export function createTransactionsStore(
     pendingId.value = id
     listError.value = null
     try {
-      await dependencies.delete({ groupId: forGroup, id, version: entry.version })
+      const version = await sentVersion(
+        entry.version,
+        dependencies.readSent?.(forGroup, id),
+        (row) => sameFields(fieldsOf(row, references), fieldsOf(entry, references)),
+      )
+      await dependencies.delete({ groupId: forGroup, id, version })
       transactions.value = transactions.value.filter((other) => other.id !== id)
       if (form.value?.id === id) closeForm()
       undo.value = { id, transaction: entry, until: Date.now() + UNDO_MS }
@@ -749,10 +738,7 @@ interface ChangesPage {
   upserts?: { transactions?: TransactionItem[] }
 }
 
-/**
- * The entries as the server serves them, through the calls port. There is no list query: without
- * the device's copy, the live entries are read whole from the changes pull.
- */
+/** Without a device copy the changes pull supplies the whole list. There is no list query. */
 export const onlineTransactions: TransactionsDependencies = {
   async fetchList(groupId) {
     const rows: TransactionItem[] = []

@@ -26,26 +26,67 @@ export interface IdRow extends postgres.Row {
 /**
  * Runs `body` against a database of its own, built from schema.sql and dropped afterwards. A
  * database, not a schema: NOTIFY reaches every listener of the database, and CI runs the test
- * files side by side, so a listener in a shared database hears the other files' changes.
+ * files side by side, so a listener in a shared database hears the other files' changes. `queries`
+ * holds every query the client has sent.
  */
-export async function withSchema(body: (sql: postgres.Sql) => Promise<void>): Promise<void> {
+export async function withSchema(
+  body: (sql: postgres.Sql, queries: string[]) => Promise<void>,
+): Promise<void> {
+  const queries: string[] = []
   const connection = buildPostgresOptions(requireDbConnection())
   const admin = postgres({ ...connection, max: 1, onnotice: () => {} })
   const database = `lifecycle_test_${uuidV7().replaceAll("-", "")}`
-  await createTestDatabase(admin, database, "schema.sql")
   const sql = postgres({
     ...connection,
     database,
     max: 10,
     transform: postgres.camel,
+    debug: (_connection, query) => queries.push(query),
     onnotice: () => {},
   })
   try {
-    await body(sql)
+    await createTestDatabase(admin, database, "schema.sql")
+    await body(sql, queries)
   } finally {
     await sql.end({ timeout: 5 })
     await dropTestDatabase(admin, database)
     await admin.end({ timeout: 5 })
+  }
+}
+
+/**
+ * Runs `body` with a second pool of `max` connections on the database `sql` reads. It ends at once,
+ * so a query still open when `body` fails does not keep the test running.
+ */
+export async function withPool(
+  sql: postgres.Sql,
+  options: { max: number; connection?: Record<string, number> },
+  body: (pool: postgres.Sql) => Promise<void>,
+): Promise<void> {
+  const pool = postgres({
+    ...buildPostgresOptions(requireDbConnection()),
+    database: sql.options.database!,
+    transform: postgres.camel,
+    onnotice: () => {},
+    ...options,
+  })
+  try {
+    await body(pool)
+  } finally {
+    await pool.end({ timeout: 0 })
+  }
+}
+
+/** What `promise` resolves to, or `"still waiting"` when it has not settled after 10 s. */
+export async function within<T>(promise: Promise<T>): Promise<T | "still waiting"> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<"still waiting">((resolve) => {
+    timer = setTimeout(() => resolve("still waiting"), 10_000)
+  })
+  try {
+    return await Promise.race([promise, deadline])
+  } finally {
+    clearTimeout(timer)
   }
 }
 

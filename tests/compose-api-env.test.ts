@@ -20,9 +20,17 @@ const SHARED = [
   "STRIPE_SECRET_KEY",
   "STRIPE_PRICE_PRO",
   "STRIPE_PRICE_PRO_YEARLY",
+  "STRIPE_PRICE_PRO_FOUNDING",
+  "STRIPE_PRICE_PRO_FOUNDING_YEARLY",
   "BILLING_GRACE_DAYS",
   "BILLING_TRIAL_REQUIRES_CARD",
   "BILLING_PROMOTION_CODES",
+  "BILLING_TAX",
+  "BILLING_REFERRALS",
+  "STRIPE_PRICE_CREDITS",
+  "STRIPE_PRICE_PRO_LIFETIME_LAUNCH",
+  "STRIPE_PRICE_PRO_LIFETIME",
+  "BILLING_MANAGED_PAYMENTS",
 ]
 
 async function environmentOf(service: string): Promise<string[]> {
@@ -56,24 +64,26 @@ Deno.test("the worker container receives the notes switch", async () => {
 Deno.test("the worker hands the notes switch from its environment to its jobs", async () => {
   const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
   const processor = worker.slice(worker.indexOf(`createOutboxProcessor(`))
-  expect(processor.slice(0, processor.indexOf(`\n)\n`))).toMatch(
-    /^\s+readNotesSetup\(processEnv\),$/m,
+  expect(processor.slice(0, processor.indexOf(`\n  })\n`))).toMatch(
+    /^\s+notes: readNotesSetup\(processEnv\),$/m,
   )
 })
 
 // The worker's read asks a CSV's columns and says whether the AI read is on offer; it never calls
-// the provider, so it gets the provider's name and neither its key nor its address.
-Deno.test("the worker container receives the AI provider's name but not its key or address", async () => {
+// the provider, so it gets the provider's name and base URL (to display a custom host) and neither
+// its key nor its model.
+Deno.test("the worker container receives the AI provider's name and base URL but not its key or model", async () => {
   const names = await environmentOf("worker")
   expect(names).toContain("AI_PROVIDER")
-  for (const name of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL"]) expect(names).not.toContain(name)
+  expect(names).toContain("AI_BASE_URL")
+  for (const name of ["AI_API_KEY", "AI_MODEL"]) expect(names).not.toContain(name)
 })
 
 Deno.test("the worker hands the AI provider's name from its environment to its jobs", async () => {
   const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
   const processor = worker.slice(worker.indexOf(`createOutboxProcessor(`))
-  expect(processor.slice(0, processor.indexOf(`\n)\n`))).toMatch(
-    /^\s+readAiProviderName\(processEnv\),$/m,
+  expect(processor.slice(0, processor.indexOf(`\n  })\n`))).toMatch(
+    /^\s+aiProvider: readAiProviderName\(processEnv\),$/m,
   )
 })
 
@@ -108,6 +118,15 @@ for (const service of ["worker", "mpa"]) {
   })
 }
 
+// Without it a product that keeps its posts as files would publish none (docs/blog.md).
+Deno.test("the worker container receives the post files switch, and the worker reads it", async () => {
+  expect(await environmentOf("worker")).toContain("BLOG_POST_FILES")
+  const worker = await Deno.readTextFile(new URL("../apps/worker/+main.ts", import.meta.url))
+  expect(worker).toMatch(
+    /loadsBlogPostFiles\(readEnvRecord\(\[`DEMO_MODE`, `BLOG_POST_FILES`\]\)\)/,
+  )
+})
+
 // Without them the worker would tell IndexNow about other addresses than the ones the website and
 // the tracking links use (docs/catalog.md#indexnow).
 Deno.test("the worker container receives the catalog's switch, item address and languages", async () => {
@@ -116,6 +135,15 @@ Deno.test("the worker container receives the catalog's switch, item address and 
   expect(names).toContain("CATALOG")
   expect(names).toContain("CATALOG_ITEM_PATH")
   expect(names).toContain("CATALOG_LANGUAGES")
+})
+
+// Without them the admin app's post texts stay off in every compose stack (docs/catalog.md).
+Deno.test("the api container receives the language model's address, name, key and token cap", async () => {
+  const names = await environmentOf("api")
+  expect(names).toContain("CATALOG_AI_BASE_URL")
+  expect(names).toContain("CATALOG_AI_MODEL")
+  expect(names).toContain("CATALOG_AI_API_KEY")
+  expect(names).toContain("CATALOG_AI_MONTHLY_TOKENS")
 })
 
 Deno.test("the api container receives the error tracker's DSN", async () => {
@@ -153,6 +181,12 @@ Deno.test("the api container receives the sign-up mode", async () => {
 Deno.test("the api and worker containers receive the files switch", async () => {
   expect(await environmentOf("api")).toContain("FILES")
   expect(await environmentOf("worker")).toContain("FILES")
+})
+
+// Without it `SEARCH_INSIGHTS=true` in `.env` would never reach the API, which would count none of
+// the palette's searches: the count is off until the operator turns it on.
+Deno.test("the api container receives the search insights switch", async () => {
+  expect(await environmentOf("api")).toContain("SEARCH_INSIGHTS")
 })
 
 // Without it `FILES=false` in `.env` would leave the SPA drawing upload controls that only fail: the
@@ -272,6 +306,40 @@ Deno.test("the api container listens on the port its healthcheck, Traefik and th
   expect(mpa.environment).toContain(`API_URL=http://\${PROJECT}-api:${port}`)
 })
 
+// The API serves WebSockets on API_WS_PORT, 8001 by default, and refuses them on API_PORT
+// (apps/api/start.ts). The API's own router takes /api/ws too, so the socket's must outrank it.
+Deno.test("Traefik sends the socket's path, and only that, to the api container's socket port", async () => {
+  const router = "traefik.http.routers.api-ws-${PROJECT}"
+  const api = await checkedService("compose.shared.yml", "api")
+  const prod = await checkedService("compose.prod.yml", "api")
+
+  expect(api.environment).toContain("API_WS_PORT=${API_WS_PORT:-8001}")
+  for (
+    const label of [
+      `${router}.rule=Host(\`\${DOMAIN}\`) && Path(\`/api/ws\`)`,
+      `${router}.priority=1000`,
+      `${router}.entrypoints=web`,
+      `${router}.service=api-ws-\${PROJECT}`,
+      "traefik.http.services.api-ws-${PROJECT}.loadbalancer.server.port=${API_WS_PORT:-8001}",
+    ]
+  ) expect(api.labels).toContain(label)
+  for (const setting of ["entrypoints", "tls", "tls.certresolver"]) {
+    const of = (name: string) =>
+      prod.labels?.find((label) => label.startsWith(`traefik.http.routers.${name}.${setting}=`))
+        ?.split("=")[1]
+    expect(of("api-ws-${PROJECT}"), setting).toBeDefined()
+    expect(of("api-ws-${PROJECT}"), setting).toBe(of("api-${PROJECT}"))
+  }
+})
+
+// Outside a container the API listens on 127.0.0.1 only (apps/api/+main.ts). In the container it
+// must listen on its network interface so Traefik and the website can reach it.
+Deno.test("the api container listens on every interface", async () => {
+  const api = await checkedService("compose.shared.yml", "api")
+
+  expect(api.environment).toContain(`API_HOST=0.0.0.0`)
+})
+
 // In development the api runs `deno task api:dev` (apps/api/dockerfile) and the worker its own
 // command, both `deno run --watch`. The watcher hands SIGTERM to the process it runs, then waits
 // for a file change instead of exiting, so `docker stop` kills it after the grace period. On SIGINT
@@ -284,6 +352,19 @@ Deno.test("in development, docker stop sends SIGINT to the api and the worker, w
   expect(worker.command).toContain("--watch")
   expect(api.stop_signal).toBe("SIGINT")
   expect(worker.stop_signal).toBe("SIGINT")
+})
+
+// Without the two switches the website would never name the referral reward (docs/billing.md), and
+// without the two prices it would never offer the lifetime plan the checkout sells. It takes no
+// other Stripe setting: it charges nothing.
+Deno.test("the mpa container receives the billing switches and the lifetime prices, and no other Stripe setting", async () => {
+  const names = await environmentOf("mpa")
+
+  expect(names).toEqual(expect.arrayContaining(["BILLING_PROVIDER", "BILLING_REFERRALS"]))
+  expect(names.filter((name) => name.startsWith("STRIPE_")).sort()).toEqual([
+    "STRIPE_PRICE_PRO_LIFETIME",
+    "STRIPE_PRICE_PRO_LIFETIME_LAUNCH",
+  ])
 })
 
 // Without it the API would keep sign-up open while Compose keeps the SPA off.
@@ -337,4 +418,20 @@ Deno.test("only the api container receives the bot check's secret key", async ()
     expect(names, service).toContain(siteKey)
     expect(names, service).not.toContain("TURNSTILE_SECRET_KEY")
   }
+})
+
+// The admin Stats page reads the app's events under that website id (docs/analytics.md).
+Deno.test("the api container receives the app's Umami website id", async () => {
+  expect(await environmentOf("api")).toContain("SPA_UMAMI_WEBSITE_ID")
+})
+
+// The app's events (docs/analytics.md) go to the website's Umami under a website id of their own.
+Deno.test("the spa container takes the website's Umami origin and its own website id", async () => {
+  const compose = parse(await Deno.readTextFile(COMPOSE)) as {
+    services?: Record<string, { environment?: string[] }>
+  }
+  expect(compose.services?.spa?.environment).toContain("SPA_UMAMI_ORIGIN=${MPA_UMAMI_ORIGIN:-}")
+  expect(compose.services?.spa?.environment).toContain(
+    "SPA_UMAMI_WEBSITE_ID=${SPA_UMAMI_WEBSITE_ID:-}",
+  )
 })

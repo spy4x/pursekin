@@ -26,9 +26,13 @@ import {
   type Money,
   monthlyRevenueOf,
   type Plan,
+  PLANS,
   readBillingAuditIdentifier,
 } from "@domain/billing"
+import type { UserRole } from "@domain/identity"
 import { likeContains } from "@spy4x/server/db"
+import { asPool } from "../db/as-pool.ts"
+import { PostgresFoundingPlaces } from "./founding-places.ts"
 
 const PASSWORD_METHOD = `password`
 /** A subscription that still runs: it may renew, bill again or be cancelled. */
@@ -54,15 +58,16 @@ export async function readAdminBillingFigures(
       period: BillingPeriod | null
       cancelAtPeriodEnd: boolean
       endsSoon: boolean
+      founding: boolean
       count: number
     }[]
   >`
-    SELECT plan_id, status, quantity, billing_period AS period, cancel_at_period_end,
+    SELECT plan_id, status, quantity, billing_period AS period, cancel_at_period_end, founding,
       (status = ${BillingStatus.Trialing} AND trial_end > ${now} AND trial_end <= ${soon})
         AS ends_soon,
       COUNT(*)::int AS count
     FROM subscriptions
-    GROUP BY 1, 2, 3, 4, 5, 6
+    GROUP BY 1, 2, 3, 4, 5, 6, 7
   `
   const revenue = new Map<string, number>()
   const figures: AdminBillingFigures = {
@@ -73,6 +78,19 @@ export async function readAdminBillingFigures(
     trialsEndingSoon: 0,
     ending: 0,
     lastEventAt: null,
+    foundingOffers: [],
+  }
+  const counts = await new PostgresFoundingPlaces(sql).counts()
+  for (const { id, founding } of plans ?? PLANS) {
+    if (!founding) continue
+    const { taken, reserved } = counts.get(id) ?? { taken: 0, reserved: 0 }
+    figures.foundingOffers.push({
+      planId: id,
+      places: founding.places,
+      taken,
+      reserved,
+      remaining: Math.max(0, founding.places - taken - reserved),
+    })
   }
   for (const row of rows) {
     const money = monthlyRevenueOf(row, plans)
@@ -143,6 +161,7 @@ function searchWhere(sql: postgres.Sql, query: string) {
 }
 
 interface CustomerRowRaw {
+  founding: boolean
   groupId: string
   groupName: string
   groupDeletedAt: Date | null
@@ -162,24 +181,41 @@ interface CustomerRowRaw {
   providerSubscriptionId: string
   providerCustomerId: string | null
   customerSince: Date | null
+  handedOver: boolean
+  previousOwnerId: number | null
+  previousOwnerName: string | null
+  previousOwnerEmail: string | null
 }
 
-/** The columns of {@link CustomerRowRaw} over `subscriptions s`, `groups g` and the owner `o`. */
+/** The address a user signs in with, as a scalar subquery over the user id column `userId`. */
+function emailOf(sql: postgres.Sql, userId: postgres.PendingQuery<postgres.Row[]>) {
+  return sql`(
+    SELECT COALESCE(k.email, CASE WHEN k.method = ${PASSWORD_METHOD} THEN k.subject END)
+    FROM auth_keys k
+    WHERE k.user_id = ${userId}
+    ORDER BY (k.method = ${PASSWORD_METHOD}) DESC, k.email IS NULL, k.id
+    LIMIT 1
+  )`
+}
+
+/**
+ * The columns of {@link CustomerRowRaw} over `subscriptions s`, `groups g`, the owner `o`, the
+ * handover `h` and the previous owner `p`.
+ */
 function customerColumns(sql: postgres.Sql) {
   return sql`
     s.group_id, g.name AS group_name, g.deleted_at AS group_deleted_at,
     o.id AS owner_id, btrim(concat_ws(' ', o.first_name, o.last_name)) AS owner_name,
-    (
-      SELECT COALESCE(k.email, CASE WHEN k.method = ${PASSWORD_METHOD} THEN k.subject END)
-      FROM auth_keys k
-      WHERE k.user_id = o.id
-      ORDER BY (k.method = ${PASSWORD_METHOD}) DESC, k.email IS NULL, k.id
-      LIMIT 1
-    ) AS owner_email,
-    s.plan_id, s.status, s.quantity, s.billing_period AS period, s.current_period_end, s.cancel_at_period_end, s.trial_end,
+    ${emailOf(sql, sql`o.id`)} AS owner_email,
+    s.plan_id, s.status, s.quantity, s.billing_period AS period, s.founding,
+    s.current_period_end, s.cancel_at_period_end, s.trial_end,
     s.past_due_since, s.ever_active, s.updated_at, s.provider_subscription_id,
     COALESCE(s.provider_customer_id, c.provider_customer_id) AS provider_customer_id,
-    c.created_at AS customer_since
+    c.created_at AS customer_since,
+    h.provider_customer_id IS NOT NULL AS handed_over,
+    p.id AS previous_owner_id,
+    btrim(concat_ws(' ', p.first_name, p.last_name)) AS previous_owner_name,
+    ${emailOf(sql, sql`p.id`)} AS previous_owner_email
   `
 }
 
@@ -189,6 +225,9 @@ const FROM_CUSTOMERS = (sql: postgres.Sql) =>
   JOIN groups g ON g.id = s.group_id
   JOIN users o ON o.id = g.owner_user_id
   LEFT JOIN billing_customers c ON c.group_id = s.group_id
+  LEFT JOIN billing_handed_over_customers h
+    ON h.provider_customer_id = COALESCE(s.provider_customer_id, c.provider_customer_id)
+  LEFT JOIN users p ON p.id = h.previous_owner_user_id
 `
 
 function toCustomer(row: CustomerRowRaw): AdminBillingCustomer {
@@ -201,11 +240,18 @@ function toCustomer(row: CustomerRowRaw): AdminBillingCustomer {
     status: row.status,
     quantity: row.quantity,
     period: row.period,
+    founding: row.founding,
     currentPeriodEnd: row.currentPeriodEnd?.toISOString() ?? null,
     cancelAtPeriodEnd: row.cancelAtPeriodEnd,
     trialEnd: row.trialEnd?.toISOString() ?? null,
     pastDueSince: row.pastDueSince?.toISOString() ?? null,
     everActive: row.everActive,
+    handedOver: row.handedOver,
+    previousOwner: row.previousOwnerId === null ? null : {
+      id: row.previousOwnerId,
+      name: row.previousOwnerName ?? ``,
+      email: row.previousOwnerEmail,
+    },
     updatedAt: row.updatedAt.toISOString(),
   }
 }
@@ -262,8 +308,8 @@ export async function listAdminBillingCustomers(
 
 /**
  * One page of the groups that have never paid, newest first: not in the trash, and no subscription
- * of theirs ever went active. A trial that has not paid yet counts as never paid. With how many there
- * are in all.
+ * of theirs ever went active. A trial that has not paid yet counts as never paid. With how many
+ * there are in all.
  */
 export async function listNeverPaidGroups(
   sql: postgres.Sql,
@@ -398,6 +444,8 @@ export interface AdminBillingClaim {
   action: string
   groupId: string
   operatorId: number
+  /** The least operator-area role the action needs, checked again on the operator's live row. */
+  minRole: UserRole
   /** For time at no charge: the new trial end this try computed. */
   until?: Date
 }
@@ -415,6 +463,32 @@ export enum AdminBillingClaimOutcome {
   Conflict = 3,
   /** The same request's first try still runs. Nothing may act on it until that try ends. */
   InFlight = 4,
+  /** The operator is deleted, blocked or below the action's role now. Nothing was written. */
+  NotAllowed = 5,
+  /** The operator owns or belongs to the group now. Nothing was written. */
+  Member = 6,
+}
+
+/**
+ * Re-reads the operator inside the caller's transaction, under a share lock on their `users` row
+ * that holds until it ends, so no demotion, block or deletion commits between this check and the
+ * caller's write. `NotAllowed` when the operator is deleted, blocked or below `minRole`, `Member`
+ * when they own or belong to the group, else `null`. The session the route read may be older.
+ */
+export async function operatorRefusal(
+  tx: postgres.TransactionSql,
+  operatorId: number,
+  groupId: string,
+  minRole: UserRole,
+): Promise<AdminBillingClaimOutcome.NotAllowed | AdminBillingClaimOutcome.Member | null> {
+  const [operator] = await tx<{ role: UserRole; blockedAt: Date | null }[]>`
+    SELECT role, blocked_at FROM users WHERE id = ${operatorId} AND deleted_at IS NULL FOR SHARE
+  `
+  if (!operator || operator.blockedAt !== null || operator.role < minRole) {
+    return AdminBillingClaimOutcome.NotAllowed
+  }
+  if (await isOwnerOrMember(asPool(tx), groupId, operatorId)) return AdminBillingClaimOutcome.Member
+  return null
 }
 
 /** What claiming a key answers. `token` names the claim this request holds, if it holds one. */
@@ -434,31 +508,36 @@ export const ADMIN_BILLING_CLAIM_LEASE_MS = 5 * 60 * 1000
 
 /**
  * Claims the key for this action before the provider is called, with a token that names this
- * request. A duplicate sent while the first try runs is `InFlight` and must not act, since the first
- * try may still be refused and give the key back. A retry of an audited key, or of a claim older
- * than the lease (which it takes over with a new token), goes on with the trial end the first try
- * stored, so the provider gets the same request and acts once for the key. A key reused for
+ * request. A duplicate sent while the first try runs is `InFlight` and must not act, since the
+ * first try may still be refused and give the key back. A retry of an audited key, or of a claim
+ * older than the lease (which it takes over with a new token), goes on with the trial end the first
+ * try stored, so the provider gets the same request and acts once for the key. A key reused for
  * anything else is refused, so it never acts without an audit row. The database's clock stamps and
- * ages every claim.
+ * ages every claim. First, in the same transaction, the operator is re-read live
+ * ({@link operatorRefusal}): one demoted, blocked, deleted or now in the group gets `NotAllowed` or
+ * `Member`, a retry too, and nothing is written.
  */
-export async function claimAdminBillingAction(
+export function claimAdminBillingAction(
   sql: postgres.Sql,
+  claim: AdminBillingClaim,
+): Promise<AdminBillingClaimResult> {
+  return sql.begin(async (tx) => {
+    const refusal = await operatorRefusal(tx, claim.operatorId, claim.groupId, claim.minRole)
+    if (refusal !== null) return { outcome: refusal, until: null, token: null }
+    return await claimKey(tx, claim)
+  })
+}
+
+/**
+ * The claim's write once the operator may act, in {@link claimAdminBillingAction}'s transaction.
+ */
+async function claimKey(
+  sql: postgres.TransactionSql,
   claim: AdminBillingClaim,
 ): Promise<AdminBillingClaimResult> {
   const until = claim.until ?? null
   const token = uuidV7()
-  const inserted = await sql`
-    INSERT INTO admin_billing_actions (
-      idempotency_key, action, group_id, operator_id, until, claim_token, claimed_at
-    ) VALUES (
-      ${claim.idempotencyKey}, ${claim.action}, ${claim.groupId}, ${claim.operatorId}, ${until},
-      ${token}, now()
-    )
-    ON CONFLICT (idempotency_key) DO NOTHING
-    RETURNING idempotency_key
-  `
-  if (inserted.length > 0) return { outcome: AdminBillingClaimOutcome.Claimed, until, token }
-  const [existing] = await sql<
+  const [{ claimed, ...existing }] = await sql<
     {
       action: string
       groupId: string
@@ -466,16 +545,22 @@ export async function claimAdminBillingAction(
       until: Date | null
       audited: boolean
       stale: boolean
+      claimed: boolean
     }[]
   >`
-    SELECT action, group_id, operator_id, until, audited_at IS NOT NULL AS audited,
-      claimed_at < now() - ${ADMIN_BILLING_CLAIM_LEASE_MS}::int * interval '1 millisecond' AS stale
-    FROM admin_billing_actions
-    WHERE idempotency_key = ${claim.idempotencyKey}
+    INSERT INTO admin_billing_actions (
+      idempotency_key, action, group_id, operator_id, until, claim_token, claimed_at
+    ) VALUES (
+      ${claim.idempotencyKey}, ${claim.action}, ${claim.groupId}, ${claim.operatorId}, ${until},
+      ${token}, now()
+    )
+    ON CONFLICT (idempotency_key) DO SELECT
+    RETURNING action, group_id, operator_id, until, audited_at IS NOT NULL AS audited,
+      claimed_at < now() - ${ADMIN_BILLING_CLAIM_LEASE_MS}::int * interval '1 millisecond' AS stale,
+      old.idempotency_key IS NULL AS claimed
   `
+  if (claimed) return { outcome: AdminBillingClaimOutcome.Claimed, until, token }
   const inFlight = { outcome: AdminBillingClaimOutcome.InFlight, until: null, token: null }
-  // The row was given back between the insert and the read: its request was just running.
-  if (existing === undefined) return inFlight
   const same = existing.action === claim.action && existing.groupId === claim.groupId &&
     existing.operatorId === claim.operatorId
   if (!same) return { outcome: AdminBillingClaimOutcome.Conflict, until: null, token: null }

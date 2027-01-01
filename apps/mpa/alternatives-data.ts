@@ -10,6 +10,7 @@
  */
 import type { Alternative } from "./alternatives.ts"
 import { RUSSIAN_ALTERNATIVES } from "./alternatives-ru-data.ts"
+import { SPENDEE_ALTERNATIVE } from "./alternatives-spendee-data.ts"
 
 /** Firefly III's own documentation, the pages each row and answer was read on. */
 const FIREFLY = {
@@ -88,7 +89,8 @@ const SURE_DOCS = {
  * center, pricing page and terms on 2026-12-10 (pursekin#437 has each quote), each Sure and Maybe
  * Finance fact of the Maybe Finance page in their own repositories on 2026-12-10 (pursekin#438 has
  * each quote), each Zenmoney and CoinKeeper fact on that app's own website, help center and legal
- * pages on 2026-12-11 (pursekin#439 has each quote), each fact of the three-tool guide on its
+ * pages on 2026-12-11 (pursekin#439 has each quote), each Spendee fact on Spendee's own website,
+ * help center and terms on 2026-12-29 (pursekin#1276), each fact of the three-tool guide on its
  * tools' own pages on 2026-12-10 (pursekin#598 has each quote), and each Pursekin row in the app
  * on the day its page was checked.
  */
@@ -128,6 +130,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeYnab.rowPrice`,
         values: [`yes`, `no`],
         note: `AlternativeYnab.rowPriceNote`,
+        selfHostedNote: `AlternativeYnab.rowPriceNoteSelfHosted`,
         source: { label: `AlternativeYnab.sourcePricing`, href: YNAB.pricing },
       },
     ],
@@ -136,6 +139,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeYnab.better`,
     betterLinks: { ynab: YNAB.site, actual: ACTUAL.site, sure: SURE },
     moving: `AlternativeYnab.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-multiple-currencies`,
@@ -156,8 +160,10 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeYnab.costQuestion`,
         answer: `AlternativeYnab.costAnswer`,
+        selfHostedAnswer: `AlternativeYnab.costAnswerSelfHosted`,
       },
     ],
+    payOnce: true,
     features: [`multi-currency`, `live-sync`],
     checked: `2026-11-19`,
   },
@@ -221,6 +227,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeActual.better`,
     betterLinks: { actual: ACTUAL.site, sure: SURE },
     moving: `AlternativeActual.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-multiple-currencies`,
@@ -241,6 +248,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeActual.costQuestion`,
         answer: `AlternativeActual.costAnswer`,
+        selfHostedAnswer: `AlternativeActual.costAnswerSelfHosted`,
       },
     ],
     features: [`self-hosting`, `multi-currency`],
@@ -305,6 +313,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       sure: SURE,
     },
     moving: `AlternativeFirefly.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-own-login`,
@@ -325,6 +334,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeFirefly.costQuestion`,
         answer: `AlternativeFirefly.costAnswer`,
+        selfHostedAnswer: `AlternativeFirefly.costAnswerSelfHosted`,
       },
     ],
     features: [`households`, `multi-currency`],
@@ -354,6 +364,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeMonarch.rowEurope`,
         values: [`yes`, `no`],
         note: `AlternativeMonarch.rowEuropeNote`,
+        selfHostedNote: `AlternativeMonarch.rowEuropeNoteSelfHosted`,
         source: { label: `AlternativeMonarch.sourceFaq`, href: MONARCH.faq },
       },
       {
@@ -383,6 +394,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeMonarch.rowPrice`,
         values: [`yes`, `no`],
         note: `AlternativeMonarch.rowPriceNote`,
+        selfHostedNote: `AlternativeMonarch.rowPriceNoteSelfHosted`,
         source: { label: `AlternativeMonarch.sourcePricing`, href: MONARCH.pricing },
       },
     ],
@@ -401,6 +413,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-europe`,
         question: `AlternativeMonarch.europeQuestion`,
         answer: `AlternativeMonarch.europeAnswer`,
+        selfHostedAnswer: `AlternativeMonarch.europeAnswerSelfHosted`,
       },
       {
         id: `faq-bring-data`,
@@ -411,8 +424,10 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeMonarch.costQuestion`,
         answer: `AlternativeMonarch.costAnswer`,
+        selfHostedAnswer: `AlternativeMonarch.costAnswerSelfHosted`,
       },
     ],
+    payOnce: true,
     features: [`multi-currency`, `self-hosting`],
     checked: `2026-12-20`,
   },
@@ -434,6 +449,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeCopilot.rowEurope`,
         values: [`yes`, `no`],
         note: `AlternativeCopilot.rowEuropeNote`,
+        selfHostedNote: `AlternativeCopilot.rowEuropeNoteSelfHosted`,
         source: { label: `AlternativeCopilot.sourceCurrencies`, href: COPILOT.currencies },
       },
       {
@@ -476,6 +492,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         capability: `AlternativeCopilot.rowPrice`,
         values: [`yes`, `no`],
         note: `AlternativeCopilot.rowPriceNote`,
+        selfHostedNote: `AlternativeCopilot.rowPriceNoteSelfHosted`,
         source: { label: `AlternativeCopilot.sourcePricing`, href: COPILOT.pricing },
       },
     ],
@@ -494,6 +511,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-europe`,
         question: `AlternativeCopilot.europeQuestion`,
         answer: `AlternativeCopilot.europeAnswer`,
+        selfHostedAnswer: `AlternativeCopilot.europeAnswerSelfHosted`,
       },
       {
         id: `faq-multiple-currencies`,
@@ -509,8 +527,10 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeCopilot.costQuestion`,
         answer: `AlternativeCopilot.costAnswer`,
+        selfHostedAnswer: `AlternativeCopilot.costAnswerSelfHosted`,
       },
     ],
+    payOnce: true,
     features: [`multi-currency`, `self-hosting`],
     checked: `2026-12-20`,
   },
@@ -610,12 +630,14 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeMaybe.costQuestion`,
         answer: `AlternativeMaybe.costAnswer`,
+        selfHostedAnswer: `AlternativeMaybe.costAnswerSelfHosted`,
       },
     ],
     features: [`self-hosting`, `households`],
     checked: `2026-12-20`,
   },
   ...RUSSIAN_ALTERNATIVES,
+  SPENDEE_ALTERNATIVE,
   {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     competitor: `Firefly III, Actual Budget, Sure`,
@@ -720,6 +742,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
       sure: SURE,
     },
     moving: `AlternativeFireflyActualSure.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-household`,
@@ -740,6 +763,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeFireflyActualSure.costQuestion`,
         answer: `AlternativeFireflyActualSure.costAnswer`,
+        selfHostedAnswer: `AlternativeFireflyActualSure.costAnswerSelfHosted`,
       },
     ],
     features: [`households`, `self-hosting`],

@@ -27,9 +27,11 @@ import {
   signInCodeMail,
   signInMethodChangedMail,
   SMTP_KEYS,
-  weeklyDigestMail,
 } from "./mail.ts"
 import { billReminderMail } from "./bill-reminder-mail.ts"
+import { weeklyDigestMail } from "./weekly-digest-mail.ts"
+import { appApprovedMail } from "./app-approved-mail.ts"
+import { appCredentialsMail } from "./app-credentials-mail.ts"
 
 /** An English reader in UTC with a 24-hour clock: the dates these tests pin. */
 const EN: MailReader = { language: "en", locale: "en-US", timeZone: "UTC", hourCycle: "h23" }
@@ -641,6 +643,7 @@ function everyMail(reader: MailReader) {
       to: "a@example.com",
       title: "Rent",
       groupName: "Team",
+      groupId: "019a0000-0000-7000-8000-00000000000a",
       amount: 120000,
       currency: "EUR",
       days: 3,
@@ -658,6 +661,22 @@ function everyMail(reader: MailReader) {
       link,
       planKeptUntil: null,
       trialHasCard: true,
+      reader,
+    }),
+    appApprovedMail(brand, {
+      to: "a@example.com",
+      app: "client.example.org",
+      groupName: "Team",
+      canWrite: true,
+      at: AT,
+      expiresAt: AT,
+      reader,
+    }),
+    appCredentialsMail(brand, {
+      to: "a@example.com",
+      name: "Gemini",
+      redirectHost: "assistant.example.org",
+      at: AT,
       reader,
     }),
   ]
@@ -744,7 +763,7 @@ describe("mail in the reader's language (#277)", () => {
       locale: "de-DE",
       timeZone: "Pacific/Auckland",
       hourCycle: null,
-    }).slice(-1)
+    }).slice(12)
     expect(notice.subject).toBe("Deine Testphase für Pro endet am 15. Oktober 2026")
   })
 
@@ -918,6 +937,22 @@ describe("mail and a value in another direction (#277)", () => {
       groupName: value,
       canWrite: false,
       expiresAt: null,
+      reader: ar,
+    }),
+    appCredentialsMail(brand, {
+      to: "a@example.com",
+      name: value,
+      redirectHost: value,
+      at: AT,
+      reader: ar,
+    }),
+    appApprovedMail(brand, {
+      to: "a@example.com",
+      app: value,
+      groupName: value,
+      canWrite: true,
+      at: AT,
+      expiresAt: AT,
       reader: ar,
     }),
     signInMethodChangedMail(brand, {

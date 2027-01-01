@@ -103,6 +103,20 @@ const COMPARISONS = [
     ],
   },
   {
+    slug: `spendee`,
+    name: `Spendee`,
+    checked: `2026-12-29`,
+    sources: [
+      `https://www.spendee.com/pricing/`,
+      `https://www.spendee.com/features/`,
+      `https://www.spendee.com/help/magic-ai-scan/`,
+      `https://www.spendee.com/help/shared-wallets/`,
+      `https://www.spendee.com/help/share-budgets/`,
+      `https://www.spendee.com/help/currency-exchange-rate/`,
+      `https://www.spendee.com/terms-of-use/`,
+    ],
+  },
+  {
     slug: `firefly-iii-vs-actual-budget-vs-sure`,
     name: `Firefly III, Actual Budget and Sure`,
     names: [`Firefly III`, `Actual Budget`, `Sure`],

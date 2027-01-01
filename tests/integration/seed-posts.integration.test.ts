@@ -1,9 +1,9 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import { stub } from "@std/testing/mock"
 import postgres from "postgres"
 import { buildPostgresOptions } from "@spy4x/server/db/postgres"
 import { requireDbConnection } from "@spy4x/server/db/testing"
+import { createLogger } from "@spy4x/platform/universal/logger"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { BlogPostFields } from "@domain/blog"
 import { type BlogActor, PostgresBlogRepository } from "@server/blog/postgres-blog-repository.ts"
@@ -13,7 +13,7 @@ import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 
 /**
  * Seed's own post files against a real Postgres with every migration applied, after an operator
- * changed a post's address in the admin panel (#758).
+ * changed a post's address in the admin panel.
  *
  * Needs `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` (`test:integration:throwaway`). It fails when
  * they are missing rather than skipping.
@@ -102,6 +102,81 @@ async function posts(sql: postgres.Sql): Promise<Row[]> {
   `
 }
 
+Deno.test(`seed posts: two workers inserting the same slug write and announce it once (#2126)`, async () => {
+  await withSchema(async (sql) => {
+    const files = [seedPost(`hello`)]
+    let workers: Promise<PromiseSettledResult<number>[]>
+    await sql.begin(async (tx) => {
+      // Allow both lookups, but hold both INSERTs until neither worker can see the other's post.
+      await tx`LOCK TABLE blog_posts IN SHARE MODE`
+      workers = Promise.allSettled([upsertSeedPosts(sql, files), upsertSeedPosts(sql, files)])
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const waiting = await tx`
+          SELECT pid FROM pg_locks WHERE relation = 'blog_posts'::regclass
+            AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+            AND mode = 'RowExclusiveLock' AND NOT granted
+        `
+        if (waiting.length === 2) return
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      throw new Error(`Both seed workers did not reach INSERT within 10 seconds`)
+    })
+    const counts = (await workers!).map((result) => {
+      if (result.status === `rejected`) throw result.reason
+      return result.value
+    })
+    expect(counts.sort()).toEqual([0, 1])
+    const rows = await posts(sql)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ slug: `hello`, version: 1 })
+    const jobs =
+      await sql`SELECT aggregate_id FROM outbox_events WHERE event_kind = 'blog.indexnow'`
+    expect(jobs.map((job) => job.aggregateId)).toEqual([rows[0].id])
+  })
+})
+
+Deno.test(`seed posts: an unrelated translation conflict rolls back the load (#2126)`, async () => {
+  await withSchema(async (sql) => {
+    expect(await upsertSeedPosts(sql, [])).toBe(0)
+    await expect(upsertSeedPosts(sql, [
+      seedPost(`hello`),
+      seedPost(`hallo`, { language: `de` }, `hello`),
+      seedPost(`guten-tag`, { language: `de` }, `hello`),
+    ])).rejects.toThrow(`blog_posts_translation_language_unique`)
+    expect(await posts(sql)).toHaveLength(0)
+  })
+})
+
+Deno.test(`seed posts: only live originals take their creation date from publication (#2315)`, async () => {
+  await withSchema(async (sql) => {
+    const published = new Date(`2025-01-01`)
+    const imported = new Date(`2025-02-01`)
+    const edited = new Date(`2025-03-01`)
+    const future = new Date(`2025-04-01`)
+    const files = [
+      { ...seedPost(`hello`), publishAt: published },
+      { ...seedPost(`hallo`, { language: `de` }, `hello`), publishAt: published },
+      { ...seedPost(`later`), publishAt: future },
+      { ...seedPost(`spaeter`, { language: `de` }, `later`), publishAt: future },
+    ]
+    const dates = () =>
+      sql`SELECT slug, created_at, updated_at, published_at FROM blog_posts ORDER BY slug`.values()
+    const initial = [
+      [`hallo`, imported, imported, published],
+      [`hello`, published, published, published],
+      [`later`, imported, imported, null],
+      [`spaeter`, imported, imported, null],
+    ]
+    await upsertSeedPosts(sql, files, imported)
+    expect(await dates()).toEqual(initial)
+    expect(await upsertSeedPosts(sql, files, new Date(`2025-02-02`))).toBe(0)
+    expect(await dates()).toEqual(initial)
+    files[1].fields.title = `Guten Tag`
+    expect(await upsertSeedPosts(sql, files, edited)).toBe(1)
+    expect(await dates()).toEqual([[`hallo`, imported, edited, published], ...initial.slice(1)])
+  })
+})
+
 Deno.test(`seed posts: a post file whose post moved with Change URL updates that post, and its old address still redirects (#758)`, async (t) => {
   await withSchema(async (sql) => {
     const blog = new PostgresBlogRepository(sql)
@@ -169,18 +244,17 @@ Deno.test(`seed posts: a new file at the old slug of an operator's own moved pos
   })
 })
 
-/** Loads `files` while recording each `console.warn` line, and answers both. */
+/** Loads `files` while recording each `warn` line of its logger, and answers both. */
 async function loadLogged(
   sql: postgres.Sql,
   files: SeedPost[],
 ): Promise<{ written: number; warnings: string[] }> {
-  const warn = stub(console, `warn`)
-  try {
-    const written = await upsertSeedPosts(sql, files)
-    return { written, warnings: warn.calls.map(({ args }) => args.join(` `)) }
-  } finally {
-    warn.restore()
-  }
+  const warnings: string[] = []
+  const log = createLogger({
+    write: (line, level) => void (level === `warn` && warnings.push(line)),
+  })
+  const written = await upsertSeedPosts(sql, files, new Date(), log)
+  return { written, warnings }
 }
 
 /** Creates an operator's own published post at `slug`, and answers its id. */
@@ -300,5 +374,19 @@ Deno.test(`seed posts: a translation whose original is skipped or missing is ski
       expect(warnings[0]).toContain(`hallo.md`)
       expect((await posts(sql)).map(({ id }) => id)).toEqual([own])
     })
+  })
+})
+
+Deno.test(`seed posts: the next load puts a post file's own words back over an admin edit`, async () => {
+  await withSchema(async (sql) => {
+    const file = seedPost(`hello`)
+    await upsertSeedPosts(sql, [file])
+    const [{ id, version }] = await posts(sql)
+    const edit = { ...file.fields, title: `Edited in the admin panel` }
+    await new PostgresBlogRepository(sql).update(id, version, edit, false, await operator(sql))
+    expect((await posts(sql))[0].title).toBe(`Edited in the admin panel`)
+
+    expect(await upsertSeedPosts(sql, [file])).toBe(1)
+    expect(await posts(sql)).toMatchObject([{ id, title: `Post hello` }])
   })
 })

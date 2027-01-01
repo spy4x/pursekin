@@ -8,6 +8,7 @@ import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import type { GroupRole } from "@domain/groups"
 import type { Actor } from "@domain/identity"
 import {
+  IMPORT_STALE_MS,
   ImportCheckQuery,
   ImportCommitCommand,
   ImportCreateCommand,
@@ -27,7 +28,6 @@ import { PostgresGroupPorter } from "@server/groups/postgres-group-porter.ts"
 import { listAdminImports } from "@server/imports/admin-imports.ts"
 import {
   deleteStaleImports,
-  IMPORT_STALE_MS,
   importCommitJob,
   type ImportJobSetup,
   importReadJob,
@@ -46,6 +46,7 @@ import {
   createImportCommitHandler,
   createImportCreateHandler,
   createImportGetHandler,
+  createImportMayCreateHandler,
   createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
@@ -53,6 +54,7 @@ import {
 } from "../../apps/api/features/imports/handlers.ts"
 import { Hono } from "hono"
 import type { APIContext } from "../../apps/api/_types.ts"
+import { OpenUploads } from "../../apps/api/middlewares/open-uploads.ts"
 import { apiError } from "../../apps/api/_testing/api-error.ts"
 import { buildAuthData } from "../../apps/api/_testing/fake-auth.ts"
 import { createImportsRoute } from "../../apps/api/routes/imports.ts"
@@ -86,12 +88,13 @@ function handlers(sql: postgres.Sql) {
       (await sql<{ role: GroupRole }[]>`
         SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
       `)[0]?.role ?? null,
-    imports: new PostgresImportRepository(sql, KINDS),
+    imports: new PostgresImportRepository(sql, KINDS, NO_BILLING),
     kinds: KINDS,
     readLimit: importReadLimit(),
   }
   return {
     create: createImportCreateHandler(dependencies),
+    mayCreate: createImportMayCreateHandler(dependencies),
     get: createImportGetHandler(dependencies),
     check: createImportCheckHandler(dependencies),
     commit: createImportCommitHandler(dependencies),
@@ -596,7 +599,7 @@ Deno.test("statement imports: undo of batch A after a manual entry and batch B r
   })
 })
 
-Deno.test("statement imports: a household whose plan lapsed saves no row and the import fails in words", async () => {
+Deno.test("statement imports: a household whose plan lapsed saves no row and the import keeps waiting with its refusal", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
     const read = await uploaded(sql, h, await fixture(`statement.ofx`))
@@ -605,7 +608,10 @@ Deno.test("statement imports: a household whose plan lapsed saves no row and the
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done).toMatchObject({
+      status: ImportStatus.READY,
+      refusal: { entitlement: `maxTransactions`, limit: 0, tooMany: false },
+    })
     expect(await entries(sql, h.groupId)).toEqual([])
   })
 })
@@ -664,7 +670,9 @@ Deno.test("statement imports: a statement in another currency than the account's
     })
     const checked = await preview(sql, h, read.id)
     expect(checked).toMatchObject({ valid: 0, withErrors: 2 })
-    expect(checked.rows[0].errors).toEqual([`The statement is in EUR, but the account is in USD.`])
+    expect(checked.rows[0].errors).toEqual([
+      { code: `accountCurrency`, values: { held: `USD`, stated: `EUR` } },
+    ])
   })
 })
 
@@ -1321,7 +1329,7 @@ Deno.test("payee memory: a refused save remembers nothing", async () => {
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.status).toBe(ImportStatus.READY)
     // An expense in an income category fails the whole save, the other row's choice included.
     const wrong = await uploaded(sql, h, FIRST)
     const failed = await confirm(sql, h, wrong.id, {
@@ -1443,6 +1451,25 @@ const TO_SAVINGS = statement([
   [`2026-01-10`, `To savings`, -25_000],
   [`2026-01-11`, `Coffee Bar`, -450],
 ])
+
+Deno.test("statement transfers: after 5000 candidates the excess stays unmatched and another amount gets a turn", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await typed(sql, h, h.savings, 450, `2026-01-12`)
+    await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    await sql`
+      INSERT INTO transactions (id, group_id, account_id, category_id, kind, account_amount,
+        amount, currency, date, change_sequence)
+      SELECT uuidv7(), ${h.groupId}, ${h.savings}, ${h.salary}, 2, 25000,
+        25000, 'EUR', '2026-01-07', n FROM generate_series(1, 4999) n
+    `
+    const file = statement([
+      [`2026-01-10`, `Coffee`, -450],
+      [`2026-01-11`, `To savings`, -25_000],
+    ])
+    expect((await proposed(sql, h, file)).transfers).toEqual([other, null])
+  })
+})
 
 Deno.test("statement transfers: an accepted proposal saves one transfer out of the account, ignores the row's category and deletes the other entry; Undo brings the entry back", async () => {
   await withSchema(async (sql) => {
@@ -1740,7 +1767,7 @@ Deno.test("statement transfers: a household whose plan lapsed saves no transfer 
       billingEnabled: true,
       graceDays: 0,
     })
-    expect(done.status).toBe(ImportStatus.FAILED)
+    expect(done.status).toBe(ImportStatus.READY)
     expect(await transfers(sql, h.groupId)).toEqual([])
     expect(await entryRow(sql, other)).toMatchObject({ live: true, version: 1 })
   })
@@ -1803,7 +1830,12 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
     await confirm(sql, h, read.id)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
 
-    await entriesRepository.restore({ groupId: h.groupId, id: other, allowance: null }, h.owner)
+    await entriesRepository.restore({
+      groupId: h.groupId,
+      id: other,
+      allowance: null,
+      accountAllowance: null,
+    }, h.owner)
     expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
     // An entry restored by hand before the restore cleared the mark still carries it.
     await sql`UPDATE transactions SET replaced_by_import_id = ${read.id} WHERE id = ${other}`
@@ -1886,6 +1918,9 @@ function route(sql: postgres.Sql, userId: number) {
   hono.route(
     `/groups/:groupId/imports`,
     createImportsRoute({
+      uploads: new OpenUploads(),
+      isGuest: () => Promise.resolve(false),
+      mayCreate: api.mayCreate,
       create: api.create,
       list: () => Promise.reject(new Error(`not used`)),
       get: api.get,

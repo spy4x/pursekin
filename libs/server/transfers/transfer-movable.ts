@@ -7,10 +7,10 @@ import { assertRoomForPlanTransactions } from "@server/transactions/plan-count.t
  * move's transaction, and returns how many moved. Each keeps its id, both amounts, its conversion
  * flag and its history; its version grows by one and it is stamped with the target's change.
  *
- * A transfer goes wherever its two accounts go. Every account a transfer names is live, since an
- * account any transfer names cannot be deleted, so the accounts' move takes both. A deleted
- * transfer moves too, as it would otherwise name accounts in the other household, and stays
- * restorable there for the rest of its days.
+ * A transfer goes wherever its two accounts go. The accounts' move takes every account a transfer
+ * names, also a deleted one, as undoing an import leaves. A deleted transfer moves too, as it would
+ * otherwise name accounts in the other household, and stays restorable there for the rest of its
+ * days.
  *
  * Transfers and accounts move in separate statements, so this one defers the transfers' account
  * keys to the move's commit and must run before the accounts move. The target's plan cap,

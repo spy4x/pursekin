@@ -29,6 +29,8 @@ const REFUSED: readonly string[] = [
   // Blog upload tokens: a token would let a script put a video on the real website.
   `/blog/upload-tokens`,
   `/blog/upload-tokens/${ID}`,
+  // An image for a post: it would be served from the real website.
+  `/blog/images`,
   // The contact links (the real website's footer).
   `/contact-links`,
   `/contact-links/order`,
@@ -40,6 +42,8 @@ const REFUSED: readonly string[] = [
   `/catalog/items/${ID}/status`,
   `/catalog/items/${ID}/delete`,
   `/catalog/items/${ID}/links`,
+  // Writing a post spends the model's tokens, which a demo visitor must never do.
+  `/catalog/items/${ID}/posts`,
   `/catalog/items/${ID}/photos`,
   `/catalog/items/${ID}/photos/order`,
   `/catalog/items/${ID}/photos/${ID}`,
@@ -69,9 +73,11 @@ const REFUSED: readonly string[] = [
   `/jobs/${ID}/cancel`,
   `/jobs/retry-failed`,
   `/jobs/repeating/billing.seat-sync/run-now`,
-  // People: role changes and password-reset mail.
+  // People: role changes, reset mail and reading another person's account.
   `/users/42/role`,
   `/users/42/password-reset`,
+  `/users/42/totp/reset`,
+  `/users/42/view-as`,
   // Operator tokens: a token would let an agent into the operator area from anywhere.
   `/operator-tokens`,
   `/operator-tokens/${ID}`,

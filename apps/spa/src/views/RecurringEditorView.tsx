@@ -3,9 +3,9 @@ import { useLocation, useSearch } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { todayInTz } from "@spy4x/time/tz"
 import type { PlanRefusal } from "@domain/billing"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
+import { canWrite, groupTimeZone } from "@domain/groups"
 import { entryChange, type EntryFormReferences, TransactionKind } from "@domain/transactions"
-import { RecurringEditorScreen } from "@ui/recurring-editor-screen.tsx"
+import { RecurringEditorScreen } from "@ui/recurring/recurring-editor-screen.tsx"
 import {
   hasRecurringErrors,
   newRecurringValue,
@@ -17,9 +17,9 @@ import {
   recurringValueOf,
   repeatFromEntry,
   repeatSentence,
-} from "@ui/recurring-parts.tsx"
-import { RECURRING_PATHS } from "@ui/progressive.tsx"
-import { useAppText } from "@ui/i18n.ts"
+} from "@ui/recurring/recurring-parts.tsx"
+import { RECURRING_PATHS } from "@ui/shell/progressive.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -60,8 +60,9 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
-  const today = todayInTz(groupTimeZone(membership ?? {}))
+  const writable = membership ? canWrite(membership.role) : false
+  const timeZone = groupTimeZone(membership ?? {})
+  const today = todayInTz(timeZone)
   const rulesReady = store.groupId.value === groupId && !store.loading.value
   const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
   const entriesReady = transactionsStore.groupId.value === groupId &&
@@ -86,6 +87,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
       source ? repeatFromEntry(source) : newRecurringValue(
         prefillEntry({
           transactions: [],
+          categories: [],
           accounts: accountsStore.accounts.value,
           userId: null,
           today,
@@ -108,7 +110,10 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
 
   async function save() {
     if (!value || !groupId) return
-    const found = recurringErrors(value, { accounts, categories })
+    const found = recurringErrors(value, { accounts, categories }, {
+      today: todayInTz(timeZone),
+      existingStartDate: rule?.startDate,
+    })
     setErrors(found)
     setPlan(null)
     if (hasRecurringErrors(found)) return
@@ -139,10 +144,13 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   return (
     <>
       <RecurringEditorScreen
-        group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+        group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
         loading={loading}
         notFound={ruleId !== null && !rule && rulesReady && !!membership}
         rule={row}
+        progress={rule
+          ? { today, madeThrough: rule.madeThrough, skippedDates: rule.skippedDates }
+          : null}
         value={value ?? (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
         onChange={(next) =>
           setValue((current) => current && entryChange(current, next, references))}
@@ -154,7 +162,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
         saving={saving}
         dirty={dirty}
         onSave={() => void save()}
-        onDelete={canWrite && rule && groupId
+        onDelete={writable && rule && groupId
           ? async () => {
             setDeleting(true)
             try {
@@ -174,7 +182,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
         navigate={navigate}
       />
       <UnsavedGuard
-        when={canWrite && dirty && !saving}
+        when={writable && dirty && !saving}
         owns={(url) => isSpaPath(url.pathname)}
         navigate={navigate}
         labels={{

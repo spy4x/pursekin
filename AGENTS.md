@@ -79,17 +79,23 @@ Read Seed's `AGENTS.md` and `AGENTS.seed.md` (`~/sync/code/seed/`, or on GitHub)
 here. Their sections apply to Pursekin as written, with "Seed" read as "Pursekin" where they name
 the product: "Three layers of UI", "Adding a feature", "The admin panel stays in sync", "The public
 website stays in sync", "Product screenshots" (in `AGENTS.seed.md`), "Blog" (in both files) and
-"Handoff". Under "Blog", Pursekin's posts are a product's: written in Pursekin's admin app, not as
-Markdown files in the repository, and the monthly changelog is "What's new in Pursekin". Three
-sections do not apply: "The live demo is not production", "Products built on Seed" (Seed's rule for
-its own sync doc; "Taking Seed's changes" below is Pursekin's side) and "Pursekin". "The public
-demo" applies to Pursekin's demo, which is its own deployment with its own database: `DEMO_MODE` is
-never on in production.
+"Handoff". Under "Blog", Pursekin's posts are Markdown files in `libs/server/blog/seed-posts/`,
+published by a deploy, and the monthly changelog is "What's new in Pursekin". Three sections do not
+apply: "The live demo is not production", "Products built on Seed" (Seed's rule for its own sync
+doc; "Taking Seed's changes" below is Pursekin's side) and "Pursekin". "The public demo" applies to
+Pursekin's demo, which is its own deployment with its own database: `DEMO_MODE` is never on in
+production.
 
 A Pursekin aggregate (accounts, transactions, budgets and the rest) copies Seed's aggregate shape
 file by file ([docs/aggregates.md](docs/aggregates.md)). Seed's example content (the notes
 aggregate, the live demo, Seed's own marketing pages, posts and pictures) is replaced by
 Pursekin's as Pursekin's own lands; [docs/start-a-product.md](docs/start-a-product.md) lists it.
+
+## Publishing articles
+
+Write each Pursekin article in all nine site languages. Publish each version as soon as it passes
+review, even if other translations are still in progress. Set `publishAt` to the time the version
+is ready so the next deploy publishes it immediately. Never stagger finished articles.
 
 ## Taking Seed's changes
 
@@ -119,16 +125,23 @@ feature; a feature it does not list needs the owner first.
 ## Production
 
 Pursekin runs at pursekin.com (website), app.pursekin.com (app) and admin.pursekin.com (admin
-panel), on the homelab's `portable` server (the owner's workstation) next to Seed, behind its rostok
+panel), on the homelab's `mini` server (the owner's workstation) next to Seed, behind its rostok
 Traefik and the Pangolin tunnel. Its env file is `infra/envs/.env.prod.age`. Since 2026-11-30
 Woodpecker no longer deploys (`.woodpecker/deploy.yml` is paused): CI gets no SSH key to the
 workstation. So the agent that merges deploys `main` by hand from a clean checkout of it: `deno task
-deploy`, then `deno task deploy infra/envs/.env.demo`. A merge is not done until both deploys
-finished without error and the push pipeline is green; a red deploy is fixed before the next merge.
-A release (a `v*` tag on `main`, which publishes the images: [docs/releases.md](docs/releases.md))
-is cut with each monthly "What's new in Pursekin" post, and at once for a security fix. Self-hosters
-install the newest tag ([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's
-example tag moves with each release.
+deploy`, then `deno task deploy infra/envs/.env.demo`. When a database migration is pending, both
+stop, because the homelab makes Pursekin's backups and the deploy cannot check them. Check that the
+newest file in `~/sync/backups/financy/snapshots`, the homelab's backup of Pursekin, is less than 30
+hours old. Take a fresh `pg_dump` of the production database
+([docs/backups.md](docs/backups.md#using-your-own-backup-tool)) and keep it outside the checkout,
+readable only by you, because it holds everyone's data; delete it once the deploy works. Then run
+both again with `--allow-no-backup`, and never add the flag before doing both. A merge is not done
+until both deploys finished without error and the push pipeline is green; a red deploy is fixed
+before the next merge. A release (a `v*` tag on `main`, which publishes the images:
+[docs/releases.md](docs/releases.md)) is cut with each monthly "What's new in Pursekin" post, and at
+once for a security fix. Self-hosters install the newest tag
+([docs/pursekin/self-host.md](docs/pursekin/self-host.md)), so the guide's example tag moves with
+each release.
 
 The public demo runs at demo.pursekin.com on the same server as a project of its own,
 `pursekin-demo`, with its own database and its own env file, `infra/envs/.env.demo.age`, which
@@ -136,12 +149,15 @@ shares no secret with production; it is deployed right after production
 ([docs/demo.md](docs/demo.md), "Pursekin's demo").
 
 Backups run nightly from the homelab's backup runner
-(`servers/portable/configs/backup/pursekin.backup.ts` in spy4x/homelab). Uptime checks with alerts
-run on the cloud server's Gatus; metrics, logs and Grafana run in this project's `monitoring`
-profile, with Grafana on `127.0.0.1:13001` on the server.
+(`servers/mini/configs/backup/pursekin.backup.ts` in spy4x/homelab). Uptime checks with alerts
+run on the cloud server's Gatus. Metrics and logs go to the server's shared monitoring stack
+(`telemetry` in `COMPOSE_PROFILES`; [docs/stack.md](docs/stack.md#shared-stack-on-the-same-host)):
+read them in its Grafana with `project="pursekin"` and `project:pursekin`. That stack also runs a
+copy of Seed's `infra/configs/alerts.yml`, so a changed rule is copied there too.
 
-Sign-up is closed (`SIGN_UP=invite`) until live Stripe keys are in the env file, because without
-billing every household would get everything for free.
+Billing runs on live Stripe, in the account that also bills the owner's consulting. Sign-up is open
+(`SIGN_UP=open`). Stripe Managed Payments (`BILLING_MANAGED_PAYMENTS=true`) makes Link, a Stripe
+company, the merchant of record: it collects and files VAT and sales tax in the countries it covers.
 
 ## Money and finance data
 

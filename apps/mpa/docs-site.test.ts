@@ -1,16 +1,19 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { walk } from "@std/fs/walk"
 import { fromFileUrl } from "@std/path"
+import { guideProblems } from "../../infra/scripts/early-guards.ts"
 import { renderApiDocs } from "./api-docs.ts"
 import { REPOSITORY_URL } from "./brand.ts"
 import {
+  cloudText,
   DOC_SLUGS,
   docNeighbours,
   firstSentence,
   isPublishedDoc,
-  pointerLine,
   PUBLISHED_GUIDES,
+  PUBLISHED_IMAGES,
   readDoc,
   rewriteDocLinks,
 } from "./docs-site.ts"
@@ -31,7 +34,10 @@ const guide = (file: string, slug: string, text = `# ${slug}\n`) => ({
 const GUIDES = [{
   title: `Guides`,
   docs: [
-    guide(`docs/fixture-install.md`, `install`, `# Install\n\n## Releases\n`),
+    {
+      ...guide(`docs/fixture-install.md`, `install`, `# Install\n\n## Releases\n`),
+      pictures: { "fixture.svg": `<svg/>` },
+    },
     guide(`docs/fixture-models.md`, `models`, `# Models\n\n## 2. Database: \`libs/server/db/\`\n`),
   ],
 }]
@@ -45,6 +51,26 @@ describe(`rewriteDocLinks`, () => {
     expect(rewrite(`./fixture-install.md#releases`, german)).toBe(
       `<p><a href="/de/docs/install#releases">x</a></p>`,
     )
+  })
+
+  it(`points a relative picture at /docs/<file>, in no language, and leaves an address elsewhere alone`, () => {
+    const picture = (src: string, localize = english, self?: string) =>
+      rewriteDocLinks(`<p><img src="${src}" alt="x"></p>`, localize, self, GUIDES)
+
+    expect(picture(`fixture.svg`)).toBe(`<p><img src="/docs/fixture.svg" alt="x"></p>`)
+    expect(picture(`./fixture.svg`, german, `install`)).toBe(
+      `<p><img src="/docs/fixture.svg" alt="x"></p>`,
+    )
+    for (
+      const src of [`https://example.com/a.svg`, `data:image/svg+xml,x`, `//example.com/a.svg`]
+    ) {
+      expect(picture(src, german, `install`), src).toBe(`<p><img src="${src}" alt="x"></p>`)
+    }
+  })
+
+  it(`points a link to a published picture at /docs/<file>, in no language, and any other picture at GitHub`, () => {
+    expect(rewrite(`fixture.svg`, german)).toBe(`<p><a href="/docs/fixture.svg">x</a></p>`)
+    expect(rewrite(`x.svg`, german)).toContain(`href="${REPOSITORY_URL}/blob/main/docs/x.svg"`)
   })
 
   it(`points the API reference's file at its page`, () => {
@@ -110,6 +136,12 @@ describe(`rewriteDocLinks`, () => {
     ])
   })
 
+  it(`handles a malformed % escape as written instead of throwing`, () => {
+    expect(rewrite(`a%zz.md`)).toContain(`href="${REPOSITORY_URL}/blob/main/docs/a%zz.md"`)
+    expect(rewrite(`fixture-install.md#bad%anchor`))
+      .toBe(`<p><a href="/docs/install#bad%anchor">x</a></p>`)
+  })
+
   it(`leaves an anchor in the page and a link to another site as they are`, () => {
     expect(rewrite(`#limits`)).toBe(`<p><a href="#limits">x</a></p>`)
     expect(rewrite(`https://stripe.com/docs`)).toBe(
@@ -126,7 +158,7 @@ describe(`the published guides`, () => {
     for (
       const slug of [
         `handoff`,
-        `pursekin-extraction-inventory`,
+        `archive/pursekin-extraction-inventory`,
         `postgres-upgrade`,
         `woodpecker-ci-setup`,
         `runtime-policy`,
@@ -150,16 +182,21 @@ describe(`the published guides`, () => {
     }
   })
 
-  it(`imports every published guide from the file it names, which starts with its pointer to the website`, async () => {
-    for (const { file, slug, text } of PUBLISHED_GUIDES) {
+  it(`imports every published guide from the file it names, which starts with its heading`, async () => {
+    for (const { file, text } of PUBLISHED_GUIDES) {
       const source = await Deno.readTextFile(`${ROOT}${file}`)
       expect(text === source, file).toBe(true)
-      expect(source.split(`\n`).slice(0, 3), file).toEqual([
-        expect.stringMatching(/^# /),
-        ``,
-        pointerLine(slug),
-      ])
+      expect(source.split(`\n`)[0], file).toMatch(/^# /)
     }
+  })
+
+  it(`keeps seedsaas.com pointer lines out of every doc, as the sync copies docs into products`, async () => {
+    const pointing: string[] = []
+    for await (const entry of walk(`${ROOT}docs`, { exts: [`.md`] })) {
+      const text = await Deno.readTextFile(entry.path)
+      if (/^> Also on the website: .*seedsaas\.com/m.test(text)) pointing.push(entry.path)
+    }
+    expect(pointing).toEqual([])
   })
 
   it(`resolves every link of every published guide: a guide and its section, a section here, a file on GitHub`, async () => {
@@ -175,6 +212,7 @@ describe(`the published guides`, () => {
         let ok: boolean
         if (path === ``) ok = hash !== undefined && own.has(hash)
         else if (path === `/docs/api`) ok = hash === undefined || api.has(hash)
+        else if (PUBLISHED_IMAGES.has(path.slice(`/docs/`.length))) ok = hash === undefined
         else if (path.startsWith(`/docs/`)) {
           const target = readDoc(path.slice(`/docs/`.length), english)
           ok = target !== undefined &&
@@ -202,6 +240,17 @@ describe(`the published guides`, () => {
   })
 })
 
+describe(`the guides' source`, () => {
+  it(`wraps every prose line of docs/*.md at 100 columns, outside fences, tables and pointers`, async () => {
+    const tooLong: string[] = []
+    for await (const { name, isFile } of Deno.readDir(`${ROOT}docs`)) {
+      if (!isFile || !name.endsWith(`.md`)) continue
+      tooLong.push(...guideProblems(`docs/${name}`, await Deno.readTextFile(`${ROOT}docs/${name}`)))
+    }
+    expect(tooLong.sort()).toEqual([])
+  })
+})
+
 describe(`firstSentence`, () => {
   it(`takes the first paragraph's first sentence as plain text, past headings and quotes`, () => {
     expect(
@@ -214,5 +263,61 @@ describe(`firstSentence`, () => {
     const cut = firstSentence(`${`word `.repeat(60)}end.`)!
     expect(cut.length).toBeLessThanOrEqual(155)
     expect(cut).toMatch(/word…$/)
+  })
+})
+
+/** The lines of a guide where a cloud marker is misspelt, unpaired or hides the line from GitHub. */
+function strayMarkers(markdown: string): string[] {
+  const stray: string[] = []
+  let open: { alone: boolean; line: string } | undefined
+  for (const line of markdown.split(`\n`)) {
+    for (const [comment] of line.matchAll(/<!--(?:.*?-->)?/g)) {
+      const alone = line === comment
+      // A line that starts with a comment is raw HTML to GitHub, so only a marker may fill one.
+      if (!alone && line.trimStart().startsWith(comment)) stray.push(line)
+      if (comment === `<!-- cloud -->` && !open) open = { alone, line }
+      else if (comment === `<!-- /cloud -->` && open && open.alone === alone) open = undefined
+      else stray.push(line)
+    }
+  }
+  return open ? [...stray, open.line] : stray
+}
+
+describe(`cloudText`, () => {
+  const cut = (markdown: string) => cloudText(markdown, false)
+  const keep = (markdown: string) => cloudText(markdown, true)
+
+  it(`drops an inline passage, or only its markers`, () => {
+    const text = `One.<!-- cloud --> Two,\nthree.<!-- /cloud --> Four.\n`
+    expect(cut(text)).toBe(`One. Four.\n`)
+    expect(keep(text)).toBe(`One. Two,\nthree. Four.\n`)
+  })
+
+  it(`drops a list item and numbers the rest from 1, in a list that stays in one piece`, () => {
+    const text = `Intro.\n\n<!-- cloud -->\n\n1. Plan.\n   More.\n\n<!-- /cloud -->\n\n` +
+      `2. Currency.\n3. Account.\n`
+    expect(cut(text)).toBe(`Intro.\n\n1. Currency.\n2. Account.\n`)
+    expect(keep(text)).toBe(`Intro.\n\n1. Plan.\n   More.\n2. Currency.\n3. Account.\n`)
+    const bullets = `- one\n\n<!-- cloud -->\n\n- paid\n\n<!-- /cloud -->\n\n- two\n`
+    expect(cut(bullets)).toBe(`- one\n- two\n`)
+    expect(keep(bullets)).toBe(`- one\n- paid\n- two\n`)
+  })
+
+  it(`drops a section, with one blank line left where it was`, () => {
+    const text = `Before.\n\n<!-- cloud -->\n\n## Plan\n\nText.\n\n<!-- /cloud -->\n\n## Next\n`
+    expect(cut(text)).toBe(`Before.\n\n## Next\n`)
+    expect(keep(text)).toBe(`Before.\n\n## Plan\n\nText.\n\n## Next\n`)
+    expect(cut(`Last.\n\n<!-- cloud -->\n\nPlan.\n\n<!-- /cloud -->\n`)).toBe(`Last.\n`)
+  })
+
+  it(`is marked with pairs that GitHub hides, in every guide and its summary`, () => {
+    for (const { slug, text, summary } of PUBLISHED_GUIDES) {
+      expect(strayMarkers(text), slug).toEqual([])
+      expect(strayMarkers(`x ${summary}`), slug).toEqual([])
+      for (const billing of [false, true]) {
+        const shown = cloudText(text, billing)
+        expect(shown, `${slug} ${billing}`).not.toMatch(/<!--|\n\n\n| \n/)
+      }
+    }
   })
 })

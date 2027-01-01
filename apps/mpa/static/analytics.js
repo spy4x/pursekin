@@ -20,8 +20,10 @@
     return element.closest("footer") ? "footer" : element.closest("header") ? "header" : "page"
   }
 
-  // Events a page sends by being shown: the 404 page, a finished newsletter step.
+  // Events a page sends by being shown: the 404 page, a finished newsletter step. Only on a fresh
+  // navigation: a reload or a back/forward visit would count the same step again.
   addEventListener("load", () => {
+    if (performance.getEntriesByType("navigation")[0]?.type !== "navigate") return
     for (const element of document.querySelectorAll("[data-analytics-view]")) {
       track(element.dataset.analyticsView, { path: location.pathname })
     }
@@ -38,8 +40,8 @@
     if (event.key === " " && !event.repeat) pressed(event.target)
   }, true)
 
-  // A link that names no event of its own, such as the header's and the footer's, which the shared
-  // components draw. Links inside `data-umami-event` are Umami's to count.
+  // A link that names no event of its own, such as most of the header's and the footer's, which the
+  // shared components draw. Links inside `data-umami-event` are Umami's to count.
   document.addEventListener("click", (event) => {
     if (pressed(event.target)) return
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null

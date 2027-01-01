@@ -11,20 +11,26 @@ import {
 } from "@spy4x/integrations/security-prices"
 import { COINS } from "@domain/money"
 
-/** The paid fallback: its source and the most calls it may get in one calendar month. */
+/**
+ * The optional fallback: its source and the most calls it may get in one calendar month. The source
+ * has only the current rates, which a free exchangerate-api.com account serves; history needs a
+ * paid plan, so it is not in the type.
+ */
 export interface RatesFallback {
-  source: ExchangeRateSource
+  source: Pick<ReturnType<typeof createExchangeRateApiRates>, "id" | "latest">
   monthlyCap: number
 }
 
 /**
- * Where the rate jobs fetch from: the ECB through Frankfurter, always, the paid fallback only when
- * its key is set, and coin and security prices from CoinGecko and Twelve Data only when each one's
- * key is set (docs/pursekin/exchange-rates.md). `ecb` also answers for a range of days, which the
+ * Where the rate jobs fetch from: the ECB through Frankfurter and, for the currencies the ECB
+ * lacks, Frankfurter's blend of official sources, always; the optional fallback only when its
+ * key is set, and coin and security prices from CoinGecko and Twelve Data only when each one's key is set
+ * (docs/pursekin/exchange-rates.md). `ecb` and `blend` also answer for a range of days, which the
  * backfill job asks for.
  */
 export interface RatesSetup {
   ecb: FrankfurterSource
+  blend: FrankfurterSource
   fallback: RatesFallback | null
   /** CoinGecko, which prices the listed coins (`COINS`), or `null` while its key is unset. */
   coins: ExchangeRateSource | null
@@ -123,20 +129,22 @@ export function readRatesSetup(
 ): RatesSetup {
   const baseUrl = env.get(RATES_ENV.frankfurterUrl)?.trim() || undefined
   let ecb: FrankfurterSource
+  let blend: FrankfurterSource
   try {
     ecb = createFrankfurterRates({ providers: [`ECB`], baseUrl, fetch })
+    blend = createFrankfurterRates({ baseUrl, fetch })
   } catch {
     throw new Error(`${RATES_ENV.frankfurterUrl} is not an http or https address`)
   }
   const coins = readCoinSource(env, fetch)
   const securities = readSecuritySource(env, fetch)
   const monthlyCap = readFallbackCap(env)
-  if (monthlyCap === null) return { ecb, fallback: null, coins, securities }
-  let source: ExchangeRateSource
+  if (monthlyCap === null) return { ecb, blend, fallback: null, coins, securities }
+  let source: RatesFallback["source"]
   try {
     source = createExchangeRateApiRates({ apiKey: env.get(RATES_ENV.fallbackKey)!.trim(), fetch })
   } catch {
     throw new Error(`${RATES_ENV.fallbackKey} must be 8 to 64 letters and digits`)
   }
-  return { ecb, fallback: { source, monthlyCap }, coins, securities }
+  return { ecb, blend, fallback: { source, monthlyCap }, coins, securities }
 }

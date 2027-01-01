@@ -3,7 +3,7 @@ import { DbServiceBase, type RowCache, type Sql } from "@spy4x/server/db"
 import type { AuthSessionRecord, AuthStore } from "@spy4x/server/auth"
 import { createPostgresAuthStore, createPostgresSessionStore } from "@spy4x/server/auth/postgres"
 import type { SessionStore } from "@spy4x/server/sign-in"
-import { type User, type UserBase, UserMFAStatus } from "@domain/identity"
+import { type Language, type User, type UserBase, UserMFAStatus } from "@domain/identity"
 import { PostgresGroupRepository } from "@server/groups/postgres-group-repository.ts"
 import { PostgresInvitationRepository } from "@server/groups/postgres-invitation-repository.ts"
 import { PostgresNotificationRepository } from "@server/notifications/postgres-notification-repository.ts"
@@ -18,66 +18,66 @@ import type { MovableAggregate } from "@server/groups/movable.ts"
 import type { PortableAggregate } from "@server/groups/portable.ts"
 import { PostgresGroupPorter } from "@server/groups/postgres-group-porter.ts"
 import { notePortable } from "@server/notes/note-portable.ts"
+import { PostgresFoundingPlaces } from "@server/billing/founding-places.ts"
 import { tagPortable } from "@server/tags/tag-portable.ts"
-import { householdPortable } from "@server/money/household-portable.ts"
+import { FINANCE_PORTABLES } from "./finance-portables.ts"
 import { importMovable } from "@server/imports/import-movable.ts"
 import { noteMovable } from "@server/notes/note-movable.ts"
 import { tagMovable } from "@server/tags/tag-movable.ts"
 import { PostgresTagRepository } from "@server/tags/postgres-tag-repository.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { accountMovable } from "@server/accounts/account-movable.ts"
-import { accountPortable } from "@server/accounts/account-portable.ts"
-import { positionPortable } from "@server/positions/position-portable.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
 import { PostgresRecurringRuleRepository } from "@server/recurring/postgres-recurring-rule-repository.ts"
 import { recurringRuleMovable } from "@server/recurring/recurring-rule-movable.ts"
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
-import { recurringRulePortable } from "@server/recurring/recurring-rule-portable.ts"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
 import { PostgresBudgetMessageRepository } from "@server/budgets/postgres-budget-message-repository.ts"
 import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
-import { budgetPortables } from "@server/budgets/budget-portable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
 import { positionMovable } from "@server/positions/position-movable.ts"
 import { PostgresPositionRepository } from "@server/positions/postgres-position-repository.ts"
 import { goalChanges } from "@server/goals/goal-changes.ts"
 import { goalMovable } from "@server/goals/goal-movable.ts"
-import { goalPortable } from "@server/goals/goal-portable.ts"
 import { categoryMovable } from "@server/categories/category-movable.ts"
-import { categoryPortable } from "@server/categories/category-portable.ts"
 import { transactionMovable } from "@server/transactions/transaction-movable.ts"
 import { transactionTagMovable } from "@server/transactions/transaction-tag-movable.ts"
 import { payeeMemoryMovable } from "@server/transactions/payee-memory-movable.ts"
-import { payeeMemoryPortable } from "@server/transactions/payee-memory-portable.ts"
 import { statementFormatMovable } from "@server/transactions/statement-format-movable.ts"
-import { statementFormatPortable } from "@server/transactions/statement-format-portable.ts"
 import { transferMovable } from "@server/transfers/transfer-movable.ts"
-import { transferPortable } from "@server/transfers/transfer-portable.ts"
 import { transactionChanges } from "@server/transactions/transaction-changes.ts"
-import { transactionPortable } from "@server/transactions/transaction-portable.ts"
 import { transferChanges } from "@server/transfers/transfer-changes.ts"
 import { PostgresBillReminderRepository } from "@server/money/postgres-bill-reminder-repository.ts"
+import type { AiConsentTarget } from "@domain/money"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { PostgresAttachmentRepository } from "@server/attachments/postgres-attachment-repository.ts"
 import type { AttachmentKind } from "@server/attachments/kind.ts"
 import { PostgresNoteRepository } from "@server/notes/postgres-note-repository.ts"
 import { PostgresNoteOverview } from "@server/notes/note-overview.ts"
+import { PostgresPersonalBillingRepository } from "@server/billing/personal-billing.ts"
 import { PostgresBillingRepository } from "@server/billing/postgres-billing-repository.ts"
 import { emailChanges } from "@server/auth/email-verification.ts"
 import type { Lockout } from "@spy4x/server/lockout"
 import { createPasswordCheckFailures } from "./password-locked.ts"
+import { DemoResetError } from "./error-response.ts"
+import { createTotpFailures } from "./totp-failures.ts"
 import { scheduleStarterData } from "@server/jobs/starter-data.ts"
 import { enqueueApiTokenCreatedMail } from "@server/jobs/api-token-mail.ts"
+import { enqueueAppCredentialsMail } from "@server/jobs/app-credentials-mail.ts"
 import { requestTrace } from "./request-trace.ts"
 import {
   scheduleSignInMethodMail,
   type SignInMethodChange,
 } from "@server/jobs/sign-in-method-mail.ts"
 import { touchUserSeen } from "@server/auth/sessions.ts"
+import { lockAuthUserRow } from "@server/auth/lock-auth-user.ts"
+import { type ViewAsRows, viewAsRows } from "@server/auth/view-as.ts"
+import { PostgresFeedback } from "@server/feedback/postgres-feedback.ts"
 import { type ApiTokenRows, apiTokenRows } from "@server/api-tokens/api-tokens.ts"
+import { type AppCredentialsRows, appCredentialsRows } from "@server/api-tokens/app-credentials.ts"
 import { type BlogUploadTokenRows, blogUploadTokenRows } from "@server/blog/upload-tokens.ts"
 import { type OperatorTokenRows, operatorTokenRows } from "@server/api-tokens/operator-tokens.ts"
 import { type PostVideoRows, postVideoRows } from "@server/blog/post-videos.ts"
@@ -96,10 +96,12 @@ import {
   preferencesAccess,
   pushTokensAccess,
   signInCodeAccess,
+  signInReviewAccess,
   signUpRequestAccess,
   type UserTotp,
   userTotpAccess,
   weeklyDigestAccess,
+  withoutReviewTime,
 } from "./db-account.ts"
 import {
   adminApiTokensAccess,
@@ -149,17 +151,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
 export const PORTABLE_AGGREGATES: readonly PortableAggregate[] = [
   tagPortable,
   notePortable,
-  accountPortable,
-  positionPortable,
-  categoryPortable,
-  payeeMemoryPortable,
-  statementFormatPortable,
-  ...budgetPortables,
-  goalPortable,
-  recurringRulePortable,
-  transactionPortable,
-  transferPortable,
-  householdPortable,
+  ...FINANCE_PORTABLES,
 ]
 
 /** `aggregates` as the notes switch leaves them: with the notes off, without `notesOwn`. */
@@ -209,6 +201,8 @@ const noCache: RowCache<User> = {
 /** Options for {@link AppDbBase}. */
 export interface AppDbBaseOptions {
   sql: Sql
+  /** Only the public API waits for the demo seed. The worker creates accounts during it. */
+  demo?: boolean
   /**
    * Cache for `users` rows, read only through `user.findOneCached` (display data). Defaults to
    * none. Nothing that decides authentication or a role reads it: see `user.findOne`.
@@ -219,6 +213,11 @@ export interface AppDbBaseOptions {
    * and import leave notes and tags out. Sign-up queues the starter data either way. Defaults to on.
    */
   notes?: NotesSetup
+  /**
+   * The server's AI provider preset and custom host, used to check whether a household's stored AI
+   * consent still matches. Defaults to `null`.
+   */
+  aiTarget?: AiConsentTarget | null
 }
 
 /**
@@ -239,11 +238,15 @@ export class AppDbBase extends DbServiceBase {
   private readonly userCache: RowCache<User>
   /** Not `#private` either, for the same reason. */
   private readonly notes: NotesSetup
+  private readonly aiTarget: AiConsentTarget | null
+  private readonly demo: boolean
 
   constructor(options: AppDbBaseOptions) {
     super({ sql: options.sql })
     this.userCache = options.userCache ?? noCache
     this.notes = options.notes ?? NOTES_ON
+    this.aiTarget = options.aiTarget ?? null
+    this.demo = options.demo ?? false
   }
 
   /**
@@ -296,7 +299,8 @@ export class AppDbBase extends DbServiceBase {
     const { sql } = this
     const changes = changesAggregatesOf(this.notes)
     return {
-      read: (groupId, after) => readGroupChanges(sql, changes, groupId, after),
+      read: (groupId, after, window) =>
+        readGroupChanges(sql, changes, groupId, after, undefined, window),
     }
   }
 
@@ -366,7 +370,7 @@ export class AppDbBase extends DbServiceBase {
 
   /** A household's main currency. Built per access, like `note`. */
   get householdSettings(): PostgresHouseholdSettingsRepository {
-    return new PostgresHouseholdSettingsRepository(this.sql)
+    return new PostgresHouseholdSettingsRepository(this.sql, this.aiTarget)
   }
 
   /** Each member's bill reminder choice. Built per access, like `note`. */
@@ -397,6 +401,16 @@ export class AppDbBase extends DbServiceBase {
   /** Each group's subscription and customer. Built per access, like `group`. */
   get billing(): PostgresBillingRepository {
     return new PostgresBillingRepository(this.sql)
+  }
+
+  /** The founding rate's places. Built per access, like `group`. */
+  get founding(): PostgresFoundingPlaces {
+    return new PostgresFoundingPlaces(this.sql)
+  }
+
+  /** Each person's own subscription and customer. Built per access, like `group`. */
+  get personalBilling(): PostgresPersonalBillingRepository {
+    return new PostgresPersonalBillingRepository(this.sql)
   }
 
   /**
@@ -430,11 +444,24 @@ export class AppDbBase extends DbServiceBase {
   }
 
   /**
+   * The "view as" sessions of operators (`@server/auth/view-as.ts`). Built per access, like
+   * `group`, so a view's row shares the transaction that creates its session.
+   */
+  get viewAs(): ViewAsRows {
+    return viewAsRows(this.sql)
+  }
+
+  /**
    * Personal API tokens (`@server/api-tokens/api-tokens.ts`). Built per access, like `group`, so
    * inside `begin()` a create and its audit row share the transaction.
    */
   get apiTokens(): ApiTokenRows {
     return apiTokenRows(this.sql)
+  }
+
+  /** App credentials (`@server/api-tokens/app-credentials.ts`). Built per access, like `apiTokens`. */
+  get appCredentials(): AppCredentialsRows {
+    return appCredentialsRows(this.sql)
   }
 
   /**
@@ -479,9 +506,23 @@ export class AppDbBase extends DbServiceBase {
     }
   }
 
+  /** The mail that tells a person app credentials were created. Built like `apiTokenMail`. */
+  get appCredentialsMail() {
+    const sql = this.sql
+    return {
+      /** Queues the worker job that mails the owner of the credentials `id`. */
+      queue: (id: string): Promise<void> => enqueueAppCredentialsMail(sql, id, requestTrace()),
+    }
+  }
+
   /** The passkey part of `passkey` keys. Built per access, like `group`. */
   get passkeys() {
     return passkeysAccess(this.sql)
+  }
+
+  /** The review of a person's other ways in after a password reset. Built per access, like `group`. */
+  get signInReview() {
+    return signInReviewAccess(this.sql)
   }
 
   /**
@@ -507,12 +548,13 @@ export class AppDbBase extends DbServiceBase {
     return lockUserRow(this.sql, userId)
   }
 
-  /**
-   * Locks a password key until the transaction ends: the user's, or the one whose subject is the
-   * address. A password reset and an address move both take this lock first, so one waits for the
-   * other and neither copies a password hash the other is replacing. Inside `begin()` only.
-   */
-  lockPasswordKey(where: { userId: number } | { subject: string }): Promise<void> {
+  /** Before taking key, address or profile locks in an account change. Inside `begin()` only. */
+  lockAuthUser(userId: number): Promise<void> {
+    return lockAuthUserRow(this.sql, userId)
+  }
+
+  /** Lock the password key after the auth user. Inside `begin()` only. */
+  lockPasswordKey(where: { userId: number } | { keyId: number }): Promise<void> {
     return lockPasswordKeyRow(this.sql, where)
   }
 
@@ -525,8 +567,8 @@ export class AppDbBase extends DbServiceBase {
   }
 
   /**
-   * Queues the starter data a new account is owed (`@server/jobs/starter-data.ts`). Built per
-   * access, like `group`: `queue` belongs inside the sign-up's `begin()`.
+   * Queues and checks the starter data a new account is owed (`@server/jobs/starter-data.ts`).
+   * Built per access, like `group`: `queue` belongs inside the sign-up's `begin()`.
    */
   get starterData() {
     const sql = this.sql
@@ -536,8 +578,15 @@ export class AppDbBase extends DbServiceBase {
        * sign-up page's `language` for the starter categories, with the notes on or off: the job
        * reads `NOTES` itself and skips only the welcome note.
        */
-      queue: (userId: number, language: string | null = null): Promise<void> =>
+      queue: (userId: number, language?: Language): Promise<void> =>
         scheduleStarterData(sql, userId, language),
+      /** Whether `userId` has a starter-data request the worker has not finished yet. */
+      pending: async (userId: number): Promise<boolean> => {
+        const rows = await sql`
+          SELECT 1 FROM starter_data_requests WHERE user_id = ${userId} AND done_at IS NULL LIMIT 1
+        `
+        return rows.length > 0
+      },
     }
   }
 
@@ -579,11 +628,16 @@ export class AppDbBase extends DbServiceBase {
     return weeklyDigestAccess(this.sql)
   }
 
+  /** In-app feedback (`@server/feedback/postgres-feedback.ts`). Built per access. */
+  get feedback(): PostgresFeedback {
+    return new PostgresFeedback(this.sql)
+  }
+
   /**
    * Profile pictures (`@server/auth/profile-pictures.ts`) and their signed uploads in the
    * ledger every feature shares (`@server/files/upload-ledger.ts`). Built per access, like `group`,
    * so inside `begin()` every write joins the transaction. A change of picture also drops the
-   * cached `users` row, which the session and the profile show.
+   * cached `users` row.
    */
   get pictures() {
     return picturesAccess(this.sql, this.userCache)
@@ -618,6 +672,14 @@ export class AppDbBase extends DbServiceBase {
     return createPasswordCheckFailures({ sql: this.sql })
   }
 
+  /**
+   * The count of wrong one-time codes per user (`services/totp-failures.ts`). Only the pool's is
+   * used, like {@link passwordCheckFailures}. Built per access, like `group`.
+   */
+  get totpFailures(): Lockout {
+    return createTotpFailures({ sql: this.sql })
+  }
+
   /** The address change waiting for its code. Built per access, like `group`. */
   get emailChange(): ReturnType<typeof emailChanges> {
     return emailChanges(this.sql)
@@ -648,23 +710,34 @@ export class AppDbBase extends DbServiceBase {
   }
 
   get user() {
-    const cache = this.userCache
+    const cache: RowCache<User> = {
+      wrap: (id, compute) =>
+        this.userCache.wrap(id, async () => withoutReviewTime(await compute())),
+      set: (id, row) => this.userCache.set(id, withoutReviewTime(row)),
+      delete: (id) => this.userCache.delete(id),
+    }
     const cached = this.buildMethods<User, UserBase, Partial<UserBase>>(`users`, cache)
     const fresh = this.buildMethods<User, UserBase, Partial<UserBase>>(`users`, noCache)
+    /** The row methods answer every column; this one takes the time of the last reset off. */
+    const shown =
+      <P, R extends User | null | undefined>(run: (params: P) => Promise<R>) =>
+      async (params: P): Promise<R> => withoutReviewTime(await run(params))
     return {
-      ...cached,
+      updateOne: shown(cached.updateOne),
+      deleteOne: shown(cached.deleteOne),
+      undeleteOne: shown(cached.undeleteOne),
       /**
        * One row straight from Postgres. Everything that decides authentication or a role reads
        * through this (`mfa`, `role`): Valkey is a separate service that another process may be able
        * to write to, so what it holds must never decide who is allowed in. It costs one indexed
        * query by primary key per call.
        */
-      findOne: fresh.findOne,
+      findOne: shown(fresh.findOne),
       /**
        * The same row through the Valkey cache, up to 30 days old or forged. For display only:
        * never let `mfa` or `role` from this row decide anything.
        */
-      findOneCached: cached.findOne,
+      findOneCached: shown(cached.findOne),
       /**
        * Turns two-factor off, on a row waiting to be deleted too: `updateOne` skips a deleted row,
        * and a password reset during the wait must still reach it, or no sign-in could restore it.
@@ -676,14 +749,21 @@ export class AppDbBase extends DbServiceBase {
         `
       },
       /** Creates the profile row of a new auth user; `users.id` is the auth user's id. */
-      createForAuthUser: (id: number, data: UserBase): Promise<User> =>
-        this.createOne<User>(
-          cache,
-          this.sql<User[]>`
-            INSERT INTO users ${this.sql(this.sanitize({ id, ...data }))}
-            RETURNING *
-          `,
-        ),
+      createForAuthUser: async (id: number, data: UserBase): Promise<User> => {
+        // Check in the auth user's transaction so a failed reset never erases a new visitor.
+        if (this.demo && !(await this.sql`SELECT 1 FROM demo_seeds LIMIT 1`).length) {
+          throw new DemoResetError()
+        }
+        return withoutReviewTime(
+          await this.createOne<User>(
+            cache,
+            this.sql<User[]>`
+              INSERT INTO users ${this.sql(this.sanitize({ id, ...data }))}
+              RETURNING *
+            `,
+          ),
+        )
+      },
     }
   }
 

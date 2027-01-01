@@ -14,10 +14,24 @@ import {
 import { type Feature, tiers } from "./feature-tiers.tsx"
 import type { Site } from "./use-site.tsx"
 import type { Language } from "@domain/identity"
-import { SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
+import { HISTORY_APPS } from "@ui/imports/history-import.tsx"
+
+/** Per language, the words that point up or down the page ("see below"). */
+const POINTS_UP_OR_DOWN: Record<Language, RegExp> = {
+  en: /\b(above|below)\b/i,
+  de: /(?<!\p{L})(oben|unten)(?!\p{L})/iu,
+  es: /(?<!\p{L})(arriba|abajo)(?!\p{L})/iu,
+  fr: /ci-dessus|ci-dessous|plus haut|plus bas/i,
+  "pt-BR": /(?<!\p{L})(acima|abaixo)(?!\p{L})/iu,
+  ru: /(?<!\p{L})(выше|ниже)(?!\p{L})/iu,
+  ar: /أعلاه|أدناه/,
+  ja: /上記|下記/,
+  "zh-CN": /上文|下文|上述|如下/,
+}
 
 const english = siteEnglishText()
 /** The feature pages in English. */
@@ -27,6 +41,7 @@ const config = {
   apiUrl: "http://api:8000",
   webAppOrigin: "https://www.example.com",
   apiOrigin: "https://app.example.com",
+  billing: true,
 }
 const site = config.webAppOrigin
 const info = {
@@ -155,6 +170,22 @@ describe("the feature pages", () => {
     }
   })
 
+  it("invites to try a feature in the demo only where a demo guest can use it", async () => {
+    // A guest uploads no file, invites nobody and hosts nothing.
+    const lookOnly = [`households`, `telegram-bot`, `import`, `no-bank-login`, `self-hosting`]
+    for (const page of FEATURE_PAGES) {
+      const { html } = await get(`/features/${page.slug}`)
+      const link = html.match(/data-e2e="feature-page-demo"[^>]*>([\s\S]*?)<\/a>/)?.[1]
+        .replace(/<[^>]*>/g, ``).trim()
+
+      expect(link, page.slug).toBe(
+        lookOnly.includes(page.slug)
+          ? `Look around the demo, no account needed`
+          : `Try it in the demo, no account needed`,
+      )
+    }
+  })
+
   it("sends the demo link to the demo's own host when one is set", async () => {
     const withDemo = new App<State>()
       .use(
@@ -259,8 +290,11 @@ describe("the feature pages", () => {
     for (const href of others) expect(href).toMatch(/^\/fr\/features\//)
   })
 
-  it("offers the next three pages under Other features, wrapping round so no page is left out", async () => {
+  it("offers the next three pages under Other features, and statement import first on the page about no bank login", async () => {
     for (const [index, page] of FEATURE_PAGES.entries()) {
+      const next = [1, 2, 3].map((step) =>
+        FEATURE_PAGES[(index + step) % FEATURE_PAGES.length].slug
+      )
       const { html } = await get(`/features/${page.slug}`)
       const band =
         html.match(/id="other-features-title"[\s\S]*?data-e2e="feature-page-all"/)?.[0] ??
@@ -269,7 +303,7 @@ describe("the feature pages", () => {
         .map((match) => match[1])
 
       expect([...new Set(offered)], page.slug).toEqual(
-        [1, 2, 3].map((step) => FEATURE_PAGES[(index + step) % FEATURE_PAGES.length].slug),
+        page.slug === `no-bank-login` ? [`import`, ...next.slice(0, 2)] : next,
       )
     }
   })
@@ -327,6 +361,22 @@ describe("the feature pages", () => {
     }
   })
 
+  it("describes a translated page in its own language, with its trail in that language", async () => {
+    const german = siteTranslator(`de`)
+    const graph = jsonLdGraph((await get(`/de/features/budgets`)).html)
+    const webPage = graph.find((entity) => entity["@type"] === `WebPage`)!
+    const trail = graph.find((entity) => entity["@type"] === `BreadcrumbList`) as {
+      itemListElement: { name: string }[]
+    }
+
+    expect(webPage.inLanguage).toBe(`de`)
+    expect(webPage.url).toBe(`${site}/de/features/budgets`)
+    const names = trail.itemListElement.map(({ name }) => name)
+    expect(names[1]).toBe(german.t(`SiteNav.features`))
+    expect(names.at(-1)).toBe(german.t(`FeaturePageBudgets.name`))
+    expect(names[1]).not.toBe(english.t(`SiteNav.features`))
+  })
+
   it("starts every answer with Yes, No or Not yet in every language, in words that stand alone", () => {
     for (const page of FEATURE_PAGES) {
       expect(page.questions.length, page.slug).toBeGreaterThanOrEqual(3)
@@ -356,15 +406,36 @@ describe("the feature pages", () => {
     }
   })
 
-  it("answers each /features question in words that stand alone, with no pointer up or down the page", async () => {
-    const faq = jsonLdGraph((await get(`/features`)).html)
-      .find((entity) => entity["@type"] === `FAQPage`) as {
-        mainEntity: { name: string; acceptedAnswer: { text: string } }[]
-      }
+  it("ends the answer about bringing your history with the cloud's paid plan, which a self-hosted copy leaves out, in every language", () => {
+    const page = KEYED_PAGES.find(({ slug }) => slug === `import`)!
+    for (const language of SITE_LANGUAGES) {
+      const [cloud, copy] = [true, false].map((billing) =>
+        featurePageIn(siteTranslator(language), page, billing).questions
+          .find(({ id }) => id === `faq-history`)!.answer
+      )
+      expect(cloud.startsWith(copy), language).toBe(true)
+      const plan = cloud.slice(copy.length)
+      expect(plan, language).toContain(`Pursekin`)
+      expect(copy, language).not.toContain(plan.trim())
+      for (const name of HISTORY_APPS) expect(copy, language).toContain(name)
+    }
+  })
 
-    expect(faq.mainEntity.length).toBeGreaterThan(0)
-    for (const { name, acceptedAnswer } of faq.mainEntity) {
-      expect(acceptedAnswer.text, name).not.toMatch(/\b(above|below)\b/i)
+  it("answers each /features question in words that stand alone, with no pointer up or down the page, in every language", async () => {
+    expect(Object.keys(POINTS_UP_OR_DOWN).sort(), `a language has no words in the table`)
+      .toEqual([...SITE_LANGUAGES].sort())
+    for (const language of SITE_LANGUAGES) {
+      const faq = jsonLdGraph((await get(localePath(language, `/features`))).html)
+        .find((entity) => entity["@type"] === `FAQPage`) as {
+          mainEntity: { name: string; acceptedAnswer: { text: string } }[]
+        }
+
+      expect(faq.mainEntity.length, language).toBeGreaterThan(0)
+      for (const { name, acceptedAnswer } of faq.mainEntity) {
+        expect(acceptedAnswer.text, `${language}: ${name}`).not.toMatch(
+          POINTS_UP_OR_DOWN[language],
+        )
+      }
     }
   })
 
@@ -380,6 +451,38 @@ describe("the feature pages", () => {
     }
     expect(limits).not.toMatch(/transfer/i)
     expect(section).not.toMatch(/Recording a transfer/)
+  })
+
+  it("lists the AI review on /features after repeating entries, with its not-yet item, in every language's words", async () => {
+    const keys = [
+      `FeatureAiReview.title`,
+      `FeatureAiReview.lead`,
+      `FeatureAiReview.fact1`,
+      `FeatureAiReview.fact2`,
+      `FeatureAiReview.fact3`,
+      `FeatureAiReview.fact4`,
+      `FeatureAiReview.notYetCloud`,
+      `FeatureAiReview.code`,
+    ] as const
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      const { html } = await get(language === `en` ? `/features` : `/${language}/features`)
+      const section = (html.match(/<section id="ai-review"[\s\S]*?<\/section>/)?.[0] ?? ``)
+        .replaceAll(`&#39;`, `'`).replaceAll(`&quot;`, `"`)
+
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeGreaterThan(
+        html.indexOf(`<section id="recurring"`),
+      )
+      expect(html.indexOf(`<section id="ai-review"`), language).toBeLessThan(
+        html.indexOf(`<section id="multi-currency"`),
+      )
+      const link = html.match(/href="#ai-review"[^>]*>([\s\S]*?)<\/a>/)?.[1]
+      expect(link, `${language} contents link`).toContain(t.t(`FeatureAiReview.nav`))
+      for (const key of keys) {
+        expect(section, `${language} ${key}`).toContain(t.t(key))
+        if (language !== `en`) expect(t.t(key), `${language} ${key}`).not.toBe(english.t(key))
+      }
+    }
   })
 
   it("links every feature page from its section on /features, in the page's language", async () => {

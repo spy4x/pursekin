@@ -1,8 +1,10 @@
 import type postgres from "postgres"
+import { isoDateInTz } from "@spy4x/time/tz"
 import {
   assertCanWriteRecurringRules,
   assertRuleReferences,
   RECURRING_RULE_EVENTS,
+  RecurringPauseReason,
   type RecurringRule,
   type RecurringRuleCreateInput,
   type RecurringRuleDeleteInput,
@@ -14,6 +16,7 @@ import {
   type RecurringRuleUpdateInput,
   RecurringRuleVersionConflictError,
   type RecurringRuleWriteResult,
+  recurringStartTooOld,
   skipDate,
 } from "@domain/recurring"
 import type { EntryReferences } from "@domain/transactions"
@@ -69,7 +72,10 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
   private readonly sql: postgres.Sql
 
   /** Takes the pool or a transaction handle; see {@link asPool}. */
-  constructor(sql: postgres.Sql | postgres.TransactionSql) {
+  constructor(
+    sql: postgres.Sql | postgres.TransactionSql,
+    private readonly now = () => new Date(),
+  ) {
     this.sql = asPool(sql)
   }
 
@@ -131,6 +137,7 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
         throw new RecurringRuleError(`ID_ALREADY_EXISTS`, `Repeating entry id is already in use`)
       }
       assertRuleReferences(input, await repository.references(input))
+      await this.checkStart(transaction, input)
       // The id is the primary key: another household's rule under it inserts nothing.
       const inserted = (
         await transaction<{ id: string }[]>`
@@ -166,9 +173,18 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
         throw new RecurringRuleVersionConflictError(current.version)
       }
       assertRuleReferences(input, await repository.references(input))
+      const today = await this.checkStart(transaction, input, current.startDate)
+      let takeover = transaction``
+      if (current.pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE) {
+        // The saver takes responsibility for future dates only, even across a time zone change.
+        takeover = transaction`
+          created_by_user_id = ${actorId}, paused_reason = NULL,
+          made_through = GREATEST(made_through, ${today}::date),
+        `
+      }
       await transaction`
         UPDATE recurring_rules
-        SET account_id = ${input.accountId}, category_id = ${input.categoryId},
+        SET ${takeover} account_id = ${input.accountId}, category_id = ${input.categoryId},
             kind = ${input.kind}, amount = ${input.amount},
             account_amount = ${input.accountAmount}, currency = ${input.currency},
             memo = ${input.memo}, rrule = ${input.rrule}, start_date = ${input.startDate}::date,
@@ -262,6 +278,26 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
     return toRule(row)
   }
 
+  /** Checks the start under the household lock and returns the same local day for a takeover. */
+  private async checkStart(
+    transaction: postgres.TransactionSql,
+    input: RecurringRuleCreateInput | RecurringRuleUpdateInput,
+    existingStartDate?: string,
+  ): Promise<string> {
+    const [{ timeZone }] = await transaction<{ timeZone: string }[]>`
+      SELECT time_zone FROM groups WHERE id = ${input.groupId}
+    `
+    const today = isoDateInTz(this.now(), timeZone)
+    if (recurringStartTooOld(input.startDate, today, existingStartDate)) {
+      throw new RecurringRuleError(
+        `INVALID_REQUEST`,
+        `A repeating entry cannot start more than 365 days ago`,
+        { startDate: { code: `invalid` } },
+      )
+    }
+    return today
+  }
+
   /** The rule's account, live, and its category, archived ones included, inside the household. */
   private async references(
     input: { groupId: string; accountId: string; categoryId: string },
@@ -279,16 +315,14 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
   }
 
   /**
-   * Refuses a write that just added a live rule to a household past its plan's `allowance`. It runs
-   * after the write, under the lock on the household that every other rule write takes. No cap
-   * needs no count.
+   * Checks the household ceiling and any lower plan limit under the household lock.
+   * The count already includes the new or restored rule.
    */
   private async assertRoom(
     groupId: string,
     allowance: number | null,
     role: GroupRole,
   ): Promise<void> {
-    if (allowance === null) return
     assertRoomFor(`maxRecurringRules`, allowance, (await this.count(groupId)) - 1, role)
   }
 

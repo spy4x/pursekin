@@ -29,7 +29,7 @@ export interface HouseholdHandlerDependencies {
   rates: HouseholdRateReader
   groups: GroupRoleLookup
   /** The server's AI provider (`AI_PROVIDER`), `null` when none is set. */
-  ai: { provider: string } | null
+  ai: { provider: string; displayProvider?: string } | null
 }
 
 /**
@@ -121,7 +121,7 @@ export function createHouseholdSetBudgetMessageHandler(
 
 /**
  * `household.settings`: every member reads the main currency, every currency this server has a
- * daily rate for, the latest ECB rate of each, and today's coin prices. A fallback rate is never
+ * daily rate for, the latest free rate of each, and today's coin prices. A fallback rate is never
  * sent to a client: its provider's terms forbid it. No API token may send this query
  * (`cqrs/token-scope.ts`), so coin prices never leave through the token API either.
  */
@@ -131,13 +131,17 @@ export function createHouseholdSettingsHandler(
   return async ({ data }) => {
     assertCanReadHouseholdSettings(await groups.roleOf(data.groupId, data.actor.userId))
     const ratedCurrencies = await rates.ratedCurrencies()
+    const current = await settings.get(data.groupId)
+    const aiProviderChanged = ai !== null &&
+      ((await settings.isAiProviderChanged?.(data.groupId)) ?? false)
     return {
-      settings: await settings.get(data.groupId),
-      rates: await rates.latestEcbRates(ratedCurrencies),
+      settings: current,
+      rates: await rates.latestServedRates(ratedCurrencies),
       ratedCurrencies,
       coinPrices: await rates.coinPrices(),
       aiAvailable: ai !== null,
-      aiProvider: ai?.provider ?? null,
+      aiProvider: ai ? (ai.displayProvider ?? ai.provider) : null,
+      aiProviderChanged,
     }
   }
 }

@@ -3,6 +3,7 @@
 import type { JSX } from "preact"
 import type { Language } from "@domain/identity"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
+import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { useFormat } from "@spy4x/preact-ui/format"
@@ -16,9 +17,11 @@ import {
   audiencePageIn,
   audiencePath,
 } from "../../../audience-data.ts"
+import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
 import { DemoButton } from "../../../components/demo-button.tsx"
 import { LINK, Section } from "../../../components/page-section.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
 import { featurePage, featurePageIn, featurePath } from "../../../features-data.tsx"
 import { localePath, siteTranslator } from "../../../languages.ts"
@@ -26,14 +29,16 @@ import {
   demoHref,
   PERSON_JSON_LD,
   sectionLinks,
+  SELF_HOST_GUIDE,
   SITE_NAME,
   SiteFrame,
   softwareId,
   softwareJsonLd,
 } from "../../../site.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 import { renderNotFound } from "../features/[slug].tsx"
+import { inlineText } from "../../../components/inline-text.tsx"
 
 /**
  * One audience page, built from {@link AUDIENCE_PAGES}, in the address's language; an unknown slug,
@@ -45,7 +50,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = audiencePageIn(t, keys)
+    const page = audiencePageIn(t, keys, ctx.state.lifetime, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -57,7 +62,12 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(ctx.state.webAppOrigin, page, language),
         }}
       >
-        <AudienceBody page={page} demo={demoHref(ctx.state)} />
+        <AudienceBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          signUp={ctx.state.billing ? `${ctx.state.spaOrigin}/sign-up` : undefined}
+          posts={ctx.state.blogPosts}
+        />
       </SiteFrame>,
     )
   },
@@ -123,10 +133,18 @@ function Block({ block }: { block: AudienceBlock }): JSX.Element {
 
 /**
  * The page in its fixed order: trail, heading, answer, the demo, the date, the screenshot, then How
- * it works, the page's own block, What Pursekin does not do, Questions and the demo again. From
- * 1280 px "On this page" stands beside the body, as on a feature page.
+ * it works, the page's own block, What Pursekin does not do, Questions, then account creation (with
+ * `signUp`) and the demo, or, with `cloudLimit`, the self-hosting guide, the demo and account
+ * creation. From 1280 px "On this page" stands beside the body, as on a feature page.
  */
-function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX.Element {
+function AudienceBody(
+  { page, demo, signUp, posts }: {
+    page: AudiencePage
+    demo: string
+    signUp?: string
+    posts: State[`blogPosts`]
+  },
+): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   const sections = [
@@ -135,6 +153,20 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
     { id: `limits`, label: t.t(`AudiencePage.limits`) },
     { id: `questions`, label: t.t(`FeaturePage.questions`) },
   ]
+  const signUpButton = signUp && (
+    <Button
+      href={signUp}
+      size="lg"
+      variant={page.cloudLimit ? `outline` : undefined}
+      class="w-full sm:w-auto"
+      aria-describedby={page.cloudLimit && `cloud-limit`}
+      data-e2e="audience-sign-up-end"
+      data-umami-event="sign-up"
+      data-umami-event-from={`for-${page.slug}`}
+    >
+      {t.t(`PricingHousehold.action`)}
+    </Button>
+  )
   return (
     <>
       <article
@@ -172,9 +204,11 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
         <div class="mt-12 flex min-w-0 flex-col gap-12 xl:col-start-2">
           <Section id="how" label={t.t(`FeaturePage.how`)}>
             {page.how.map((paragraph) => <p key={paragraph} class="text-pretty">{paragraph}</p>)}
+            <PostLine path={audiencePath(page.slug)} posts={posts} />
           </Section>
           <Section id={page.block.id} label={page.block.title}>
             <Block block={page.block} />
+            <PostLine path={`${audiencePath(page.slug)}#${page.block.id}`} posts={posts} />
           </Section>
           <Section id="limits" label={t.t(`AudiencePage.limits`)}>
             <ul class="list-disc space-y-1 ps-4" data-e2e="audience-limits">
@@ -186,12 +220,44 @@ function AudienceBody({ page, demo }: { page: AudiencePage; demo: string }): JSX
               items={page.questions.map(({ id, question, answer }) => ({
                 id,
                 question,
-                answer: <p>{answer}</p>,
+                answer: <p>{inlineText(answer)}</p>,
               }))}
             />
           </Section>
-          <div>
-            <DemoButton demo={demo} from={`for-${page.slug}`} e2e="audience-demo-end" />
+          <div class="flex flex-col gap-4">
+            <div
+              class={`flex flex-col gap-3 sm:flex-row${page.cloudLimit ? ` sm:flex-wrap` : ``}`}
+            >
+              {page.cloudLimit
+                ? (
+                  <Button
+                    href={href(SELF_HOST_GUIDE)}
+                    size="lg"
+                    class="w-full sm:w-auto"
+                    data-e2e="audience-self-host-end"
+                    data-umami-event="self-host"
+                    data-umami-event-from={`for-${page.slug}`}
+                  >
+                    {t.t(`HomeCost.guide`)}
+                  </Button>
+                )
+                : signUpButton}
+              <DemoButton
+                demo={demo}
+                from={`for-${page.slug}`}
+                e2e="audience-demo-end"
+                variant={signUp || page.cloudLimit ? `outline` : undefined}
+              />
+              {page.cloudLimit && signUpButton}
+            </div>
+            {signUp && page.cloudLimit && (
+              <p id="cloud-limit" class="-mt-2 text-sm text-pretty text-muted">{page.cloudLimit}</p>
+            )}
+            {page.once && (
+              <ArrowLink href={href(`/pricing`)} data-e2e="pay-once">
+                {t.t(`PricingHousehold.payOnce`)}
+              </ArrowLink>
+            )}
           </div>
         </div>
       </article>

@@ -1,9 +1,11 @@
 import type postgres from "postgres"
+import { createLogger, type Logger } from "@spy4x/platform/universal/logger"
 import {
   attemptFailureLine,
   ensureScheduledOutboxEvent,
   type JobHandler,
   JobPublisher,
+  type OutboxAttemptFailure,
   type OutboxKindFilter,
   OutboxProcessor,
   PostgresOutboxRepository,
@@ -14,10 +16,11 @@ import { SeatSyncPublisher } from "../billing/seat-sync.ts"
 import { GroupChangeNotifier } from "../groups/group-change-notify.ts"
 import type { StarterDataPlan } from "./starter-data.ts"
 import type { PasswordResetMailDeps } from "./password-reset-mail.ts"
+import { PUSH_NOTIFICATION_JOB } from "./push-notification.ts"
 import type { SubscribersSetup } from "../subscribers/subscribers.ts"
 import { JOB_RETRY } from "./job-failures.ts"
 import { JOB_AGGREGATE, JOB_AGGREGATE_ID, jobTrace, LEGACY_JOB_AGGREGATE_ID } from "./jobs.ts"
-import type { EmailMessage } from "@spy4x/email/message"
+import type { EmailMessage, EmailTrace } from "@spy4x/email/message"
 import {
   BULK_JOB_KINDS,
   type JobDefinition,
@@ -30,15 +33,46 @@ import { NOTES_ON } from "../notes/setup.ts"
 
 /**
  * The worker's outbox lanes, one processor each (docs/jobs.md, "Lanes"): the image jobs, the bulk
- * jobs, and every other row, group changes included. Each lane runs one row at a time, so a batch
- * of photos or a newsletter send never holds a sign-in code back. Together they claim every kind
- * exactly once.
+ * jobs, every other row, group changes included, and the web pushes. Each lane runs one row at a
+ * time, so a batch of photos, a newsletter send or a slow push service never holds a sign-in code
+ * back. Together they claim every kind exactly once.
  */
 export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
   { only: SLOW_JOB_KINDS },
   { only: BULK_JOB_KINDS },
-  { except: [...SLOW_JOB_KINDS, ...BULK_JOB_KINDS] },
+  { except: [...SLOW_JOB_KINDS, ...BULK_JOB_KINDS, PUSH_NOTIFICATION_JOB] },
+  { only: [PUSH_NOTIFICATION_JOB] },
 ]
+
+/** Dependencies and settings for one outbox processor. */
+interface OutboxProcessorOptions {
+  sql: postgres.Sql
+  mail: Omit<PasswordResetMailDeps, "sql">
+  provider?: BillingProvider | null
+  subscribers?: SubscribersSetup | null
+  graceDays?: number
+  trialRequiresCard?: boolean
+  sampleData?: StarterDataPlan["sampleData"]
+  jobs?: readonly JobDefinition[]
+  files?: ServerFiles | null
+  telegram?: JobDeps["telegram"]
+  imageScratch?: JobDeps["imageScratch"]
+  indexNow?: JobDeps["indexNow"]
+  crosspost?: JobDeps["crosspost"]
+  fetcher?: JobDeps["fetch"]
+  shareResults?: JobDeps["shareResults"]
+  autoPost?: JobDeps["autoPost"]
+  rates?: JobDeps["rates"]
+  catalogPages?: JobDeps["catalogPages"]
+  notes?: JobDeps["notes"]
+  push?: JobDeps["push"]
+  lane?: OutboxKindFilter
+  log?: Logger
+  aiProvider?: JobDeps["aiProvider"]
+  budgets?: JobDeps["budgets"]
+  videoSenders?: JobDeps["videoSenders"]
+  referrals?: JobDeps["referrals"]
+}
 
 /**
  * The worker's outbox processor: group changes go to the notifier, and jobs to the handlers of
@@ -57,8 +91,10 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  * `graceDays` and `trialRequiresCard` make true. `sampleData` adds to a new account's starter data
  * (`StarterDataPlan`).
  *
- * A row that fails is retried by {@link JOB_RETRY}; every failed attempt is logged through
- * `mail.log` with the row's kind and the error's name, and the last one as abandoned. A row that
+ * A row that fails is retried by {@link JOB_RETRY}; every failed attempt is logged through `log`
+ * with the row's kind and the error's name, and the last one as abandoned. Every line of a run,
+ * that one and the job's own (`JobDeps.log`), carries the row's `jobId`, its `kind` and the
+ * `requestId` of the request that queued it (`log` is the worker's base logger). A row that
  * is given up is closed, so the cleanup removes it a week later with the other processed rows. A
  * cleanup step that throws stops no other step, and a cleanup that is given up still writes the
  * next night's run.
@@ -78,7 +114,8 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  * `fetcher` is how `blog.publish` asks the website whether a post is live; tests pass a fake.
  * With `shareResults`, the hourly `blog.share-results` job reads each posted copy's numbers;
  * without it, that job reads nothing. With `notes` off (`NOTES=false`), a data export holds no
- * notes, attachments or tags, and a new account gets no welcome note.
+ * notes, attachments or tags, and a new account gets no welcome note. With `referrals` off, no
+ * referral is rewarded.
  * `rates` is where the exchange rate jobs fetch from; without it they fetch nothing.
  *
  * `lane` limits the rows this processor claims to one of {@link OUTBOX_LANES}, so the worker runs
@@ -89,34 +126,38 @@ export const OUTBOX_LANES: readonly OutboxKindFilter[] = [
  *
  * @throws Error when two jobs share a kind: one handler would silently replace the other.
  */
-export function createOutboxProcessor(
-  sql: postgres.Sql,
-  mail: Omit<PasswordResetMailDeps, "sql">,
-  provider: BillingProvider | null = null,
-  subscribers: SubscribersSetup | null = null,
+export function createOutboxProcessor({
+  sql,
+  mail,
+  provider = null,
+  subscribers = null,
   graceDays = 0,
   trialRequiresCard = true,
-  sampleData: StarterDataPlan["sampleData"] = null,
-  jobs: readonly JobDefinition[] = JOBS,
-  files: ServerFiles | null = null,
-  telegram: JobDeps["telegram"] = null,
-  imageScratch: JobDeps["imageScratch"] = null,
-  indexNow: JobDeps["indexNow"] = null,
-  crosspost: JobDeps["crosspost"] = null,
-  fetcher: JobDeps["fetch"] = globalThis.fetch,
-  shareResults: JobDeps["shareResults"] = null,
-  autoPost: JobDeps["autoPost"] = undefined,
-  rates: JobDeps["rates"] = null,
-  catalogPages: JobDeps["catalogPages"] = undefined,
-  notes: JobDeps["notes"] = NOTES_ON,
-  push: JobDeps["push"] = null,
-  lane?: OutboxKindFilter,
-  aiProvider: JobDeps["aiProvider"] = null,
-  budgets: JobDeps["budgets"] = null,
-): OutboxProcessor {
+  sampleData = null,
+  jobs = JOBS,
+  files = null,
+  telegram = null,
+  imageScratch = null,
+  indexNow = null,
+  crosspost = null,
+  fetcher = globalThis.fetch,
+  shareResults = null,
+  autoPost,
+  rates = null,
+  catalogPages,
+  notes = NOTES_ON,
+  push = null,
+  lane,
+  log = createLogger({ fields: { service: `worker` } }),
+  aiProvider = null,
+  budgets = null,
+  videoSenders,
+  referrals = false,
+}: OutboxProcessorOptions): OutboxProcessor {
   const notifier = new GroupChangeNotifier(sql)
   const deps: JobDeps = {
     sql,
+    log,
     mail,
     provider,
     subscribers,
@@ -135,6 +176,8 @@ export function createOutboxProcessor(
     notes,
     aiProvider,
     budgets,
+    videoSenders,
+    referrals,
     fetch: fetcher,
     rates,
   }
@@ -147,7 +190,7 @@ export function createOutboxProcessor(
     new JobPublisher({
       aggregateType: JOB_AGGREGATE,
       handlers: Object.fromEntries(
-        jobs.map((job) => [job.kind, job.sendsMail ? tracedMailJob(job, deps) : job.handler(deps)]),
+        jobs.map((job) => [job.kind, tracedJob(job, deps)]),
       ),
       fallback: provider ? new SeatSyncPublisher(sql, notifier) : notifier,
     }),
@@ -155,24 +198,66 @@ export function createOutboxProcessor(
       repeatEveryMs,
       repeatCron,
       repeatAfterGiveUp: true,
-      onAttemptFailed: (failure) => mail.log(attemptFailureLine(failure)),
+      onAttemptFailed: (failure) => logAttemptFailure(sql, log, failure),
       ...JOB_RETRY,
     },
   )
 }
 
+/** The fields of a run's log lines: its row, and the request that queued it when one did. */
+function jobFields(event: { id: string; eventKind: string }, trace?: EmailTrace) {
+  return { requestId: trace?.requestId, jobId: event.id, kind: event.eventKind }
+}
+
 /**
- * A mail job's handler, built for each run with a sender that stamps every mail with the trace of
- * the request that queued the run (`enqueueJob`'s `trace`). A run no request queued sends without
- * one, and the SMTP sender makes a request id of its own.
+ * Turns a logger into the line logger the job functions take: a line starting `error: ` is logged
+ * as an error, `warn: ` or `warning: ` as a warning, any other line as info, each without its
+ * prefix (Seed's convention for a plain text line's level).
  */
-function tracedMailJob(job: JobDefinition, deps: JobDeps): JobHandler {
+function lineLogger(log: Logger): (line: string) => void {
+  return (line) => {
+    const [, level, rest] = line.match(/^(error|warn|warning): (.*)$/s) ?? []
+    if (level === `error`) log.error(rest)
+    else if (level) log.warn(rest)
+    else log.info(line)
+  }
+}
+
+/**
+ * A job's handler, built for each run with the run's logger (`JobDeps.log`), which carries the id
+ * of the request that queued the run (`enqueueJob`), the row's id and its kind. The run's
+ * `mail.log` lines go through that logger too (`lineLogger`), for every job. A mail job also gets
+ * a sender that stamps every mail with that request's trace. A run no request queued logs without
+ * a `requestId` and sends without a trace, and the SMTP sender makes a request id of its own.
+ */
+function tracedJob(job: JobDefinition, deps: JobDeps): JobHandler {
   const { sender } = deps.mail
   return async (event) => {
     const trace = await jobTrace(deps.sql, event.id)
-    const traced = sender && { send: (message: EmailMessage) => sender.send({ ...message, trace }) }
-    await job.handler({ ...deps, mail: { ...deps.mail, sender: traced } })(event)
+    const log = deps.log.child(jobFields(event, trace))
+    const run: JobDeps = { ...deps, log, mail: { ...deps.mail, log: lineLogger(log) } }
+    if (job.sendsMail) {
+      const traced = sender &&
+        { send: (message: EmailMessage) => sender.send({ ...message, trace }) }
+      run.mail = { ...run.mail, sender: traced }
+    }
+    await job.handler(run)(event)
   }
+}
+
+/**
+ * Logs one failed attempt of a row (`attemptFailureLine`'s text, never the error's message) through
+ * the worker's logger as a warning, or an error for the last attempt, with the row's `jobId`,
+ * `kind` and the `requestId` that queued it. A row whose trace cannot be read logs without one.
+ */
+async function logAttemptFailure(
+  sql: postgres.Sql,
+  log: Logger,
+  failure: OutboxAttemptFailure,
+): Promise<void> {
+  const trace = await jobTrace(sql, failure.event.id).catch(() => undefined)
+  const line = attemptFailureLine(failure).replace(/^(warn|error): /, ``)
+  log.child(jobFields(failure.event, trace))[failure.lastAttempt ? `error` : `warn`](line)
 }
 
 /** The repeating jobs' schedules, split the way the processor takes them. */

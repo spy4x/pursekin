@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import type postgres from "postgres"
-import { AccountKind } from "@domain/accounts"
+import { AccountError, AccountKind } from "@domain/accounts"
 import { PlanError } from "@domain/billing"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
@@ -44,7 +44,8 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
   await withSchema(async (sql) => {
     const accounts = new PostgresAccountRepository(sql)
     const categories = new PostgresCategoryRepository(sql)
-    const rules = new PostgresRecurringRuleRepository(sql)
+    // March 1 in Tokyo, still February 28 in UTC.
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-02-28T16:00:00Z`))
 
     /** A household with one USD account and a Rent expense category, made by its owner. */
     async function household() {
@@ -93,6 +94,57 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
         )).rule
       return { ...members, account, rent, fields, rule }
     }
+
+    for (const operation of [`create`, `update`]) {
+      await t.step(
+        `${operation} allows 365 household days back and refuses 366 without writing`,
+        async () => {
+          const h = await household()
+          await sql`UPDATE groups SET time_zone = 'Asia/Tokyo' WHERE id = ${h.groupId}`
+          const id = uuidV7()
+          const fields = { ...h.fields, id, allowance: null }
+          const original = operation === `update`
+            ? (await rules.create(fields, h.owner)).rule
+            : null
+          const write = (startDate: string) =>
+            original
+              ? rules.update({ ...fields, startDate, expectedVersion: 1 }, h.owner)
+              : rules.create({ ...fields, startDate }, h.owner).then(({ rule }) => rule)
+          const before = await nextSequence(sql, h.groupId)
+          await expect(write(`2026-02-28`)).rejects.toMatchObject({
+            code: `INVALID_REQUEST`,
+            fields: { startDate: { code: `invalid` } },
+          })
+          expect(await rules.get(h.groupId, id)).toEqual(original)
+          expect(await nextSequence(sql, h.groupId)).toBe(before)
+          expect((await write(`2026-03-01`)).startDate).toBe(`2026-03-01`)
+        },
+      )
+    }
+
+    await t.step(`aging preserves retries, conflicts and edits that keep the start`, async () => {
+      const h = await household()
+      const input = { ...h.fields, id: uuidV7(), allowance: null, startDate: `2027-04-01` }
+      const { rule } = await rules.create(input, h.owner)
+      const later = new PostgresRecurringRuleRepository(sql, () => new Date(`2029-01-01`))
+      const before = await nextSequence(sql, h.groupId)
+      expect(await later.create(input, h.owner)).toEqual({ rule, created: false })
+      expect(await codeOf(later.create({ ...input, memo: `Changed` }, h.owner)))
+        .toBe(`ID_ALREADY_EXISTS`)
+      const edit = { ...input, memo: `Changed`, expectedVersion: 1 }
+      expect(
+        await codeOf(
+          later.update({ ...edit, expectedVersion: 2, startDate: `2027-05-01` }, h.owner),
+        ),
+      )
+        .toBe(`VERSION_CONFLICT`)
+      expect(await nextSequence(sql, h.groupId)).toBe(before)
+      expect(await later.update(edit, h.owner)).toMatchObject({ memo: `Changed`, version: 2 })
+      for (const [index, startDate] of [`2028-12-01`, `2029-02-01`].entries()) {
+        expect(await later.update({ ...edit, startDate, expectedVersion: index + 2 }, h.owner))
+          .toMatchObject({ startDate })
+      }
+    })
 
     await t.step(
       `every rule write moves the household's sequence once and leaves its outbox row; a retry and a second skip write nothing`,
@@ -278,6 +330,73 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
         ).toBeInstanceOf(PlanError)
         expect(await rules.count(h.groupId)).toBe(1)
         expect((await rules.list(h.groupId)).map((rule) => rule.id)).toEqual([second.id])
+      },
+    )
+
+    for (const operation of [`create`, `restore`]) {
+      await t.step(`${operation} stops at 1,000 live rules without a plan limit`, async () => {
+        const h = await household()
+        const groupId = h.groupId
+        const { id } = await h.rule()
+        await rules.delete({ groupId, id, expectedVersion: 1 }, h.owner)
+        await sql`
+          INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount, currency,
+            memo, rrule, start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id)
+          SELECT uuidv7(), group_id, account_id, category_id, kind, amount, currency, memo, rrule,
+            start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id
+          FROM recurring_rules CROSS JOIN generate_series(1, 999) WHERE id = ${id}
+        `
+        const last = await h.rule()
+        const before = await nextSequence(sql, groupId)
+        const restore = () => rules.restore({ groupId, id, allowance: null }, h.owner)
+        expect(await refusal(operation === `create` ? h.rule() : restore())).toMatchObject({
+          code: `PLAN_LIMIT_REACHED`,
+          entitlement: `maxRecurringRules`,
+          limit: 1000,
+        })
+        expect(await rules.count(groupId)).toBe(1000)
+        expect(await nextSequence(sql, groupId)).toBe(before)
+        await rules.delete({ groupId, id: last.id, expectedVersion: 1 }, h.owner)
+        await restore()
+        expect(await rules.count(groupId)).toBe(1000)
+      })
+    }
+
+    await t.step(
+      `locks an account's currency while a live or trashed rule names it, and frees it once purged`,
+      async () => {
+        const h = await household()
+        const updateAccount = (currency: string, name: string, expectedVersion: number) =>
+          accounts.update({
+            groupId: h.groupId,
+            id: h.account.id,
+            name,
+            kind: AccountKind.BANK,
+            currency,
+            startingBalance: 0,
+            expectedVersion,
+          }, h.owner)
+
+        expect((await updateAccount(`EUR`, `Main`, 1)).currency).toBe(`EUR`)
+
+        const rule = await h.rule({ currency: `EUR` })
+        const liveLock = await refusal(updateAccount(`USD`, `Main`, 2))
+        expect(liveLock).toBeInstanceOf(AccountError)
+        expect(liveLock).toMatchObject({ code: `CURRENCY_LOCKED`, fields: undefined })
+
+        expect((await updateAccount(`EUR`, `Checking`, 2)).name).toBe(`Checking`)
+
+        await rules.delete({ groupId: h.groupId, id: rule.id, expectedVersion: 1 }, h.owner)
+        const trashedLock = await refusal(updateAccount(`USD`, `Checking`, 3))
+        expect(trashedLock).toBeInstanceOf(AccountError)
+        expect(trashedLock).toMatchObject({ code: `CURRENCY_LOCKED`, fields: undefined })
+
+        const [{ deletedAt }] = await sql<{ deletedAt: Date }[]>`
+          SELECT deleted_at FROM recurring_rules WHERE id = ${rule.id}
+        `
+        const past = new Date(deletedAt.getTime() + RECURRING_RULE_RESTORE_DAYS * 86_400_000 + 1)
+        await purgeDeletedRecurringRules(sql, past)
+        expect((await updateAccount(`USD`, `Checking`, 3)).currency).toBe(`USD`)
       },
     )
 

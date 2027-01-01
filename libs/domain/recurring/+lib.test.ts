@@ -22,6 +22,7 @@ import {
   recurringRuleCreatePayloadSchema,
   recurringRuleReferenceProblems,
   recurringRuleUpdatePayloadSchema,
+  recurringStartTooOld,
   skipDate,
   upcomingDates,
 } from "./+lib.ts"
@@ -81,9 +82,10 @@ describe(`the repeat of a rule`, () => {
       .toBe(`FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1`)
   })
 
-  it(`refuses a weekly weekday with a number, a weekday twice and a weekly repeat without weekdays`, () => {
+  it(`refuses a weekly weekday with a number and a weekly repeat without weekdays, and keeps a weekday named twice once`, () => {
     expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=1MO`)).toBe(`invalid`)
-    expect(repeatRefusal(`FREQ=WEEKLY;BYDAY=MO,MO`)).toBe(`invalid`)
+    expect(parseRecurrence(`FREQ=WEEKLY;BYDAY=MO,TH,MO`, `2026-11-01`))
+      .toBe(`FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH`)
     expect(repeatRefusal(`FREQ=WEEKLY`)).toBe(`invalid`)
     expect(parseRecurrence(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`, `2026-11-01`))
       .toBe(`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH`)
@@ -219,6 +221,46 @@ describe(`who may touch a household's rules`, () => {
   })
 })
 
+describe(`a recurring rule's start date`, () => {
+  const today = `2026-03-01`
+
+  it(`rejects a new start 366 days ago`, () => {
+    expect(recurringStartTooOld(`2025-02-28`, today)).toBe(true)
+  })
+
+  it(`allows a new start exactly 365 days ago`, () => {
+    expect(recurringStartTooOld(`2025-03-01`, today)).toBe(false)
+  })
+
+  it(`allows a more recent start`, () => {
+    expect(recurringStartTooOld(`2025-03-02`, today)).toBe(false)
+  })
+
+  it(`allows a start today`, () => {
+    expect(recurringStartTooOld(today, today)).toBe(false)
+  })
+
+  it(`allows a future start`, () => {
+    expect(recurringStartTooOld(`2026-03-02`, today)).toBe(false)
+  })
+
+  it(`allows an edit that keeps an older start`, () => {
+    expect(recurringStartTooOld(`2020-01-01`, today, `2020-01-01`)).toBe(false)
+  })
+
+  it(`rejects a change to another start over 365 days ago`, () => {
+    expect(recurringStartTooOld(`2021-01-01`, today, `2020-01-01`)).toBe(true)
+  })
+
+  it(`allows a change from an older start to the cutoff`, () => {
+    expect(recurringStartTooOld(`2025-03-01`, today, `2020-01-01`)).toBe(false)
+  })
+
+  it(`counts leap day toward the 365 days`, () => {
+    expect(recurringStartTooOld(`2023-03-01`, `2024-03-01`)).toBe(true)
+  })
+})
+
 describe(`what a rule's entries point at`, () => {
   const fields = { kind: TransactionKind.EXPENSE, amount: 1000, currency: `USD` }
   const found = {
@@ -249,6 +291,20 @@ describe(`what a rule's entries point at`, () => {
         assertRuleReferences({ ...fields, currency: `EUR`, accountAmount: 999 }, found)
       ),
     ).toBeUndefined()
+  })
+
+  it(`refuses another currency without an account amount only when nothing may be converted`, () => {
+    const euros = { ...fields, currency: `EUR`, accountAmount: null }
+    expect(refusalOf(() => assertRuleReferences({ ...euros, convert: false }, found)))
+      .toEqual({ code: `INVALID_REQUEST`, fields: { accountAmount: { code: `required` } } })
+    for (
+      const accepted of [
+        { ...euros, convert: true },
+        euros,
+        { ...euros, accountAmount: 1100, convert: false },
+        { ...fields, accountAmount: null, convert: false },
+      ]
+    ) expect(refusalOf(() => assertRuleReferences(accepted, found))).toBeUndefined()
   })
 })
 

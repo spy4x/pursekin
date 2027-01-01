@@ -5,12 +5,17 @@ import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { useUrlFilters } from "@spy4x/preact-signals/use-url-filters"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { todayInTz } from "@spy4x/time/tz"
-import { canMutateNotes, groupTimeZone } from "@domain/groups"
+import { canWrite, groupTimeZone } from "@domain/groups"
 import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
+import { CategoryKind } from "@domain/categories"
 import { TransactionKind } from "@domain/transactions"
-import { TransactionsScreen } from "@ui/transactions-screen.tsx"
-import { type ListKind, type TransactionFilters, TRANSFERS_KIND } from "@ui/transaction-parts.tsx"
-import { useAppText } from "@ui/i18n.ts"
+import { TransactionsScreen } from "@ui/transactions/transactions-screen.tsx"
+import {
+  type ListKind,
+  type TransactionFilters,
+  TRANSFERS_KIND,
+} from "@ui/transactions/transaction-parts.tsx"
+import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -56,13 +61,19 @@ const KINDS: readonly (string | null)[] = [
   String(TRANSFERS_KIND),
 ]
 
+/** The values of an overview card's link: entries in expense or in income categories. */
+const COUNTS: readonly (string | null)[] = [
+  String(CategoryKind.EXPENSE),
+  String(CategoryKind.INCOME),
+]
+
 /**
  * Wires the transactions page to the stores for `/transactions`: the selected household's entries
  * from the device's copy, the accounts and categories that name them, and the members who added
  * them, with the household's transfers among the entries by date. The search and filters live in
- * the address (`?q=`, `?account=`, `?category=`, `?kind=1|2|3`, `?tag=`, `?from=` and `?to=`), and
- * `?deleted=1` shows the deleted entries and transfers. `?group=` opens a household other than the
- * selected one (`useLinkedGroup`).
+ * the address (`?q=`, `?account=`, `?category=`, `?kind=1|2|3`, `?tag=`, `?from=`, `?to=` and an
+ * overview card's `?counts=1|2`), and `?deleted=1` shows the deleted entries and transfers.
+ * `?group=` opens a household other than the selected one (`useLinkedGroup`).
  */
 export function TransactionsView() {
   const [, navigate] = useLocation()
@@ -86,6 +97,7 @@ export function TransactionsView() {
   const account = useSignal<string | number | null>("")
   const category = useSignal<string | number | null>("")
   const kind = useSignal<string | number | null>("")
+  const counts = useSignal<string | number | null>("")
   const tag = useSignal<string | number | null>("")
   const from = useSignal<string | number | null>("")
   const to = useSignal<string | number | null>("")
@@ -99,6 +111,12 @@ export function TransactionsView() {
       initialValue: "",
       parser: (value) => KINDS.includes(value) ? value : "",
     },
+    counts: {
+      signal: counts,
+      urlParam: "counts",
+      initialValue: "",
+      parser: (value) => COUNTS.includes(value) ? value : "",
+    },
     tag: { signal: tag, urlParam: "tag", initialValue: "" },
     from: { signal: from, urlParam: "from", initialValue: "", parser: isDate },
     to: { signal: to, urlParam: "to", initialValue: "", parser: isDate },
@@ -110,6 +128,7 @@ export function TransactionsView() {
     accountId: text(account.value) || null,
     categoryId: text(category.value) || null,
     kind: KINDS.includes(text(kind.value)) ? Number(kind.value) as ListKind : null,
+    counts: COUNTS.includes(text(counts.value)) ? Number(counts.value) as CategoryKind : null,
     // A tag that is gone filters nothing once the household's tags are read.
     tagId: text(tag.value) && (!tagsRead || tags.some((one) => one.id === text(tag.value)))
       ? text(tag.value)
@@ -127,7 +146,7 @@ export function TransactionsView() {
   const membership = groupId
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
-  const canWrite = membership ? canMutateNotes(membership.role) : false
+  const writable = membership ? canWrite(membership.role) : false
   const accounts = transactionAccounts(accountsStore.accounts.value)
   const categories = transactionCategories(categoriesStore.categories.value)
   const context = {
@@ -151,7 +170,7 @@ export function TransactionsView() {
   const goneTransfer = groupId ? goneTransfers(groupId) : new Set<string>()
   return (
     <TransactionsScreen
-      group={membership ? { id: membership.id, name: membership.name, canWrite } : null}
+      group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
       intro={groupId && (
         <OfflineStatus
           groupId={groupId}
@@ -171,7 +190,7 @@ export function TransactionsView() {
         },
         { entries: gone, transfers: goneTransfer },
       )}
-      deleted={showDeleted && canWrite
+      deleted={showDeleted && writable
         ? deletedListRows({
           ...source,
           transactions: store.deleted.value ?? NONE,
@@ -192,6 +211,9 @@ export function TransactionsView() {
         if (next.accountId !== undefined) account.value = next.accountId ?? ""
         if (next.categoryId !== undefined) category.value = next.categoryId ?? ""
         if (next.kind !== undefined) kind.value = next.kind === null ? "" : String(next.kind)
+        if (next.counts !== undefined) {
+          counts.value = next.counts === null ? "" : String(next.counts)
+        }
         if (next.tagId !== undefined) tag.value = next.tagId ?? ""
         if (next.from !== undefined) from.value = next.from
         if (next.to !== undefined) to.value = next.to
@@ -201,6 +223,7 @@ export function TransactionsView() {
         account.value = ""
         category.value = ""
         kind.value = ""
+        counts.value = ""
         tag.value = ""
         from.value = ""
         to.value = ""
@@ -214,7 +237,7 @@ export function TransactionsView() {
           else next.delete("deleted")
           return next
         })}
-      onRestore={canWrite
+      onRestore={writable
         ? async (id) => {
           if (transfersStore.deleted.value?.some((transfer) => transfer.id === id)) {
             const restored = await transfersStore.restore(id)
@@ -240,7 +263,7 @@ export function TransactionsView() {
         }
         : undefined}
       pendingId={store.pendingId.value ?? transfersStore.pendingId.value}
-      onDiscard={canWrite
+      onDiscard={writable
         ? async (id) => {
           // The id is an entry's or a transfer's; the other discard finds nothing and does nothing.
           await discardGoneEntry(id)

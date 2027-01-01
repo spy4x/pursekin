@@ -5,6 +5,7 @@ import type postgres from "postgres"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { ApiTokenAccess } from "@domain/api-tokens"
+import type { Actor } from "@domain/identity"
 import { ClipReadCommand } from "@domain/transactions"
 import { mintApiToken } from "@server/api-tokens/api-tokens.ts"
 import { readAiSetup } from "@server/money/ai-setup.ts"
@@ -17,6 +18,7 @@ import { createSessionGate } from "../../apps/api/cqrs/session-gate.ts"
 import { tokenMessagesOf } from "../../apps/api/cqrs/token-scope.ts"
 import { createClipReadHandler } from "../../apps/api/features/clips/handlers.ts"
 import { createClipsTokenResource } from "../../apps/api/features/clips/token-resource.ts"
+import { OpenReads } from "../../apps/api/middlewares/open-reads.ts"
 import { createTokenApiRoute } from "../../apps/api/routes/token-api.ts"
 import { createApiTokens } from "../../apps/api/services/api-tokens.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
@@ -101,11 +103,16 @@ function buildApp(sql: postgres.Sql, env: Record<string, string> = {}) {
     `/v1`,
     createTokenApiRoute({
       authenticate: (c, presented) => tokens.authenticate(c, presented),
+      authenticateGrant: () => Promise.resolve(null),
+      resourceMetadataUrl:
+        `https://app.example.com/.well-known/oauth-protected-resource/api/v1/mcp`,
       commandBus: commands,
       queryBus: new QueryBus(),
       limitByIp: passThrough,
       limitByToken: passThrough,
       auditRefusal: (c, tokenId, reason) => tokens.auditRefusal(c, tokenId, reason),
+      countCall: () => Promise.resolve(),
+      openReads: new OpenReads(),
       reportError: (_c, error) => {
         throw error
       },
@@ -236,6 +243,42 @@ Deno.test(`the household cap from the env refuses the read past it`, async () =>
     expect(await reasonOf(await app.read(secret, groupId))).toEqual([403, `HOUSEHOLD_LIMIT`])
     expect(app.sent.length).toBe(1)
     expect(await counts(sql)).toEqual([{ groupId, month: `2026-11-01`, reads: 1 }])
+  })
+})
+
+Deno.test(`a clip read is refused with AI_OFF when the AI provider changed`, async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor } = await team(sql)
+    await sql`
+      INSERT INTO household_settings (group_id, ai_review, ai_review_provider, ai_review_host)
+      VALUES (${groupId}, true, 'ollama', 'ollama:11434')
+    `
+    const db = new AppDbBase({ sql, aiTarget: { provider: `deepseek`, host: null } })
+    let sent = 0
+    const ai = readAiSetup(
+      {
+        get: (name) =>
+          ({ AI_PROVIDER: `deepseek`, AI_API_KEY: `sk-test`, AI_MODEL: `test-model` })[name],
+      },
+      () => {
+        sent++
+        return Promise.reject(new Error(`should not be called`))
+      },
+    )!
+    const handler = createClipReadHandler({
+      groups: { roleOf: (g, u) => db.group.getForMember(g, u).then((m) => m?.role ?? null) },
+      settings: db.householdSettings,
+      ai,
+      counter: new PostgresAiReviewCounter(sql, AI_CLIP_COUNTS),
+      now: () => new Date(`2026-11-15T10:00:00.000Z`),
+    })
+    const refusal = await handler(
+      new ClipReadCommand({ actor: { userId: editor } as Actor, groupId, text: PAGE }),
+    ).catch((error: unknown) => error) as { code: string; message: string }
+    expect(refusal.code).toBe(`AI_OFF`)
+    expect(refusal.message).not.toMatch(/deepseek|ollama/i)
+    expect(sent).toBe(0)
+    expect(await counts(sql)).toEqual([])
   })
 })
 

@@ -487,7 +487,7 @@ Deno.test("moving all of a group's data", async (t) => {
           SELECT details, request_id FROM audit_events
           WHERE group_id = ${from} AND event_kind = 'group.data_moved_out'
         `
-        expect(audit.details).toEqual({ notes: 2, count: 2, groupName: "Target" })
+        expect(audit.details).toEqual({ notes: 2, count: 2 })
         expect(audit.requestId).toBe("req-1")
         const [stamp] = await sql<{ changeSequence: string }[]>`
           SELECT change_sequence::text AS change_sequence FROM notes WHERE id = ${ids[0]}
@@ -1404,6 +1404,68 @@ Deno.test("moving all of a group's data", async (t) => {
         ])
       },
     )
+
+    await t.step(`moving live rules stops at 1,000 without a plan limit`, async () => {
+      const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+      const { editor, from, to, ids, notes } = await seed(sql, ["a"])
+      const account = await insertAccount(sql, to, "Theirs", editor)
+      const category = await insertCategory(sql, to, "Theirs", editor)
+      await sql`
+        INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount, currency,
+          memo, rrule, start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id)
+        SELECT uuidv7(), ${to}, ${account}, ${category}, 1, 1330, 'EUR', 'Rent',
+          'FREQ=MONTHLY;BYMONTHDAY=1', '2026-11-01', '{}', 1, ${editor}, ${editor}
+        FROM generate_series(1, 999)
+      `
+      const refs = {
+        accountId: await insertAccount(sql, from, "Main", editor),
+        categoryId: await insertCategory(sql, from, "Housing", editor),
+      }
+      const first = await insertRule(sql, from, refs, editor)
+      const second = await insertRule(sql, from, refs, editor)
+      const input = { fromGroupId: from, toGroupId: to }
+      expect(await refusal(app.moveAll(input, editor, { maxNotes: null }))).toMatchObject({
+        code: `PLAN_LIMIT_REACHED`,
+        entitlement: `maxRecurringRules`,
+        limit: 1000,
+      })
+      expect((await rulesOf(sql, from)).map((rule) => rule.id)).toEqual([first, second].sort())
+      expect((await notes.list(from, { limit: 10 })).notes.map((note) => note.id)).toEqual(ids)
+      await sql`UPDATE recurring_rules SET deleted_at = now() WHERE id = ${second}`
+      const fits = await app.moveAll(input, editor, { maxNotes: null, maxRecurringRules: null })
+      expect(fits.counts.recurringRules).toBe(2)
+    })
+
+    for (const deleted of [false, true]) {
+      await t.step(
+        `moves ${deleted ? "deleted" : "no"} rules into a group over its cap`,
+        async () => {
+          const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+          const { editor, from, to } = await seed(sql, ["a"])
+          await insertRule(sql, to, {
+            accountId: await insertAccount(sql, to, "Theirs", editor),
+            categoryId: await insertCategory(sql, to, "Theirs", editor),
+          }, editor)
+          if (deleted) {
+            await insertRule(
+              sql,
+              from,
+              {
+                accountId: await insertAccount(sql, from, "Main", editor),
+                categoryId: await insertCategory(sql, from, "Housing", editor),
+              },
+              editor,
+              true,
+            )
+          }
+          const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, {
+            maxNotes: null,
+            maxRecurringRules: 0,
+          })
+          expect(result.counts.recurringRules).toBe(deleted ? 1 : 0)
+        },
+      )
+    }
 
     await t.step(
       "refuses whole when the source's live repeating rules would take the target over its plan's maxRecurringRules",

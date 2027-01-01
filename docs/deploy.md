@@ -1,15 +1,43 @@
 # Deploy to a server
 
-> Also on the website: [seedsaas.com/docs/deploy](https://seedsaas.com/docs/deploy).
-
 From a fresh Ubuntu server to a healthy deployment with HTTPS and a tested backup, in order.
 
-**You need:**
+If your product publishes Docker images, see
+[Run from the published images](#run-from-the-published-images).
+
+**To deploy from source you need:**
 
 - An Ubuntu server you can reach over SSH as root, and a domain whose DNS you control.
 - A checkout of your product on your machine, with Deno installed.
 
 The examples use `deploy@192.0.2.10` for the server and `app.example.com` for the product's host.
+
+## Run from the published images
+
+Use this route on a server with Docker Compose and Traefik. The stack publishes no host ports.
+Traefik must be on the external Docker network `proxy`, with the `web` and `websecure` entry
+points and a certificate resolver called `myresolver`. If the names differ, set `PROXY_NETWORK`
+and `TRAEFIK_CERT_RESOLVER` in `.env`. The API trusts the proxy by name. If the container
+isn't named `traefik`, [give it that network alias](several-projects.md#the-proxy-network).
+Point the app's DNS at that server.
+
+1. From the release tag, download [compose.images.yml](../infra/compose/compose.images.yml)
+   as `compose.yml` and [images.env.example](../infra/envs/images.env.example) as `.env` into
+   an empty directory. Run `chmod 600 .env`.
+2. Set a unique lowercase `PROJECT`, the publisher's Docker Hub `IMAGE_PREFIX` (without
+   `docker.io/`), the exact release `TAG`, your `DOMAIN` and `DEV_EMAIL`. Generate a separate
+   value with `openssl rand -hex 32` for each of `DB_PASS`, `KV_PASSWORD`, `AUTH_COOKIE_SECRET`
+   and `AUTH_PEPPER`. Fill in all five `SMTP_*` settings so new users receive their sign-up codes.
+3. Optionally set `COMPOSE_PROFILES=mpa,admin` for the website and operator area, or name just
+   one. Give each enabled app a separate host (`MPA_DOMAIN` or `ADMIN_DOMAIN`) and DNS record.
+4. Run `docker compose up -d`. The `migrate` service creates the Web Push keys once and applies
+   pending database migrations. The API and worker start only after it exits successfully. If it
+   fails, check `docker compose logs migrate`. Visit your app over HTTPS and sign up.
+
+Keep `PROJECT` stable and back up `.env` and the `postgres` and `vapid` named volumes. Changing
+`TAG` and running `docker compose up -d` again reuses those volumes. Take the new release's
+`compose.images.yml` with its `TAG`, because a release can add a route or a setting. File storage
+is off in this stack. The remaining instructions cover a deployment from source.
 
 ## The server
 
@@ -21,7 +49,7 @@ The examples use `deploy@192.0.2.10` for the server and `app.example.com` for th
 
    ```sh
    curl -fsSL https://get.docker.com | sh
-   apt-get install -y rsync unzip
+   apt-get install -y rsync unzip util-linux
    ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
    ```
 
@@ -30,11 +58,21 @@ The examples use `deploy@192.0.2.10` for the server and `app.example.com` for th
 
    ```sh
    { id deploy >/dev/null 2>&1 || adduser --uid 1000 --disabled-password --gecos '' deploy; } &&
-   [ "$(id -u deploy)" = 1000 ] && mkdir -p ~deploy/.ssh && touch ~deploy/.ssh/authorized_keys &&
-   { grep -vxFf ~deploy/.ssh/authorized_keys ~/.ssh/authorized_keys \
-       >> ~deploy/.ssh/authorized_keys || [ $? -eq 1 ]; } &&
-   chown -R deploy:deploy ~deploy/.ssh && chmod 700 ~deploy/.ssh &&
-   chmod 600 ~deploy/.ssh/authorized_keys && usermod -aG docker deploy &&
+   { [ "$(id -u deploy)" = 1000 ] ||
+       { echo "deploy has uid $(id -u deploy), expected 1000" >&2; false; }; } &&
+   runuser -u deploy -- sh -c '
+     set -e
+     umask 077
+     mkdir -p "$HOME/.ssh"
+     cd "$HOME/.ssh"
+     chmod 700 .
+     touch authorized_keys
+     chmod 600 authorized_keys
+     last=$(tail -c1 authorized_keys)
+     [ -z "$last" ] || echo >> authorized_keys
+     { grep -vxFf authorized_keys || [ $? -eq 1 ]; } >> authorized_keys
+   ' < ~/.ssh/authorized_keys &&
+   usermod -aG docker deploy &&
    printf 'PasswordAuthentication no\nPermitRootLogin no\n' \
      > /etc/ssh/sshd_config.d/01-deploy.conf &&
    systemctl reload ssh &&
@@ -64,7 +102,8 @@ just those.
 Docker opens the ports it publishes past `ufw`. Postgres, Valkey and Grafana stay private because
 they are published on `127.0.0.1` only: never change `DB_HOST_PORT`, `KV_HOST_PORT` or
 `GRAFANA_HOST_PORT` to `0.0.0.0`. The provider's firewall outside the server, such as a Hetzner
-Cloud Firewall, is the safer place for this rule, since Docker cannot open it.
+Cloud Firewall, is the safer place for this rule, since Docker cannot open it. Image versions:
+[Deploy reference](deploy-reference.md).
 
 After the first deploy, `ss -tln` must list no address but `127.0.0.1` and `[::1]` for
 every port other than 22, 80 and 443.
@@ -97,6 +136,7 @@ Let's Encrypt checks each host over port 80, so the records must resolve before 
    | -------------------------------------- | ------------------------------------------------------------------- |
    | `ENV`                                  | `prod`                                                              |
    | `PROJECT`                              | Your product's name, lowercase.                                     |
+   | `DB_NAME`                              | `app`. Not the development name, or `db:reset` refuses to run.      |
    | `DOMAIN`, `MPA_DOMAIN`, `ADMIN_DOMAIN` | The hosts from the DNS step.                                        |
    | `TRAEFIK_ACME_EMAIL`                   | A real address for certificate notices.                             |
    | `SSH_TO_SERVER`                        | `deploy@192.0.2.10`                                                 |
@@ -108,7 +148,7 @@ Let's Encrypt checks each host over port 80, so the records must resolve before 
 
    The proxy listens on `127.0.0.1` unless you set the two ports, because in development it serves
    routes that make anyone an administrator. `443` and `80` publish on every IPv4 and IPv6 address;
-   `0.0.0.0:443` would leave IPv6 visitors out.
+   `0.0.0.0:443` would leave IPv6 visitors out. The deploy refuses a loopback or missing proxy port.
 
 3. Leave `backup` out of `COMPOSE_PROFILES` for now: you set it up after the first deploy.
 4. Give every secret a value of its own:
@@ -158,6 +198,13 @@ Signing up uses the invitation up, as accepting it does: the new person joins it
 one-use invitation admits one account only. An invitation that is used up, revoked or expired, or
 whose group is full, makes no account and answers `SIGN_UP_CLOSED`.
 
+An open server normally ignores the invitation at sign-up: the new person accepts it on its page
+afterwards. While billing is on and [the free plan allows nothing](billing-plans.md), signing up
+from an invitation link accepts it, with no second press, and the person lands in its group with no
+"Personal" group of their own. An invitation that is refused there never stops the sign-up: the
+person gets their own group instead. With `SIGN_UP=invite` under such a plan, the new person gets
+no "Personal" group either.
+
 Compose passes the same value to the SPA as `SPA_SIGN_UP`, so you set it once. With `invite` the
 sign-in page drops "Create an account" and says sign-up is by invitation, and the sign-up page
 shows that line and the way to sign in instead of a form. A signed-out person who opens an
@@ -194,6 +241,19 @@ card shows "Sign-up" as "Open to anyone" or "By invitation only".
 Every deploy applies pending migrations before the API and the worker start, and a failed migration
 fails the deploy. `deno task compose logs migrate` on the server shows what it did. The deploy also
 creates the web push keys when they are missing.
+
+Deploys to the same app directory run one at a time across machines, including CI. Use the same
+deploy account, directory and current deploy script everywhere. The Linux server needs `flock`
+from `util-linux`, access to `/proc` and a writable parent directory. Leave the sibling files
+`<PATH_ON_SERVER>.deploy.lock` and `<PATH_ON_SERVER>.step.lock` in place.
+
+Each lock waits up to 30 minutes. After the local lock, an SSH session holds the server lock
+from before staging through image cleanup. If the client dies, the session releases its lock
+when it detects the disconnect. A surviving remote command holds the step lock until it exits.
+Check server state before retrying an interrupted deploy. The locks do not undo changes, enforce
+commit order or cover old deploy scripts. Of the manual commands, only `deno task db:upgrade`
+takes both server locks. Set `PATH_ON_SERVER` to the actual app directory. A symlink in place
+of that directory puts the deploy locks beside the link and the upgrade locks beside its target.
 
 The proxy asks Let's Encrypt for each host's certificate as soon as it starts. When a host still
 shows a self-signed certificate after a few minutes, see [HTTPS certificates](certificates.md).

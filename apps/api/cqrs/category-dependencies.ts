@@ -1,4 +1,5 @@
 import type { CategoryHandlerDependencies } from "../features/categories/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { db } from "../services/db.ts"
 
 /**
@@ -8,6 +9,6 @@ import { db } from "../services/db.ts"
 export const categoryDependencies: CategoryHandlerDependencies = {
   categories: db.category,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
 }

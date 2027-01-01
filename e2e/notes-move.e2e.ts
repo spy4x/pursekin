@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
@@ -40,6 +41,9 @@ async function moveInDialog(page: Page, group: string): Promise<void> {
   await dialog.locator("[data-e2e=note-move-submit]").click()
 }
 
+// Tall enough that every row is on screen: the notes list draws only the rows in view.
+test.use({ viewport: { width: 1280, height: 1600 } })
+
 test.describe("moving notes to another group", () => {
   test("moves notes from a note's page, a row's menu and a selection, deletes one from its row, and members of both groups see it live", async ({ browser, request }) => {
     const owner = "e2e_notes_move_owner@example.com"
@@ -76,11 +80,12 @@ test.describe("moving notes to another group", () => {
         expect(added.status(), await added.text()).toBe(200)
       }
       for (const title of ["One", "Two", "Three", "Four"]) {
-        const created = await ownerPage.request.post(
-          `${apiBase}/api/groups/${groups.Source}/notes`,
-          { headers, data: { id: uuidV7(), title, body: "" } },
-        )
-        expect(created.status(), await created.text()).toBe(201)
+        await seedNote(ownerPage.request, headers, {
+          groupId: groups.Source,
+          id: uuidV7(),
+          title,
+          body: "",
+        })
       }
 
       await signInOnline(sourcePage, inSource)

@@ -9,6 +9,7 @@ import type { FeatureSectionProps, FeatureTierProps } from "./components/feature
 import { DeployVisual } from "./components/features-visuals.tsx"
 import { FeatureLoop } from "./components/feature-loop.tsx"
 import { source } from "./features-data.tsx"
+import { inlineText } from "./components/inline-text.tsx"
 import { languageList } from "./languages.ts"
 import { REPOSITORY_URL } from "./site.tsx"
 import type { Site } from "./use-site.tsx"
@@ -19,9 +20,14 @@ function issue(number: number): string {
 }
 
 /** A feature as the page lists it, without the side its picture goes on: the tier decides that. */
-export type Feature = Omit<FeatureSectionProps, "flip"> & {
-  nav: string
-}
+export type Feature =
+  & Omit<FeatureSectionProps, "flip">
+  & Required<
+    Pick<FeatureSectionProps, "facts" | "code">
+  >
+  & {
+    nav: string
+  }
 
 /** One group of features with its heading, status line and features, in page order. */
 export interface Tier extends Omit<FeatureTierProps, "children"> {
@@ -33,10 +39,11 @@ export interface Tier extends Omit<FeatureTierProps, "children"> {
  * currencies, households, live sync and self-hosting sections on 2026-11-18, and the transfers,
  * budgets and Telegram bot sections on 2026-11-19, and the statement import section on
  * 2026-12-01, and the Telegram bot section again on 2026-12-05, and the goals section on
- * 2026-12-16; the "where in the code" link of each section
- * points at it.
+ * 2026-12-16, and the AI review section on 2026-12-22, and the no bank login section on
+ * 2026-12-28; the "where in the code" link of each section points at it. Without `billing`
+ * (`State.billing`) the facts about the paid plan are left out.
  */
-export function tiers({ t, language }: Site): readonly Tier[] {
+export function tiers({ t, language }: Site, billing = true): readonly Tier[] {
   return [
     {
       id: `settled`,
@@ -111,7 +118,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           facts: [
             t.t(`FeatureBudgets.fact1`),
             t.t(`FeatureBudgets.fact2`),
-            t.t(`FeatureBudgets.fact3`),
+            ...(billing ? [t.t(`FeatureBudgets.fact3`)] : []),
             t.t(`FeatureBudgets.fact4`),
           ],
           code: { label: t.t(`FeatureBudgets.code`), href: source(`libs/domain/budgets/`) },
@@ -124,7 +131,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           facts: [
             t.t(`FeatureGoals.fact1`),
             t.t(`FeatureGoals.fact2`),
-            t.t(`FeatureGoals.fact3`),
+            t.t(billing ? `FeatureGoals.fact3` : `FeatureGoals.fact3SelfHosted`),
           ],
           notYet: [{ label: t.t(`FeatureGoals.notYetBalance`) }],
           code: { label: t.t(`FeatureGoals.code`), href: source(`libs/domain/goals/`) },
@@ -137,9 +144,23 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           facts: [
             t.t(`FeatureRecurring.fact1`),
             t.t(`FeatureRecurring.fact2`),
-            t.t(`FeatureRecurring.fact3`),
+            ...(billing ? [t.t(`FeatureRecurring.fact3`)] : []),
           ],
           code: { label: t.t(`FeatureRecurring.code`), href: source(`libs/domain/recurring/`) },
+        },
+        {
+          id: `ai-review`,
+          nav: t.t(`FeatureAiReview.nav`),
+          title: t.t(`FeatureAiReview.title`),
+          lead: t.t(`FeatureAiReview.lead`),
+          facts: [
+            t.t(`FeatureAiReview.fact1`),
+            t.t(`FeatureAiReview.fact2`),
+            t.t(`FeatureAiReview.fact3`),
+            t.t(`FeatureAiReview.fact4`),
+          ],
+          notYet: billing ? [{ label: t.t(`FeatureAiReview.notYetCloud`) }] : [],
+          code: { label: t.t(`FeatureAiReview.code`), href: source(`libs/domain/insights/`) },
         },
         {
           id: `multi-currency`,
@@ -239,6 +260,21 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           },
         },
         {
+          id: `no-bank-login`,
+          nav: t.t(`FeatureNoBankLogin.nav`),
+          title: t.t(`FeatureNoBankLogin.title`),
+          lead: t.t(`FeatureNoBankLogin.lead`),
+          facts: [
+            t.t(`FeatureNoBankLogin.fact1`),
+            t.t(`FeatureNoBankLogin.fact2`),
+            t.t(`FeatureNoBankLogin.fact3`),
+          ],
+          code: {
+            label: t.t(`FeatureNoBankLogin.code`),
+            href: source(`libs/server/transactions/statement-file.ts`),
+          },
+        },
+        {
           id: `export`,
           nav: t.t(`FeatureExport.nav`),
           title: t.t(`FeatureExport.title`),
@@ -274,7 +310,7 @@ export function tiers({ t, language }: Site): readonly Tier[] {
           id: `deploy`,
           nav: t.t(`FeatureDeploy.nav`),
           title: t.t(`FeatureDeploy.title`),
-          lead: t.t(`FeatureDeploy.lead`),
+          lead: inlineText(t.t(`FeatureDeploy.lead`)),
           facts: [
             t.t(`FeatureDeploy.fact1`),
             t.t(`FeatureDeploy.fact2`),

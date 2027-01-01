@@ -19,6 +19,7 @@ import type { RecurringRuleItem } from "../state/recurring.ts"
 import type { RecurringRulesCache } from "./recurring-rules.ts"
 import { byDate } from "../state/transaction-order.ts"
 import { byCreated } from "../state/recurring-order.ts"
+import { isBusy } from "../state/while-busy.ts"
 
 /**
  * The device's copy of each group's notes, tags, entries, transfers and repeating rules, kept by the
@@ -130,6 +131,9 @@ export function openChangesCopy(userId: number, indexedDB?: IDBFactory): Changes
 
 /** One user's copy as the layer uses it: the pull, and a notes and a tags view over it. */
 export interface DeviceCopy {
+  /** Includes copies kept by earlier visits, even before the first pull. */
+  groupIds(): Promise<string[]>
+  cursor: ChangesCopy<ChangesRows>["cursor"]
   /** Brings the group's copy up to the server's current sequence. A refusal rejects. */
   pull(groupId: string): Promise<void>
   /** Deletes the group's copy, for a group the person may no longer read. */
@@ -146,8 +150,11 @@ export interface DeviceCopy {
 /** What {@link deviceCopy} is built from. */
 export interface DeviceCopyOptions {
   copy: ChangesCopy<ChangesRows>
-  /** Asks the server for `group.changes` after `after`; a refusal rejects. */
-  fetch: (groupId: string, after: number) => Promise<unknown>
+  /**
+   * Asks the server for `group.changes` after `after`; a refusal rejects. `full` is true on every
+   * page of a full read, the one a window of notes applies to.
+   */
+  fetch: (groupId: string, after: number, options: { full: boolean }) => Promise<unknown>
   /** One pull at a time across the tabs that share the copy. */
   lock?: OutboxLock
 }
@@ -161,7 +168,7 @@ function byNewest(a: NoteItem, b: NoteItem): number {
 const NO_ROWS = { notes: [], tags: [], transactions: [], transfers: [], recurring_rules: [] }
 
 /**
- * The copy behind the notes and tags views. A row a write answered with (`putNote`, `putTag`) is
+ * The copy behind the notes and tags views. A row a write answered with (`put`) is
  * put at the cursor the group already has, never past it: a change another member made meanwhile
  * still arrives with the next pull. A group with no copy yet (its first pull failed) keeps the row
  * at cursor `0`, so the write the person just made still shows. The pull reads a copy at cursor `0`
@@ -173,7 +180,7 @@ const NO_ROWS = { notes: [], tags: [], transactions: [], transfers: [], recurrin
  */
 export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy {
   const pullGroup = createChangesPull({ kinds: CHANGES_KINDS, copy, fetch, lock })
-  /** The groups read since the copy opened: where a removed row may be held. */
+  /** The groups read since the copy opened: where a moved row may still be held. */
   const known = new Set<string>()
 
   async function put<K extends keyof ChangesRows & string>(kind: K, row: ChangesRows[K]) {
@@ -212,6 +219,8 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
   }
 
   return {
+    groupIds: () => copy.groupIds!(),
+    cursor: (groupId) => copy.cursor(groupId),
     async pull(groupId) {
       known.add(groupId)
       await pullGroup(groupId)
@@ -219,7 +228,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
     drop: (groupId) => copy.drop(groupId),
     clear: () => copy.clear(),
     notes: {
-      async readNotes(groupId) {
+      async read(groupId) {
         known.add(groupId)
         const [notes, tags] = await Promise.all([
           copy.read("notes", groupId),
@@ -232,13 +241,21 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           .map((note) => ({ ...note, tagIds: note.tagIds.filter((id) => held.has(id)) }))
           .sort(byNewest)
       },
+      async readOne(groupId, id) {
+        known.add(groupId)
+        const note = await copy.get!("notes", groupId, id)
+        if (!note) return
+        const held = new Set((await copy.read("tags", groupId)).map((tag) => tag.id))
+        return { ...note, tagIds: note.tagIds.filter((tagId) => held.has(tagId)) }
+      },
       hiddenTagIds: (groupId, noteId) => hiddenTagIds("notes", groupId, noteId),
-      putNote: (note) => put("notes", note),
-      removeNote: (noteId) => removeEverywhere("notes", noteId),
+      put: (note) => put("notes", note),
+      remove: (noteId, groupId) => remove("notes", noteId, groupId),
       clear: () => copy.clear(),
     },
     tags: {
-      async readTags(groupId) {
+      // No `readOne`: a tag's `noteCount` needs every note.
+      async read(groupId) {
         known.add(groupId)
         const [tags, notes] = await Promise.all([
           copy.read("tags", groupId),
@@ -251,12 +268,12 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
         }
         return tags.map((tag) => ({ ...tag, noteCount: counts.get(tag.id) ?? 0 }))
       },
-      putTag: (tag) => put("tags", tag),
-      removeTag: (tagId) => removeEverywhere("tags", tagId),
+      put: (tag) => put("tags", tag),
+      remove: (tagId, groupId) => remove("tags", tagId, groupId),
       clear: () => copy.clear(),
     },
     transactions: {
-      async readTransactions(groupId) {
+      async read(groupId) {
         known.add(groupId)
         const [transactions, tags] = await Promise.all([
           copy.read("transactions", groupId),
@@ -271,7 +288,7 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
           }))
           .sort(byDate)
       },
-      async readTransaction(groupId, id) {
+      async readOne(groupId, id) {
         known.add(groupId)
         const entry = await copy.get!("transactions", groupId, id)
         if (!entry) return
@@ -280,21 +297,22 @@ export function deviceCopy({ copy, fetch, lock }: DeviceCopyOptions): DeviceCopy
       },
       hiddenTagIds: (groupId, transactionId) =>
         hiddenTagIds("transactions", groupId, transactionId),
-      putTransaction: (transaction) => put("transactions", transaction),
-      removeTransaction: (transactionId) => removeEverywhere("transactions", transactionId),
+      put: (transaction) => put("transactions", transaction),
+      remove: (transactionId, groupId) => remove("transactions", transactionId, groupId),
       clear: () => copy.clear(),
     },
     transfers: {
-      async readTransfers(groupId) {
+      async read(groupId) {
         known.add(groupId)
         return (await copy.read("transfers", groupId)).sort(byDate)
       },
-      readTransfer(groupId, id) {
+      readOne(groupId, id) {
         known.add(groupId)
         return copy.get!("transfers", groupId, id)
       },
-      putTransfer: (transfer) => put("transfers", transfer),
-      removeTransfer: (transferId) => removeEverywhere("transfers", transferId),
+      put: (transfer) => put("transfers", transfer),
+      remove: (transferId, groupId) => remove("transfers", transferId, groupId),
+      clear: () => copy.clear(),
     },
     recurringRules: {
       async readRules(groupId) {
@@ -330,21 +348,26 @@ export async function withHiddenTags(
 /**
  * Pulls the group's changes into the device's copy. A refusal (the person left the group, or it is
  * gone) deletes the group's copy, so its notes and tags never come back offline, and rejects. An
- * unreachable server, or a proxy answering for it such as a 502 during a deploy, leaves the copy as
- * it is for the caller to read. The notes and the tags reads call it.
+ * unreachable server, one that is still busy after the retries (429), or a proxy answering for it
+ * such as a 502 during a deploy, leaves the copy as it is for the caller to read. A sync must still
+ * reject so the same hint can retry. Returns true when the pull succeeded.
  */
 export async function pullOrKeep(
   layer: { copy: Pick<DeviceCopy, "pull" | "drop"> },
   groupId: string,
-): Promise<void> {
+  allowCached: boolean,
+): Promise<boolean> {
   try {
     await layer.copy.pull(groupId)
+    return true
   } catch (error) {
     if (isRefusal(error)) {
       await layer.copy.drop(groupId).catch((failure) =>
         console.warn(`The saved copy of group ${groupId} could not be deleted.`, failure)
       )
     }
-    if (!isUnreachable(error) && !isProxyAnswer(error)) throw error
+    const keeps = isUnreachable(error) || isProxyAnswer(error) || isBusy(error)
+    if (!allowCached || !keeps) throw error
+    return false
   }
 }

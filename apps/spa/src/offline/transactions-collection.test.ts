@@ -5,12 +5,16 @@ import type { CallPort } from "@spy4x/realtime/calls"
 import { createCollections, type ReferenceRemoved } from "@spy4x/realtime/collections"
 import { createMemoryOutboxStore } from "@spy4x/realtime/outbox"
 import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
-import type { TransactionItem, TransactionsDependencies } from "../state/transactions.ts"
+import {
+  createTransactionsStore,
+  type TransactionItem,
+  type TransactionsDependencies,
+} from "../state/transactions.ts"
 import type { TagItem } from "../state/tags.ts"
-import { createMemoryTagsCache } from "./memory-tags-cache.ts"
+import { createMemoryTagsCache } from "./tags-cache.ts"
 import type { TagPayload } from "./tags-cache.ts"
 import { tagsCollection } from "./tags-collection.ts"
-import { createMemoryTransactionsCache } from "./memory-transactions-cache.ts"
+import { createMemoryTransactionsCache } from "./transactions-cache.ts"
 import type { TransactionPayload, TransactionsCache } from "./transactions-cache.ts"
 import { deviceCopy } from "./device-copy.ts"
 import { createMemoryChangesCopy } from "./memory-changes.ts"
@@ -109,12 +113,14 @@ function harness(cache: TransactionsCache = createMemoryTransactionsCache()) {
     newId: () => "unused",
   }
   const layer = {
-    copy: { pull: () => Promise.resolve(), drop: () => Promise.resolve() },
+    copy: { pull: (): Promise<void> => Promise.resolve(), drop: () => cache.clear() },
     transactionsCache: cache,
     transactions,
   }
   const dependencies = offlineTransactions(online, () => layer)
   return {
+    copy: layer.copy,
+    online,
     sent,
     removed,
     state,
@@ -159,6 +165,70 @@ const typed = {
   accountCurrency: "USD",
   tagIds: [] as string[],
 }
+
+describe("the entries kept in memory", () => {
+  it("reads them latest date first", async () => {
+    const cache = createMemoryTransactionsCache()
+    await cache.put(entry("newer", { date: "2026-11-02" }))
+    await cache.put(entry("older", { date: "2026-11-01" }))
+
+    expect((await cache.read(groupId)).map((item) => item.id)).toEqual(["newer", "older"])
+  })
+})
+
+describe("opening the entries", () => {
+  const references = { accountCurrency: () => undefined, categoryKind: () => undefined }
+
+  it("shows saved entries during a slow pull and replaces them when it finishes", async () => {
+    const { dependencies, cache, copy } = harness()
+    await cache.put(entry("saved"))
+    const started = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    copy.pull = async () => {
+      started.resolve()
+      await release.promise
+      await cache.put(entry("saved", { memo: "Tea" }))
+    }
+    const store = createTransactionsStore(dependencies, references)
+    const opening = store.open(groupId)
+    await started.promise
+    expect(store.transactions.value.map((row) => row.memo)).toEqual(["Coffee"])
+    expect(store.loaded.value).toBe(false)
+    release.resolve()
+    await opening
+    expect(store.transactions.value.map((row) => row.memo)).toEqual(["Tea"])
+    expect(store.loaded.value).toBe(true)
+  })
+
+  it("keeps saved entries offline and clears them on refusal", async () => {
+    const { dependencies, cache, copy } = harness()
+    await cache.put(entry("saved"))
+    const store = createTransactionsStore(dependencies, references)
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    await store.open(groupId)
+    expect(store.transactions.value.map((row) => row.id)).toEqual(["saved"])
+    expect(store.listError.value).toBeNull()
+    copy.pull = () => Promise.reject(new RealtimeRequestError("forbidden", "gone"))
+    await store.refresh()
+    expect(store.transactions.value).toEqual([])
+    expect(store.listError.value).not.toBeNull()
+    expect(await cache.read(groupId)).toEqual([])
+  })
+
+  it("reads the first entries with an empty copy or without a device layer", async () => {
+    const { dependencies, cache, copy, online } = harness()
+    copy.pull = () => cache.put(entry("first"))
+    online.fetchList = () => Promise.resolve([entry("first")])
+    for (const source of [dependencies, offlineTransactions(online, () => null)]) {
+      const store = createTransactionsStore(source, references)
+      const opening = store.open(groupId)
+      expect(store.loading.value).toBe(true)
+      expect(store.loaded.value).toBe(false)
+      await opening
+      expect(store.transactions.value.map((row) => row.id)).toEqual(["first"])
+    }
+  })
+})
 
 describe("the entries queue", () => {
   it("sends only what the server reads: the account's currency stays on the device", async () => {
@@ -221,7 +291,7 @@ describe("the entries queue", () => {
 
   it("keeps the converted amount of an offline edit that changes only the memo", async () => {
     const { dependencies, state, cache } = harness()
-    await cache.putTransaction(entry("t-1"))
+    await cache.put(entry("t-1"))
     state.online = false
 
     const { transaction } = await dependencies.update({
@@ -249,7 +319,7 @@ describe("the entries queue", () => {
 
   it("takes back a delete still on the device without asking the server", async () => {
     const { dependencies, state, cache, restored } = harness()
-    await cache.putTransaction(entry("t-1"))
+    await cache.put(entry("t-1"))
     state.online = false
     await dependencies.delete({ groupId, id: "t-1", version: 1 })
     expect(await dependencies.fetchList(groupId)).toEqual([])
@@ -267,7 +337,7 @@ describe("the entries queue", () => {
     await dependencies.restore({ groupId, id: "t-9" })
 
     expect(restored).toEqual(["t-9"])
-    expect((await cache.readTransactions(groupId)).map((row) => row.id)).toEqual(["t-9"])
+    expect((await cache.read(groupId)).map((row) => row.id)).toEqual(["t-9"])
   })
 
   for (const reference of ["account", "category"] as const) {
@@ -356,7 +426,7 @@ describe("an entry's split", () => {
 
   it("sends an empty list with an edit that removes the split", async () => {
     const { dependencies, sent, cache } = harness()
-    await cache.putTransaction(entry("t-1"))
+    await cache.put(entry("t-1"))
 
     await dependencies.update({ ...typed, id: "t-1", version: 1, parts: [] })
 
@@ -382,7 +452,7 @@ describe("an entry's split", () => {
   it("shows an offline edit's parts, and keeps the stored ones when the edit names none", async () => {
     const { dependencies, state, cache } = harness()
     const stored = [{ categoryId: "c-food", amount: -450, accountAmount: -488 }]
-    await cache.putTransaction(entry("t-1", { parts: stored }))
+    await cache.put(entry("t-1", { parts: stored }))
     state.online = false
     const edit = { ...typed, id: "t-1", date: "2026-11-10", version: 1 }
 
@@ -398,7 +468,7 @@ describe("an entry's tags", () => {
   it("sends the picked tags with a create, and with an edit made offline once back online", async () => {
     const { dependencies, state, cache, collections, sent } = harness()
     await dependencies.create({ ...typed, tagIds: ["tag-trip"] })
-    await cache.putTransaction(entry("t-1"))
+    await cache.put(entry("t-1"))
     state.online = false
 
     const { transaction } = await dependencies.update({
@@ -420,7 +490,7 @@ describe("an entry's tags", () => {
 
   it("sends a write queued before entries had tags without tagIds, so the entry keeps its own", async () => {
     const { transactions, dependencies, cache, state, collections, sent } = harness()
-    await cache.putTransaction(entry("t-1", { tagIds: ["tag-trip"] }))
+    await cache.put(entry("t-1", { tagIds: ["tag-trip"] }))
     state.online = false
     const queuedBeforeTags: TransactionPayload = {
       groupId,
@@ -447,6 +517,7 @@ describe("an entry's tags", () => {
 
     expect(shown).toMatchObject({ memo: "Espresso", tagIds: ["tag-trip"] })
     expect(sent).toHaveLength(1)
+    expect("parts" in sent[0].payload).toBe(false)
     expect("tagIds" in sent[0].payload).toBe(false)
   })
 
@@ -568,7 +639,7 @@ describe("one entry read by id, offline", () => {
   /** A device whose copy holds `rows`, with no connection. */
   async function offline(...rows: TransactionItem[]) {
     const run = harness()
-    for (const row of rows) await run.cache.putTransaction(row)
+    for (const row of rows) await run.cache.put(row)
     run.state.online = false
     const edit = (id: string) => run.dependencies.update({ ...typed, id, memo: "New", version: 1 })
     const remove = async (id: string) => {

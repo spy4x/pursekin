@@ -1,5 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
+import { FakeTime } from "@std/testing/time"
 import type postgres from "postgres"
 import { AccountKind } from "@domain/accounts"
 import { BillingStatus, type Plan, PRO_PLAN_ID } from "@domain/billing"
@@ -11,6 +12,7 @@ import { TransactionKind } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import type { JobHandler } from "@server/jobs/jobs.ts"
+import { sendBillReminders } from "@server/jobs/bill-reminders.ts"
 import {
   makeRecurringEntries,
   type RecurringEntriesDeps,
@@ -23,7 +25,7 @@ import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.t
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { TEST_FREE_PLAN, TEST_PRO_PLAN, testLimits } from "../../libs/domain/billing/test-plans.ts"
-import { holdMemberChange, stillWaiting, team, withSchema } from "./group-team.ts"
+import { holdMemberChange, stillWaiting, team, within, withPool, withSchema } from "./group-team.ts"
 import { expectVersion7Ids } from "./ids.ts"
 
 /**
@@ -138,13 +140,14 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         endDate: null,
         count: null,
       }
-      const rule = async (more: Record<string, unknown> = {}, actor = members.editor) =>
-        (await rules.create(
-          { ...fields, id: uuidV7(), allowance: null, ...more } as Parameters<
-            typeof rules.create
-          >[0],
-          actor,
-        )).rule
+      const rule = async (more: Record<string, unknown> = {}, actor = members.editor) => {
+        const input = { ...fields, id: uuidV7(), allowance: null, ...more } as Parameters<
+          typeof rules.create
+        >[0]
+        // The job can encounter rules written decades before the run.
+        const writer = new PostgresRecurringRuleRepository(sql, () => new Date(input.startDate))
+        return (await writer.create(input, actor)).rule
+      }
       return { ...members, account, category, fields, rule }
     }
 
@@ -482,6 +485,33 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
       expect(await datesOf(rule.id)).toHaveLength(5)
     })
 
+    await step(`shares new entries across pages per household and resumes next run`, async () => {
+      const h = await household()
+      const [existing, first, daily, last, other] = Array.from({ length: 5 }, () => uuidV7()).sort()
+      await h.rule({ id: existing })
+      await run(`2027-01-01T12:00:00Z`)
+      await sql`UPDATE recurring_rules SET made_through = NULL WHERE id = ${existing}`
+      await h.rule({ id: first })
+      await h.rule({ id: daily, rrule: `FREQ=DAILY;INTERVAL=1` })
+      await rules.skip({ groupId: h.groupId, id: daily, date: `2027-01-02` }, h.editor)
+      await h.rule({ id: last })
+      await (await household()).rule({ id: other })
+
+      const limits = { max: 2, batch: 1 }
+      const report = await run(`2027-01-03T12:00:00Z`, limits)
+      expect(report).toMatchObject({ made: 3, blocked: 0, failed: 0 })
+      for (const id of [existing, first, daily, other]) {
+        expect(await datesOf(id)).toEqual([`2027-01-01`])
+      }
+      expect((await state(daily)).madeThrough).toBe(`2027-01-01`)
+      expect((await state(last)).madeThrough).toBeNull()
+      expect(await datesOf(last)).toEqual([])
+
+      expect((await run(`2027-01-03T13:00:00Z`, limits)).made).toBe(2)
+      expect(await datesOf(daily)).toEqual([`2027-01-01`, `2027-01-03`])
+      expect(await datesOf(last)).toEqual([`2027-01-01`])
+    })
+
     await step(`reads due rules in batches until none are left`, async () => {
       const h = await household()
       const ids = []
@@ -654,6 +684,88 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
       },
     )
 
+    await step(
+      `an editor restarts a removed author's rule and reminders for future dates only`,
+      async () => {
+        const h = await household(`Asia/Tokyo`)
+        const rule = await h.rule()
+        const edit = { ...h.fields, id: rule.id, expectedVersion: 1 }
+        await run(`2027-01-01T12:00:00Z`)
+        const past = await made(rule.id)
+        expect(past[0].createdByUserId).toBe(h.editor)
+        await sql`DELETE FROM group_members WHERE group_id = ${h.groupId} AND user_id = ${h.editor}`
+        await run(`2027-02-01T12:00:00Z`)
+        const paused = await rules.get(h.groupId, rule.id)
+        expect(paused?.pausedReason).toBe(RecurringPauseReason.AUTHOR_CANNOT_WRITE)
+        const before = await sequenceOf(h.groupId)
+        await expect(rules.update(edit, h.viewer)).rejects.toMatchObject({
+          code: `ROLE_INSUFFICIENT`,
+        })
+        await expect(rules.update(edit, h.stranger)).rejects.toMatchObject({
+          code: `GROUP_NOT_FOUND`,
+        })
+        expect(await rules.get(h.groupId, rule.id)).toEqual(paused)
+
+        // March has already begun in Tokyo, so even March's rent must not be backfilled.
+        {
+          using _time = new FakeTime(`2027-02-28T16:00:00Z`)
+          const saved = await rules.update(edit, h.onlyHere)
+          expect(saved).toMatchObject({
+            createdByUserId: h.onlyHere,
+            updatedByUserId: h.onlyHere,
+            pausedReason: null,
+            madeThrough: `2027-03-01`,
+            version: 2,
+          })
+          await expect(rules.update(edit, h.owner)).rejects.toMatchObject({
+            code: `VERSION_CONFLICT`,
+          })
+          expect(await rules.get(h.groupId, rule.id)).toEqual(saved)
+        }
+        expect(await changesAfter(h.groupId, before)).toEqual([`recurring_rule.updated`])
+        await sql`INSERT INTO bill_reminder_settings (group_id, user_id, days_before)
+        VALUES (${h.groupId}, ${h.owner}, 1)`
+        expect(
+          await sendBillReminders({
+            sql,
+            log: (line) => lines.push(line),
+            now: () => new Date(`2027-03-31T01:00:00Z`),
+          }),
+        ).toEqual({ sent: 1 })
+        await run(`2027-04-01T12:00:00Z`)
+        await run(`2027-04-01T13:00:00Z`)
+        expect(await made(rule.id)).toEqual([
+          ...past,
+          expect.objectContaining({ date: `2027-04-01`, createdByUserId: h.onlyHere }),
+        ])
+      },
+    )
+
+    await step(`only the author pause transfers a rule and no save rewinds progress`, async () => {
+      const h = await household()
+      using _time = new FakeTime(`2027-02-01T12:00:00Z`)
+      for (
+        const pausedReason of [
+          null,
+          RecurringPauseReason.ACCOUNT_ARCHIVED,
+          RecurringPauseReason.CATEGORY_ARCHIVED,
+          RecurringPauseReason.AUTHOR_CANNOT_WRITE,
+        ]
+      ) {
+        const { id } = await h.rule()
+        const takeover = pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE
+        const madeThrough = takeover ? `2027-03-01` : `2027-01-01`
+        await sql`UPDATE recurring_rules SET paused_reason = ${pausedReason},
+          made_through = ${madeThrough}, created_by_user_id = ${takeover ? null : h.editor}
+          WHERE id = ${id}`
+        expect(await rules.update({ ...h.fields, id, expectedVersion: 1 }, h.owner)).toMatchObject({
+          createdByUserId: takeover ? h.owner : h.editor,
+          pausedReason: takeover ? null : pausedReason,
+          madeThrough,
+        })
+      }
+    })
+
     await step(`pauses the rule of an author who became a viewer`, async () => {
       const h = await household()
       const rule = await h.rule()
@@ -795,6 +907,32 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
     )
 
     await step(
+      `makes entries for a household on a gifted plan, and none once the gift has ended`,
+      async () => {
+        const gifted = await household()
+        const lapsed = await household()
+        const giftedRule = await gifted.rule()
+        const lapsedRule = await lapsed.rule()
+        const gift = (h: { groupId: string; editor: number }, endsAt: string | null) =>
+          sql`
+            INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at, ends_at)
+            VALUES (
+              ${uuidV7()}, ${h.groupId}, ${PRO_PLAN_ID}, 'family', ${h.editor},
+              '2026-12-01T00:00:00Z', ${endsAt}
+            )
+          `
+        await gift(gifted, null)
+        await gift(lapsed, `2027-01-31T00:00:00Z`)
+        const billing = { billingEnabled: true, graceDays: 0, plans: plans(null) }
+
+        await run(`2027-02-01T12:00:00Z`, { billing })
+
+        expect(await datesOf(giftedRule.id)).toEqual([`2027-01-01`, `2027-02-01`])
+        expect(await datesOf(lapsedRule.id)).toEqual([])
+      },
+    )
+
+    await step(
       `stops a household at its plan's cap for the run, without a pause, and leaves its other rules`,
       async () => {
         const h = await household()
@@ -849,5 +987,31 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         expect((await state(rule.id)).madeThrough).toBe(`1990-04-10`)
       },
     )
+
+    await step(`makes a foreign-currency entry on a pool of one connection`, async () => {
+      // 5000 yen is 37.50 dollars.
+      await new PostgresRateRepository(sql).insert(
+        Object.entries({ USD: `1.2`, JPY: `160` }).map(([quote, rate]) => ({
+          base: `EUR`,
+          quote,
+          rate,
+          date: `2026-12-31`,
+          source: RATE_SOURCES.ecb,
+        })),
+        new Date(),
+        (_rate, problem) => {
+          throw new Error(problem)
+        },
+      )
+      const h = await household()
+      const rule = await h.rule({ currency: `JPY`, amount: 5000 })
+
+      await withPool(sql, { max: 1 }, async (pool) => {
+        const report = await within(run(`2027-01-01T12:00:00Z`, { sql: pool }))
+
+        expect(report).toMatchObject({ made: 1, failed: 0 })
+        expect(await made(rule.id)).toMatchObject([{ accountAmount: `-3750`, converted: true }])
+      })
+    })
   })
 })

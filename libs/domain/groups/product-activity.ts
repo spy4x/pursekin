@@ -19,12 +19,11 @@ export type ProductEntityType = "account" | "category"
  */
 const MAIN_CURRENCY_CHANGED = `household.main_currency_changed`
 
+/** The kind `HOUSEHOLD_EVENTS.aiReviewChanged` writes, written out for the same reason. */
+const AI_REVIEW_CHANGED = `household.ai_review_changed`
+
 function text(value: unknown): string | null {
   return typeof value === "string" && value !== "" ? value : null
-}
-
-function quoted(value: unknown): string {
-  return typeof value === "string" && value !== "" ? `“${value}”` : ""
 }
 
 /** The panel's sentence of an account or category event that names it, or `unnamed` without one. */
@@ -33,21 +32,16 @@ function named(key: string, unnamed: string, details: AuditDetails): ProductActi
   return name ? { key, values: { name } } : { key: unnamed, values: {} }
 }
 
-/** An account event that only names the account: its kind, admin label, sentence and verb. */
+/** An account event that only names the account: its kind, admin label and sentence. */
 function accountKind(
   kind: string,
   label: string,
   key: string,
-  verb: (account: string) => string,
 ): ProductActivityKind {
   return {
     kind,
     label,
     message: (details) => named(key, `GroupActivity.accountChangedUnnamed`, details),
-    describe: (who, details) => {
-      const name = quoted(details.name)
-      return `${who} ${verb(name ? `the account ${name}` : `an account`)}`
-    },
   }
 }
 
@@ -66,7 +60,6 @@ function valueSetKind(): ProductActivityKind {
     `account.value_set`,
     `AdminAuditEvent.financeAccountValueSet`,
     `GroupActivity.accountValueSet`,
-    (account) => `updated the value of ${account}`,
   )
   return {
     ...named,
@@ -90,34 +83,27 @@ function valueSetKind(): ProductActivityKind {
 }
 
 /**
- * A category event that may carry the subcategories it took along: its kind, admin label, the
- * sentences alone and with `{count}` subcategories, and its verb.
+ * A category event that may carry the subcategories it took along: its kind, admin label, and the
+ * sentences alone and with `{count}` subcategories.
  */
 function categoryKind(
   kind: string,
   label: string,
   alone: string,
   withChildren: string,
-  verb: (category: string) => string,
 ): ProductActivityKind {
   const children = (details: AuditDetails) =>
     typeof details.children === "number" && details.children > 0 ? details.children : null
   return {
     kind,
     label,
+    adminNumbers: [`children`],
     message: (details) => {
       const said = named(alone, `GroupActivity.categoryChangedUnnamed`, details)
       const count = children(details)
       return count && said.key === alone
         ? { key: withChildren, values: { ...said.values, count } }
         : said
-    },
-    describe: (who, details) => {
-      const name = quoted(details.name)
-      const said = `${who} ${verb(name ? `the category ${name}` : `a category`)}`
-      const count = children(details)
-      if (!count) return said
-      return `${said} with ${count} ${count === 1 ? `subcategory` : `subcategories`}`
     },
   }
 }
@@ -144,17 +130,10 @@ function updatedKind(thing: `account` | `category`, label: string): ProductActiv
       if (from && name) return { key: keys.renamed, values: { from, name } }
       return named(keys.changed, keys.unnamed, details)
     },
-    describe: (who, details) => {
-      const from = quoted(details.from)
-      const name = quoted(details.name)
-      if (from && name) return `${who} renamed the ${thing} ${from} to ${name}`
-      const some = thing === `account` ? `an account` : `a category`
-      return name ? `${who} changed the ${thing} ${name}` : `${who} changed ${some}`
-    },
   }
 }
 
-/** The kinds the group activity panel, `describeActivity` and the admin audit log know besides Seed's. */
+/** The kinds the group activity panel and the admin audit log know besides Seed's. */
 export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
   {
     kind: MAIN_CURRENCY_CHANGED,
@@ -166,64 +145,58 @@ export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
         ? { key: `GroupActivity.mainCurrencyChangedFromTo`, values: { from, to } }
         : { key: `GroupActivity.mainCurrencyChanged`, values: {} }
     },
-    describe: (who, details) => {
-      const from = text(details.from)
-      const to = text(details.to)
-      return from && to
-        ? `${who} changed the main currency from ${from} to ${to}`
-        : `${who} changed the main currency`
-    },
+  },
+  {
+    kind: AI_REVIEW_CHANGED,
+    label: `AdminAuditEvent.aiReviewChanged`,
+    // The server writes `on` or `off`.
+    message: (details): ProductActivityMessage => ({
+      key: details.to === `on` ? `GroupActivity.aiReviewOn` : `GroupActivity.aiReviewOff`,
+      values: {},
+    }),
   },
   accountKind(
     `account.created`,
     `AdminAuditEvent.financeAccountCreated`,
     `GroupActivity.accountCreated`,
-    (account) => `added ${account}`,
   ),
   updatedKind(`account`, `AdminAuditEvent.financeAccountUpdated`),
   accountKind(
     `account.archived`,
     `AdminAuditEvent.financeAccountArchived`,
     `GroupActivity.accountArchived`,
-    (account) => `archived ${account}`,
   ),
   accountKind(
     `account.unarchived`,
     `AdminAuditEvent.financeAccountUnarchived`,
     `GroupActivity.accountUnarchived`,
-    (account) => `unarchived ${account}`,
   ),
   accountKind(
     `account.default_set`,
     `AdminAuditEvent.financeAccountDefaultSet`,
     `GroupActivity.accountDefaultSet`,
-    (account) => `made ${account} the default`,
   ),
   accountKind(
     `account.default_cleared`,
     `AdminAuditEvent.financeAccountDefaultCleared`,
     `GroupActivity.accountDefaultCleared`,
-    (account) => `stopped using ${account} as the default`,
   ),
   valueSetKind(),
   accountKind(
     `account.deleted`,
     `AdminAuditEvent.financeAccountDeleted`,
     `GroupActivity.accountDeleted`,
-    (account) => `deleted ${account}`,
   ),
   accountKind(
     `account.restored`,
     `AdminAuditEvent.financeAccountRestored`,
     `GroupActivity.accountRestored`,
-    (account) => `restored ${account}`,
   ),
   categoryKind(
     `category.created`,
     `AdminAuditEvent.categoryCreated`,
     `GroupActivity.categoryCreated`,
     `GroupActivity.categoryCreated`,
-    (category) => `added ${category}`,
   ),
   updatedKind(`category`, `AdminAuditEvent.categoryUpdated`),
   categoryKind(
@@ -231,13 +204,11 @@ export const PRODUCT_ACTIVITY_KINDS: readonly ProductActivityKind[] = [
     `AdminAuditEvent.categoryArchived`,
     `GroupActivity.categoryArchived`,
     `GroupActivity.categoryArchivedWithChildren`,
-    (category) => `archived ${category}`,
   ),
   categoryKind(
     `category.unarchived`,
     `AdminAuditEvent.categoryUnarchived`,
     `GroupActivity.categoryUnarchived`,
     `GroupActivity.categoryUnarchivedWithChildren`,
-    (category) => `unarchived ${category}`,
   ),
 ]

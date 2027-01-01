@@ -1,5 +1,5 @@
 import { CategoryKind } from "@domain/categories"
-import { convertAmount } from "@domain/money"
+import { balanceInCurrency, convertAmount } from "@domain/money"
 import { type ExchangeRate } from "@spy4x/platform/universal/money"
 import { type Transaction, TransactionKind, type TransactionPart } from "./transaction.ts"
 import { TransactionError } from "./errors.ts"
@@ -66,8 +66,15 @@ export interface EntryFormReferences {
   categoryKind(categoryId: string): CategoryKind | undefined
 }
 
+/** A total or split amount, with its old value while the editor explains why it was cleared. */
+export interface EntryAmountField {
+  amount: number | null
+  clearedAmount?: { amount: number; currency: string }
+}
+
 /** The fields of an entry form, a transaction's or a repeating entry's, that depend on each other. */
-export interface EntryFormLinks {
+export interface EntryFormLinks extends EntryAmountField {
+  parts?: EntryAmountField[]
   kind: TransactionKind
   accountId: string | null
   currency: string | null
@@ -114,6 +121,25 @@ export function entryChange<T extends EntryFormLinks>(
     merged.currency === null || merged.currency === accountCurrency ||
     merged.accountId !== current.accountId
   ) merged.accountAmount = null
+
+  if (next.amount !== undefined) delete merged.clearedAmount
+  if (merged.currency !== current.currency) {
+    const keep = (field: EntryAmountField) => {
+      const amount = balanceInCurrency(field.amount, current.currency, merged.currency)
+      if (amount === undefined) {
+        field.clearedAmount = { amount: field.amount!, currency: current.currency! }
+      } else delete field.clearedAmount
+      field.amount = amount ?? null
+    }
+    if (next.amount === undefined) keep(merged)
+    if (next.parts === undefined && current.parts) {
+      merged.parts = current.parts.map((part) => {
+        const copy = { ...part }
+        keep(copy)
+        return copy
+      })
+    }
+  }
   return merged
 }
 

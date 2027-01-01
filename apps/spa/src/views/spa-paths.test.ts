@@ -7,21 +7,29 @@ import { OAUTH_PAGES } from "@domain/identity"
 import { createTranslator, type Translator } from "@spy4x/platform/universal/i18n"
 import app from "@i18n/app/en.ts"
 import site from "@i18n/site/en.ts"
-import { PRODUCT_NAME } from "@ui/brand.ts"
+import { PRODUCT_NAME } from "@ui/shell/brand.ts"
 import {
   announcedPage,
   isMembersOnlyPath,
-  isProfilePath,
   isSpaPath,
+  keepsPageFocus,
   SPA_ROUTE_PATHS,
   SPA_ROUTES,
   spaPageTitle,
+  spaRoutePaths,
 } from "./spa-paths.ts"
 
 /** An address the pattern matches: every `:name` filled in, an optional `:name?` too. */
 const addressOf = (pattern: string) => pattern.replace(/:\w+\??/g, "abc")
 
 describe("isSpaPath", () => {
+  it("routes referral links only when referrals are enabled, independently of notes", () => {
+    for (const notes of [true, false]) {
+      expect(spaRoutePaths(notes, false)).not.toContain(`/r/:code`)
+      expect(spaRoutePaths(notes, true)).toContain(`/r/:code`)
+    }
+  })
+
   it("knows the SPA's own paths", () => {
     for (
       const path of [
@@ -90,6 +98,7 @@ describe("isMembersOnlyPath", () => {
       "/sign-in/code",
       "/sign-in/link",
       "/sign-in/link/open",
+      "/app-sign-in",
       "/try",
       "/totp",
       "/forgot-password",
@@ -99,6 +108,7 @@ describe("isMembersOnlyPath", () => {
       "/unsubscribe",
       "/digest/unsubscribe",
       "/reminders/unsubscribe",
+      "/r/:code",
       "/",
     ])
   })
@@ -152,6 +162,7 @@ describe("the route order", () => {
         "/tags/new",
         "/notes/new",
         "/tokens/new",
+        "/apps/new",
         "/imports/new",
         "/groups/abc/invitations/new",
       ]
@@ -176,10 +187,28 @@ describe("the profile's routes", () => {
   it("draws the profile and each of its sections from one route", () => {
     for (const path of ["/profile", "/profile/account", "/profile/danger-zone"]) {
       expect(routeFor(path), path).toBe("/profile/:section?")
-      expect(isProfilePath(path), path).toBe(true)
     }
-    for (const path of ["/", "/notes", "/profiles"]) {
-      expect(isProfilePath(path), path).toBe(false)
+  })
+})
+
+describe("route announcement focus", () => {
+  it("tracks focus from the list to either editor when picking a replacement account", () => {
+    for (const path of ["/transactions", "/transactions/abc", "/transfers/abc"]) {
+      expect(keepsPageFocus(path), path).toBe(true)
+    }
+  })
+
+  it("keeps focus on profile sections and new entry fields", () => {
+    for (const path of ["/profile", "/profile/account", "/profile/danger-zone"]) {
+      expect(keepsPageFocus(path), path).toBe(true)
+    }
+    expect(keepsPageFocus("/transactions/new")).toBe(true)
+    expect(keepsPageFocus("/transfers/new")).toBe(true)
+  })
+
+  it("uses the heading on other pages", () => {
+    for (const path of ["/", "/notes", "/profiles", "/transactions-old", "/transfer"]) {
+      expect(keepsPageFocus(path), path).toBe(false)
     }
   })
 })
@@ -207,7 +236,11 @@ describe("spaPageTitle", () => {
     catalogs: [{ source: app }, { source: site }],
   })
   const title = (path: string, notes = true, t: Translator<string> = english) =>
-    spaPageTitle(t, path, notes, routerParser())
+    spaPageTitle(t, path, notes, routerParser(), true)
+
+  it(`leaves a disabled referral link unnamed`, () => {
+    expect(spaPageTitle(english, `/r/abc`, true, routerParser(), false)).toBe(PRODUCT_NAME)
+  })
 
   it("names each page, then the product", () => {
     expect(title("/notes")).toBe(`Notes · ${PRODUCT_NAME}`)

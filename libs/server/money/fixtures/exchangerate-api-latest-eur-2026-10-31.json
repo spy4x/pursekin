@@ -1,0 +1,18 @@
+{
+  "result": "success",
+  "documentation": "https://www.exchangerate-api.com/docs",
+  "terms-of-use": "https://www.exchangerate-api.com/terms",
+  "time_last_update_unix": 1793404801,
+  "time_last_update_utc": "Sat, 31 Oct 2026 00:00:01 +0000",
+  "time_next_update_unix": 1793491201,
+  "time_next_update_utc": "Sun, 01 Nov 2026 00:00:01 +0000",
+  "base_code": "EUR",
+  "conversion_rates": {
+    "EUR": 1,
+    "AED": 4.1046,
+    "GBP": 0.8338,
+    "JPY": 175.68,
+    "USD": 1.1172,
+    "VND": 28790.5
+  }
+}

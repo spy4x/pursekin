@@ -9,7 +9,13 @@ import {
 } from "@spy4x/server/subscribers/postgres"
 import { isSubscriberList, type SubscriberList } from "@domain/subscribers"
 import { isExampleAddress } from "@spy4x/email/address"
-import { DEFAULT_LANGUAGE, isLanguage, type Language, sitePath } from "@domain/identity"
+import {
+  DEFAULT_LANGUAGE,
+  isLanguage,
+  type Language,
+  siteLanguage,
+  sitePath,
+} from "@domain/identity"
 import {
   createListCrypto,
   subscriberConfirmLink,
@@ -18,7 +24,8 @@ import {
   subscriberUnsubscribeLink,
 } from "../subscribers/subscribers.ts"
 import { type MailBrand, translatorFor } from "../mail/mail.ts"
-import { enqueueJob, type JobHandler } from "./jobs.ts"
+import { enqueueJob, type JobHandler, jobTrace } from "./jobs.ts"
+import { JOB_RETRY } from "./job-failures.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 
 /** Mails a confirm link to an address that asked to join a list. */
@@ -41,8 +48,7 @@ export type SubscriberMailJob =
 /**
  * Queues one mail to `email` for `list`, written in `language` (`null`: the product's main
  * language). A subscribe request writes the same row and job for a listed address and a new one, so
- * neither the answer nor the writes tell which. The row is written before its job, as for a
- * password reset: the worker never runs a job whose row is not there yet.
+ * neither the answer nor the writes tell which. The request and its job commit together.
  */
 export async function enqueueSubscriberMail(
   sql: postgres.Sql,
@@ -53,11 +59,13 @@ export async function enqueueSubscriberMail(
   trace?: EmailTrace,
 ): Promise<void> {
   const id = uuidV7()
-  await sql`
-    INSERT INTO subscription_requests (id, list_id, email, language)
-    VALUES (${id}, ${list}, ${email}, ${isLanguage(language) ? language : null})
-  `
-  await enqueueJob(sql, job, id, { inMs: 0 }, trace)
+  await sql.begin(async (tx) => {
+    await tx`
+      INSERT INTO subscription_requests (id, list_id, email, language)
+      VALUES (${id}, ${list}, ${email}, ${isLanguage(language) ? language : null})
+    `
+    await enqueueJob(tx, job, id, { inMs: 0 }, trace)
+  })
 }
 
 /**
@@ -83,6 +91,8 @@ export interface SubscriberMailDeps {
   setup: SubscribersSetup | null
   /** Told what went wrong. Gets no address, token or link. */
   log: (line: string) => void
+  /** The clock the send-issue job measures its deadline on; a test sets it. Default `Date.now`. */
+  now?: () => number
 }
 
 interface RequestRow {
@@ -100,9 +110,10 @@ interface ListRequest {
 
 /**
  * The confirm mail job: signs a confirm token here, next to the send, so the API never holds one
- * and no token is stored. The mail and, on the public website, the page its link opens are in the
- * request's language, so the address confirms in the language it signed up in. A failed send
- * throws, so the job is retried with a fresh token.
+ * and no token is stored. The mail is in the request's language. On the public website its link
+ * opens that language's page, or the main language's when the website does not serve it, and the
+ * address then confirms in the main language. A failed send throws, so the job is retried with a
+ * fresh token.
  */
 export function subscriberConfirmMailJob(deps: SubscriberMailDeps): JobHandler {
   return requestJob(deps, async (request, setup) => {
@@ -110,7 +121,7 @@ export function subscriberConfirmMailJob(deps: SubscriberMailDeps): JobHandler {
     // The app's own confirm page has no address per language; the website's has.
     const pagesUrl = setup.siteUrl === undefined
       ? subscriberPagesUrl(setup, deps.brand.webAppUrl)
-      : `${setup.siteUrl}${sitePath(request.language, ``)}`
+      : `${setup.siteUrl}${sitePath(siteLanguage(request.language), ``)}`
     const link = subscriberConfirmLink(
       pagesUrl,
       request.listId,
@@ -203,17 +214,32 @@ export async function subscribersInLanguage(
   return new Set(rows.map((row) => row.email))
 }
 
+/** The job's lease, in milliseconds: how long a claim hides its row from other workers. */
+const SEND_LEASE_MS = JOB_RETRY.leaseSeconds * 1000
+
+/**
+ * How long a send-issue run mails before it stops and queues the next run: the lease less a margin
+ * of 20 seconds, so the last mail, started just before the deadline, still ends inside the lease
+ * and no second worker claims the row while this one sends.
+ */
+const SEND_RUN_MS = SEND_LEASE_MS - 20_000
+
 /**
  * The send-issue job: mails the stored issue to everyone on its list, or, for an issue with a
  * language, to the subscribers of that language only, except addresses on domains reserved
  * for examples (`isExampleAddress`), through `sendIssue`, which records
- * each recipient in the Postgres send log. A rerun mails only the audience members the log
- * does not list as reached. Throws when any mail failed or another run holds the send lock, so the
- * job is retried; the issue row stays for that rerun.
+ * each recipient in the Postgres send log. Reruns skip deliveries and permanent refusals.
+ * A run that reaches {@link SEND_RUN_MS} queues the next run at once if it recorded any new
+ * deliveries or permanent refusals. Otherwise it throws so the worker backs off.
+ * Throws when a finished pass has retryable failures or another run holds the send lock
+ * (which frees after one lease if its holder died), so the job is retried; the issue row stays for
+ * that rerun.
  */
 export function subscriberSendIssueJob(deps: SubscriberMailDeps): JobHandler {
   const { sql } = deps
+  const now = deps.now ?? Date.now
   return async (event) => {
+    const deadline = now() + SEND_RUN_MS
     const [issue] = await sql<IssueRow[]>`
       SELECT list_id, issue_id, subject, html, text, language
       FROM subscriber_issue_content WHERE id = ${event.aggregateId}
@@ -243,11 +269,33 @@ export function subscriberSendIssueJob(deps: SubscriberMailDeps): JobHandler {
       unsubscribeLink: (token) =>
         subscriberUnsubscribeLink(deps.brand.webAppUrl, issue.listId, token),
       sender: sendable(deps.sender, deps.brand),
-      log: { info: () => {}, error: (...args) => deps.log(args.join(` `)) },
-    }, createPostgresSendLog(sql, { listId: issue.listId }))
+      log: { info: () => {}, error: (...args) => deps.log(`error: ${args.join(` `)}`) },
+      deadline,
+      now,
+    }, createPostgresSendLog(sql, { listId: issue.listId, lockTtlMs: SEND_LEASE_MS }))
+    if (result.status === `partial`) {
+      const refused = result.refused ?? 0
+      deps.log(
+        `Issue ${issue.issueId}: deadline reached, ${result.sent} sent, ${refused} refused, ${result.failed} failed, ${result.skipped} skipped, ${result.remaining} remaining`,
+      )
+      if (result.sent === 0 && refused === 0) {
+        throw new Error(
+          `issue ${issue.issueId}: deadline reached with no mail sent, ${result.failed} failed`,
+        )
+      }
+      await enqueueJob(
+        sql,
+        SUBSCRIBER_SEND_ISSUE_JOB,
+        event.aggregateId,
+        { inMs: 0 },
+        await jobTrace(sql, event.id),
+      )
+      return
+    }
     if (result.status === `sent`) {
-      console.log(
-        `Issue ${issue.issueId}: ${result.sent} sent, ${result.failed} failed, ${result.skipped} skipped`,
+      const refused = result.refused ?? 0
+      deps.log(
+        `Issue ${issue.issueId}: ${result.sent} sent, ${refused} refused, ${result.failed} failed, ${result.skipped} skipped`,
       )
       if (result.failed > 0) {
         throw new Error(`issue ${issue.issueId}: ${result.failed} mail(s) not sent`)
@@ -257,7 +305,7 @@ export function subscriberSendIssueJob(deps: SubscriberMailDeps): JobHandler {
     if (result.status === `in-progress`) {
       throw new Error(`issue ${issue.issueId}: another run is sending it`)
     }
-    console.log(`Issue ${issue.issueId}: ${result.status}, nothing sent`)
+    deps.log(`Issue ${issue.issueId}: ${result.status}, nothing sent`)
   }
 }
 

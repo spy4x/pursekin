@@ -7,13 +7,13 @@ import {
   type TransferDraft,
   type TransferError,
   transferErrorField,
-} from "@ui/group-transfer.tsx"
+} from "@ui/groups/group-transfer.tsx"
 import { apiAsUser, fetchAsUser } from "./realtime-call.ts"
 import { readApiError } from "@domain/errors"
 import { callCommand, type LocalReads, localReads, noLocalReads } from "../modules.ts"
 import { READ_KEYS } from "./read-keys.ts"
 import { ReadRefused } from "@spy4x/realtime/read-cache"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { describeMessage } from "../i18n.ts"
 
 /** A member as the API sends them: `joinedAt` is an ISO string. */
@@ -24,6 +24,9 @@ export interface MemberItem {
   email?: string | null
   /** Sent only to the owner and admins. */
   lastSeenAt?: string | null
+  guest?: boolean
+  /** Waiting to be deleted: not in `memberCount`, which counts live members. */
+  waitingForDeletion?: boolean
   role: GroupRole
   joinedAt: string
   isYou: boolean
@@ -152,7 +155,9 @@ export function createMembersStore(
       return true
     } catch (cause) {
       const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
-      memberError.value = { userId, message: describeMessage(cause, fallback), plan }
+      if (groupId.value === id) {
+        memberError.value = { userId, message: describeMessage(cause, fallback), plan }
+      }
       return false
     } finally {
       pendingUserId.value = null
@@ -163,6 +168,7 @@ export function createMembersStore(
   function changeRole(userId: number, role: GroupRole): Promise<boolean> {
     return change(userId, async (id) => {
       const { member } = await dependencies.setRole({ groupId: id, userId, role })
+      if (groupId.value !== id) return
       members.value = members.value?.map((m) => m.userId === userId ? member : m) ?? null
     }, { key: `GroupMembers.roleFailed` })
   }
@@ -171,8 +177,10 @@ export function createMembersStore(
   function remove(userId: number): Promise<boolean> {
     return change(userId, async (id) => {
       await dependencies.removeMember({ groupId: id, userId })
+      if (groupId.value !== id) return
+      const waiting = members.value?.find((m) => m.userId === userId)?.waitingForDeletion
       members.value = members.value?.filter((m) => m.userId !== userId) ?? null
-      if (memberCount.value !== null) memberCount.value--
+      if (memberCount.value !== null && !waiting) memberCount.value--
     }, { key: `GroupMembers.removeFailed` })
   }
 

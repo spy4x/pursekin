@@ -17,7 +17,11 @@ import {
   PostgresRateRepository,
   rateProblem,
 } from "@server/money/postgres-rate-repository.ts"
-import { closeBackfillRequest, openBackfillRequests } from "@server/money/rate-backfill.ts"
+import {
+  closeBackfillRequest,
+  openBackfillRequests,
+  requestBackfillOfBlend,
+} from "@server/money/rate-backfill.ts"
 import type { RatesSetup } from "@server/money/rates-setup.ts"
 import {
   recordSecurityAttempt,
@@ -60,7 +64,10 @@ export class RatesFetchError extends Error {
   }
 }
 
-/** Every ISO 4217 code but the euro: what the ECB is asked for. It answers for the ones it has. */
+/**
+ * Every ISO 4217 code but the euro: what the ECB is asked for. It answers for the ones it has, and
+ * the blend is asked for the rest.
+ */
 export function ecbQuotes(): string[] {
   return Object.keys(currencies).filter((code) => code !== ECB_BASE)
 }
@@ -188,13 +195,18 @@ async function storeSecurityPrices(deps: RatesJobDeps, setup: RatesSetup, at: Da
  * Stores the day's rates (`rates.fetch`). First the coin and security prices
  * ({@link storeCoinPrices}, {@link storeSecurityPrices}), which never throw. Then the ECB's rates,
  * through Frankfurter, against the euro: on a weekend or a holiday Frankfurter answers with the
- * last working day, whose rows exist already, so a rerun stores nothing. A failed ECB call throws,
- * and the worker retries it.
+ * last working day, whose rows exist already, so a rerun stores nothing. Then, in one more call,
+ * Frankfurter's blend for every currency the ECB's answer lacks; only those are asked, so a
+ * currency the ECB publishes never gets a blended rate. Days of ECB rates stored without a blend
+ * (a database from before it) become a backfill request. A failed free call throws, and the worker
+ * retries it.
  *
- * Then, only with the fallback on, the paid source is asked for the main currencies households use
- * that the ECB has no rate for today, in one call. The call is counted before it is made and only
- * while the month is under the cap; at the cap no call is made. A failed paid call is logged and
- * not retried, so a retry never spends a second call.
+ * Then, only with the fallback on, its source is asked for the current rates of the main currencies
+ * households use that neither free source has a rate for today, in one call. A rate keeps the
+ * provider's own date, which may be before today; one dated after today is refused, as it would
+ * count the currency as rated until that day. The call is counted before it is made and only while
+ * the month is under the cap; at the cap no call is made. A failed fallback call is logged and not
+ * retried, so a retry never spends a second call.
  */
 export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
   return async () => {
@@ -211,10 +223,21 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
     if (!ecb.success) throw new RatesFetchError(ecb.error.source, ecb.error.code)
     await rates.insert(ecb.output.rates, at, refuse)
 
+    const free = new Set(ecb.output.rates.map((rate) => rate.quote))
+    const blend = await setup.blend.daily(
+      today,
+      ECB_BASE,
+      ecbQuotes().filter((code) => !free.has(code)),
+    )
+    if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
+    await rates.insert(blend.output.rates, at, refuse)
+    // Only with a blend to be had: a self-hosted Frankfurter may hold the ECB's alone.
+    if (blend.output.rates.length > 0) await requestBackfillOfBlend(deps.sql)
+
     if (!setup.fallback) return
-    const fromEcb = new Set(ecb.output.rates.map((rate) => rate.quote))
+    for (const rate of blend.output.rates) free.add(rate.quote)
     const lacking = (await rates.currenciesInUse()).filter((code) =>
-      code !== ECB_BASE && !fromEcb.has(code)
+      code !== ECB_BASE && !free.has(code)
     )
     const missing = await rates.missingOn(lacking, today)
     if (missing.length === 0) return
@@ -225,20 +248,26 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
       )
       return
     }
-    const paid = await source.daily(today, ECB_BASE, missing)
+    const paid = await source.latest(ECB_BASE, missing)
     if (!paid.success) {
       deps.log(`exchange rates: ${source.id} answered ${paid.error.code}`)
       return
     }
-    await rates.insert(paid.output.rates, at, refuse)
+    const dated = paid.output.rates.filter((rate) => {
+      if (rate.date <= today) return true
+      refuse(rate, `the date is after today`)
+      return false
+    })
+    await rates.insert(dated, at, refuse)
   }
 }
 
 /**
  * Fills the open requests for past rates (`rates.backfill`), oldest first, with the ECB's rates
- * of every day in each, asked of Frankfurter in one range call per request. The paid fallback is
- * never asked: a backfill spends no paid call. A failed call throws, so the worker retries it,
- * and its request and the ones after it stay open.
+ * of every day in each and the blend's for the currencies the ECB lacks, asked of Frankfurter in
+ * one range lookup each per request. The fallback is never asked: a backfill spends no fallback
+ * call. A failed call throws, so the worker retries it, and its request and the ones after it stay
+ * open.
  *
  * A filled request's rates are stored and the request deleted in one transaction. Rates stored
  * already are skipped, so a rerun stores nothing twice. A request that `requestBackfillBefore`
@@ -261,8 +290,19 @@ export function ratesBackfillJob(deps: RatesJobDeps): JobHandler {
         ecbQuotes(),
       )
       if (!past.success) throw new RatesFetchError(past.error.source, past.error.code)
+      const blend = await setup.blend.timeSeries(
+        request.fromDate,
+        request.toDate,
+        ECB_BASE,
+        past.output.missing,
+      )
+      if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
       await deps.sql.begin(async (transaction: postgres.TransactionSql) => {
-        await new PostgresRateRepository(transaction).insert(past.output.rates, at, refuse)
+        await new PostgresRateRepository(transaction).insert(
+          [...past.output.rates, ...blend.output.rates],
+          at,
+          refuse,
+        )
         await closeBackfillRequest(transaction, request.id)
       })
     }

@@ -11,7 +11,7 @@ import { Router } from "wouter-preact"
 import type { User } from "@domain/identity"
 import { GroupRole } from "@domain/groups"
 import { NOTE_WIDGET_IDS } from "@domain/notes"
-import { OVERVIEW_WIDGETS, overviewWidgets } from "@ui/overview-widgets.ts"
+import { OVERVIEW_WIDGETS, overviewWidgets } from "@ui/overview/overview-widgets.ts"
 import {
   ACCOUNT_PATHS,
   homePath,
@@ -20,7 +20,7 @@ import {
   OVERVIEW_PATHS,
   readNext,
   TAG_PATHS,
-} from "@ui/progressive.tsx"
+} from "@ui/shell/progressive.tsx"
 import { configureModules, notesOn, offlineNotes, offlineTags } from "./modules.ts"
 import { loadRuntimeConfig } from "./runtime-config.ts"
 import { AppShell } from "./views/AppShell.tsx"
@@ -33,10 +33,10 @@ import { newNoteStore } from "./state/new-note.ts"
 import type { NotesDependencies } from "./state/notes.ts"
 import type { TagsDependencies } from "./state/tags.ts"
 import { createOnboardingStore } from "./state/onboarding.ts"
-import { onboardingSteps, tourSteps } from "@ui/onboarding-card.tsx"
-import { ENGLISH } from "@ui/i18n-testing.ts"
-import { paletteCommands, quickCreateRows } from "@ui/palette-commands.ts"
-import { GroupBillingPanel } from "@ui/billing-screen.tsx"
+import { onboardingSteps, tourSteps } from "@ui/overview/onboarding-card.tsx"
+import { ENGLISH } from "@ui/shell/i18n-testing.ts"
+import { paletteCommands, quickCreateRows } from "@ui/shell/palette-commands.ts"
+import { GroupBillingPanel } from "@ui/billing/billing-screen.tsx"
 import {
   BillingPeriod,
   BillingStatus,
@@ -47,7 +47,7 @@ import {
 } from "@domain/billing"
 import { OverviewView } from "./views/OverviewView.tsx"
 import { AccountKind } from "@domain/accounts"
-import { importKindView } from "@ui/import-kinds.ts"
+import { importKindView } from "@ui/imports/import-kinds.ts"
 import { type AccountItem, accountsStore } from "./state/accounts.ts"
 import { AccountEditorView } from "./views/AccountEditorView.tsx"
 
@@ -117,7 +117,7 @@ describe("the SPA with the notes off", () => {
   it("routes no notes or group notes address but every tags address, and every address with the notes on", () => {
     const tags = SPA_ROUTE_PATHS.filter((path) => TAGS_ADDRESS.test(path))
 
-    expect(spaRoutePaths(true)).toEqual(SPA_ROUTE_PATHS)
+    expect(spaRoutePaths(true, true)).toEqual(SPA_ROUTE_PATHS)
     expect(SPA_ROUTE_PATHS.filter((path) => NOTES_ADDRESS.test(path)).length).toBe(5)
     expect(spaRoutePaths(false).filter((path) => NOTES_ADDRESS.test(path))).toEqual([])
     expect(tags).toEqual([`/tags`, `/tags/new`, `/tags/:tagId`])
@@ -178,7 +178,7 @@ describe("the SPA with the notes off", () => {
     ])
   })
 
-  it("offers the API token page, profile section and palette command, as with the notes on", () => {
+  it("offers the token page and commands, but no app to connect: the MCP server has no tools", () => {
     const settings = (notes?: boolean) =>
       paletteCommands({
         t: ENGLISH,
@@ -193,17 +193,29 @@ describe("the SPA with the notes off", () => {
         benchmark: false,
         canInstall: false,
         notes,
-      }, () => {}).map((option) => option.id).filter((id) => id.includes(`api-tokens`))
+      }, () => {}).map((option) => option.id).filter((id) => /api-tokens|connect-app/.test(id))
     const offers = (notes: boolean) => ({
-      route: spaRoutePaths(notes).includes(`/tokens/new`),
+      routes: spaRoutePaths(notes).filter((path) => /^\/(tokens|apps)\/new$/.test(path)),
       signIn: isMembersOnlyPath(`/tokens/new`, notes),
       section: isProfileSection(`api-tokens`),
-      palette: settings(notes ? undefined : false).length > 0,
+      connect: settings(notes ? undefined : false).some((id) => id.endsWith(`connect-app`)),
+      palette: settings(notes ? undefined : false).length,
     })
 
     // The token API stays on with the notes off: a product serves its own routes there.
-    expect(offers(true)).toEqual({ route: true, signIn: true, section: true, palette: true })
-    expect(offers(false)).toEqual(offers(true))
+    const tokens = { signIn: true, section: true }
+    expect(offers(true)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`, `/apps/new`],
+      connect: true,
+      palette: 2,
+    })
+    expect(offers(false)).toEqual({
+      ...tokens,
+      routes: [`/tokens/new`],
+      connect: false,
+      palette: 1,
+    })
   })
 
   it("lands every signed-in person on the overview, never the notes", () => {
@@ -237,6 +249,7 @@ describe("the SPA with the notes off", () => {
       openShortcuts: () => {},
       openNewNote: () => {},
       openNewTransaction: null,
+      openFeedback: () => {},
     }
     const keys = (notes?: boolean) =>
       spaShortcutRows({ ...ports, activityGroupId: `g`, notes }).map((row) => row.keys)
@@ -246,6 +259,12 @@ describe("the SPA with the notes off", () => {
     expect(gone.filter((key) => keys(false).includes(key))).toEqual([])
     expect(keys(false)).toContain(`g o`)
     expect([keys(), keys(false)].map((rows) => rows.includes(`g t`))).toEqual([true, true])
+  })
+
+  it("never registers token API calls for a member overview", () => {
+    for (const notes of [true, false]) {
+      expect(overviewWidgets(notes).map(({ id }) => id)).not.toContain(`api.calls`)
+    }
   })
 
   it("registers no note widget on the overview", () => {
@@ -396,12 +415,20 @@ describe("the billing screen with the notes off", () => {
       cancelAtPeriodEnd: false,
       trialEnd: null,
       notice: null,
+      owned: false,
       canManage: true,
       subscribed: false,
       hasCustomer: false,
       seatPrice: null,
+      founding: false,
+      foundingOffer: null,
       period: null,
       gift: null,
+      referralCode: null,
+      products: [],
+      purchases: [],
+      notesUsed: null,
+      membersUsed: null,
     }
     const pro: GroupBilling = {
       ...free,
@@ -422,7 +449,7 @@ describe("the billing screen with the notes off", () => {
           billing={billing}
           memberCount={2}
           ownerName="Ada"
-          trial={{ enabled: true, used: false, groupId: null, days: 14 }}
+          trial={{ enabled: true, used: false, groupId: null, groupName: null, days: 14 }}
           now={new Date(`2026-10-21T12:00:00Z`)}
         />,
       ).replace(/<[^>]*>/g, ` `)

@@ -34,17 +34,19 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
 - Tags on entries, and a filter of the entries by tag.
 - Savings goals: a target, what is saved so far and an optional date, per household.
 - The month view: income, expenses and what is left, in the household's base currency.
-- Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053, MT940 and PDF, with AI
+- Bank statement import: CSV in any bank's layout, OFX, QIF, CAMT.053 and MT940, with AI
   help for a layout Pursekin has not seen.
 - Investment accounts with positions: what you hold, its value and the date of its price.
 - Recurring transactions, and the Telegram bot for quick entry and balances.
-- A personal API token that reads accounts, categories, entries and transfers and creates entries
-  and transfers ([token API](../token-api.md)).
+- A personal API token that reads accounts, categories, entries and transfers and creates entries,
+  transfers and repeating entries ([token API](../token-api.md)).
+- MCP tools for an AI assistant with a personal API token: list accounts, categories, entries and
+  transfers, and add an expense, an income or a transfer ([Connect an AI assistant](../mcp.md)).
 - Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
 Later, not in the first version: bank sync, debts, receipts, net worth over time,
-natural-language entry, and MCP tools for Pursekin's own records
+natural-language entry, month sums through MCP and connecting an assistant by approval
 (https://github.com/spy4x/pursekin/issues/503).
 
 ## Money rules
@@ -53,14 +55,17 @@ natural-language entry, and MCP tools for Pursekin's own records
   moved, and a transfer is one record with two sides.
 - A refund is income in an expense category, and it lowers that category's spending.
 - Amounts are integers in each currency's smallest unit, with at most 8 decimals.
-- Rates: free ECB rates (via Frankfurter) for everyone, a manual rate on any transaction, and in
-  the cloud one paid provider for the currencies the ECB lacks.
+- Rates: free ECB rates and, for the currencies the ECB lacks, Frankfurter's free blend of official
+  sources for everyone, a manual rate on any transaction, and in the cloud one paid provider for
+  what neither has.
 
 ## Price
 
 - **Self-hosted**: free, AGPL-3.0.
 - **Cloud**: $4 a month or $40 a year (US dollars) per group (a household, a person or a small
-  team), up to 6 members. Inviting a partner never costs more.
+  team), up to 6 members. Inviting a partner never costs more. Or one payment for the lifetime
+  plan: $149, $99 until the end of 10 January 2027 (UTC). It gives one group the same plan for as
+  long as the cloud runs; the terms say what "lifetime" means.
 - **No trial.** A person tries Pursekin in the public demo, with sample data and no account, then
   pays from sign-up, with a 30-day money-back guarantee. With no users yet, the first thing to
   learn is whether people pay; a trial delays that answer and costs code (a trial clock, expiry
@@ -70,24 +75,59 @@ natural-language entry, and MCP tools for Pursekin's own records
   and an optional end date, logged (https://github.com/spy4x/seed/issues/721). Friends get a
   year free as founding testers, in exchange for feedback, then the founding price. The first
   100 paying groups get the founding price, $3 a month or $30 a year, kept while they stay
-  subscribed and shown with a real count and no timer. No lifetime deals, fake deadlines or
-  fake scarcity.
+  subscribed and shown with a real count and no timer. The lifetime plan's New Year price ends on
+  its stated day and is not extended. Show the standard price struck through beside each offer.
+  State when it applies. No countdowns, fake deadlines or fake scarcity.
+- **How the founding price shows.** It is built and off: the Household plan has no `founding` rate
+  yet, so no page names it. It goes on sale on 11 January 2027 (UTC), right after the lifetime
+  plan's launch price ends. Once it is on and a place is left, the website's home page and
+  `/pricing` show $3 a month and $30 a year with the regular prices struck through, the places left,
+  and that the price is kept only on the same billing period; `/pricing` also answers "What is the
+  founding price?". Titles, descriptions and structured data keep the regular prices, because search
+  engines store them. With no place left, or when the count cannot be read, those pages show the
+  regular prices and nothing about the offer. The terms name the founding price for as long as the
+  plan has the rate, sold out or not. The other pages always name the regular price. The
+  subscription is the highlighted card whenever the lifetime price has no end date.
 - **Referral.** A free month for both groups. The friend's month comes after their first
   payment; the referrer's once that payment has cleared the 30-day refund window. Credit, never
   cash, with no yearly cap. Built once in Seed (https://github.com/spy4x/seed/issues/741).
-- **VAT.** Stripe Tax collects EU and UK VAT at checkout (https://github.com/spy4x/seed/issues/742);
-  NeatSoft registers for the EU's non-Union OSS scheme and UK VAT
-  (https://github.com/spy4x/pursekin/issues/116).
+- **VAT.** The price includes it. Stripe Managed Payments makes Link, a Stripe company, the
+  merchant of record, which collects and files VAT and sales tax in the countries it covers
+  (https://github.com/spy4x/pursekin/issues/116), so NeatSoft registers for none itself. Each
+  Stripe price, the lifetime plan's two included, must have its tax behaviour set to inclusive, or
+  Link adds the tax on top.
+
+### Turn the founding price on
+
+1. In Stripe, in live mode, add two recurring prices in US dollars to the existing Household
+   product: $3.00 a month and $30.00 a year, both with tax behaviour **inclusive**. Leave them out
+   of the customer portal.
+2. In `infra/envs/.env.prod.age`, set `STRIPE_PRICE_PRO_FOUNDING` to the monthly price's id and
+   `STRIPE_PRICE_PRO_FOUNDING_YEARLY` to the yearly one's.
+3. In `libs/domain/billing/plans.ts`, add this line to the Household plan:
+   `founding: { places: 100, amount: 300, yearlyAmount: 3000 },`
+4. If it does not go on sale on 11 January 2027, put the real day in `FOUNDING_SINCE` and in the
+   "Changes and questions" list, both in `apps/mpa/routes/[[lang]]/terms.tsx`.
+5. Put steps 2 to 4 in one pull request: the API refuses to start when the plan has the rate without
+   its two settings, or the settings without the rate.
+6. Merge, then deploy production. Check the prices and the places left on `/pricing`, and the
+   founding price in the terms.
+
+**To stop early**, lower `places` to the number of places taken plus the number held by open
+checkouts, then merge and deploy. Never go below it: the terms promise the price to that many
+households. Keep the `founding` line and both settings while anyone pays the founding price, or
+their subscription maps to no plan and the terms lose their promise.
 
 ## Where it runs
 
 pursekin.com, with the app and the admin panel on subdomains, with NeatSoft PTE LTD as the data
-controller. The first deploy runs on the owner's home server, which also runs Seed's live demo,
-in Singapore, and reuses that server's Traefik and shared monitoring. Its backups go only to the
-owner's machines in Singapore and Vietnam. Once 10 households pay, Pursekin moves to a Hetzner
+controller. It runs on the owner's own server, which also runs Seed's live demo, and reuses that
+server's Traefik and shared monitoring. Production has run in Vietnam since 2026-11-30, and all its
+backups have been there since 2026-12-02; before that, production was in Singapore and its backups
+in Singapore and Vietnam. Once 10 households pay, Pursekin moves to a Hetzner
 dedicated server in the EU with encrypted disks, and its backups to Hetzner's object storage
-(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its own database. The new Pursekin
-starts with an empty database: nothing moves from the old one.
+(https://github.com/spy4x/pursekin/issues/140). The public demo is a separate deployment with its
+own database. The new Pursekin starts with an empty database: nothing moves from the old one.
 
 ## The owner's decisions
 
@@ -113,13 +153,14 @@ description the option carried, or the owner's words.
 | Demo, self-hosting and the guarantee replace the trial | "I like this." |
 | AI providers: any OpenAI-compatible one, at least the three most used; DeepSeek allowed | "Can. We need to support OpenAI API-compatible providers, at least top 3 most popular. I'm ok with deepSeek [...]" |
 | hi@pursekin.com on the owner's existing mail server, which the lead found possible and light | "If it's technically possible to have hi@financy.dev there and it makes sense - I would love to reuse existing server [...]" |
-| The first deploy runs on the home server that also runs Seed's live demo, and reuses its Traefik and shared monitoring; what runs on the cloud server is open for the owner to decide, and the move to Pursekin's own server is set by the decision of 2026-11-06 below | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
-| Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no lifetime deals or fake scarcity (2026-11-04) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
+| The first deploy ran on the home server that also runs Seed's live demo, and reused its Traefik and shared monitoring; the decision of 2026-11-06 below sets the move to Pursekin's own server | "yes, we can use my [...] home server for now (same as for Seed) and something from cloud's server." |
+| Family free as a gift, friends a free year as founding testers, a founding price of $3 or $30 for the first 100 kept while subscribed, no fake scarcity (2026-11-04; its "no lifetime deals" was replaced on 2026-12-27) | "I like and agree with what you wrote in Family, friends and launch offers - let's keep those decisions as strategy." |
+| A lifetime plan paid once, with a New Year price, sold through Stripe Managed Payments (2026-12-27) | "make a decision about lifetime subscription price and add it to the app. [...] And I want to do some Christmas/New Year sales, so count that in. If managed payments from Stripe are good and cheap, then yeah, sure, let's go." |
 | Referral not held back until 30 households; the lead sets its priority and milestone (2026-11-04) | "`It should be built after launch, once about 30 households are past the 30-day guarantee.` Just set correct priority and milestone. No need to limit." |
 | Stripe Tax for EU and UK VAT (2026-11-04) | "`Stripe Tax at about $0.02 per $4 charge.` sounds fair, i pick this." |
 | Individuals, households and small businesses, with a plain note that it is not double-entry (2026-11-04) | "We don't have to only focus marketing on households. Individuals are welcomed too! And small businesses (just note that it's not double entry)." |
 | Each group picks its budgeting method (2026-11-04) | "I want to support multiple different systems, so user could pick per group. Makes sense?" |
-| Home server in Singapore first; a Hetzner dedicated server at 10 paying customers; backups only in Singapore and Vietnam until then (2026-11-06) | "We run at home server in SG for now, we move to Hetzner's Dedicated server as soon as we get first 10 paying customers." and "Can limit to Singapore, and Vietnam atm, and only Hetzner's S3-solution after deploy to there." |
+| Home server in Singapore first; a Hetzner dedicated server at 10 paying customers; backups only in Singapore and Vietnam until then (2026-11-06; since 2026-12-02 the server and all backups are in Vietnam, see "Where it runs") | "We run at home server in SG for now, we move to Hetzner's Dedicated server as soon as we get first 10 paying customers." and "Can limit to Singapore, and Vietnam atm, and only Hetzner's S3-solution after deploy to there." |
 | No EU representative until EU customers cover its cost (2026-11-06; 10 households, https://github.com/spy4x/pursekin/issues/141) | "we'll have a EU representative once we have 50 clients from EU (or how many clients would cover the costs?)" |
 | Statement AI: DeepSeek in the cloud, or the household's own key and provider address, or a local model (2026-11-06) | "DeepSeek or BYOK (and provider base url with it) or local AI - your choice." |
 | A renewal refund: 14 days if the app was not used since, 5 days if it was (2026-11-06) | "If less than 14 days passed from the renewal and you did not use the app - full refund, no worries. If you used the app - 5 days." |
@@ -132,15 +173,15 @@ Not the owner's decisions: defaults the lead took on 2026-11-03 and 2026-11-04, 
 can change.
 
 - NeatSoft PTE LTD as the data controller, since it contracts and invoices for the owner. Where
-  Pursekin runs is the owner's decision of 2026-11-06: the home server in Singapore first, then a
-  Hetzner dedicated server in the EU once 10 households pay
+  Pursekin runs is the owner's decision of 2026-11-06: the owner's own server first (now in
+  Vietnam), then a Hetzner dedicated server in the EU once 10 households pay
   (https://github.com/spy4x/pursekin/issues/140).
 - Every sum and conversion throws instead of rounding when it passes JavaScript's safe-integer
   range; a balance past it is shown as too large, never rounded. Each coin gets only the decimals
   its price needs, so a real holding fits in 8 decimals without bigint (the owner asked whether 8
   decimals is enough: "Whatever makes more sense.").
-- The statement formats of the first version: CSV, PDF, and the four standard formats banks
-  export (OFX, QIF, CAMT.053 and MT940).
+- The statement formats of the first version: CSV and the four standard formats banks export
+  (OFX, QIF, CAMT.053 and MT940).
 - No trial, as the decisions table says: the owner asked the lead to choose.
 - Referral without limits (2026-11-04): no yearly cap, any group may share a link, and founding
   testers and family earn credit like everyone else. The owner asked why each limit was there

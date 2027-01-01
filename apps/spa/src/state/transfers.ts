@@ -4,11 +4,12 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
 import { TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
-import type { Message } from "@ui/message.ts"
+import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
+import { sentVersion } from "./sent-version.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
-import type { TransactionFormValue } from "./transactions.ts"
+import type { TransactionForm, TransactionFormValue } from "./transactions.ts"
 import { callCommand, callQuery, canCall, currentLayer, offlineTransfers } from "../modules.ts"
 
 /** A transfer as the API sends it: dates are ISO strings, the sequence a decimal string. */
@@ -74,6 +75,8 @@ export interface TransfersDependencies {
   delete(input: Versioned): Promise<void>
   restore(input: { groupId: string; id: string }): Promise<{ transfer: TransferItem }>
   newId(): string
+  /** The row as the server last answered it, or undefined while a write of it waits here. */
+  readSent?(groupId: string, id: string): Promise<TransferItem | undefined>
 }
 
 /** What the store says went wrong, as keys of the `app` catalog. */
@@ -126,6 +129,8 @@ export interface TransferForm extends TransferFormValue {
   id: string | null
   version: number
   base: TransferFormValue
+  /** The new entry the kind control set aside for this transfer, to reopen as it was. */
+  entry?: TransactionForm
 }
 
 /** The transfer a person just deleted and may still take back. */
@@ -263,10 +268,10 @@ export function createTransfersStore(
     }
   }
 
-  /** Opens the editor for a new transfer with `value` filled in. */
-  function startCreate(value: TransferFormValue): void {
+  /** Opens the editor for a new transfer with `value` filled in; it keeps `entry` for the way back. */
+  function startCreate(value: TransferFormValue, entry?: TransactionForm): void {
     draftId = dependencies.newId()
-    form.value = { id: null, ...value, version: 0, base: value }
+    form.value = { id: null, ...value, version: 0, base: value, entry }
     formErrors.value = NO_TRANSFER_ERRORS
   }
 
@@ -400,7 +405,11 @@ export function createTransfersStore(
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
-          version: current.version,
+          version: await sentVersion(
+            current.version,
+            dependencies.readSent?.(forGroup, current.id),
+            (row) => sameFields(fieldsOf(row, references), current.base),
+          ),
           ...fields,
         })
       if (groupId.value === forGroup) keep(transfer)
@@ -477,7 +486,12 @@ export function createTransfersStore(
     pendingId.value = id
     listError.value = null
     try {
-      await dependencies.delete({ groupId: forGroup, id, version: transfer.version })
+      const version = await sentVersion(
+        transfer.version,
+        dependencies.readSent?.(forGroup, id),
+        (row) => sameFields(fieldsOf(row, references), fieldsOf(transfer, references)),
+      )
+      await dependencies.delete({ groupId: forGroup, id, version })
       transfers.value = transfers.value.filter((other) => other.id !== id)
       if (form.value?.id === id) closeForm()
       undo.value = { id, transfer, until: Date.now() + TRANSFER_UNDO_MS }
@@ -639,18 +653,23 @@ export function transferFromEntry(
 /**
  * What the transfer create page carries back to a new transaction when the person picks Expense
  * or Income: From as the account, with its currency and the sent amount, the date and the memo.
+ * When an entry was set aside for the transfer (`entry`), one in a currency other than its
+ * account's never carried its amount over, so it keeps its own amount and currency unless the
+ * transfer now has a sent amount.
  */
 export function entryFromTransfer(
   transfer: TransferFormValue,
   accountCurrency: (accountId: string) => string | undefined,
+  entry?: EntryCarried,
 ): Partial<EntryCarried> {
   const currency = transfer.fromAccountId === null
     ? undefined
     : accountCurrency(transfer.fromAccountId)
+  const amountMoved = !entry || transfer.sentAmount !== null ||
+    (entry.accountId !== null && accountCurrency(entry.accountId) === entry.currency)
   return {
-    ...(currency === undefined
-      ? {}
-      : { accountId: transfer.fromAccountId, currency, amount: transfer.sentAmount }),
+    ...(currency === undefined ? {} : { accountId: transfer.fromAccountId }),
+    ...(currency !== undefined && amountMoved ? { currency, amount: transfer.sentAmount } : {}),
     date: transfer.date,
     memo: transfer.memo,
   }

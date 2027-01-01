@@ -43,12 +43,12 @@ type LiveCounts = Record<keyof typeof LIVE_TABLES, number>
  * The live (not deleted) rows of `users`, `groups` and `notes`. A table the planner puts at
  * `exactBelow` rows or more is estimated: its row figure times the share of rows whose `deleted_at`
  * is empty, both from the last `ANALYZE`. A table never analyzed (figure -1) or smaller is counted.
- * `approximate` says whether any figure is an estimate.
+ * `approximate` lists the figures that are estimates.
  */
 async function liveCounts(
   sql: postgres.Sql,
   exactBelow: number,
-): Promise<{ counts: LiveCounts; approximate: boolean }> {
+): Promise<{ counts: LiveCounts; approximate: (keyof LiveCounts)[] }> {
   const names = Object.values(LIVE_TABLES)
   // `::regclass` finds each table on the connection's search_path, as the counts below do.
   // `null_frac` of `deleted_at` is the share of rows with no deletion time: the live share.
@@ -62,12 +62,12 @@ async function liveCounts(
   `
   const byName = new Map(estimates.map((row) => [row.name, row]))
   const counts = {} as LiveCounts
-  let approximate = false
+  const approximate: (keyof LiveCounts)[] = []
   for (const [key, table] of Object.entries(LIVE_TABLES) as [keyof LiveCounts, string][]) {
     const estimate = byName.get(table)
     if (estimate && estimate.rows >= exactBelow && estimate.liveShare !== null) {
       counts[key] = Math.round(estimate.rows * estimate.liveShare)
-      approximate = true
+      approximate.push(key)
       continue
     }
     const [row] = await sql<{ count: number }[]>`
@@ -89,7 +89,10 @@ async function liveCounts(
 export async function readAdminStats(
   sql: postgres.Sql,
   now: Date,
-  { exactBelow = ADMIN_STATS_EXACT_BELOW }: { exactBelow?: number } = {},
+  {
+    exactBelow = ADMIN_STATS_EXACT_BELOW,
+    aiReviewCap = null,
+  }: { exactBelow?: number; aiReviewCap?: number | null } = {},
 ): Promise<AdminStats> {
   const days = statsDays(now)
   const from = new Date(`${days[0]}T00:00:00.000Z`)
@@ -97,10 +100,16 @@ export async function readAdminStats(
   const yesterday = days[days.length - 2]
   const weekAgo = new Date(now.getTime() - 7 * ONE_DAY_IN_MILLISECONDS)
   const twoWeeksAgo = new Date(now.getTime() - 14 * ONE_DAY_IN_MILLISECONDS)
+  const month = `${now.toISOString().slice(0, 7)}-01`
 
   const live = await liveCounts(sql, exactBelow)
   const guests = await guestStats(sql, from)
   const groupActivity = await groupStats(sql, now)
+  const [aiReviewRow] = await sql<{ used: number }[]>`
+    SELECT COALESCE(SUM(reviews), 0)::int AS used
+    FROM ai_review_counts
+    WHERE month = ${month}::date
+  `
   const [counts] = await sql<{ blocked: number; newThisWeek: number; newWeekBefore: number }[]>`
     SELECT
       (SELECT COUNT(*) FROM users WHERE blocked_at IS NOT NULL AND deleted_at IS NULL)::int
@@ -144,7 +153,7 @@ export async function readAdminStats(
 
   return {
     generatedAt: now.toISOString(),
-    approximate: live.approximate,
+    approximate: live.approximate.length > 0 ? live.approximate : undefined,
     people: live.counts.people,
     blocked: counts.blocked,
     newThisWeek: { current: counts.newThisWeek, previous: counts.newWeekBefore },
@@ -156,5 +165,6 @@ export async function readAdminStats(
     activePerDay,
     guests,
     groupActivity,
+    aiReview: { used: aiReviewRow.used, cap: aiReviewCap ?? null },
   }
 }

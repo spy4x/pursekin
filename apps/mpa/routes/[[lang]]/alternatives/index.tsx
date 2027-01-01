@@ -11,11 +11,12 @@ import {
   alternativesPath,
 } from "../../../alternatives.ts"
 import { ALTERNATIVES } from "../../../alternatives-data.ts"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { PostLine } from "../../../components/post-line.tsx"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { localePath, siteTranslator } from "../../../languages.ts"
 import { PERSON_JSON_LD, SITE_NAME, SiteFrame } from "../../../site.tsx"
 import { useSite } from "../../../use-site.tsx"
-import { define } from "../../../utils.ts"
+import { define, type State } from "../../../utils.ts"
 
 /** The hub's head in English, for the page list. */
 export const ALTERNATIVES_HEAD = alternativesHead(siteEnglishText())
@@ -58,14 +59,14 @@ export const handler = define.handlers({
           ],
         }}
       >
-        <AlternativesBody />
+        <AlternativesBody posts={ctx.state.blogPosts} />
       </SiteFrame>,
     )
   },
 })
 
 /** One `max-w-2xl` column: per comparison its title as a link, its answer and its checked date. */
-function AlternativesBody(): JSX.Element {
+function AlternativesBody({ posts }: { posts: State[`blogPosts`] }): JSX.Element {
   const { t, href, rich } = useSite()
   const format = useFormat().utc()
   return (
@@ -81,6 +82,7 @@ function AlternativesBody(): JSX.Element {
           {t.t(`Alternatives.h1`)}
         </h1>
         <p class="text-lg text-muted text-pretty">{t.t(`Alternatives.lead`)}</p>
+        <PostLine path={alternativesPath()} posts={posts} />
       </header>
       <ul class="border-t border-subtle" data-e2e="alternatives-list">
         {ALTERNATIVES.map((keys) => alternativeIn(t, keys)).map((page) => (

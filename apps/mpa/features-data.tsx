@@ -28,6 +28,26 @@ export interface FeatureQuestion {
   id: string
   question: string
   answer: string
+  /** The answer while billing is off, when `answer` names the cloud's price. */
+  selfHostedAnswer?: string
+  /** The question while billing is off, when `question` speaks of the cloud's limit. */
+  selfHostedQuestion?: string
+  /** A question about paying for the cloud, left out while billing is off. */
+  billing?: true
+}
+
+/** The questions in the language of `t`, as they read with `billing` (`State.billing`). */
+export function questionsIn(
+  t: Translator<string>,
+  questions: readonly FeatureQuestion[],
+  billing: boolean,
+): FeatureQuestion[] {
+  return questions.filter((entry) => billing || !entry.billing)
+    .map(({ id, question, answer, selfHostedQuestion, selfHostedAnswer }) => ({
+      id,
+      question: t.t(!billing && selfHostedQuestion || question),
+      answer: t.t(!billing && selfHostedAnswer || answer),
+    }))
 }
 
 /**
@@ -41,6 +61,8 @@ export interface FeaturePage {
   slug: string
   /** The feature's id in {@link tiers}, when it is not the slug. */
   feature?: string
+  /** The slug "Other features" offers first, when it is not one of the next three pages. */
+  related?: string
   /** The page's last crumb and its card's title under "Other features". */
   name: string
   /**
@@ -53,10 +75,14 @@ export interface FeaturePage {
    * puts "free" next to the cloud's price, since only self-hosting costs nothing.
    */
   description: string
+  /** The description while billing is off, when `description` speaks of plans. */
+  selfHostedDescription?: string
   /** The searcher's question, as a statement. */
   h1: string
   /** Two or three sentences: "Yes." and how, quotable on their own. */
   answer: string
+  /** The answer while billing is off, when `answer` speaks of plans. */
+  selfHostedAnswer?: string
   /** One sentence for this page's card on the other feature pages. */
   summary: string
   /** "How it works", one or two short paragraphs. Empty, the section is not drawn. */
@@ -69,6 +95,8 @@ export interface FeaturePage {
   questions: readonly FeatureQuestion[]
   /** The real screen the page describes; its `alt` and `caption` are catalog keys too. */
   shot: PhoneShot
+  /** A demo guest cannot do what the page describes, so its link offers a look around instead. */
+  demoLookOnly?: true
   /** The day this page's words last changed: its "Last updated" line and the sitemap's `lastmod`. */
   updated: string
 }
@@ -156,10 +184,11 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `for-families`,
-      height: 880,
+      height: 1000,
       alt: `FeaturePageHouseholds.alt`,
       caption: `FeaturePageHouseholds.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-11-18`,
   },
   {
@@ -212,6 +241,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     summary: `FeaturePageSelfHosting.summary`,
     how: [`FeaturePageSelfHosting.how1`, `FeaturePageSelfHosting.how2`],
     guide: SELF_HOST_GUIDE,
+    demoLookOnly: true,
     questions: [
       {
         id: `faq-same-features`,
@@ -227,6 +257,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-move`,
         question: `FeaturePageSelfHosting.moveQuestion`,
         answer: `FeaturePageSelfHosting.moveAnswer`,
+        billing: true,
       },
       {
         id: `faq-backup`,
@@ -245,7 +276,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageSelfHosting.alt`,
       caption: `FeaturePageSelfHosting.caption`,
     },
-    updated: `2026-11-18`,
+    updated: `2026-12-29`,
   },
   {
     slug: `transfers`,
@@ -285,7 +316,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     shot: {
       name: `feature-transfers`,
-      height: 1504,
+      height: 576,
       alt: `FeaturePageTransfers.alt`,
       caption: `FeaturePageTransfers.caption`,
     },
@@ -325,6 +356,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-plan`,
         question: `FeaturePageBudgets.planQuestion`,
         answer: `FeaturePageBudgets.planAnswer`,
+        billing: true,
       },
     ],
     shot: {
@@ -340,8 +372,10 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     name: `FeaturePageGoals.name`,
     title: `FeaturePageGoals.title`,
     description: `FeaturePageGoals.description`,
+    selfHostedDescription: `FeaturePageGoals.descriptionSelfHosted`,
     h1: `FeaturePageGoals.h1`,
     answer: `FeaturePageGoals.answer`,
+    selfHostedAnswer: `FeaturePageGoals.answerSelfHosted`,
     summary: `FeaturePageGoals.summary`,
     how: [`FeaturePageGoals.how1`, `FeaturePageGoals.how2`],
     questions: [
@@ -369,6 +403,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-plan`,
         question: `FeaturePageGoals.planQuestion`,
         answer: `FeaturePageGoals.planAnswer`,
+        billing: true,
       },
     ],
     shot: {
@@ -413,14 +448,16 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-cost`,
         question: `FeaturePageTelegramBot.costQuestion`,
         answer: `FeaturePageTelegramBot.costAnswer`,
+        selfHostedAnswer: `FeaturePageTelegramBot.costAnswerSelfHosted`,
       },
     ],
     shot: {
       name: `feature-telegram-bot`,
-      height: 802,
+      height: 883,
       alt: `FeaturePageTelegramBot.alt`,
       caption: `FeaturePageTelegramBot.caption`,
     },
+    demoLookOnly: true,
     updated: `2026-12-05`,
   },
   {
@@ -453,6 +490,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-history`,
         question: `FeaturePageImport.historyQuestion`,
         answer: `FeaturePageImport.historyAnswer`,
+        selfHostedAnswer: `FeaturePageImport.historyAnswerSelfHosted`,
       },
       {
         id: `faq-pdf`,
@@ -468,26 +506,77 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       alt: `FeaturePageImport.alt`,
       caption: `FeaturePageImport.caption`,
     },
-    updated: `2026-12-01`,
+    demoLookOnly: true,
+    updated: `2026-12-29`,
+  },
+  {
+    slug: `no-bank-login`,
+    related: `import`,
+    name: `FeaturePageNoBankLogin.name`,
+    title: `FeaturePageNoBankLogin.title`,
+    description: `FeaturePageNoBankLogin.description`,
+    h1: `FeaturePageNoBankLogin.h1`,
+    answer: `FeaturePageNoBankLogin.answer`,
+    summary: `FeaturePageNoBankLogin.summary`,
+    how: [`FeaturePageNoBankLogin.how1`, `FeaturePageNoBankLogin.how2`],
+    guide: `${DOCS_PATH}/import-statement`,
+    questions: [
+      {
+        id: `faq-access`,
+        question: `FeaturePageNoBankLogin.accessQuestion`,
+        answer: `FeaturePageNoBankLogin.accessAnswer`,
+      },
+      {
+        id: `faq-banks`,
+        question: `FeaturePageNoBankLogin.banksQuestion`,
+        answer: `FeaturePageNoBankLogin.banksAnswer`,
+      },
+      {
+        id: `faq-typing`,
+        question: `FeaturePageNoBankLogin.typingQuestion`,
+        answer: `FeaturePageNoBankLogin.typingAnswer`,
+      },
+      {
+        id: `faq-connected`,
+        question: `FeaturePageNoBankLogin.connectedQuestion`,
+        answer: `FeaturePageNoBankLogin.connectedAnswer`,
+      },
+      {
+        id: `faq-safer`,
+        question: `FeaturePageNoBankLogin.saferQuestion`,
+        answer: `FeaturePageNoBankLogin.saferAnswer`,
+      },
+    ],
+    shot: {
+      name: `home-accounts`,
+      height: 1072,
+      alt: `FeaturePageNoBankLogin.alt`,
+      caption: `FeaturePageNoBankLogin.caption`,
+    },
+    demoLookOnly: true,
+    updated: `2026-12-28`,
   },
 ]
 
-/** One of {@link FEATURE_PAGES} in the language of `t`: every key replaced by its words. */
-export function featurePageIn(t: Translator<string>, page: FeaturePage): FeaturePage {
+/**
+ * One of {@link FEATURE_PAGES} in the language of `t`: every key replaced by its words, as the page
+ * reads with `billing` (`State.billing`).
+ */
+export function featurePageIn(
+  t: Translator<string>,
+  page: FeaturePage,
+  billing = true,
+): FeaturePage {
   return {
     ...page,
     name: t.t(page.name),
     title: t.t(page.title),
-    description: t.t(page.description),
+    description: t.t(!billing && page.selfHostedDescription || page.description),
     h1: t.t(page.h1),
-    answer: t.t(page.answer),
+    answer: t.t(!billing && page.selfHostedAnswer || page.answer),
     summary: t.t(page.summary),
     how: page.how.map((key) => t.t(key)),
-    questions: page.questions.map(({ id, question, answer }) => ({
-      id,
-      question: t.t(question),
-      answer: t.t(answer),
-    })),
+    questions: questionsIn(t, page.questions, billing),
     shot: { ...page.shot, alt: t.t(page.shot.alt), caption: t.t(page.shot.caption) },
   }
 }

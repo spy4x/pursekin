@@ -107,15 +107,15 @@ export class MemoryBudgetRepository implements BudgetRepository {
   }
 
   move(input: BudgetMoveInput, actorId: number): Promise<BudgetMove> {
-    for (const id of [input.fromCategoryId, input.toCategoryId]) {
+    const categoryOf = (id: string) => {
       const category = this.categoryMap.get(id)
-      assertBudgetCategory(
-        category && category.groupId === input.groupId
-          ? { kind: category.kind, archived: category.archived ?? false }
-          : null,
-        input.amount,
-      )
+      return category && category.groupId === input.groupId
+        ? { kind: category.kind, archived: category.archived ?? false }
+        : null
     }
+    // From takes no new amount, so an archived one passes.
+    assertBudgetCategory(categoryOf(input.fromCategoryId), null)
+    assertBudgetCategory(categoryOf(input.toCategoryId), input.amount)
     const stored = this.moves.get(input.id)
     if (stored) {
       if (

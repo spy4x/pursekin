@@ -1,21 +1,20 @@
 import { type } from "arktype"
 import { assertRoomFor } from "@domain/billing"
-import { canMutateNotes } from "@domain/groups"
+import { canWrite } from "@domain/groups"
+import { fieldReasons, type ImportReason, parseImportRequest } from "@domain/imports"
 import { NOTE_IMPORT_KIND, NoteError, parseNoteRequest } from "@domain/notes"
 import {
   type CsvParseError,
   decodeTextFile,
   parseCsv,
+  SINGLE_BYTE_ENCODINGS,
   sniffCsv,
 } from "@spy4x/platform/universal/csv"
 import { err, ok } from "@spy4x/platform/universal/result"
 import { hasUnstorableTextCharacters } from "@spy4x/platform/universal/text"
 import { cellOf, importKind } from "@server/imports/import-kind.ts"
-import {
-  insertNoteRows,
-  PostgresNoteRepository,
-  trashNoteRows,
-} from "./postgres-note-repository.ts"
+import { insertNoteRows, trashNoteRows } from "./note-rows.ts"
+import { PostgresNoteRepository } from "./postgres-note-repository.ts"
 
 /** The most rows one notes file holds, the header not counted. */
 export const NOTE_IMPORT_MAX_ROWS = NOTE_IMPORT_KIND.maxRows
@@ -36,17 +35,22 @@ const HEADER_GUESSES: Record<string, RegExp> = {
 }
 
 const noteRowSchema = type({ title: `string`, body: `string` })
+const noteOptionsSchema = type({
+  "header?": `'true' | 'false'`,
+  "encoding?": type.enumerated(...SINGLE_BYTE_ENCODINGS),
+  "+": `reject`,
+})
 
 /**
  * Why the review skips a row whose title a live note of the group has. Two notes may share a
  * title, so the person can import it anyway; a second save of the same file then adds nothing.
  */
-export const NOTE_TITLE_TAKEN = `A note with this title exists`
+export const NOTE_TITLE_TAKEN: ImportReason = { code: `noteTitleTaken` }
 
 /**
  * Seed's own import kind: notes from a CSV file, one note per row (`docs/imports.md`). The file may
  * be UTF-8, UTF-16 with its byte-order mark, or a single-byte encoding; its delimiter and header
- * are guessed (`@spy4x/platform/universal/csv`). A row needs a title; its body is optional. Cells
+ * are guessed by default. A row needs a title; its body is optional. Cells
  * are stored as the text they are: a cell that looks like a formula or HTML stays that text. The
  * review skips a row whose title a live note of the group has ({@link NOTE_TITLE_TAKEN}), which the
  * person may import anyway. Undo moves the batch's notes to the trash.
@@ -56,13 +60,19 @@ export const noteImportKind = importKind<{ title: string; body: string }>({
   label: `Notes`,
   accept: NOTE_IMPORT_KIND.accept,
   maxBytes: NOTE_IMPORT_MAX_BYTES,
+  planLimits: NOTE_IMPORT_KIND.planLimits,
   fields: [
     { key: `title`, label: `Title`, required: true },
     { key: `body`, label: `Body` },
   ],
-  canCreate: canMutateNotes,
-  read(bytes) {
-    const { text } = decodeTextFile(bytes)
+  canCreate: canWrite,
+  readOptions(_tx, raw) {
+    const options = parseImportRequest(noteOptionsSchema, raw)
+    return Promise.resolve(Object.keys(options).length ? options : null)
+  },
+  read(bytes, context) {
+    const options = context.options as typeof noteOptionsSchema.infer | null
+    const { text } = decodeTextFile(bytes, { fallback: options?.encoding })
     // A binary file named `.csv` decodes to text with NUL bytes, which Postgres cannot store.
     if (hasUnstorableTextCharacters(text)) return err(`The file is not a text file.`)
     const { delimiter, header } = sniffCsv(text)
@@ -79,7 +89,8 @@ export const noteImportKind = importKind<{ title: string; body: string }>({
     const named = (all[0] ?? []).some((cell) =>
       HEADER_GUESSES.title.test(cell.trim().toLowerCase())
     )
-    const columns = header || named ? all[0] ?? null : null
+    const hasHeader = options?.header === undefined ? header || named : options.header === `true`
+    const columns = hasHeader ? all[0] ?? null : null
     const rows = columns ? all.slice(1) : all
     if (rows.length === 0) return err(`The file has no rows to import.`)
     if (rows.length > NOTE_IMPORT_MAX_ROWS) {
@@ -97,7 +108,7 @@ export const noteImportKind = importKind<{ title: string; body: string }>({
       })
       return ok({ title: note.title.trim(), body: note.body })
     } catch (error) {
-      if (error instanceof NoteError) return err([error.message])
+      if (error instanceof NoteError) return err(fieldReasons(error.fields ?? {}))
       throw error
     }
   },

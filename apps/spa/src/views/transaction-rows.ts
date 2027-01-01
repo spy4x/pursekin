@@ -7,7 +7,7 @@ import {
   type TransactionAccount,
   type TransactionCategory,
   type TransactionRow,
-} from "@ui/transaction-parts.tsx"
+} from "@ui/transactions/transaction-parts.tsx"
 import type { AccountItem } from "../state/accounts.ts"
 import type { CategoryItem } from "../state/categories.ts"
 import type { TransactionItem, TransactionUndoOffer } from "../state/transactions.ts"
@@ -115,6 +115,9 @@ export function transactionRow(entry: TransactionItem, context: RowContext): Tra
       const parentId = byId.get(categoryId)?.parentId
       return parentId ? [categoryId, parentId] : [categoryId]
     }),
+    categoryKinds:
+      (entry.parts?.length ? entry.parts.map((part) => part.categoryId) : [entry.categoryId])
+        .flatMap((id) => byId.get(id)?.kind ?? []),
     queued: entry.version === 0,
     createdAt: entry.createdAt,
     deletedAt: entry.deletedAt ?? null,

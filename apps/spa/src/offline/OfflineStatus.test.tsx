@@ -12,8 +12,11 @@ import { act } from "preact/test-utils"
 import type { CallPort } from "@spy4x/realtime/calls"
 import { createTranslator, type Translator } from "@spy4x/platform/universal/i18n"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
+import system from "@spy4x/preact-system/i18n/en"
+import systemDe from "@spy4x/preact-system/i18n/de"
 import app from "@i18n/app/en.ts"
 import appAr from "@i18n/app/ar.ts"
+import appDe from "@i18n/app/de.ts"
 import appRu from "@i18n/app/ru.ts"
 import { conflictsToReview, OfflineStatus } from "./OfflineStatus.tsx"
 import { startOffline, stopOffline } from "./index.ts"
@@ -71,6 +74,7 @@ async function mountStrip(
   storage: ReturnType<typeof createMemoryStorage>,
   translator?: Translator<string>,
   Frame: (props: { children: ComponentChildren }) => ComponentChildren = ({ children }) => children,
+  groupId = "g-1",
 ) {
   const layer = startOffline(
     7,
@@ -83,7 +87,7 @@ async function mountStrip(
   const strip = (
     <Frame>
       <OfflineStatus
-        groupId="g-1"
+        groupId={groupId}
         groups={GROUPS}
         onResolved={() => {}}
         onReview={(groupId) => reviewed.push(groupId)}
@@ -144,6 +148,25 @@ const TAG_CONFLICT = {
 }
 
 describe("OfflineStatus", () => {
+  it("lets each conflict version set its own text direction", async () => {
+    const storage = createMemoryStorage()
+    await storage.of(7).tagsQueue.putEntry({
+      ...TAG_CONFLICT,
+      conflict: {
+        reason: "version",
+        message: `TagSync.version`,
+        server: { ...SERVER_TAG, name: "أزرق" },
+      },
+    })
+
+    await mountStrip(storage)
+
+    expect([
+      root!.querySelector("p[data-e2e=conflict-mine]")?.getAttribute("dir"),
+      root!.querySelector("p[data-e2e=conflict-theirs]")?.getAttribute("dir"),
+    ]).toEqual(["auto", "auto"])
+  })
+
   it("shows a tag the server refused with both sides, so the person can choose", async () => {
     const storage = createMemoryStorage()
     await storage.of(7).tagsQueue.putEntry({
@@ -543,6 +566,25 @@ describe("OfflineStatus", () => {
     })
   })
 
+  it("shows both choices in the page's language", async () => {
+    const DE = createTranslator({
+      language: `de`,
+      catalogs: [
+        { source: system, translation: systemDe },
+        { source: app, translation: appDe },
+      ],
+    })
+    const storage = createMemoryStorage()
+    await storage.of(7).tagsQueue.putEntry({
+      ...TAG_CONFLICT,
+      conflict: { reason: "version", message: `TagSync.version`, server: SERVER_TAG },
+    })
+
+    await mountStrip(storage, DE)
+
+    expect(choices()).toEqual(["Meine behalten", "Server-Version nehmen"])
+  })
+
   it("draws Copy my text with the look and size of the chooser's button, 44 px tall on a phone", async () => {
     const storage = createMemoryStorage()
     await storage.of(7).tagsQueue.putEntry({
@@ -737,5 +779,70 @@ describe("OfflineStatus", () => {
       "сняли её с 2 заметок",
     )
     expect(root!.querySelector("[data-e2e=sync-notice-dismiss]")?.textContent).toBe("Скрыть")
+  })
+})
+
+/** Queues a tag the server refused in `groupId`, and one note per id in `noteIds` that names it. */
+async function holdNotes(
+  storage: ReturnType<typeof createMemoryStorage>,
+  groupId: string,
+  noteIds: string[],
+) {
+  const tagId = `t-${groupId}`
+  const device = storage.of(7)
+  await device.tagsQueue.putEntry({
+    ...TAG_CONFLICT,
+    key: `tag-${groupId}`,
+    entityId: tagId,
+    kind: "create",
+    payload: { groupId, name: "Mine", color: "#b91c1c" },
+    attempted: true,
+    conflict: { reason: "rejected", message: "Name taken." },
+  } as never)
+  for (const noteId of noteIds) {
+    await device.queue.putEntry({
+      key: `note-${noteId}`,
+      entityId: noteId,
+      kind: "create",
+      baseVersion: 0,
+      payload: { groupId, title: "Plan", body: "", tagIds: [tagId] },
+      attempted: false,
+      status: "pending",
+      queuedAt: "2026-10-01T08:00:00.000Z",
+    } as never)
+  }
+}
+
+describe("OfflineStatus held notes", () => {
+  it("shows nothing about a note held in another group", async () => {
+    const storage = createMemoryStorage()
+    await holdNotes(storage, "g-2", ["n-1"])
+
+    await mountStrip(storage)
+
+    expect(root!.querySelector("[data-e2e=sync-waiting]") === null).toBe(true)
+  })
+
+  it("counts a note held in the group the person is viewing", async () => {
+    const storage = createMemoryStorage()
+    await holdNotes(storage, "g-2", ["n-1"])
+
+    await mountStrip(storage, undefined, undefined, "g-2")
+
+    expect(root!.querySelector("[data-e2e=sync-waiting]")?.textContent).toContain(
+      "A note is waiting",
+    )
+  })
+
+  it("counts only this group's held notes when two groups hold some", async () => {
+    const storage = createMemoryStorage()
+    await holdNotes(storage, "g-1", ["n-1"])
+    await holdNotes(storage, "g-2", ["n-2", "n-3"])
+
+    await mountStrip(storage)
+
+    expect(root!.querySelector("[data-e2e=sync-waiting]")?.textContent).toContain(
+      "A note is waiting",
+    )
   })
 })

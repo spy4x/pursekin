@@ -31,7 +31,6 @@ export default {
     "many": "Cada nota aceita até {max} arquivos. {count} de arquivos ficaram de fora: {names}.",
     "other": "Cada nota aceita até {max} arquivos. {count} ficaram de fora: {names}.",
   },
-  "AttachmentMessages.uploaded": "{name} enviado",
   "AttachmentMessages.notReallyPdf": "{name} não é um PDF de verdade, por isso não foi anexado.",
   "AttachmentMessages.notReallyJpeg":
     "{name} não é uma imagem JPEG de verdade, por isso não foi anexado.",
@@ -44,6 +43,35 @@ export default {
   "AttachmentMessages.remove":
     "Não foi possível remover {name}. Confira sua conexão e tente de novo.",
   "AttachmentMessages.linkExpired": "Este link expirou. Tente de novo.",
+  "BlogComment.title": "Escrever um comentário",
+  "BlogComment.loading": "Carregando o post…",
+  "BlogComment.loadFailed":
+    "Não foi possível carregar o post. Confira sua conexão e tente de novo.",
+  "BlogComment.retry": "Tentar de novo",
+  "BlogComment.limited": "Muitas solicitações. Aguarde um momento e tente novamente.",
+  "BlogComment.blog": "Ir para o blog",
+  "BlogComment.copyDraft":
+    "Copie seu comentário antes de sair desta página. Depois, adicione uma forma de entrar na sua conta.",
+  "BlogComment.gone": "Este post não está mais aqui.",
+  "BlogComment.field": "Seu comentário",
+  "BlogComment.hint": "Uma pessoa lê cada comentário antes de ele aparecer.",
+  "BlogComment.send": "Enviar",
+  "BlogComment.sending": "Enviando…",
+  "BlogComment.back": "Voltar ao post",
+  "BlogComment.sentTitle": "Seu comentário está aguardando aprovação",
+  "BlogComment.sentText": "Ele aparece abaixo do post assim que for aprovado.",
+  "BlogComment.tooMany": {
+    "one": "Você enviou vários comentários em pouco tempo. Tente de novo em {count} minuto.",
+    "many": "Você enviou vários comentários em pouco tempo. Tente de novo em {count} de minutos.",
+    "other": "Você enviou vários comentários em pouco tempo. Tente de novo em {count} minutos.",
+  },
+  "BlogComment.offlineTitle": "Você está offline",
+  "BlogComment.offline":
+    "Você precisa de conexão para enviar um comentário. Seu texto fica aqui até você estar online de novo.",
+  "BlogComment.discardTitle": "Descartar o comentário?",
+  "BlogComment.discardMessage": "Você ainda não enviou este comentário.",
+  "BlogComment.discardLeave": "Descartar",
+  "BlogComment.discardStay": "Continuar escrevendo",
   "Frame.overview": "Visão geral",
   "Frame.notes": "Notas",
   "Frame.activity": "Atividade",
@@ -57,7 +85,7 @@ export default {
   "GroupActivity.forbiddenHint": "Se precisar saber o que mudou, peça a um administrador.",
   "GroupActivity.loading": "Carregando a atividade…",
   "GroupActivity.empty": "Nada aconteceu por aqui ainda.",
-  "GroupActivity.emptyHint": "As mudanças no grupo e nas notas dele aparecem aqui.",
+  "GroupActivity.emptyHint": "As mudanças no grupo, nas notas e nas etiquetas dele aparecem aqui.",
   "GroupActivity.emptyHintGroupOnly": "As mudanças no grupo aparecem aqui.",
   "GroupActivity.loadingMore": "Carregando…",
   "GroupActivity.loadMore": "Carregar mais",
@@ -298,6 +326,97 @@ export default {
     "Outra pessoa mudou para {code} enquanto você escolhia. Use a sua ou clique em Cancelar.",
   "GroupCurrency.loadFailed":
     "Não foi possível carregar a moeda principal. Verifique sua conexão e tente de novo.",
+  "GroupAiReview.label": "Revisão por IA",
+  "GroupAiReview.description":
+    "Quem escreve as revisões é {provider}. {providerStart} recebe os nomes das suas categorias, os totais por categoria e mês, os orçamentos que passaram do limite, os gastos que se repetem e os totais das suas receitas e despesas nos últimos 12 meses e nos 12 meses anteriores.",
+  "GroupAiReview.never":
+    "Uma revisão nunca inclui descrições, anotações, favorecidos, nomes de contas nem nomes de membros. Cada revisão conta para a cota mensal do grupo.",
+  "GroupAiReview.apps":
+    "Com essa opção ativada, um app conectado com o seu token de API também pode enviar para {provider} o texto de uma página de loja, para criar a partir dele um rascunho de gasto.",
+  "GroupAiReview.on": "Ativada",
+  "GroupAiReview.off": "Desativada",
+  "GroupAiReview.readOnly":
+    "Só os administradores e o dono podem ativar ou desativar a revisão por IA.",
+  "GroupAiReview.offline": "Você precisa de conexão para ativar ou desativar a revisão por IA.",
+  "GroupAiReview.failed":
+    "Não foi possível salvar a configuração da revisão por IA. Tente de novo.",
+  "GroupAiReview.changedElsewhereOn":
+    "Outra pessoa ativou a revisão por IA enquanto você estava aqui. Agora ela está ativada.",
+  "GroupAiReview.changedElsewhereOff":
+    "Outra pessoa desativou a revisão por IA enquanto você estava aqui. Agora ela está desativada.",
+  "GroupAiReview.providerChangedTitle": "O serviço de IA mudou",
+  "GroupAiReview.providerChangedAdmin":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Ative-a novamente para usar.",
+  "GroupAiReview.providerChangedMember":
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Peça a um administrador ou o dono para ativá-la novamente.",
+  "AiReview.providerUnknown": "o serviço de IA deste servidor",
+  "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
+  "AiReview.title": "Revisão por IA",
+  "AiReview.intro":
+    "{providerStart} lê os totais do grupo e aponta por onde o dinheiro está escapando.",
+  "AiReview.button": "Pedir uma revisão por IA",
+  "AiReview.note": "Cada revisão conta para a cota mensal do grupo.",
+  "AiReview.loading": "Revisando…",
+  "AiReview.loadingText":
+    "Analisando as finanças do grupo. Isso pode levar um ou dois minutos. Você pode sair desta página; o resultado fica esperando aqui.",
+  "AiReview.findingsTitle": "O que a revisão encontrou",
+  "AiReview.findingsNote":
+    "Texto escrito com {provider}. Os números abaixo de cada ponto vêm dos seus lançamentos. Confira antes de agir.",
+  "AiReview.reviewedAt": "Revisão feita às {time}",
+  "AiReview.again": "Pedir uma nova revisão",
+  "AiReview.link": "Ver estes lançamentos<hidden>: {category}, de {from} a {to}</hidden>",
+  "AiReview.linkAll": "Ver estes lançamentos<hidden>: de {from} a {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} em {month}, {percent} acima da média de {average} dos 3 meses anteriores.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} em {month}, {percent} abaixo da média de {average} dos 3 meses anteriores.",
+  "AiReview.factOverrunOne":
+    "{category} passou do limite em {month}: gasto de {spending}, limite de {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} passou do limite em {count} mês:",
+    "many": "{category} passou do limite em {count} meses:",
+    "other": "{category} passou do limite em {count} meses:",
+  },
+  "AiReview.factOverrunMonth": "{month}: gasto de {spending}, limite de {limit}",
+  "AiReview.factRecurring":
+    "{category}: {monthly} por mês em gastos que se repetem, {yearly} por ano.",
+  "AiReview.factSavingsKept":
+    "Últimos 12 meses: você guardou {percent} da sua receita ({income} de entrada, {spending} de saída).",
+  "AiReview.factSavingsOver":
+    "Últimos 12 meses: você gastou {over} a mais do que a sua receita de {income}.",
+  "AiReview.factSavingsPrevious": "12 meses anteriores: você guardou {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "12 meses anteriores: você gastou {over} a mais do que a sua receita.",
+  "AiReview.emptyTitle": "Nada a apontar",
+  "AiReview.emptyText":
+    "A revisão compara meses completos de gastos, orçamentos e gastos que se repetem. Com poucos meses de lançamentos, ainda há pouco para comparar.",
+  "AiReview.readyCount": {
+    "one": "Revisão pronta: {count} ponto",
+    "many": "Revisão pronta: {count} pontos",
+    "other": "Revisão pronta: {count} pontos",
+  },
+  "AiReview.readyNone": "Revisão pronta: nada a apontar",
+  "AiReview.offline": "Você precisa de conexão para pedir uma revisão.",
+  "AiReview.retry": "Tentar de novo",
+  "AiReview.openSettings": "Abrir as configurações do grupo",
+  "AiReview.householdLimitTitle": "Este grupo já usou todas as revisões por IA deste mês",
+  "AiReview.householdLimitText": "Você poderá pedir uma nova revisão no mês que vem.",
+  "AiReview.serverLimitTitle": "Este servidor já usou todas as revisões por IA deste mês",
+  "AiReview.serverLimitText":
+    "Você poderá pedir uma nova revisão no mês que vem. Quem administra este servidor pode aumentar o limite.",
+  "AiReview.aiOffTitle": "A revisão por IA está desativada",
+  "AiReview.aiOffText":
+    "Alguém desativou a revisão neste grupo enquanto você esperava. Nada foi enviado.",
+  "AiReview.unavailableTitle": "Revisões por IA não estão disponíveis neste servidor",
+  "AiReview.unavailableText":
+    "Nada foi enviado. Quem administra este servidor removeu o serviço de IA.",
+  "AiReview.providerFailedTitle": "{providerStart} não enviou uma revisão",
+  "AiReview.providerFailedText":
+    "Esta tentativa conta mesmo assim para as revisões deste mês. Tente de novo em alguns minutos.",
+  "AiReview.offlineTitle": "Você está offline",
+  "AiReview.failedTitle": "Não foi possível obter a revisão",
+  "AiReview.failedText":
+    "Verifique sua conexão e tente de novo. Se a revisão chegou a começar, ela conta mesmo assim para as revisões deste mês.",
   "BillReminder.section": "Lembretes de contas",
   "BillReminder.label": "Lembrar-me",
   "BillReminder.off": "Desativado",
@@ -398,7 +517,7 @@ export default {
     "many": "e mais {count}",
     "other": "e mais {count}",
   },
-  "GroupImport.planTitle": "Este arquivo é grande demais para o plano de um grupo novo",
+  "GroupImport.planTitle": "Este arquivo ultrapassa o limite de um grupo novo",
   "GroupImport.plan": {
     "one":
       "Todo grupo novo começa no plano gratuito, que aceita até {count} nota. Este arquivo tem {notes}.",
@@ -407,6 +526,53 @@ export default {
     "other":
       "Todo grupo novo começa no plano gratuito, que aceita até {count} notas. Este arquivo tem {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membro. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de membros. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} membros. Este arquivo tem mais.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivo. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} de arquivos. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} arquivos. Este arquivo tem mais.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} conta. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} contas. Este arquivo tem mais.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categoria. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} categorias. Este arquivo tem mais.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamento ou transferência. Este arquivo tem mais.",
+    "many":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+    "other":
+      "Todo grupo novo começa no plano gratuito, que aceita até {count} lançamentos e transferências. Este arquivo tem mais.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one": "Um grupo novo pode ter até {count} lançamento recorrente. Este arquivo tem mais.",
+    "many": "Um grupo novo pode ter até {count} lançamentos recorrentes. Este arquivo tem mais.",
+    "other": "Um grupo novo pode ter até {count} lançamentos recorrentes. Este arquivo tem mais.",
+  },
+  "GroupImport.planStorage":
+    "Todo grupo novo começa no plano gratuito, que aceita até {size} MB de arquivos. Este arquivo tem mais.",
   "GroupImport.failed": "A importação parou e nada foi salvo. Tente de novo.",
   "GroupImport.name": "Nome",
   "GroupImport.importing": "Importando…",
@@ -428,6 +594,7 @@ export default {
   "Import.recent": "Suas importações recentes",
   "Import.statusReading": "Lendo",
   "Import.statusReady": "Colunas a associar",
+  "Import.statusRefused": "Ainda não importado",
   "Import.statusFailed": "Falhou",
   "Import.statusNeedsInput": "Precisa da sua resposta",
   "Import.statusCommitting": "Importando",
@@ -504,10 +671,47 @@ export default {
   "Import.undone": "Importação desfeita",
   "Import.gone": "Esta importação não existe mais",
   "Import.goneText": "Um arquivo que nunca foi importado é removido depois de um dia.",
+  "Import.keptUntil": "Seu arquivo e suas escolhas ficam guardados até {time}.",
+  "WaitingImport.title": "Sua importação está esperando",
+  "WaitingImport.text": "{file} está pronto para importar.",
+  "WaitingImport.open": "Continuar a importação",
   "Import.viewer":
     "Você é leitor em {group}. Peça a um administrador ou ao dono o papel de editor.",
   "Import.offline": "Você está offline. É preciso conexão para importar um arquivo.",
   "Import.failed": "Algo deu errado e nada mudou. Tente de novo.",
+  "Import.problems": "Linhas com problema",
+  "Import.seeProblems": {
+    "one": "Ver {count} linha com problema",
+    "many": "Ver {count} linhas com problema",
+    "other": "Ver {count} linhas com problema",
+  },
+  "Import.checkingRows": "Conferindo as linhas…",
+  "Import.outdated": "Esta prévia está desatualizada. Envie o arquivo de novo.",
+  "Import.noValidFixed": "Todas as linhas têm um problema. Corrija o arquivo e envie de novo.",
+  "ImportReason.savedBefore": "Já salva",
+  "ImportReason.matchesTransfer": "Corresponde a uma transferência",
+  "ImportReason.noteTitleTaken": "Já existe uma nota com este título",
+  "ImportReason.positionHeld": "Já está nesta conta",
+  "ImportReason.listedTwice": "Aparece duas vezes neste arquivo",
+  "ImportReason.accountCurrency": "A conta está em {held}, a linha em {stated}",
+  "ImportReason.fromCurrency": "A conta de origem está em {held}, a linha em {stated}",
+  "ImportReason.toCurrency": "A conta de destino está em {held}, a linha em {stated}",
+  "ImportReason.sameAccount": "Os dois lados são a mesma conta",
+  "ImportReason.lineUnreadable": "Não foi possível ler esta linha",
+  "ImportReason.dateInvalid": "A data não é válida",
+  "ImportReason.currencyMissing":
+    "Sem moeda. Envie o arquivo de novo e escolha a moeda da exportação.",
+  "ImportReason.amountZero": "O valor é zero",
+  "ImportReason.transferNegative": "O valor de uma transferência é negativo",
+  "ImportReason.foreignSign": "O valor em outra moeda não vai no mesmo sentido que o valor",
+  "ImportReason.accountIsPayee": "{field}: na exportação é um favorecido, não uma conta",
+  "ImportReason.amountInvalid": "{field}: não é um valor em {currency}",
+  "ImportReason.amountDecimals": "{field}: mais casas decimais do que {currency} tem",
+  "ImportReason.fieldEmpty": "{field}: vazio",
+  "ImportReason.fieldTooLong": "{field}: mais de {max} caracteres",
+  "ImportReason.fieldUnsafe": "{field}: contém caracteres de controle ou invisíveis",
+  "ImportReason.fieldInvalid": "{field}: não é válido",
+  "ImportReason.skipped": "Ignorada",
   "ImportNotes.title": "Importar notas",
   "ImportNotes.fieldTitle": "Título",
   "ImportNotes.fieldBody": "Texto",
@@ -688,6 +892,8 @@ export default {
     "Sua família já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
   "ImportStatement.aiServerLimit":
     "Este servidor já usou todas as leituras por IA deste mês. Escolha as colunas abaixo.",
+  "ImportStatement.aiProviderChanged":
+    "O serviço de IA do servidor mudou. Revise a amostra novamente antes de enviar.",
   "ImportStatement.aiProviderFailed":
     "O {provider} não respondeu, e a tentativa conta nas leituras por IA deste mês. Escolha as colunas abaixo ou tente de novo mais tarde.",
   "ImportStatement.aiUnavailable":
@@ -710,15 +916,15 @@ export default {
   "ImportHistory.title": "Importar de outro app",
   "ImportHistory.apps": "Envie o arquivo de exportação de um destes apps:",
   "ImportHistory.exportFirefly": "a exportação de lançamentos em CSV",
-  "ImportHistory.exportYnab": "o registro em CSV, ou o zip de “Export budget”",
+  "ImportHistory.exportYnab": "o registro em CSV ou TSV, ou o zip de “Export Plan”",
   "ImportHistory.exportActual": "o zip de “Export data”",
   "ImportHistory.exportCsv": "a exportação em CSV",
   "ImportHistory.currency": "Moeda da exportação",
   "ImportHistory.currencyHint":
     "Só para uma exportação do YNAB ou do Actual Budget, que não informa a moeda. Se ficar vazio, vale a moeda principal da casa. O Firefly III, o Wallet by BudgetBakers, o Toshl, o Spendee, o Cashew e o Zenmoney informam a moeda de cada linha.",
   "ImportHistory.newRecord": "Nova: {name}",
+  "ImportHistory.newUnnamed": "Nova",
   "ImportHistory.fieldKind": "Tipo",
-  "ImportHistory.fieldWholeAmount": "Valor inteiro",
   "ImportHistory.fieldAccount": "Conta",
   "ImportHistory.fieldAccountIban": "IBAN da conta",
   "ImportHistory.fieldAccountType": "Tipo de conta",
@@ -770,6 +976,9 @@ export default {
   "Accounts.importHistory": "Importar de outro app…",
   "Accounts.importHistoryEmpty": "Ou importe seu histórico de outro app",
   "Search.importHistory": "Importar de outro app",
+  "HelpLink.accounts": "Como funcionam as contas",
+  "HelpLink.budgets": "Como funcionam os orçamentos",
+  "HelpLink.importStatement": "Como importar um extrato",
   "GroupInvitations.viewersOnly":
     "No plano deste grupo, os convites só podem adicionar leitores. Mude para um plano pago para convidar editores e administradores também.",
   "GroupInvitations.copyNow": "Copie este link agora. Ele não vai aparecer de novo.",
@@ -842,6 +1051,8 @@ export default {
     "other": "Mostrando os primeiros {shown} de {count} membros.",
   },
   "GroupMembers.you": "você",
+  "GroupMembers.guest": "Visitante",
+  "GroupMembers.waitingForDeletion": "Aguardando exclusão",
   "GroupMembers.lastSeen": "Visto por último <value>{when}</value>",
   "GroupMembers.saving": "Salvando…",
   "GroupMembers.actions": "Ações para {name}",
@@ -895,6 +1106,8 @@ export default {
   "GroupPicker.sheetHeading": "Grupo",
   "GroupTransfer.explanation":
     "A pessoa passa a ser a dona do grupo, e você vira administrador. Só o dono pode excluir o grupo, gerenciar o plano ou transferi-lo de novo. Antes de excluir sua conta de usuário, transfira todos os grupos que você divide com outras pessoas.",
+  "GroupTransfer.subscription":
+    "Sua assinatura termina no fim do período de cobrança atual, e o novo dono escolhe um plano.",
   "GroupTransfer.newOwner": "Novo dono",
   "GroupTransfer.typeName": "Digite “{name}” para confirmar",
   "GroupTransfer.password": "Sua senha",
@@ -939,7 +1152,8 @@ export default {
   "Groups.roleEditor": "Editor",
   "Groups.roleAdmin": "Administrador",
   "Groups.roleOwner": "Dono",
-  "Groups.loadFailed": "Não foi possível carregar os grupos",
+  "Groups.loadFailed":
+    "Não foi possível carregar seus grupos. Verifique sua conexão e tente de novo.",
   "Groups.deleteFailed": "Não foi possível excluir o grupo",
   "Groups.restoreFailed": "Não foi possível restaurar o grupo",
   "InvitationNew.back": "Voltar para os membros",
@@ -963,6 +1177,7 @@ export default {
   "InvitationNew.discardLeave": "Descartar",
   "InvitationNew.discardStay": "Continuar editando",
   "GroupBillingPanel.planFree": "Gratuito",
+  "GroupBillingPanel.noPlan": "<plan>Sem plano</plan>",
   "GroupBillingPanel.paymentFailed": {
     "one":
       "Um pagamento não foi aprovado. Para continuar no {plan}, atualize o cartão em Trocar cartão até {date} (daqui a {count} dia).",
@@ -973,6 +1188,8 @@ export default {
   },
   "GroupBillingPanel.paymentFailedFree":
     "Um pagamento não foi aprovado, e o grupo voltou para o plano gratuito. Atualize seu cartão em Trocar cartão para voltar ao {plan}.",
+  "GroupBillingPanel.paymentFailedNoPlan":
+    "Um pagamento não foi aprovado, e o grupo ficou sem plano. Atualize seu cartão em Trocar cartão para voltar ao {plan}.",
   "GroupBillingPanel.offline": "Não foi possível falar com o servidor. Tente de novo.",
   "GroupBillingPanel.unreadable": "Não foi possível carregar o plano",
   "GroupBillingPanel.unsafePage":
@@ -1008,6 +1225,7 @@ export default {
   },
   "GroupBillingPanel.upgrade": "Mudar para o {plan}",
   "GroupBillingPanel.trialUsed": "Você já usou seu teste grátis em outro grupo.",
+  "GroupBillingPanel.trialUsedOn": "Você já usou seu teste grátis no grupo <name>{name}</name>.",
   "GroupBillingPanel.finePrint":
     "Cobrança mensal por membro. Cancele quando quiser e continue no {plan} até o fim do período.",
   "GroupBillingPanel.trialEnds": {
@@ -1026,6 +1244,9 @@ export default {
     "O {plan} termina em {date}. Depois, o grupo volta para o plano gratuito.",
   "GroupBillingPanel.endingNoDate":
     "O {plan} termina junto com este período. Depois, o grupo volta para o plano gratuito.",
+  "GroupBillingPanel.endingNoPlan": "O {plan} termina em {date}. Depois, o grupo fica sem plano.",
+  "GroupBillingPanel.endingNoDateNoPlan":
+    "O {plan} termina junto com este período. Depois, o grupo fica sem plano.",
   "GroupBillingPanel.renew": "Renovar o {plan}",
   "GroupBillingPanel.gift": "Este plano é um presente até {date}.",
   "GroupBillingPanel.giftNoEnd": "Este plano é um presente, sem data de término.",
@@ -1036,7 +1257,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "O cartão que o Stripe cobra por este plano.",
   "GroupBillingPanel.changeCard": "Trocar cartão",
   "GroupBillingPanel.invoices": "Faturas",
-  "GroupBillingPanel.invoicesText": "Todas as faturas e recibos, para ver ou baixar.",
+  "GroupBillingPanel.invoicesText": "Faturas e recibos do plano, para ver ou baixar.",
   "GroupBillingPanel.viewInvoices": "Ver faturas",
   "GroupBillingPanel.cancelTitle": "Cancelar o {plan}",
   "GroupBillingPanel.cancelFree": "Se você cancelar antes de {date}, não será cobrado.",
@@ -1072,6 +1293,26 @@ export default {
   "GroupBillingPanel.unitYear": "por ano",
   "GroupBillingPanel.unitMemberMonth": "por membro por mês",
   "GroupBillingPanel.unitMemberYear": "por membro por ano",
+  "FoundingPrice.offer": "Preço de fundador: restam {count} de {places} vagas.",
+  "FoundingPrice.offerKept": "Mantido enquanto você continuar neste período de cobrança.",
+  "FoundingPrice.regular": "preço normal",
+  "FoundingPrice.month": "{price} por mês",
+  "FoundingPrice.year": "{price} por ano",
+  "FoundingPrice.memberMonth": "{price} por membro por mês",
+  "FoundingPrice.memberYear": "{price} por membro por ano",
+  "FoundingPrice.keptMonth":
+    "Preço de fundador, mantido enquanto você continuar no pagamento mensal.",
+  "FoundingPrice.keptYear":
+    "Preço de fundador, mantido enquanto você continuar no pagamento anual.",
+  "FoundingPrice.soldOutTitle": "Não há mais vagas de fundador",
+  "FoundingPrice.soldOutText":
+    "A última vaga foi preenchida antes de o seu pagamento abrir. O {plan} agora custa {amount}. Nada foi cobrado.",
+  "FoundingPrice.holdFailed": "Não foi possível reservar uma vaga. Tente de novo.",
+  "FoundingPrice.continueAt": "Continuar por {amount}",
+  "FoundingPrice.periodMonthly": "Você paga por mês. O plano anual custa {price} por ano.",
+  "FoundingPrice.switchWarning": "A troca encerra seu preço de fundador para sempre.",
+  "FoundingPrice.cancelWarning": "Se você assinar de novo depois, pagará o preço normal.",
+  "FoundingPrice.renew": "Renove antes de {date} para manter {amount}.",
   "GroupBillingPanel.wholeGroup": {
     "one": "Para o grupo todo, até {count} membro.",
     "many": "Para o grupo todo, até {count} de membros.",
@@ -1090,8 +1331,74 @@ export default {
     "many": "Mudou de ideia? Peça o reembolso total em até {count} de dias.",
     "other": "Mudou de ideia? Peça o reembolso total em até {count} dias.",
   },
+  "GroupBillingPanel.yearlyOffer": "Ou {price} por ano, {amount} a menos.",
+  "GroupBillingPanel.yearlyOfferMember": "Ou {price} por membro por ano, {amount} a menos.",
+  "GroupBillingPanel.continueToPaymentYear": "Ir para o pagamento anual",
+  "GroupBillingPanel.upgradeYear": "Mudar para o {plan} anual",
+  "GroupBillingPanel.renewsYear": "{amount} hoje e depois {amount} por ano até você cancelar.",
+  "GroupBillingPanel.renewsYearTrial": {
+    "one": "Grátis por {count} dia e depois {amount} por ano até você cancelar.",
+    "many": "Grátis por {count} de dias e depois {amount} por ano até você cancelar.",
+    "other": "Grátis por {count} dias e depois {amount} por ano até você cancelar.",
+  },
   "GroupBillingPanel.joinInstead":
     "Quer entrar no grupo de outra pessoa? Peça ao dono dele um link de convite em vez de pagar.",
+  "ReferralLink.title": "Convide um amigo",
+  "ReferralLink.description":
+    "Compartilhe seu link. Quando um amigo se cadastrar por ele e pagar, vocês dois ganham um mês grátis.",
+  "ReferralLink.label": "Seu link de indicação",
+  "ReferralLink.copy": "Copiar link",
+  "ReferralLink.copied": "Link copiado",
+  "GroupPurchases.title": "Compras avulsas",
+  "GroupPurchases.description": "Cada uma é um pagamento único, sem nenhuma cobrança depois.",
+  "GroupPurchases.bought": "O que <group>{group}</group> já comprou.",
+  "GroupPurchases.boughtMember":
+    "O que <group>{group}</group> já comprou. Só o dono do grupo pode comprar.",
+  "GroupPurchases.buy": "Comprar",
+  "GroupPurchases.buyLabel": "Comprar {product} (abre o Stripe)",
+  "GroupPurchases.total": "O Stripe mostra o total antes de você pagar.",
+  "GroupPurchases.history": "Histórico de compras",
+  "GroupPurchases.confirming":
+    "Se você pagou, sua compra aparecerá aqui assim que o Stripe confirmar o pagamento. Isso pode levar alguns dias. Confira seu histórico de compras antes de pagar de novo.",
+  "GroupPurchases.checkHistory": "Confira as compras mais recentes de “{group}”.",
+  "PurchaseList.credits": "Pacote de créditos",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Reembolsado em {date}",
+  "PlanOffer.heading": "{name}, pago uma vez",
+  "PlanOffer.covers": {
+    "one":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} membro. Pague uma vez, sem renovação.",
+    "many":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} de membros. Pague uma vez, sem renovação.",
+    "other":
+      "Tudo o que há na assinatura, para o grupo todo, até {count} membros. Pague uma vez, sem renovação.",
+  },
+  "PlanOffer.coversNoCap":
+    "Tudo o que há na assinatura, para o grupo todo. Pague uma vez, sem renovação.",
+  "PlanOffer.until": "{now} até {date} (UTC); depois, {price}.",
+  "PlanOffer.onSaleUntil": "{now} até {date} (UTC).",
+  "PlanOffer.subscribed":
+    "Se você comprar, sua assinatura termina no fim do período atual e não é cobrada de novo.",
+  "PlanOffer.subscribedUntil":
+    "Se você comprar, sua assinatura termina em {date} e não é cobrada de novo.",
+  "PlanOffer.alreadyCancelled":
+    "Sua assinatura já foi cancelada e termina em {date}. Ela não é cobrada de novo.",
+  "PlanOffer.pastDue":
+    "Se você comprar, sua assinatura termina em {date} e não se renova. Até lá, a Stripe ainda pode tentar cobrar o pagamento que falhou.",
+  "PlanOffer.confirming":
+    "Se você pagou, esta página se atualiza sozinha quando a Stripe confirmar o pagamento. Isso pode levar alguns dias, então não pague de novo.",
+  "PlanOffer.done": "Pagamento confirmado",
+  "PlanOffer.doneText": "“{group}” agora tem o plano {plan}.",
+  "PlanOffer.buy": "Comprar {product}",
+  "OwnedPlan.text": "Pago uma única vez, sem renovação.",
+  "OwnedPlan.ending": "Sua assinatura termina em {date} e não é cobrada de novo.",
+  "OwnedPlan.cancel": "Você já comprou o {plan}, então não perde nada ao cancelar.",
+  "PurchaseList.quantity": "Quantidade: {count}",
+  "PurchaseList.limit": {
+    "one": "Só {count} compra aparece aqui, a mais recente.",
+    "many": "Só os {count} de compras mais recentes aparecem aqui.",
+    "other": "Só as {count} compras mais recentes aparecem aqui.",
+  },
   "HomeView.opening": "Abrindo o app…",
   "GroupBillingView.trialStarted": {
     "one": "Seu teste do {plan} de {count} dia começou",
@@ -1172,6 +1479,8 @@ export default {
   "OnboardingCard.noteText": "A nota de boas-vindas é nossa. Agora escreva uma sua.",
   "OnboardingCard.noteAction": "Escrever uma nota",
   "OnboardingCard.inviteTitle": "Convide alguém para o seu grupo",
+  "OnboardingCard.inviteDemoTitle":
+    "Convide alguém para o seu grupo. Seu grupo de exemplo já tem membros.",
   "OnboardingCard.inviteText":
     "A pessoa vê as mesmas notas em tempo real, com a função que você der a ela.",
   "OnboardingCard.inviteTextPlain":
@@ -1219,7 +1528,7 @@ export default {
   "OverviewScreen.lastMonth": "Mês passado",
   "OverviewScreen.custom": "Personalizado…",
   "OverviewScreen.period": {
-    "one": "{range}, comparado com {count} dia anterior",
+    "one": "{range}, comparado com o período anterior de {count} dia",
     "many": "{range}, comparado com os {count} de dias anteriores",
     "other": "{range}, comparado com os {count} dias anteriores",
   },
@@ -1234,7 +1543,8 @@ export default {
   "OverviewScreen.emptyGroupText":
     "A visão geral vai se preenchendo conforme as pessoas do grupo criam notas.",
   "OverviewScreen.newNote": "Nova nota",
-  "OverviewScreen.choosePlanText": "Escolha um plano para começar a adicionar.",
+  "OverviewScreen.choosePlanText":
+    "Escolha um plano para começar a adicionar contas e lançamentos.",
   "OverviewScreen.choosePlan": "Escolher um plano",
   "OverviewScreen.allHidden": "Todos os widgets estão ocultos",
   "OverviewScreen.allHiddenText": "Escolha os que você quer ver.",
@@ -1248,6 +1558,8 @@ export default {
   "OverviewScreen.rangeTooLong": "Escolha um período de até um ano.",
   "OverviewScreen.asOf": "Atualizado às {time}",
   "OverviewScreen.zoneNote": "horário de {city}",
+  "OverviewScreen.rates":
+    "Outras moedas convertidas pela cotação de cada dia, a mais recente de {date}",
   "OverviewScreen.hide": "Ocultar widget",
   "OverviewView.opening": "Abrindo a visão geral…",
   "OverviewView.saveFailed":
@@ -1283,6 +1595,15 @@ export default {
     "other":
       "O plano dele permite até {count} contas. As contas existentes continuam disponíveis para ler e editar.",
   },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "Este arquivo tem mais notas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "Este arquivo tem mais notas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "O plano permite até {count} nota. Nada foi importado.",
+    "many": "O plano permite até {count} de notas. Nada foi importado.",
+    "other": "O plano permite até {count} notas. Nada foi importado.",
+  },
   "PlanRefusalNotice.membersText": {
     "one": "O plano dele permite até {count} membro.",
     "many": "O plano dele permite até {count} de membros.",
@@ -1305,6 +1626,15 @@ export default {
   "PlanRefusalNotice.noPlanTitle": "{group} não tem plano pago",
   "PlanRefusalNotice.noPlanTitleUnnamed": "Este grupo não tem plano pago",
   "PlanRefusalNotice.noPlanText": "Escolha um plano para começar a adicionar.",
+  "PlanRefusalNotice.noNotesTitle": "O plano de {group} não inclui notas",
+  "PlanRefusalNotice.noNotesTitleUnnamed": "O plano deste grupo não inclui notas",
+  "PlanRefusalNotice.noNotesText": "Escolha um plano para começar a adicionar notas.",
+  "PlanRefusalNotice.noMembersTitle": "O plano de {group} não inclui outros membros",
+  "PlanRefusalNotice.noMembersTitleUnnamed": "O plano deste grupo não inclui outros membros",
+  "PlanRefusalNotice.noMembersText": "Escolha um plano para começar a adicionar membros.",
+  "PlanRefusalNotice.noFilesTitle": "O plano de {group} não inclui arquivos",
+  "PlanRefusalNotice.noFilesTitleUnnamed": "O plano deste grupo não inclui arquivos",
+  "PlanRefusalNotice.noFilesText": "Escolha um plano para começar a adicionar arquivos.",
   "GuestProfile.accountType": "Tipo de conta de usuário",
   "GuestProfile.guestAccount": "Conta de visitante. Só este navegador consegue abri-la.",
   "GuestProfile.methods": "Formas de entrar",
@@ -1314,7 +1644,7 @@ export default {
   "GuestProfile.deleteSummary": "Exclui esta conta de visitante e tudo o que há nela, na hora.",
   "GuestProfile.deleteTitle": "Excluir esta conta de visitante?",
   "GuestProfile.deleteText":
-    "As notas e os grupos dela são excluídos na hora, e ninguém consegue recuperá-los: uma conta de visitante não tem forma de entrar para isso. Se quiser uma cópia, exporte um grupo antes.",
+    "Os grupos dela, com as contas e os lançamentos, são excluídos na hora, e ninguém consegue recuperá-los: uma conta de visitante não tem forma de entrar para isso. Se quiser uma cópia, exporte um grupo antes.",
   "GuestProfile.typeWord": "Digite “{word}” para confirmar",
   "GuestProfile.deleteForGood": "Excluir de vez",
   "GuestProfile.inviteTitle": "Para convidar, adicione uma forma de entrar",
@@ -1328,12 +1658,14 @@ export default {
     "Um token abre esta conta de usuário fora do navegador. Adicione uma forma de entrar primeiro.",
   "GuestProfile.uploadTitle": "Para importar, adicione uma forma de entrar",
   "GuestProfile.uploadText": "Adicione uma à sua conta de usuário e depois importe o arquivo.",
-  "GuestProfile.billingTitle": "Para assinar um plano pago, adicione uma forma de entrar",
+  "GuestProfile.billingTitle": "Para pagar, adicione uma forma de entrar",
   "GuestProfile.billingText":
-    "Os planos são cobrados de uma conta de usuário em que você sempre consiga entrar de novo. Adicione uma forma de entrar primeiro.",
+    "Os pagamentos ficam ligados a uma conta de usuário em que você sempre consiga entrar de novo. Adicione uma forma de entrar primeiro.",
   "GuestProfile.telegramTitle": "Para usar o Telegram, adicione uma forma de entrar",
   "GuestProfile.telegramText":
     "Um chat vinculado age em seu nome fora do navegador. Adicione uma forma de entrar primeiro.",
+  "GuestProfile.commentTitle": "Para comentar, adicione uma forma de entrar",
+  "GuestProfile.commentText": "Adicione uma à sua conta e depois escreva seu comentário.",
   "GuestProfile.otherTitle": "Para isso, adicione uma forma de entrar",
   "GuestProfile.otherText": "Adicione uma à sua conta de usuário e tente de novo.",
   "GuestProfile.notNow": "Agora não",
@@ -1354,7 +1686,13 @@ export default {
   "GuestScreens.offText": "Aqui não dá para experimentar o app sem criar conta.",
   "GuestScreens.terms":
     "Ao continuar, você aceita os <terms>termos de uso</terms> e o <privacy>aviso de privacidade</privacy>.",
+  "GuestScreens.termsForBoth":
+    "Ao experimentar o app ou criar uma conta, você aceita os <terms>termos de uso</terms> e o <privacy>aviso de privacidade</privacy>.",
+  "GuestScreens.privacyOnly":
+    "Leia o <privacy>aviso de privacidade</privacy> para saber como seus dados são usados.",
   "GuestScreens.tryNow": "Experimentar agora",
+  "GuestScreens.dailyWipe": "Apagamos todos os dados da demonstração todos os dias.",
+  "GuestScreens.noTransfer": "Seu trabalho na demonstração não é transferido para uma conta real.",
   "GuestScreens.tryLine":
     "Não precisa criar conta. Depois, adicione uma forma de entrar para não perder o que fez.",
   "GuestScreens.noAccount": "Ainda não tem conta de usuário?",
@@ -1362,8 +1700,9 @@ export default {
   "GuestScreens.tryFromSignIn": "Você recebe uma conta de usuário nova e vazia neste navegador.",
   "GuestScreens.tryFromSignInDemo":
     "Você recebe uma conta de usuário nova com dados de exemplo para explorar.",
-  "GuestScreens.demoWipe":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo aqui é apagado toda noite às {time}, mesmo se você adicionar uma forma de entrar. Adicione uma assim mesmo para ver como funciona manter a conta de usuário.",
+  "GuestScreens.demoWipe": "Demo pública, apagada todo dia às {time}.",
+  "GuestScreens.createRealAccount": "Crie sua conta de usuário de verdade",
+  "GuestScreens.demoTask": "Experimente: <task>encontre o aluguel mensal</task>",
   "GuestScreens.banner":
     "Esta conta de usuário só existe neste navegador. Se os dados do navegador forem apagados, ela some. Adicione uma forma de entrar para não perdê-la.",
   "GuestScreens.hide": "Ocultar esta mensagem",
@@ -1436,9 +1775,9 @@ export default {
     "other": "{count} grupos",
   },
   "GuestScreens.confirmEmail":
-    "Isso exclui {notes} e {groups} desta conta de visitante e faz você entrar como <email>{email}</email>. Não dá para desfazer.",
+    "Isso exclui {groups} desta conta de visitante, com todas as contas e lançamentos, e faz você entrar como <email>{email}</email>. Não dá para desfazer.",
   "GuestScreens.confirmAccount":
-    "Isso exclui {notes} e {groups} desta conta de visitante e faz você entrar naquela conta de usuário. Não dá para desfazer.",
+    "Isso exclui {groups} desta conta de visitante, com todas as contas e lançamentos, e faz você entrar naquela conta de usuário. Não dá para desfazer.",
   "GuestScreens.signOutTitle": "Sair de uma conta de visitante?",
   "GuestScreens.signOutAnyway": "Sair mesmo assim",
   "GuestScreens.signOutText":
@@ -1491,6 +1830,21 @@ export default {
   "MoveNote.move": "Mover",
   "NewNote.title": "Nova nota",
   "NewNote.close": "Fechar",
+  "Feedback.title": "Enviar feedback",
+  "Feedback.close": "Fechar",
+  "Feedback.message": "Mensagem",
+  "Feedback.rating": "Avaliação (opcional)",
+  "Feedback.noRating": "Sem avaliação",
+  "Feedback.mayQuote": "Você pode me citar no site",
+  "Feedback.quoteName": "Nome a exibir (opcional)",
+  "Feedback.quoteNameHint":
+    "Exibido junto com a sua citação. Deixe em branco para ser citado sem nome.",
+  "Feedback.showPicture": "Mostrar minha foto de perfil",
+  "Feedback.cancel": "Cancelar",
+  "Feedback.send": "Enviar",
+  "Feedback.sending": "Enviando…",
+  "Feedback.sent": "Obrigado, seu feedback foi enviado.",
+  "Feedback.failed": "Seu feedback não foi enviado. Verifique sua conexão e tente de novo.",
   "NewNote.titleLabel": "Título",
   "NewNote.groupLabel": "Grupo",
   "NewNote.chooseGroup": "Escolha um grupo",
@@ -1509,6 +1863,8 @@ export default {
   "NoGroup.title": "Este grupo não existe.",
   "NoGroup.back": "Voltar para os grupos",
   "NoteAttachments.title": "Anexos",
+  "NoteAttachments.retry": "Tentar de novo",
+  "NoteAttachments.loading": "Carregando…",
   "NoteAttachments.count": "{count} de {max}",
   "NoteAttachments.attach": "Anexar arquivos",
   "NoteAttachments.empty": "Arraste imagens ou PDFs para cá, ou escolha os arquivos.",
@@ -1576,21 +1932,24 @@ export default {
   "NoteEditorView.duplicateFailed": "Não foi possível duplicar a nota",
   "NoteEditorView.savedTitle": "Nota salva",
   "NoteEditorView.saved": "“{title}” foi salva.",
+  "NoteEditor.lostAccess": "Você perdeu o acesso a este grupo. Copie seu rascunho antes de sair.",
+  "NoteEditorView.groupChanged":
+    "Você mudou de grupo em outro lugar. Salve ou descarte este rascunho para mudar de grupo aqui.",
   "NoteEditorView.unsaved": "Você tem alterações não salvas. Se sair agora, vai perdê-las.",
   "NoteMessages.titleRequired": "Digite um título.",
   "NoteMessages.conflict": "Alguém alterou esta nota depois que você a abriu.",
   "NoteMessages.deleteConflict": "Alguém alterou essa nota, então ela não foi excluída.",
   "NoteMessages.gone": "Esta nota foi excluída.",
-  "NoteMessages.load": "Não foi possível carregar as notas",
+  "NoteMessages.load": "Não foi possível carregar as notas.",
   "NoteMessages.create": "Não foi possível criar a nota. Tente de novo.",
-  "NoteMessages.save": "Não foi possível salvar a nota",
-  "NoteMessages.delete": "Não foi possível excluir a nota",
-  "NoteMessages.move": "Não foi possível mover as notas",
+  "NoteMessages.save": "Não foi possível salvar a nota.",
+  "NoteMessages.delete": "Não foi possível excluir a nota.",
+  "NoteMessages.move": "Não foi possível mover as notas.",
   "NoteMessages.moveOffline":
     "Você precisa de conexão para mover notas. Tente de novo quando estiver online.",
   "NoteMessages.moveNone": "Selecione as notas que você quer mover.",
   "NoteMessages.moveUnsaved": "Salve ou descarte suas alterações antes de mover a nota.",
-  "NoteMessages.restore": "Não foi possível restaurar a nota",
+  "NoteMessages.restore": "Não foi possível restaurar a nota.",
   "NoteMessages.restoreOffline":
     "Você precisa de conexão para restaurar uma nota. Tente de novo quando estiver online.",
   "NoteMessages.restoreGone": "Essa nota não está mais entre as notas excluídas.",
@@ -1642,6 +2001,9 @@ export default {
   "Notes.deletedLoading": "Carregando as notas excluídas…",
   "Notes.deletedEmpty": "Nenhuma nota excluída",
   "Notes.loading": "Carregando as notas…",
+  "Notes.offlineUnavailable": "As notas ainda não estão disponíveis offline",
+  "Notes.offlineHint":
+    "Conecte-se à internet para carregar as notas deste grupo neste dispositivo.",
   "Notes.empty": "Nenhuma nota ainda",
   "Notes.emptyHint": "As notas que você escreve aqui são compartilhadas com todos em {group}.",
   "Notes.tickToMove": "Selecione as notas que quer mover",
@@ -1728,7 +2090,7 @@ export default {
   "NoteWidgets.seriesFrom": "De {first} para {last}",
   "NoteWidgets.seriesCurrent": "Este período",
   "NoteWidgets.seriesPrevious": {
-    "one": "{count} dia anterior",
+    "one": "O período anterior ({count} dia)",
     "many": "Os {count} de dias anteriores",
     "other": "Os {count} dias anteriores",
   },
@@ -1838,7 +2200,6 @@ export default {
   "ProfileAccount.notSet": "Não informado",
   "ProfileAccount.editName": "Editar<hidden> nome</hidden>",
   "ProfileAccount.email": "E-mail",
-  "ProfileAccount.enterCode": "Digitar código",
   "ProfileAccount.addEmail": "Adicionar<hidden> e-mail</hidden>",
   "ProfileAccount.changeEmail": "Alterar<hidden> e-mail</hidden>",
   "ProfileAccount.editTitle": "Editar nome",
@@ -1968,9 +2329,9 @@ export default {
   "ProfileScreen.appearanceText": "Como o app aparece neste dispositivo.",
   "ProfileScreen.notifications": "Notificações",
   "ProfileScreen.notificationsText": "Onde avisamos você quando algo muda nos seus grupos.",
-  "ProfileScreen.apiTokens": "Tokens de API",
+  "ProfileScreen.apiTokens": "Tokens de API e apps",
   "ProfileScreen.apiTokensText":
-    "Deixe um script ou outro serviço usar um dos seus grupos sem a sua senha.",
+    "Deixe um script, um assistente de IA ou outro serviço usar um dos seus grupos sem a sua senha.",
   "ProfileScreen.dangerZone": "Excluir conta de usuário",
   "ProfileScreen.dangerZoneText": "Exclua sua conta de usuário e tudo o que só você pode ver.",
   "ProfileScreen.codeTitle": "Digite seu código de uso único",
@@ -2091,9 +2452,9 @@ export default {
   "ProfileView.profileSavedBody": "Seu perfil foi atualizado.",
   "ProfileView.passwordChanged": "Senha alterada",
   "ProfileView.tokensRevoked": {
-    "one": "{count} token de API foi revogado.",
-    "many": "Seus {count} de tokens de API foram revogados.",
-    "other": "Seus {count} tokens de API foram revogados.",
+    "one": "{count} token de API ou app foi revogado.",
+    "many": "Seus {count} de tokens de API e apps foram revogados.",
+    "other": "Seus {count} tokens de API e apps foram revogados.",
   },
   "ProfileView.usePassword": "Use a nova senha da próxima vez que entrar.",
   "ProfileView.passwordSet": "Senha definida",
@@ -2106,7 +2467,11 @@ export default {
   "ProfileView.emailVerified": "E-mail confirmado",
   "ProfileView.emailVerifiedBody": "Seu e-mail foi confirmado.",
   "ProfileView.tokenRevoked": "Token revogado",
-  "ProfileView.tokenRevokedBody": "Esse token não funciona mais.",
+  "ProfileView.tokenRevokedBody": "“{name}” não funciona mais.",
+  "ProfileView.appRevoked": "Acesso revogado",
+  "ProfileView.appRevokedBody": "{app} não pode mais usar seu grupo.",
+  "ProfileView.credentialsDeleted": "Credenciais excluídas",
+  "ProfileView.credentialsDeletedBody": "“{name}” não consegue mais se conectar.",
   "ProviderProof.passkey": "uma chave de acesso",
   "ProviderProof.link": "um código por e-mail",
   "ProviderProof.fresh": "Você entrou com {methods} agora há pouco, então não precisa de senha.",
@@ -2186,13 +2551,43 @@ export default {
   "SignInMethods.passkeyName": "Nome da chave de acesso",
   "SignInMethods.addedUsed": "Adicionada em <added></added> · Último uso <used></used>",
   "SignInMethods.addedUnused": "Adicionada em <added></added> · Ainda não usada",
+  "SignInMethods.addedLinked": "Adicionada em <added></added>",
   "SignInMethods.usedHere": "Usada neste dispositivo",
+  "SignInMethods.linkedAccount": "Conta vinculada",
   "SignInMethods.onlyPasskey": "Esta é sua única forma de entrar, então você não pode removê-la.",
   "SignInMethods.onlyLinked":
     "Esta é sua única forma de entrar, então você não pode desvinculá-la.",
   "SignInMethods.passkeyNotSaved": "Não foi possível salvar a chave de acesso. Tente de novo.",
   "SignInMethods.passkeyOnDevice":
     "Este dispositivo já tem uma chave de acesso para sua conta de usuário.",
+  "SignInReview.notice":
+    "Você redefiniu sua senha. As outras formas de entrar na sua conta de usuário continuam funcionando.",
+  "SignInReview.review": "Revisar",
+  "SignInReview.title": "Outras formas de entrar",
+  "SignInReview.intro":
+    "Você redefiniu sua senha em <date></date>. Tudo o que aparece aqui ainda dá acesso à sua conta de usuário sem ela. Se foi você que adicionou tudo, pode manter. Se não, remova.",
+  "SignInReview.someInSecurity": "Remover só algumas em Segurança",
+  "SignInReview.removing":
+    "Ao remover, todos os dispositivos que entraram com algo desta lista são desconectados. Sua senha continua funcionando. Para voltar a usar uma chave de acesso ou conta vinculada, adicione de novo no seu perfil.",
+  "SignInReview.removingCurrent":
+    "Ao remover, todos os dispositivos que entraram com algo desta lista são desconectados, inclusive este. Entre de novo com sua senha. Para voltar a usar uma chave de acesso ou conta vinculada, adicione de novo no seu perfil.",
+  "SignInReview.passkeysToo":
+    "Apague também do seu gerenciador de senhas as chaves de acesso removidas.",
+  "SignInReview.telegramToo":
+    "Remover tudo também desvincula seu chat do Telegram, que recebe suas notificações e pode agir por você. Para desvincular só o chat, abra Notificações no seu perfil.",
+  "SignInReview.passwordHint":
+    "Use sua nova senha. Ela é pedida nos dois casos, para que ninguém mais decida por você.",
+  "SignInReview.removeAll": "Remover todas",
+  "SignInReview.removeBusy": "Removendo…",
+  "SignInReview.keepAll": "Manter todas",
+  "SignInReview.keepBusy": "Salvando…",
+  "SignInReview.failed": "Não foi possível salvar sua escolha. Tente de novo.",
+  "SignInReview.removed": "Removidas da sua conta de usuário",
+  "SignInReview.removedBody":
+    "Os dispositivos que entraram assim foram desconectados. Sua senha continua funcionando.",
+  "SignInReview.removedHere": "Este dispositivo também foi desconectado. Entre com sua senha.",
+  "SignInReview.kept": "Nada foi removido",
+  "SignInReview.keptBody": "Você pode remover uma forma de entrar quando quiser no seu perfil.",
   "SignUpCodeScreen.checkFailed": "Não foi possível verificar o código",
   "SignUpCodeScreen.offline": "Não foi possível falar com o servidor. Tente de novo.",
   "SignUpCodeScreen.title": "Confira seu e-mail",
@@ -2286,6 +2681,7 @@ export default {
   "Search.downloadDetailPlain": "Um ZIP com seu perfil e grupos",
   "Search.changePicture": "Trocar foto do perfil",
   "Search.turnOffTwoFactor": "Desativar a verificação em duas etapas",
+  "Search.feedback": "Enviar feedback",
   "Search.newAccount": "Nova conta",
   "Search.exportGroup": "Exportar grupo",
   "Search.switchToAccount": "Ir para {account}",
@@ -2301,6 +2697,7 @@ export default {
   "Shortcuts.off": "Os atalhos de uma tecla estão desativados neste dispositivo.",
   "Shortcuts.search": "Buscar ou executar um comando",
   "Shortcuts.newNoteRow": "Nova nota",
+  "Shortcuts.feedbackRow": "Enviar feedback",
   "Shortcuts.undo": "Desfazer uma exclusão, enquanto o aviso estiver na tela",
   "Shortcuts.notifications": "Notificações",
   "Shortcuts.profile": "Perfil",
@@ -2504,7 +2901,7 @@ export default {
   "ApiDocsLink.newTab": ", abre em uma nova aba",
   "ApiTokenNewScreen.title": "Novo token de API",
   "ApiTokenNewScreen.copyTitle": "Copie seu token",
-  "ApiTokenNewScreen.back": "Voltar para os tokens de API",
+  "ApiTokenNewScreen.back": "Voltar para os tokens de API e apps",
   "ApiTokenNewScreen.intro": "Um token permite que um script use um grupo pela API.",
   "ApiTokenNewScreen.docs": "Ler a documentação da API",
   "ApiTokenNewScreen.loadingGroups": "Carregando seus grupos…",
@@ -2549,22 +2946,33 @@ export default {
   "ApiTokenNewView.discardMessage": "Você ainda não criou este token.",
   "ApiTokenNewView.discard": "Descartar",
   "ApiTokenNewView.keepEditing": "Continuar editando",
-  "ApiTokens.failed": "Não foi possível carregar ou revogar seus tokens de API. Tente de novo.",
-  "ApiTokens.savedCopyTitle": "Cópia salva dos seus tokens de API",
+  "ApiTokens.failed": "Não foi possível carregar ou alterar seus tokens e apps. Tente de novo.",
+  "ApiTokens.savedCopyTitle": "Cópia salva dos seus tokens e apps",
   "ApiTokens.savedCopyBody":
-    "Não foi possível falar com o servidor. Mostrando a lista salva neste dispositivo: {time}. Tokens criados ou revogados depois disso não aparecem.",
+    "Não foi possível falar com o servidor. Mostrando a lista salva neste dispositivo: {time}. O que foi adicionado ou revogado depois disso não aparece.",
+  "ApiTokens.connectApp": "Conectar um app",
   "ApiTokens.new": "Novo token",
   "ApiTokens.howToUse": "Como usar um token",
-  "ApiTokens.loading": "Carregando seus tokens…",
-  "ApiTokens.emptyTitle": "Nenhum token de API",
+  "ApiTokens.loading": "Carregando seus tokens e apps…",
+  "ApiTokens.emptyTitle": "Nada tem acesso ainda",
   "ApiTokens.emptyText":
-    "Um token age em seu nome em um grupo, só para leitura ou para leitura e escrita.",
+    "Crie um token para um script ou conecte um app como o Claude ou o Gemini. Cada um funciona em um grupo.",
+  "ApiTokens.revokeFailed": "Não foi possível revogar “{name}”. {reason}",
+  "ApiTokens.stillApproved":
+    "O app foi aprovado mais de uma vez e ainda tem acesso. Revogue-o na lista.",
+  "ApiTokens.alreadyEnded": "“{name}” não tem mais acesso. Não há mais nada para revogar.",
   "ApiTokens.revokeNamed": "Revogar <name>{name}</name>",
-  "ApiTokens.passwordRevokes": "Trocar ou redefinir sua senha revoga todos os tokens.",
+  "ApiTokens.appBadge": "App",
+  "ApiTokens.selfNamed": "Apresenta-se como “<name>{selfName}</name>”",
+  "ApiTokens.passwordRevokes": "Trocar ou redefinir sua senha revoga todos os tokens e apps.",
   "ApiTokens.revokeTitle": "Revogar “<name>{name}</name>”?",
   "ApiTokens.revokeMessage":
     "Tudo o que usa este token para de funcionar na hora. Não dá para desfazer.",
   "ApiTokens.revoke": "Revogar",
+  "ApiTokens.revokeAppTitle": "Revogar o acesso de “<name>{name}</name>”?",
+  "ApiTokens.revokeAppMessage":
+    "A partir de agora ele não pode mais usar seu grupo. O que ele já leu fica com a empresa por trás dele. Para usá-lo de novo, conecte-o outra vez.",
+  "ApiTokens.revokeApp": "Revogar o acesso",
   "ApiTokens.cancel": "Cancelar",
   "ApiTokens.readWrite": "Leitura e escrita",
   "ApiTokens.readOnly": "Só leitura",
@@ -2572,6 +2980,72 @@ export default {
   "ApiTokens.neverExpires": "Não expira",
   "ApiTokens.lastUsed": "Último uso <when>{when}</when>",
   "ApiTokens.neverUsed": "Nunca usado",
+  "AppCredentials.title": "Credenciais de apps",
+  "AppCredentials.text": "Cada Client ID e Client secret que você criou para um app.",
+  "AppCredentials.redirect": "Leva você de volta para <host>{redirectHost}</host>",
+  "AppCredentials.created": "Criadas: <date>{date}</date>",
+  "AppCredentials.deleteFailed": "Não foi possível excluir “{name}”. {reason}",
+  "AppCredentials.alreadyDeleted": "As credenciais “{name}” já foram excluídas.",
+  "AppCredentials.deleteNamed": "Excluir <name>{name}</name>",
+  "AppCredentials.deleteTitle": "Excluir as credenciais “<name>{name}</name>”?",
+  "AppCredentials.deleteMessage":
+    "O app que as usa perde o acesso na hora. Não dá para desfazer, mas você pode criar outras.",
+  "AppCredentials.delete": "Excluir credenciais",
+  "AppCredentials.cancel": "Cancelar",
+  "AppCredentials.failed":
+    "Não foi possível carregar ou excluir suas credenciais de apps. Tente de novo.",
+  "AppNewScreen.title": "Conectar um app",
+  "AppNewScreen.back": "Voltar para os tokens de API e apps",
+  "AppNewScreen.intro":
+    "Deixe um assistente de IA como o Claude ou o Gemini usar um dos seus grupos. Você o aprova antes que ele possa ler qualquer coisa.",
+  "AppNewScreen.docs": "Como conectar um app",
+  "AppNewScreen.noGroupText": "Um app funciona em um grupo, e você não está em nenhum.",
+  "AppNewScreen.addressTitle": "1. Copie o endereço do servidor",
+  "AppNewScreen.addressText": "Cole no app, onde ele pedir o endereço do servidor ou uma URL.",
+  "AppNewScreen.address": "Endereço do servidor",
+  "AppNewScreen.copyAddress": "Copiar endereço",
+  "AppNewScreen.addressEnough":
+    "Se o app não pedir mais nada, você já terminou aqui. Ele vai levar você a uma página para você aprová-lo.",
+  "AppNewScreen.credentialsTitle": "2. Crie credenciais, se o app pedir",
+  "AppNewScreen.credentialsText":
+    "Alguns apps, como o Gemini, também pedem um Client ID e um Client secret.",
+  "AppNewScreen.name": "Nome",
+  "AppNewScreen.nameHint": "O app que você está conectando, como “Gemini”.",
+  "AppNewScreen.nameMissing": "Digite um nome.",
+  "AppNewScreen.redirect": "Endereço de redirecionamento",
+  "AppNewScreen.redirectHint":
+    "O app mostra esse endereço, muitas vezes como “Redirect URI”. Copie exatamente como está.",
+  "AppNewScreen.redirectMissing": "Digite o endereço de redirecionamento que o app mostra.",
+  "AppNewScreen.redirectInvalid": "Digite o endereço completo, começando com https://.",
+  "AppNewScreen.password": "Sua senha",
+  "AppNewScreen.passwordHint": "Confirma que é você antes de criar as credenciais.",
+  "AppNewScreen.passwordMissing": "Digite sua senha para criar as credenciais.",
+  "AppNewScreen.noPassword": "Esta conta não tem senha. Primeiro, defina uma no seu perfil.",
+  "AppNewScreen.cancel": "Cancelar",
+  "AppNewScreen.create": "Criar credenciais",
+  "AppNewScreen.creating": "Criando…",
+  "AppNewScreen.limit":
+    "Você pode ter {max} conjuntos de credenciais ao mesmo tempo. Exclua um que não usa mais e tente de novo.",
+  "AppNewScreen.createFailed": "Não foi possível criar as credenciais. Tente de novo.",
+  "AppNewScreen.answerLost":
+    "O servidor não respondeu. As credenciais podem ter sido criadas: confira seu perfil antes de tentar de novo.",
+  "AppNewScreen.offline":
+    "Você precisa de conexão para criar credenciais. Tente de novo quando estiver online.",
+  "AppNewScreen.copyTitle": "Copie suas credenciais",
+  "AppNewScreen.copyNow": "Copie o Client secret agora. Você não vai conseguir vê-lo de novo.",
+  "AppNewScreen.clientId": "Client ID",
+  "AppNewScreen.copyId": "Copiar Client ID",
+  "AppNewScreen.clientSecret": "Client secret",
+  "AppNewScreen.copySecret": "Copiar Client secret",
+  "AppNewScreen.copied": "Copiado",
+  "AppNewScreen.copyFailed": "Não foi possível copiar. Selecione o texto e copie você mesmo.",
+  "AppNewScreen.next":
+    "Cole os três no app e conecte. Ele vai levar você a uma página para você aprová-lo.",
+  "AppNewScreen.lostSecret": "Se perder o secret depois, exclua estas credenciais e crie outras.",
+  "AppNewScreen.done": "Concluir",
+  "AppNewView.leaveMessage":
+    "Você não vai conseguir ver o Client secret de novo. Sem ele, vai precisar excluir estas credenciais e criar outras.",
+  "AppNewView.discardMessage": "Você ainda não criou estas credenciais.",
   "AccountDelete.members":
     "Outras pessoas ainda usam este grupo. Transfira-o ou remova essas pessoas.",
   "AccountDelete.subscription": "Ele ainda tem um plano pago. Cancele o plano primeiro.",
@@ -2589,7 +3063,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Quer uma cópia antes? <link>Baixe seus dados</link>.",
   "AccountDelete.deleteHidden": "Excluir<hidden> minha conta de usuário</hidden>",
-  "AccountDelete.checking": "Verificando seus grupos…",
+  "AccountDelete.checking": "Verificando sua conta de usuário…",
   "AccountDelete.explain": {
     "one":
       "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
@@ -2599,12 +3073,93 @@ export default {
       "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
   },
   "AccountDelete.deleting": "Excluindo…",
-  "AccountDelete.blocked":
-    "Você é dono de grupos que outras pessoas ainda usam ou pagam. Resolva cada um deles primeiro e depois volte aqui.",
-  "AuthScreen.demoNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Contas de usuário novas já começam com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
-  "AuthScreen.demoGuestNote":
-    "Esta é uma demonstração pública com dados de exemplo. Tudo é apagado toda noite, então não coloque nada real. Toda conta de usuário nova, de visitante ou não, já começa com famílias de exemplo para explorar. O painel de administração da demonstração também é público, então até a limpeza da noite outros visitantes podem ver seu e-mail e seu endereço IP.",
+  "AccountDelete.blocked": "Antes de excluir sua conta de usuário, resolva cada item abaixo.",
+  "AccountDelete.personalPlan": "Seu plano pessoal",
+  "AccountDelete.personalSubscription": "Cancele primeiro seu plano pessoal.",
+  "AccountDelete.personalEnding":
+    "Seu plano foi cancelado, mas continua ativo até {day}. Aguarde o fim do plano.",
+  "AccountDelete.personalEndingPeriod": "Seu plano foi cancelado. Aguarde o fim do período pago.",
+  "ApprovalPage.pageTitle": "Conectar {app} · {product}",
+  "ApprovalPage.title": "Conectar {app} a {product}?",
+  "ApprovalPage.selfNamed":
+    "O app se apresenta como “<name>{selfName}</name>”. Não verificamos esse nome.",
+  "ApprovalPage.ownCredentials": "Você criou estas credenciais em {date}.",
+  "ApprovalPage.signedInAs": "Você entrou como",
+  "ApprovalPage.sendsBackTo": "Leva você de volta para",
+  "ApprovalPage.thisComputer": "Este computador ({redirectHost})",
+  "ApprovalPage.accessEnds": "O acesso termina",
+  "ApprovalPage.accessEndsValue": "{date} ou quando você revogar",
+  "ApprovalPage.replaces":
+    "Você aprovou {app} em {date}. Quando ele se conectar de novo, esta aprovação substituirá a anterior.",
+  "ApprovalPage.oneAccount":
+    "Um grupo funciona com uma só conta de {app}. Se você conectar outra ao mesmo grupo, a primeira deixará de funcionar.",
+  "ApprovalPage.oneGroup": "O app vai funcionar só no seu grupo “<name>{group}</name>”.",
+  "ApprovalPage.group": "Grupo",
+  "ApprovalPage.groupHint": "O app vai funcionar só neste grupo.",
+  "ApprovalPage.access": "Acesso",
+  "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
+  "ApprovalPage.readOnlyHint": "O app pode ler as notas do grupo. Não pode mudar nada.",
+  "ApprovalPage.readWriteHint": "Ele também pode adicionar e editar notas. Não pode excluí-las.",
+  "ApprovalPage.readOnlyDataHint": "O app pode ler os dados do grupo. Não pode mudar nada.",
+  "ApprovalPage.readWriteDataHint": "Ele também pode adicionar e editar os dados do grupo.",
+  "ApprovalPage.cannot": "O app nunca recebe sua senha, seu perfil nem seus outros grupos.",
+  "ApprovalPage.data":
+    "O que {app} lê é enviado à empresa responsável pelo app e tratado conforme os termos dela. Revogar o acesso impede novas leituras, mas não apaga o que já foi enviado.",
+  "ApprovalPage.loopbackTitle": "Isto conecta um programa no seu computador",
+  "ApprovalPage.loopback":
+    "Aprove só se você estiver usando {app} neste computador agora. Outro programa pode estar usando o nome dele.",
+  "ApprovalPage.startedByYou":
+    "Aprove só se você mesmo acabou de iniciar isto em {app}. Se alguém enviou este link para você, cancele.",
+  "ApprovalPage.password": "Sua senha",
+  "ApprovalPage.passwordHint":
+    "O app nunca vê sua senha. Pedimos para que ninguém mais possa aprovar um app por você.",
+  "ApprovalPage.code": "Código do seu app autenticador",
+  "ApprovalPage.approve": "Aprovar acesso",
+  "ApprovalPage.cancel": "Cancelar",
+  "ApprovalPage.groupMissing": "Escolha o grupo em que ele vai funcionar.",
+  "ApprovalPage.passwordMissing": "Digite sua senha para aprovar o acesso.",
+  "ApprovalPage.codeMissing": "Digite sua senha de novo e o código do seu app autenticador.",
+  "ApprovalPage.codeInvalid":
+    "Esse código não funcionou. Digite sua senha de novo e um código novo.",
+  "ApprovalPage.locked": "Muitas tentativas erradas. Espere um pouco e tente de novo.",
+  "ApprovalPage.failed": "Algo deu errado do nosso lado. Nada foi aprovado. Tente de novo.",
+  "ApprovalPage.expiredTitle": "Esta solicitação expirou",
+  "ApprovalPage.expiredText": "Nada foi aprovado aqui. Volte ao app e conecte de novo.",
+  "ApprovalPage.unknownTitle": "Não reconhecemos este app",
+  "ApprovalPage.unknownText":
+    "Confira o Client ID que você digitou no app. Se você excluiu as credenciais dele, crie novas.",
+  "ApprovalPage.unreachableTitle": "Não conseguimos verificar este app",
+  "ApprovalPage.unreachableText":
+    "{app} não enviou os dados de que precisamos. Espere alguns minutos e conecte de novo pelo app.",
+  "ApprovalPage.redirectTitle": "O endereço de redirecionamento não confere",
+  "ApprovalPage.redirectText":
+    "Paramos aqui para proteger seus dados. Conecte de novo pelo app. Se isso continuar, avise quem desenvolve o app.",
+  "ApprovalPage.redirectOwnText":
+    "Paramos aqui para proteger seus dados. Exclua estas credenciais e crie novas com o endereço exato que o app mostra.",
+  "ApprovalPage.notYoursTitle": "Estas credenciais são de outra conta",
+  "ApprovalPage.notYoursText":
+    "Só a conta que as criou pode aprová-las. Se ela for sua, entre com ela e conecte de novo. Se não, crie suas próprias credenciais.",
+  "ApprovalPage.noGroupTitle": "Você precisa de um grupo primeiro",
+  "ApprovalPage.noGroupText":
+    "Um app funciona em um grupo, e você não está em nenhum. Crie um grupo e conecte de novo pelo app.",
+  "ApprovalPage.noPasswordTitle": "Defina uma senha primeiro",
+  "ApprovalPage.noPasswordText":
+    "Para aprovar um app é preciso sua senha, e esta conta não tem uma. Defina uma no seu perfil e conecte de novo pelo app.",
+  "ApprovalPage.limitTitle": "Você chegou ao limite de tokens e apps",
+  "ApprovalPage.limitText":
+    "Você pode ter {max} ao mesmo tempo. Revogue um que não usa mais e conecte de novo pelo app.",
+  "ApprovalPage.brokenTitle": "Este link está incompleto",
+  "ApprovalPage.brokenText": "Volte ao app e conecte de novo. Não use um link copiado.",
+  "ApprovalPage.createGroup": "Criar um grupo",
+  "ApprovalPage.openTokens": "Abrir tokens de API e apps",
+  "ApprovalPage.openCredentials": "Abrir credenciais de apps",
+  "ApprovalPage.openProduct": "Abrir {product}",
+  "AuthScreen.demoNote": "Esta demo pública é apagada todo dia, então não coloque nada real.",
+  "AuthScreen.demoMore": "Mais sobre a demo",
+  "AuthScreen.demoDetails":
+    "Contas de usuário novas já começam com famílias de exemplo para explorar. A limpeza diária apaga sua conta de usuário e tudo o que há nela.",
+  "AuthScreen.demoGuestDetails":
+    "Toda conta de usuário nova, de convidado ou não, já começa com famílias de exemplo para explorar. A limpeza diária apaga sua conta de usuário e tudo o que há nela.",
   "AuthScreen.tryFirst": "Experimente o app primeiro ou crie uma conta com seu e-mail.",
   "AuthScreen.invitedTitle": "Você foi convidado para um grupo",
   "AuthScreen.invitedSignIn": "Entre para ver o convite e participar.",
@@ -2647,7 +3202,13 @@ export default {
   "AuthScreen.lostDevice": "Perdeu seu dispositivo? <link>Voltar para o login</link>",
   "AuthScreen.sending": "Enviando…",
   "AuthScreen.orCreate": "ou crie uma conta",
+  "AuthScreen.price":
+    "Para registrar lançamentos em uma família nova, é preciso ter um plano pago.",
+  "AuthScreen.seePricing": "Ver preços",
   "AuthScreen.createAccount": "Criar conta",
+  "AuthScreen.connectSignIn": "Entre para continuar conectando o app.",
+  "AuthScreen.connectSignUp": "Crie uma conta para continuar conectando o app.",
+  "AuthScreen.connectAgain": "Entre de novo para continuar conectando o app.",
   "AuthScreen.continue": "Continuar",
   "AuthScreen.codeHint": "Seis dígitos do seu app autenticador.",
   "AuthScreen.forgotPassword": "Esqueceu a senha?",
@@ -2657,6 +3218,10 @@ export default {
   "AuthScreen.continueWith": "Continuar com {provider}",
   "Honeypot.label": "Deixe este campo em branco",
   "ConfirmSignUpScreen.failed": "Não foi possível criar sua conta",
+  "AppSignInScreen.title": "Termine no app",
+  "AppSignInScreen.openApp": "Você começou a entrar pelo app. Volte ao app para terminar.",
+  "AppSignInScreen.signInHere": "Entrar aqui mesmo",
+  "AppSignInScreen.pending": "Fazendo você entrar…",
   "ConfirmSignUpScreen.title": "Criar uma conta nova?",
   "ConfirmSignUpScreen.goneTitle": "Nada para confirmar",
   "ConfirmSignUpScreen.gone":
@@ -2701,7 +3266,7 @@ export default {
     "other":
       "Digite o código do e-mail enviado para <email>{email}</email>. Ele funciona uma vez, por {count} minutos. Até lá, você continua entrando com <current>{current}</current>.",
   },
-  "EmailScreen.confirm": "Confirmar e-mail",
+  "EmailScreen.verify": "Confirmar e-mail",
   "EmailScreen.noMail": "Não recebeu? <button>Enviar novo código</button>",
   "EmailScreen.changeProvider":
     "Vamos enviar um código para o novo e-mail. Seu e-mail muda assim que você digitar o código. Você continua entrando com {providers}.",
@@ -2717,6 +3282,8 @@ export default {
   "Benchmark.title": "Benchmark",
   "Benchmark.subtitle": "Como um grupo grande se comporta neste dispositivo.",
   "Benchmark.opening": "Abrindo o benchmark…",
+  "Benchmark.loadFailed":
+    "Não foi possível abrir o benchmark. Recarregue a página para tentar de novo.",
   "Benchmark.groupLabel": "Grupo a medir",
   "Benchmark.groupPlaceholder": "Escolha um grupo",
   "Benchmark.groupHint": "A execução baixa todas as notas do grupo para este dispositivo.",
@@ -2732,7 +3299,8 @@ export default {
   "Benchmark.stepSave": "Salvar neste dispositivo",
   "Benchmark.stepStartOffline": "Abrir offline a partir da cópia salva",
   "Benchmark.stepFirstNotes": "Mostrar as primeiras notas",
-  "Benchmark.stepScroll": "Rolar a lista",
+  "Benchmark.stepSteadyScroll": "Rolar a 3.000 px/s",
+  "Benchmark.stepScroll": "Percorrer toda a lista em 2 s",
   "Benchmark.stepSearch": "Buscar neste dispositivo",
   "Benchmark.stepFilter": "Filtrar a lista",
   "Benchmark.stepMemory": "Memória usada pela página",
@@ -2741,6 +3309,7 @@ export default {
   "Benchmark.budgetDownload": "Orçamento: menos de 10 s no 4G",
   "Benchmark.budgetSecond": "Orçamento: menos de 1 s",
   "Benchmark.budgetScroll": "Orçamento: menos de 5% de quadros perdidos",
+  "Benchmark.stressTest": "Teste de estresse · Sem meta de desempenho",
   "Benchmark.budgetFast": "Orçamento: menos de 100 ms",
   "Benchmark.noBudget": "Sem orçamento",
   "Benchmark.within": "Dentro do orçamento",
@@ -2836,7 +3405,8 @@ export default {
   "AccountEditor.save": "Salvar conta",
   "AccountEditor.saving": "Salvando…",
   "AccountEditor.startingBalance": "Saldo inicial",
-  "AccountEditor.startingBalanceHint": "Quanto a conta tinha quando você começou a acompanhá-la.",
+  "AccountEditor.startingBalanceHint":
+    "Quanto a conta tinha quando você começou a acompanhá-la. Se for importar um extrato, use o saldo anterior ao primeiro lançamento dele.",
   "AccountEditor.title": "Conta",
   "AccountKinds.asset": "Ativo",
   "AccountKinds.bank": "Banco",
@@ -2924,7 +3494,7 @@ export default {
   "MoneyWidgets.incomeError": "Não foi possível carregar as receitas.",
   "MoneyWidgets.spendingError": "Não foi possível carregar as despesas.",
   "MoneyWidgets.about": "cerca de {amount}",
-  "MoneyWidgets.rates": "Convertido pela cotação de cada dia, a mais recente de {date}",
+  "MoneyWidgets.rates": "Cotação mais recente usada aqui: {date}",
   "MoneyWidgets.netLeftOut": {
     "one":
       "Ficam de fora receitas e despesas em {currencies}: ainda não há cotação para essa moeda.",
@@ -2948,19 +3518,25 @@ export default {
   "MoneyWidgets.spendingTooLarge": "As despesas são grandes demais para serem exibidas.",
   "MoneyWidgets.change": "{change} em relação a {period}",
   "MoneyWidgets.noChange": "Sem mudança em relação a {period}",
+  "MoneyWidgets.noChangeAbout": "Quase sem mudança em relação a {period}",
   "MoneyWidgets.netNone": "Nenhuma receita ou despesa neste período",
   "MoneyWidgets.incomeNone": "Nenhuma receita neste período",
   "MoneyWidgets.spendingNone": "Nenhuma despesa neste período",
   "MoneyWidgets.netKept": "Você guardou {kept} de {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "Você guardou cerca de {kept} de {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout":
+    "Você guardou cerca de {kept} de aproximadamente {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "Você guardou {kept} de {income} (menos de 1%).",
   "MoneyWidgets.netKeptTinyAbout": "Você guardou cerca de {kept} de {income} (menos de 1%).",
+  "MoneyWidgets.netKeptTinyBothAbout":
+    "Você guardou cerca de {kept} de aproximadamente {income} (menos de 1%).",
   "MoneyWidgets.netOver": "Você gastou {over} a mais do que a sua receita.",
   "MoneyWidgets.netOverAbout": "Você gastou cerca de {over} a mais do que a sua receita.",
   "MoneyWidgets.netNoIncome": "Você gastou {spent} e não teve receita neste período.",
   "MoneyWidgets.netNoIncomeAbout": "Você gastou cerca de {spent} e não teve receita neste período.",
   "MoneyWidgets.netEven": "Você gastou exatamente a sua receita de {income}.",
   "MoneyWidgets.netEvenAbout": "Você gastou quase toda a sua receita de {income}.",
+  "MoneyWidgets.netEvenBothAbout": "Você gastou quase toda a sua receita de cerca de {income}.",
   "MoneyWidgets.netLink": "Ver todos os lançamentos deste período",
   "MoneyWidgets.incomeLink": "Ver lançamentos de receita",
   "MoneyWidgets.spendingLink": "Ver lançamentos de despesa",
@@ -3092,6 +3668,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> alterou a moeda principal de <value>{from}</value> para <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> alterou a moeda principal",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> ativou a revisão por IA",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> desativou a revisão por IA",
   "GroupActivity.accountCreated": "<who>{who}</who> adicionou a conta “<value>{name}</value>”",
   "GroupActivity.accountDefaultCleared":
     "<who>{who}</who> deixou de usar a conta “<value>{name}</value>” como padrão",
@@ -3180,6 +3758,7 @@ export default {
   "GroupSpreadsheets.readme":
     "Os dados do grupo em planilhas: um arquivo CSV para cada tipo de item, em UTF-8 e com uma linha de cabeçalho. Datas e horários estão no formato ISO 8601, em UTC. Para levar o grupo para outro app, baixe o arquivo JSON: só ele pode ser importado.",
   "GroupSpreadsheets.notSpreadsheets": "Não disponível como planilha (está no arquivo JSON):",
+  "FirstGroup.name": "Pessoal",
   "Frame.categories": "Categorias",
   "Search.newCategory": "Nova categoria",
   "Search.openCategories": "Ir para categorias",
@@ -3358,6 +3937,7 @@ export default {
   "Envelopes.moveOn": "Mover<hidden> dinheiro para {name}</hidden>",
   "MoveDialog.from": "De",
   "MoveDialog.to": "Para",
+  "MoveDialog.ownHint": "Esses valores não incluem as subcategorias, que têm envelopes próprios.",
   "MoveDialog.choose": "Escolha um envelope",
   "MoveDialog.amount": "Valor",
   "MoveDialog.fromRequired": "Escolha de onde o dinheiro sai.",
@@ -3367,6 +3947,8 @@ export default {
   "MoveDialog.below": "Isso deixa {name} abaixo de zero.",
   "MoveDialog.note":
     "Uma movimentação não pode ser editada nem excluída. Para desfazê-la, mova o dinheiro de volta.",
+  "MoveDialog.noteArchived":
+    "Uma movimentação não pode ser editada nem excluída. {name} está arquivada, então o dinheiro não pode voltar para ela.",
   "MoveDialog.gone": "Uma destas categorias foi arquivada ou excluída. Escolha outra.",
   "MoveDialog.failed": "Não foi possível mover o dinheiro. Tente de novo.",
   "MoveDialog.backFailed": "Não foi possível mover o dinheiro de volta. Tente de novo.",
@@ -3574,6 +4156,40 @@ export default {
     "other":
       "O plano permite até {count} lançamentos. Os lançamentos existentes continuam legíveis, editáveis e excluíveis.",
   },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "Este arquivo tem mais lançamentos do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "Este arquivo tem mais lançamentos do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "O plano permite até {count} lançamento. Nada foi importado.",
+    "many": "O plano permite até {count} de lançamentos. Nada foi importado.",
+    "other": "O plano permite até {count} lançamentos. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "Este arquivo tem mais contas do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "Este arquivo tem mais contas do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "O plano permite até {count} conta. Nada foi importado.",
+    "many": "O plano permite até {count} de contas. Nada foi importado.",
+    "other": "O plano permite até {count} contas. Nada foi importado.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "Este arquivo tem mais categorias do que cabem no plano de {group}",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "Este arquivo tem mais categorias do que cabem no plano deste grupo",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "O plano permite até {count} categoria. Nada foi importado.",
+    "many": "O plano permite até {count} de categorias. Nada foi importado.",
+    "other": "O plano permite até {count} categorias. Nada foi importado.",
+  },
+  "PlanRefusalNotice.recurringTitle": "{group} atingiu o limite de lançamentos recorrentes",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Limite de lançamentos recorrentes atingido",
+  "PlanRefusalNotice.recurringText": {
+    "one": "Esta família pode ter até {count} lançamento recorrente.",
+    "many": "Esta família pode ter até {count} lançamentos recorrentes.",
+    "other": "Esta família pode ter até {count} lançamentos recorrentes.",
+  },
   "Frame.transactions": "Lançamentos",
   "Search.newTransaction": "Novo lançamento",
   "Search.openTransactions": "Ir para lançamentos",
@@ -3635,6 +4251,7 @@ export default {
   "Transactions.allTags": "Todas as etiquetas",
   "Transactions.kind": "Tipo",
   "Transactions.anyKind": "Todos os tipos",
+  "Transactions.countedAs": "Contado como",
   "Transactions.expenses": "Despesas",
   "Transactions.income": "Receitas",
   "Transactions.from": "Data inicial",
@@ -3692,6 +4309,8 @@ export default {
   "TransactionEditor.accountAmount": "Valor em {currency}",
   "TransactionEditor.accountAmountHint":
     "Deixe vazio para converter pela cotação de {date}. Digite o que foi cobrado na conta para usar sua própria cotação.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Digite o que foi cobrado na conta, na moeda dela.",
   "TransactionEditor.convertedAt":
     "Convertido pela cotação de {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Sua própria cotação: 1 {currency} = {rate} {accountCurrency}.",
@@ -3777,6 +4396,7 @@ export default {
   "TransferRow.nameAcross":
     "Transferência de {sent} de {from} para {to}, {received} recebidos, {date}",
   "TransferRow.received": "{amount} recebidos",
+  "TransferRow.to": "para",
   "TransferRow.sent": "{amount} enviados",
   "TransferRow.what": "{amount} de {from} para {to}",
   "TransferEditor.title": "Transferência",
@@ -3896,6 +4516,10 @@ export default {
   "RecurringEditor.nextDates": "Próximos: {dates}",
   "RecurringEditor.create": "Criar",
   "RecurringEditor.save": "Salvar",
+  "RecurringEditor.takeOver": "Assumir",
+  "RecurringEditor.saveAndTakeOver": "Salvar e assumir",
+  "RecurringEditor.takeOverHint":
+    "Assuma este lançamento para retomar a repetição. Os próximos lançamentos ficarão em seu nome. As datas que já passaram serão ignoradas.",
   "RecurringEditor.saving": "Salvando…",
   "RecurringEditor.delete": "Excluir lançamento recorrente",
   "RecurringEditor.discard": "Suas alterações neste lançamento recorrente serão perdidas.",
@@ -3903,6 +4527,7 @@ export default {
   "RecurringMessages.interval": "Digite um número inteiro de 1 a {max}.",
   "RecurringMessages.weekdays": "Escolha pelo menos um dia.",
   "RecurringMessages.startDate": "Escolha uma data de início.",
+  "RecurringMessages.startTooOld": "Escolha uma data de início de no máximo 365 dias atrás.",
   "RecurringMessages.leapDay":
     "Um lançamento anual não pode começar em 29 de fevereiro. Escolha 28 de fevereiro ou 1º de março.",
   "RecurringMessages.endDate": "Escolha a última data.",
@@ -4011,4 +4636,114 @@ export default {
   "PositionToasts.savedTitle": "Posição salva",
   "PositionToasts.deletedTitle": "Posição excluída",
   "PositionToasts.deleted": "{name} foi excluída.",
+  "Clipper.connectTitle": "Conectar ao Pursekin",
+  "Clipper.connectIntro":
+    "Salve uma compra da página de uma loja com um clique. O Clipper lê só o texto visível da página, e só quando você clica nele.",
+  "Clipper.server": "Servidor",
+  "Clipper.serverHint": "Mude só se você hospeda o Pursekin por conta própria.",
+  "Clipper.token": "Token de API",
+  "Clipper.tokenHint":
+    "Crie um no Pursekin em Perfil, Tokens de API, com acesso de Leitura e escrita.",
+  "Clipper.group": "Família",
+  "Clipper.groupHint":
+    "Abra sua família no Pursekin e cole aqui o endereço dela, ou o identificador.",
+  "Clipper.connecting": "Conectando…",
+  "Clipper.connect": "Conectar",
+  "Clipper.serverInvalid": "Digite o endereço https do servidor, como https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Cole seu token de API.",
+  "Clipper.groupInvalid": "Cole o endereço da sua família no Pursekin, ou o identificador.",
+  "Clipper.unreachable":
+    "Não foi possível acessar o servidor. Confira o endereço e sua conexão e tente de novo.",
+  "Clipper.permissionDenied": "O Clipper precisa da sua permissão para acessar este servidor.",
+  "Clipper.readOnly": "Este token só permite leitura. Crie um com acesso de Leitura e escrita.",
+  "Clipper.wrongGroup": "Este token foi criado para outra família.",
+  "Clipper.problemTitle": "Não foi possível abrir sua família",
+  "Clipper.retry": "Tentar de novo",
+  "Clipper.readNotice": "Preenchido a partir desta página. Confira e salve.",
+  "Clipper.nothingNotice": "Nenhuma compra encontrada nesta página. Digite-a você mesmo.",
+  "Clipper.readFailed": "Não foi possível ler esta página. Digite a compra você mesmo.",
+  "Clipper.pageBlocked": "Esta página não pode ser lida. Digite a compra você mesmo.",
+  "Clipper.repeatWeek": "Repetir toda semana",
+  "Clipper.repeatMonth": "Repetir todo mês",
+  "Clipper.repeatYear": "Repetir todo ano",
+  "Clipper.repeatHint": "{repeat}, a partir de {date}.",
+  "Clipper.repeatPast": "{hint} Os lançamentos desde essa data também são adicionados.",
+  "Clipper.repeatPlanLimit":
+    "O grupo chegou ao limite do plano. Desative a repetição para adicionar uma vez.",
+  "Clipper.repeatingBadge": "Recorrente",
+  "Clipper.repeatSplit":
+    "Um lançamento recorrente não pode ser dividido. Remova a divisão ou desative a repetição.",
+  "Clipper.savedTitle": "Salvo",
+  "Clipper.saved": "O lançamento foi adicionado à sua família.",
+  "Clipper.savedRepeat":
+    "O lançamento recorrente foi adicionado à sua família. Os lançamentos dele aparecem nas suas datas.",
+  "Clipper.open": "Abrir no Pursekin",
+  "Clipper.connectedTo": "Conectado a",
+  "Clipper.disconnect": "Desconectar",
+  "Clipper.disconnectTitle": "Desconectar de {host}?",
+  "Clipper.disconnectBody":
+    "Isso remove seu token de API e os padrões salvos deste dispositivo. Os lançamentos da sua família continuam como estão. O Pursekin mostra cada token apenas uma vez, então para reconectar você pode precisar de um novo em Perfil, Tokens de API.",
+  "Clipper.problemNext":
+    "Para corrigir isso, desconecte e conecte de novo com um novo token de API em Perfil, Tokens de API.",
+  "Clipper.problemNextRole":
+    "Peça a um administrador ou ao dono a função de editor e abra o Clipper de novo.",
+  "Clipper.groupNotFound": "Esta família não existe, ou você não faz mais parte dela.",
+  "Clipper.planLimit": "Esta família atingiu o limite do plano.",
+  "Clipper.offline":
+    "Sem conexão, por isso o formulário começa em branco. O que você salvar fica neste dispositivo e é enviado depois.",
+  "Clipper.keptTitle": "Salvo neste dispositivo",
+  "Clipper.kept": "Será enviado na próxima vez que você abrir o Clipper com conexão.",
+  "Clipper.notSaved": "Não foi possível salvar o lançamento neste dispositivo. Tente de novo.",
+  "Clipper.waiting": {
+    "one": "{count} lançamento aguardando envio",
+    "many": "{count} de lançamentos aguardando envio",
+    "other": "{count} lançamentos aguardando envio",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} lançamento recorrente aguardando envio",
+    "many": "{count} de lançamentos recorrentes aguardando envio",
+    "other": "{count} lançamentos recorrentes aguardando envio",
+  },
+  "Clipper.refusedTitle": "Não adicionados",
+  "Clipper.noMemo": "Lançamento sem observação",
+  "Clipper.edit": "Editar",
+  "Clipper.delete": "Excluir",
+  "Clipper.leaveTitle": "Ainda há lançamentos neste dispositivo",
+  "Clipper.leaveBody":
+    "Eles ainda não estão na sua família. Se mantiver, conecte a mesma família de novo para enviá-los.",
+  "Clipper.leaveClose": "Continuar conectado",
+  "Clipper.keepDrafts": "Manter",
+  "Clipper.deleteDrafts": "Excluir",
+  "Clipper.deleteFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.deleteTitle": "Excluir este lançamento?",
+  "Clipper.deleteRepeatTitle": "Excluir este lançamento recorrente?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. Isso o exclui deste dispositivo. Ele nunca foi adicionado à sua família.",
+  "Clipper.deleteEntry": "Excluir lançamento",
+  "Clipper.deleteRepeat": "Excluir lançamento recorrente",
+  "Clipper.deleteCancel": "Cancelar",
+  "Clipper.deleteEntryFailed": "Não foi possível excluir. Tente de novo.",
+  "Clipper.notAdded": {
+    "one": "{count} lançamento não foi adicionado",
+    "many": "{count} de lançamentos não foram adicionados",
+    "other": "{count} lançamentos não foram adicionados",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} lançamento recorrente não foi adicionado",
+    "many": "{count} de lançamentos recorrentes não foram adicionados",
+    "other": "{count} lançamentos recorrentes não foram adicionados",
+  },
+  "Clipper.seeWhy": "Ver por quê",
+  "Clipper.unreadTitle": "Pode haver lançamentos neste dispositivo",
+  "Clipper.unreadBody": "Não foi possível lê-los. Mantenha-os neste dispositivo ou exclua-os.",
+  "Clipper.replaceTitle": "Substituir o que você preencheu?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Abrir este lançamento substitui o que você preencheu no formulário.",
+  "Clipper.replaceConfirm": "Substituir formulário",
+  "Clipper.replaceCancel": "Cancelar",
+  "Clipper.keptServer":
+    "O servidor não conseguiu adicioná-lo agora. Ele será tentado de novo na próxima vez que você abrir o Clipper.",
+  "Clipper.storageTitle": "Não é possível ler as configurações salvas",
+  "Clipper.storageFailed":
+    "O Clipper não conseguiu ler as configurações salvas neste dispositivo. Tente de novo. Se continuar acontecendo, reinicie o navegador.",
 } satisfies Catalog

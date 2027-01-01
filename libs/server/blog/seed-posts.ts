@@ -3,6 +3,7 @@ import { type } from "arktype"
 import { extract } from "@std/front-matter/yaml"
 import { fromFileUrl, join } from "@std/path"
 import type { FileSystemPort } from "@spy4x/platform/server"
+import { createLogger, type Logger } from "@spy4x/platform/universal/logger"
 import { hasUnstorableTextCharacters } from "@spy4x/platform/universal/text"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
@@ -15,14 +16,15 @@ import {
 } from "@domain/blog"
 import { LANGUAGES } from "@domain/identity"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
+import { isDemoMode } from "@server/auth/demo-accounts.ts"
 import { queueDueBlogJobs } from "./blog-publish-job.ts"
 import { queueBlogIndexNow } from "./blog-indexnow-job.ts"
 import type { BlogPostRow } from "./postgres-blog-repository.ts"
 
 /**
  * Seed's own blog posts: Markdown files with YAML front matter in `seed-posts/`, loaded into
- * the blog's database only in demo mode, so a product built on Seed, which runs without it, never
- * gets them. The folder's README shows the format.
+ * the blog's database in demo mode, or with `BLOG_POST_FILES=true` in a product that keeps its own
+ * posts there. The folder's README shows the format.
  *
  * @module
  */
@@ -325,6 +327,7 @@ export async function upsertSeedPosts(
   sql: postgres.Sql,
   posts: readonly SeedPost[],
   now = new Date(),
+  log: Logger = createLogger({ fields: { service: `blog` } }),
 ): Promise<number> {
   const ordered = [...posts].sort((a, b) =>
     Number(a.translationOf !== null) - Number(b.translationOf !== null)
@@ -343,11 +346,13 @@ export async function upsertSeedPosts(
         FOR UPDATE
       `
       const skip = (why: string) => {
-        console.warn(`Seed post file "${post.file}" skipped: ${why}`)
+        log.warn(`Seed post file skipped`, { file: post.file, why })
         skipped.add(post.fields.slug)
       }
       if (!existing) {
-        const [held] = await tx`SELECT 1 FROM blog_posts WHERE slug = ${post.fields.slug}`
+        const [held] = await tx`
+          SELECT 1 FROM blog_posts WHERE slug = ${post.fields.slug} AND author_id IS NOT NULL
+        `
         if (held) {
           skip(`an operator's own post holds the slug "${post.fields.slug}"`)
           continue
@@ -368,6 +373,9 @@ export async function upsertSeedPosts(
         translationOf = original.id
       }
       const live = post.publishAt <= now
+      // The publish job records when it ran, which can be later than the file's date.
+      const alreadyPublished = existing?.status === `published` &&
+        existing.publishAt?.getTime() === post.publishAt.getTime()
       const mailed = existing?.newsletterSentAt ?? null
       const wanted: StoredPost = {
         // A renamed post keeps the operator's slug: its file's is its old address now.
@@ -388,7 +396,7 @@ export async function upsertSeedPosts(
         translationOf,
         status: live ? `published` : `scheduled`,
         publishAt: post.publishAt,
-        publishedAt: live ? post.publishAt : null,
+        publishedAt: live ? (alreadyPublished ? existing.publishedAt : post.publishAt) : null,
         authorName: post.author,
         newsletterList: mailed
           ? existing?.newsletterList ?? null
@@ -417,9 +425,9 @@ export async function upsertSeedPosts(
           WHERE id = ${id}
         `
       } else {
-        // A post that went live was written then.
-        const writtenAt = live ? post.publishAt : now
-        await tx`
+        // A translation can arrive long after the publication date it shares with its original.
+        const writtenAt = live && translationOf === null ? post.publishAt : now
+        const inserted = await tx`
           INSERT INTO blog_posts (
             id, slug, title, seo_title, description, tldr, topic, cover_url, cover_alt, cover_file,
             intro, related_feature, author_url, body_md, language, translation_of, status,
@@ -433,7 +441,10 @@ export async function upsertSeedPosts(
             ${w.authorName}, ${w.newsletterList}, ${w.newsletterSentAt}, ${w.crosspostedAt},
             ${writtenAt}, ${writtenAt}
           )
+          ON CONFLICT (slug) DO NOTHING
         `
+        // Another worker created the post after our lookup. Only the winner announces it.
+        if (!inserted.count) continue
       }
       // Seed's own posts are real (seedsaas.com): a live one that changed is announced.
       if (live) await queueBlogIndexNow(tx, id)
@@ -447,19 +458,32 @@ export async function upsertSeedPosts(
 }
 
 /**
- * Loads Seed's post files into the blog when `demo` is on (`DEMO_MODE=true`), and does nothing,
- * reading no file, when it is off: a product built on Seed never gets Seed's posts. The worker
- * calls it at every start. Answers how many posts it wrote.
+ * Whether the worker loads the post files: on the public demo (`DEMO_MODE=true`), and in a product
+ * that keeps its own posts as files (`BLOG_POST_FILES=true`). Any other value is off.
  */
-export async function loadDemoBlogPosts(
+export function loadsBlogPostFiles(env: Record<string, string | undefined>): boolean {
+  return isDemoMode(env) || env.BLOG_POST_FILES === `true`
+}
+
+/**
+ * Loads the post files into the blog when `enabled` ({@link loadsBlogPostFiles}), and does nothing,
+ * reading no file, when not. The worker calls it at every start. Answers how many posts it wrote.
+ */
+export async function loadBlogPostFiles(
   sql: postgres.Sql,
   options: {
-    demo: boolean
+    enabled: boolean
     fs: Pick<FileSystemPort, `readDir` | `readText`>
     dir?: string
     now?: Date
+    log?: Logger
   },
 ): Promise<number> {
-  if (!options.demo) return 0
-  return await upsertSeedPosts(sql, await readSeedPosts(options.fs, options.dir), options.now)
+  if (!options.enabled) return 0
+  return await upsertSeedPosts(
+    sql,
+    await readSeedPosts(options.fs, options.dir),
+    options.now,
+    options.log,
+  )
 }

@@ -29,7 +29,6 @@ export default {
     "one": "A note can hold up to {max} files. {count} wasn't attached: {names}.",
     "other": "A note can hold up to {max} files. {count} weren't attached: {names}.",
   },
-  "AttachmentMessages.uploaded": "{name} uploaded",
   "AttachmentMessages.notReallyPdf": "{name} isn't really a PDF, so it wasn't attached.",
   "AttachmentMessages.notReallyJpeg": "{name} isn't really a JPEG image, so it wasn't attached.",
   "AttachmentMessages.notReallyPng": "{name} isn't really a PNG image, so it wasn't attached.",
@@ -37,6 +36,33 @@ export default {
   "AttachmentMessages.notReallyGif": "{name} isn't really a GIF image, so it wasn't attached.",
   "AttachmentMessages.remove": "Could not remove {name}. Check your connection and try again.",
   "AttachmentMessages.linkExpired": "This link expired. Try again.",
+  "BlogComment.title": "Write a comment",
+  "BlogComment.loading": "Loading the post…",
+  "BlogComment.loadFailed": "We couldn't load the post. Check your connection and try again.",
+  "BlogComment.retry": "Try again",
+  "BlogComment.limited": "Too many requests. Wait a moment and try again.",
+  "BlogComment.blog": "Go to the blog",
+  "BlogComment.copyDraft":
+    "Copy your comment before leaving this page. Then add a sign-in method to your account.",
+  "BlogComment.gone": "This post is not there any more.",
+  "BlogComment.field": "Your comment",
+  "BlogComment.hint": "A person reads each comment before it appears.",
+  "BlogComment.send": "Send",
+  "BlogComment.sending": "Sending…",
+  "BlogComment.back": "Back to the post",
+  "BlogComment.sentTitle": "Your comment is waiting for approval",
+  "BlogComment.sentText": "It shows under the post once it is approved.",
+  "BlogComment.tooMany": {
+    "one": "You've sent several comments in a short time. Try again in {count} minute.",
+    "other": "You've sent several comments in a short time. Try again in {count} minutes.",
+  },
+  "BlogComment.offlineTitle": "You're offline",
+  "BlogComment.offline":
+    "You need a connection to send a comment. Your text stays here until you're back online.",
+  "BlogComment.discardTitle": "Discard your comment?",
+  "BlogComment.discardMessage": "You haven't sent it yet.",
+  "BlogComment.discardLeave": "Discard comment",
+  "BlogComment.discardStay": "Keep writing",
   "Frame.overview": "Overview",
   "Frame.accounts": "Accounts",
   "Frame.notes": "Notes",
@@ -51,7 +77,7 @@ export default {
   "GroupActivity.forbiddenHint": "Ask an admin if you need to know what changed.",
   "GroupActivity.loading": "Loading the activity…",
   "GroupActivity.empty": "Nothing has happened yet.",
-  "GroupActivity.emptyHint": "Changes to the group and its notes show up here.",
+  "GroupActivity.emptyHint": "Changes to the group, its notes and its tags show up here.",
   "GroupActivity.emptyHintGroupOnly": "Changes to the group show up here.",
   "GroupActivity.loadingMore": "Loading…",
   "GroupActivity.loadMore": "Load more",
@@ -173,6 +199,8 @@ export default {
   "GroupActivity.mainCurrencyChangedFromTo":
     "<who>{who}</who> changed the main currency from <value>{from}</value> to <value>{to}</value>",
   "GroupActivity.mainCurrencyChanged": "<who>{who}</who> changed the main currency",
+  "GroupActivity.aiReviewOn": "<who>{who}</who> turned on the AI review",
+  "GroupActivity.aiReviewOff": "<who>{who}</who> turned off the AI review",
   "GroupActivity.accountCreated": "<who>{who}</who> added the account “<value>{name}</value>”",
   "GroupActivity.accountRenamed":
     "<who>{who}</who> renamed the account “<value>{from}</value>” to “<value>{name}</value>”",
@@ -295,6 +323,91 @@ export default {
     "Someone else changed this to {code} while you were choosing. Use yours, or Cancel.",
   "GroupCurrency.loadFailed":
     "Couldn't load the main currency. Check your connection and try again.",
+  "GroupAiReview.label": "AI review",
+  "GroupAiReview.description":
+    "Reviews are written by {provider}. {providerStart} receives your category names, totals per category and month, budgets that went over their limit, repeating expenses, and your total income and spending for the last 12 months and the 12 months before.",
+  "GroupAiReview.never":
+    "A review never includes descriptions, memos, payees, account names or member names. Each review counts toward the group's monthly allowance.",
+  "GroupAiReview.apps":
+    "With this on, an app connected with your API token can also send {provider} the text of a shop page, to draft an expense from it.",
+  "GroupAiReview.on": "On",
+  "GroupAiReview.off": "Off",
+  "GroupAiReview.readOnly": "Only admins and the owner can turn the AI review on or off.",
+  "GroupAiReview.offline": "You need a connection to turn the AI review on or off.",
+  "GroupAiReview.failed": "Couldn't save the AI review setting. Try again.",
+  "GroupAiReview.changedElsewhereOn":
+    "Someone else turned the AI review on while you were here. It's on now.",
+  "GroupAiReview.changedElsewhereOff":
+    "Someone else turned the AI review off while you were here. It's off now.",
+  "GroupAiReview.providerChangedTitle": "The AI service changed",
+  "GroupAiReview.providerChangedAdmin":
+    "The AI review is off so nothing is sent to {provider}. Turn it back on to use it.",
+  "GroupAiReview.providerChangedMember":
+    "The AI review is off so nothing is sent to {provider}. Ask an admin or the owner to turn it back on.",
+  "AiReview.providerUnknown": "this server's AI service",
+  "AiReview.providerUnknownStart": "This server's AI service",
+  "AiReview.title": "AI review",
+  "AiReview.intro":
+    "{providerStart} reads the group's totals and points out where money is slipping.",
+  "AiReview.button": "Get an AI review",
+  "AiReview.note": "Each review counts toward the group's monthly allowance.",
+  "AiReview.loading": "Reviewing…",
+  "AiReview.loadingText":
+    "Reviewing the group's money. This can take a minute or two. You can leave this page; the result waits here.",
+  "AiReview.findingsTitle": "What the review found",
+  "AiReview.findingsNote":
+    "Written by {provider}. The figures under each finding come from your transactions. Check them before you act.",
+  "AiReview.reviewedAt": "Reviewed at {time}",
+  "AiReview.again": "Get a new review",
+  "AiReview.link": "See these transactions<hidden>: {category}, {from} to {to}</hidden>",
+  "AiReview.linkAll": "See these transactions<hidden>: {from} to {to}</hidden>",
+  "AiReview.factGrowthAbove":
+    "{category}: {spending} in {month}, {percent} above its average of {average} for the 3 months before.",
+  "AiReview.factGrowthBelow":
+    "{category}: {spending} in {month}, {percent} below its average of {average} for the 3 months before.",
+  "AiReview.factOverrunOne":
+    "{category} went over its limit in {month}: {spending} spent of {limit}.",
+  "AiReview.factOverrunMany": {
+    "one": "{category} went over its limit in {count} month:",
+    "other": "{category} went over its limit in {count} months:",
+  },
+  "AiReview.factOverrunMonth": "{month}: {spending} spent of {limit}",
+  "AiReview.factRecurring": "{category}: repeating expenses of {monthly} a month, {yearly} a year.",
+  "AiReview.factSavingsKept":
+    "Last 12 months: you kept {percent} of your income ({income} in, {spending} out).",
+  "AiReview.factSavingsOver": "Last 12 months: you spent {over} more than your income of {income}.",
+  "AiReview.factSavingsPrevious": "The 12 months before: you kept {percent}.",
+  "AiReview.factSavingsPreviousOver":
+    "The 12 months before: you spent {over} more than your income.",
+  "AiReview.emptyTitle": "Nothing to point out",
+  "AiReview.emptyText":
+    "The review compares full months of spending, budgets and repeating expenses. With only a few months of transactions, there is little to compare yet.",
+  "AiReview.readyCount": {
+    "one": "Review ready: {count} finding",
+    "other": "Review ready: {count} findings",
+  },
+  "AiReview.readyNone": "Review ready: nothing to point out",
+  "AiReview.offline": "You need a connection to get a review.",
+  "AiReview.retry": "Try again",
+  "AiReview.openSettings": "Open group settings",
+  "AiReview.householdLimitTitle": "This group has used all its AI reviews for this month",
+  "AiReview.householdLimitText": "You can get a new review next month.",
+  "AiReview.serverLimitTitle": "This server has used all its AI reviews for this month",
+  "AiReview.serverLimitText":
+    "You can get a new review next month. The person who runs this server can raise the limit.",
+  "AiReview.aiOffTitle": "The AI review is turned off",
+  "AiReview.aiOffText":
+    "Someone turned it off for this group while you were waiting. Nothing was sent.",
+  "AiReview.unavailableTitle": "AI reviews aren't available on this server",
+  "AiReview.unavailableText":
+    "Nothing was sent. The person who runs this server removed the AI service.",
+  "AiReview.providerFailedTitle": "{providerStart} didn't return a review",
+  "AiReview.providerFailedText":
+    "This attempt still counts toward this month's reviews. Try again in a few minutes.",
+  "AiReview.offlineTitle": "You're offline",
+  "AiReview.failedTitle": "Couldn't get the review",
+  "AiReview.failedText":
+    "Check your connection and try again. If the review had started, it still counts toward this month's reviews.",
   "BudgetMethod.section": "Budgets",
   "BudgetMethod.label": "Budgeting method",
   "BudgetMethod.limits": "Monthly limits",
@@ -425,13 +538,49 @@ export default {
     "one": "and {count} more",
     "other": "and {count} more",
   },
-  "GroupImport.planTitle": "This file is too big for a new group's plan",
+  "GroupImport.planTitle": "This file exceeds a new group’s limit",
   "GroupImport.plan": {
     "one":
       "A new group starts on the free plan, which holds up to {count} note. This file has {notes}.",
     "other":
       "A new group starts on the free plan, which holds up to {count} notes. This file has {notes}.",
   },
+  "GroupImport.planMembers": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} member. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} members. This file holds more.",
+  },
+  "GroupImport.planFiles": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} file. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} files. This file holds more.",
+  },
+  "GroupImport.planAccounts": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} account. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} accounts. This file holds more.",
+  },
+  "GroupImport.planCategories": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} category. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} categories. This file holds more.",
+  },
+  "GroupImport.planTransactions": {
+    "one":
+      "A new group starts on the free plan, which allows up to {count} entry or transfer. This file holds more.",
+    "other":
+      "A new group starts on the free plan, which allows up to {count} entries and transfers. This file holds more.",
+  },
+  "GroupImport.planRecurringRules": {
+    "one": "A new group can have up to {count} repeating entry. This file holds more.",
+    "other": "A new group can have up to {count} repeating entries. This file holds more.",
+  },
+  "GroupImport.planStorage":
+    "A new group starts on the free plan, which allows up to {size} MB of files. This file holds more.",
   "GroupImport.failed": "The import stopped and nothing was saved. Try again.",
   "GroupImport.name": "Name",
   "GroupImport.importing": "Importing…",
@@ -453,6 +602,7 @@ export default {
   "Import.recent": "Your recent imports",
   "Import.statusReading": "Reading",
   "Import.statusReady": "Columns to match",
+  "Import.statusRefused": "Not imported yet",
   "Import.statusFailed": "Failed",
   "Import.statusNeedsInput": "Needs your input",
   "Import.statusCommitting": "Importing",
@@ -523,9 +673,45 @@ export default {
   "Import.undone": "Import undone",
   "Import.gone": "This import is gone",
   "Import.goneText": "A file that was never imported is removed after a day.",
+  "Import.keptUntil": "Your file and choices are kept until {time}.",
+  "WaitingImport.title": "Your import is waiting",
+  "WaitingImport.text": "{file} is ready to import.",
+  "WaitingImport.open": "Continue your import",
   "Import.viewer": "You're a viewer in {group}. Ask an admin or the owner for the editor role.",
   "Import.offline": "You're offline. You need a connection to import a file.",
   "Import.failed": "Something went wrong, and nothing changed. Try again.",
+  "Import.problems": "Rows with a problem",
+  "Import.seeProblems": {
+    "one": "See {count} row with a problem",
+    "other": "See {count} rows with a problem",
+  },
+  "Import.checkingRows": "Checking the rows…",
+  "Import.outdated": "This preview is out of date. Upload the file again.",
+  "Import.noValidFixed": "Every row has a problem. Fix the file and upload it again.",
+  "ImportReason.savedBefore": "Saved before",
+  "ImportReason.matchesTransfer": "Matches a transfer",
+  "ImportReason.noteTitleTaken": "A note with this title exists",
+  "ImportReason.positionHeld": "Already in this account",
+  "ImportReason.listedTwice": "Listed twice in this file",
+  "ImportReason.accountCurrency": "The account is in {held}, the row in {stated}",
+  "ImportReason.fromCurrency": "The account it left is in {held}, the row in {stated}",
+  "ImportReason.toCurrency": "The account it went to is in {held}, the row in {stated}",
+  "ImportReason.sameAccount": "Both sides are the same account",
+  "ImportReason.lineUnreadable": "This line could not be read",
+  "ImportReason.dateInvalid": "The date is not valid",
+  "ImportReason.currencyMissing":
+    "No currency. Upload the file again and choose the export's currency.",
+  "ImportReason.amountZero": "The amount is zero",
+  "ImportReason.transferNegative": "A transfer's amount is negative",
+  "ImportReason.foreignSign": "The foreign amount does not go the same way as the amount",
+  "ImportReason.accountIsPayee": "{field}: this is a payee in the export, not an account",
+  "ImportReason.amountInvalid": "{field}: not an amount in {currency}",
+  "ImportReason.amountDecimals": "{field}: more decimals than {currency} has",
+  "ImportReason.fieldEmpty": "{field}: empty",
+  "ImportReason.fieldTooLong": "{field}: longer than {max} characters",
+  "ImportReason.fieldUnsafe": "{field}: contains control or invisible characters",
+  "ImportReason.fieldInvalid": "{field}: not valid",
+  "ImportReason.skipped": "Skipped",
   "ImportNotes.title": "Import notes",
   "ImportNotes.fieldTitle": "Title",
   "ImportNotes.fieldBody": "Body",
@@ -681,6 +867,8 @@ export default {
     "Your household has used this month's AI reads. Choose the columns below.",
   "ImportStatement.aiServerLimit":
     "This server has used this month's AI reads. Choose the columns below.",
+  "ImportStatement.aiProviderChanged":
+    "The server's AI service changed. Review the sample again before sending.",
   "ImportStatement.aiProviderFailed":
     "{provider} did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.",
   "ImportStatement.aiUnavailable":
@@ -703,15 +891,15 @@ export default {
   "ImportHistory.title": "Import from another app",
   "ImportHistory.apps": "Upload the export file of one of these apps:",
   "ImportHistory.exportFirefly": "its transactions CSV export",
-  "ImportHistory.exportYnab": "its register CSV, or the “Export budget” zip",
+  "ImportHistory.exportYnab": "its register as CSV or TSV, or the “Export Plan” zip",
   "ImportHistory.exportActual": "its “Export data” zip",
   "ImportHistory.exportCsv": "its CSV export",
   "ImportHistory.currency": "Currency of the export",
   "ImportHistory.currencyHint":
     "Only for a YNAB or Actual Budget export, which names no currency. Left empty, it is the household's main currency. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew and Zenmoney name each row's currency.",
   "ImportHistory.newRecord": "New: {name}",
+  "ImportHistory.newUnnamed": "New",
   "ImportHistory.fieldKind": "Kind",
-  "ImportHistory.fieldWholeAmount": "Whole amount",
   "ImportHistory.fieldAccount": "Account",
   "ImportHistory.fieldAccountIban": "Account IBAN",
   "ImportHistory.fieldAccountType": "Account type",
@@ -756,6 +944,9 @@ export default {
   "Accounts.importHistory": "Import from another app…",
   "Accounts.importHistoryEmpty": "Or import your history from another app",
   "Search.importHistory": "Import from another app",
+  "HelpLink.accounts": "How accounts work",
+  "HelpLink.budgets": "How budgets work",
+  "HelpLink.importStatement": "How to import a statement",
   "GroupInvitations.viewersOnly":
     "On this group's plan, invitations can add viewers only. Upgrade to a paid plan to invite editors and admins too.",
   "GroupInvitations.copyNow": "Copy this link now. You won't see it again.",
@@ -771,7 +962,7 @@ export default {
   "GroupInvitations.role": "Role",
   "GroupInvitations.email": "Email (optional)",
   "GroupInvitations.emailHint":
-    "Only the account that confirmed this email can accept it, and it lets in one person.",
+    "Only the account that verified this email can accept it, and it lets in one person.",
   "GroupInvitations.sendEmail": "Send the link to this email",
   "GroupInvitations.days": "Expires after (days)",
   "GroupInvitations.uses": "How many people can join",
@@ -812,7 +1003,7 @@ export default {
   "GroupInvitations.acceptNamed": "Accept the invitation to {name}",
   "GroupInvitations.verifyEmail": "Verify email",
   "GroupInvitations.notForYou":
-    "This invitation was sent to a different email. If it's yours, confirm it in your <link>profile</link> first, or sign in with the account that uses it.",
+    "This invitation was sent to a different email. If it's yours, verify it in your <link>profile</link> first, or sign in with the account that uses it.",
   "GroupInvitations.somethingWrong": "Could not complete the invitation request. Try again.",
   "GroupInvitations.unreachable": "Can't reach the server. Try again.",
   "GroupMembers.unnamed": "Unnamed member",
@@ -824,6 +1015,8 @@ export default {
     "other": "Showing the first {shown} of {count} members.",
   },
   "GroupMembers.you": "you",
+  "GroupMembers.guest": "Guest",
+  "GroupMembers.waitingForDeletion": "Waiting to be deleted",
   "GroupMembers.lastSeen": "Last seen <value>{when}</value>",
   "GroupMembers.saving": "Saving…",
   "GroupMembers.actions": "Actions for {name}",
@@ -875,6 +1068,8 @@ export default {
   "GroupPicker.sheetHeading": "Group",
   "GroupTransfer.explanation":
     "They become the owner and you become an admin. Only the owner can delete the group, manage its plan or transfer it again. Before you can delete your account, transfer every group you share with others.",
+  "GroupTransfer.subscription":
+    "Your subscription ends at the end of the current billing period, and the new owner chooses a plan.",
   "GroupTransfer.newOwner": "New owner",
   "GroupTransfer.typeName": 'Type "{name}" to confirm',
   "GroupTransfer.password": "Your password",
@@ -915,7 +1110,7 @@ export default {
   "Groups.roleEditor": "Editor",
   "Groups.roleAdmin": "Admin",
   "Groups.roleOwner": "Owner",
-  "Groups.loadFailed": "Could not load the groups",
+  "Groups.loadFailed": "We could not load your groups. Check your connection and try again.",
   "Groups.deleteFailed": "Could not delete the group",
   "Groups.restoreFailed": "Could not restore the group",
   "InvitationNew.back": "Back to the members",
@@ -939,6 +1134,7 @@ export default {
   "InvitationNew.discardLeave": "Discard changes",
   "InvitationNew.discardStay": "Keep editing",
   "GroupBillingPanel.planFree": "Free",
+  "GroupBillingPanel.noPlan": "<plan>No plan</plan>",
   "GroupBillingPanel.paymentFailed": {
     "one":
       "A payment failed. To keep {plan}, update your card with Change card within {count} day, by {date}.",
@@ -947,6 +1143,8 @@ export default {
   },
   "GroupBillingPanel.paymentFailedFree":
     "A payment failed, so the group moved to the free plan. Update your card with Change card to get {plan} back.",
+  "GroupBillingPanel.paymentFailedNoPlan":
+    "A payment failed, so the group no longer has a plan. Update your card with Change card to get {plan} back.",
   "GroupBillingPanel.offline": "Can't reach the server. Try again.",
   "GroupBillingPanel.unreadable": "Could not load the plan",
   "GroupBillingPanel.unsafePage": "The payment provider sent back an address this app won't open.",
@@ -979,6 +1177,8 @@ export default {
   },
   "GroupBillingPanel.upgrade": "Upgrade to {plan}",
   "GroupBillingPanel.trialUsed": "You've already used your free trial on another group.",
+  "GroupBillingPanel.trialUsedOn":
+    "You've already used your free trial on the group <name>{name}</name>.",
   "GroupBillingPanel.finePrint":
     "Billed monthly per member. Cancel anytime and keep {plan} until the period ends.",
   "GroupBillingPanel.trialEnds": {
@@ -994,6 +1194,9 @@ export default {
   "GroupBillingPanel.ending": "{plan} ends on {date}. Then the group moves to the free plan.",
   "GroupBillingPanel.endingNoDate":
     "{plan} ends when this period does. Then the group moves to the free plan.",
+  "GroupBillingPanel.endingNoPlan": "{plan} ends on {date}. Then the group has no plan.",
+  "GroupBillingPanel.endingNoDateNoPlan":
+    "{plan} ends when this period does. Then the group has no plan.",
   "GroupBillingPanel.renew": "Renew {plan}",
   "GroupBillingPanel.gift": "This plan is a gift until {date}.",
   "GroupBillingPanel.giftNoEnd": "This plan is a gift, with no end date.",
@@ -1004,7 +1207,7 @@ export default {
   "GroupBillingPanel.paymentMethodText": "The card Stripe charges for this plan.",
   "GroupBillingPanel.changeCard": "Change card",
   "GroupBillingPanel.invoices": "Invoices",
-  "GroupBillingPanel.invoicesText": "Every invoice and receipt, to read or download.",
+  "GroupBillingPanel.invoicesText": "Invoices and receipts for the plan, to read or download.",
   "GroupBillingPanel.viewInvoices": "View invoices",
   "GroupBillingPanel.cancelTitle": "Cancel {plan}",
   "GroupBillingPanel.cancelFree": "You won't be charged if you cancel before {date}.",
@@ -1037,6 +1240,24 @@ export default {
   "GroupBillingPanel.unitYear": "a year",
   "GroupBillingPanel.unitMemberMonth": "per member a month",
   "GroupBillingPanel.unitMemberYear": "per member a year",
+  "FoundingPrice.offer": "Founding price: {count} of {places} places left.",
+  "FoundingPrice.offerKept": "Kept while you stay on this billing period.",
+  "FoundingPrice.regular": "regular price",
+  "FoundingPrice.month": "{price} a month",
+  "FoundingPrice.year": "{price} a year",
+  "FoundingPrice.memberMonth": "{price} per member a month",
+  "FoundingPrice.memberYear": "{price} per member a year",
+  "FoundingPrice.keptMonth": "Founding price, kept while you stay on monthly billing.",
+  "FoundingPrice.keptYear": "Founding price, kept while you stay on yearly billing.",
+  "FoundingPrice.soldOutTitle": "No founding places left",
+  "FoundingPrice.soldOutText":
+    "The last place was taken before your checkout opened. {plan} now costs {amount}. You have not been charged.",
+  "FoundingPrice.holdFailed": "We couldn't hold a place. Try again.",
+  "FoundingPrice.continueAt": "Continue at {amount}",
+  "FoundingPrice.periodMonthly": "You pay monthly. Yearly costs {price} a year.",
+  "FoundingPrice.switchWarning": "Switching ends your founding price for good.",
+  "FoundingPrice.cancelWarning": "If you subscribe again later, you pay the regular price.",
+  "FoundingPrice.renew": "Renew before {date} to keep {amount}.",
   "GroupBillingPanel.wholeGroup": {
     "one": "For the whole group, up to {count} member.",
     "other": "For the whole group, up to {count} members.",
@@ -1053,8 +1274,70 @@ export default {
     "one": "Changed your mind? Ask within {count} day for a full refund.",
     "other": "Changed your mind? Ask within {count} days for a full refund.",
   },
+  "GroupBillingPanel.yearlyOffer": "Or {price} a year, {amount} less.",
+  "GroupBillingPanel.yearlyOfferMember": "Or {price} per member a year, {amount} less.",
+  "GroupBillingPanel.continueToPaymentYear": "Continue to yearly payment",
+  "GroupBillingPanel.upgradeYear": "Upgrade to {plan} yearly",
+  "GroupBillingPanel.renewsYear": "{amount} today, then {amount} every year until you cancel.",
+  "GroupBillingPanel.renewsYearTrial": {
+    "one": "Free for {count} day, then {amount} every year until you cancel.",
+    "other": "Free for {count} days, then {amount} every year until you cancel.",
+  },
   "GroupBillingPanel.joinInstead":
     "Joining someone else's group? Ask its owner for an invitation link instead of paying.",
+  "ReferralLink.title": "Invite a friend",
+  "ReferralLink.description":
+    "Share your link. When a friend signs up through it and pays, you both get a month free.",
+  "ReferralLink.label": "Your referral link",
+  "ReferralLink.copy": "Copy link",
+  "ReferralLink.copied": "Link copied",
+  "GroupPurchases.title": "One-time purchases",
+  "GroupPurchases.description": "Each is a single payment, with nothing charged again.",
+  "GroupPurchases.bought": "What <group>{group}</group> has bought.",
+  "GroupPurchases.boughtMember":
+    "What <group>{group}</group> has bought. Only the group's owner can buy.",
+  "GroupPurchases.buy": "Buy",
+  "GroupPurchases.buyLabel": "Buy {product} (opens Stripe)",
+  "GroupPurchases.total": "Stripe shows the total before you pay.",
+  "GroupPurchases.history": "Purchase history",
+  "GroupPurchases.confirming":
+    "If you paid, your purchase will appear here once Stripe confirms it. This can take a few days. Check your purchase history before paying again.",
+  "GroupPurchases.checkHistory": "Check the latest purchases for “{group}”.",
+  "PurchaseList.credits": "Credit pack",
+  "PurchaseList.times": "× {count}",
+  "PurchaseList.refunded": "Refunded {date}",
+  "PlanOffer.heading": "{name}, paid once",
+  "PlanOffer.covers": {
+    "one":
+      "Everything in the subscription, for the whole group, up to {count} member. Pay once, with no renewal.",
+    "other":
+      "Everything in the subscription, for the whole group, up to {count} members. Pay once, with no renewal.",
+  },
+  "PlanOffer.coversNoCap":
+    "Everything in the subscription, for the whole group. Pay once, with no renewal.",
+  "PlanOffer.until": "{now} until {date} (UTC), then {price}.",
+  "PlanOffer.onSaleUntil": "{now} until {date} (UTC).",
+  "PlanOffer.subscribed":
+    "If you buy this, your subscription ends at the end of the current period and is not charged again.",
+  "PlanOffer.subscribedUntil":
+    "If you buy this, your subscription ends on {date} and is not charged again.",
+  "PlanOffer.alreadyCancelled":
+    "Your subscription is already cancelled and ends on {date}. It is not charged again.",
+  "PlanOffer.pastDue":
+    "If you buy this, your subscription ends on {date} and does not renew. Until then, Stripe may still try to collect the payment that failed.",
+  "PlanOffer.confirming":
+    "If you paid, this page updates on its own once Stripe confirms it. This can take a few days, so don't pay again.",
+  "PlanOffer.done": "Payment confirmed",
+  "PlanOffer.doneText": "“{group}” now has the {plan} plan.",
+  "PlanOffer.buy": "Buy {product}",
+  "OwnedPlan.text": "Paid once, with no renewal.",
+  "OwnedPlan.ending": "Your subscription ends on {date} and is not charged again.",
+  "OwnedPlan.cancel": "You already bought {plan}, so cancelling loses nothing.",
+  "PurchaseList.quantity": "Quantity: {count}",
+  "PurchaseList.limit": {
+    "one": "The newest {count} purchase is shown.",
+    "other": "The newest {count} purchases are shown.",
+  },
   "HomeView.opening": "Opening the app…",
   "GroupBillingView.trialStarted": {
     "one": "Your {count}-day {plan} trial has started",
@@ -1135,6 +1418,8 @@ export default {
   "OnboardingCard.noteText": "The welcome note is ours. Write one of your own.",
   "OnboardingCard.noteAction": "Write a note",
   "OnboardingCard.inviteTitle": "Invite someone to your group",
+  "OnboardingCard.inviteDemoTitle":
+    "Invite someone to your group. Your sample group already has members.",
   "OnboardingCard.inviteText": "They'll see the same notes live, with the role you give them.",
   "OnboardingCard.inviteTextPlain":
     "They'll see the group's changes live, with the role you give them.",
@@ -1192,7 +1477,7 @@ export default {
   "OverviewScreen.emptyGroup": "No notes in {group} yet",
   "OverviewScreen.emptyGroupText": "The overview fills in as people in the group add notes.",
   "OverviewScreen.newNote": "New note",
-  "OverviewScreen.choosePlanText": "Choose a plan to start adding.",
+  "OverviewScreen.choosePlanText": "Choose a plan to start adding accounts and transactions.",
   "OverviewScreen.choosePlan": "Choose a plan",
   "OverviewScreen.allHidden": "All widgets are hidden",
   "OverviewScreen.allHiddenText": "Choose the ones you want to see.",
@@ -1206,6 +1491,7 @@ export default {
   "OverviewScreen.rangeTooLong": "Choose a range of a year or less.",
   "OverviewScreen.asOf": "As of {time}",
   "OverviewScreen.zoneNote": "{city} time",
+  "OverviewScreen.rates": "Other currencies converted at daily rates, latest {date}",
   "OverviewScreen.hide": "Hide widget",
   "OverviewView.opening": "Opening the overview…",
   "OverviewView.saveFailed": "We could not save your layout. Check your connection and try again.",
@@ -1233,6 +1519,14 @@ export default {
     "other":
       "Its plan allows up to {count} accounts. Existing accounts stay readable and editable.",
   },
+  "PlanRefusalNotice.tooManyNotesTitle":
+    "This file has more notes than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyNotesTitleUnnamed":
+    "This file has more notes than this group's plan has room for",
+  "PlanRefusalNotice.tooManyNotesText": {
+    "one": "The plan allows up to {count} note. Nothing was imported.",
+    "other": "The plan allows up to {count} notes. Nothing was imported.",
+  },
   "PlanRefusalNotice.membersText": {
     "one": "Its plan allows up to {count} member.",
     "other": "Its plan allows up to {count} members.",
@@ -1252,6 +1546,15 @@ export default {
   "PlanRefusalNotice.noPlanTitle": "{group} has no paid plan",
   "PlanRefusalNotice.noPlanTitleUnnamed": "This group has no paid plan",
   "PlanRefusalNotice.noPlanText": "Choose a plan to start adding.",
+  "PlanRefusalNotice.noNotesTitle": "{group}'s plan does not include notes",
+  "PlanRefusalNotice.noNotesTitleUnnamed": "This group's plan does not include notes",
+  "PlanRefusalNotice.noNotesText": "Choose a plan to start adding notes.",
+  "PlanRefusalNotice.noMembersTitle": "{group}'s plan does not include other members",
+  "PlanRefusalNotice.noMembersTitleUnnamed": "This group's plan does not include other members",
+  "PlanRefusalNotice.noMembersText": "Choose a plan to start adding members.",
+  "PlanRefusalNotice.noFilesTitle": "{group}'s plan does not include files",
+  "PlanRefusalNotice.noFilesTitleUnnamed": "This group's plan does not include files",
+  "PlanRefusalNotice.noFilesText": "Choose a plan to start adding files.",
   "GuestProfile.accountType": "Account type",
   "GuestProfile.guestAccount": "Guest account. Only this browser can open it.",
   "GuestProfile.methods": "Sign-in methods",
@@ -1261,7 +1564,7 @@ export default {
   "GuestProfile.deleteSummary": "Deletes this guest account and everything in it, right away.",
   "GuestProfile.deleteTitle": "Delete this guest account?",
   "GuestProfile.deleteText":
-    "This deletes its notes and groups right away, and nobody can bring them back: a guest account has no sign-in method to restore it with. Export a group first if you want a copy.",
+    "This deletes its groups, with their accounts and entries, right away, and nobody can bring them back: a guest account has no sign-in method to restore it with. Export a group first if you want a copy.",
   "GuestProfile.typeWord": "Type “{word}” to confirm",
   "GuestProfile.deleteForGood": "Delete for good",
   "GuestProfile.inviteTitle": "Inviting needs a sign-in method",
@@ -1274,12 +1577,14 @@ export default {
     "A token opens this account from outside the browser. Add a sign-in method first.",
   "GuestProfile.uploadTitle": "Importing needs a sign-in method",
   "GuestProfile.uploadText": "Add one to your account first, then import the file.",
-  "GuestProfile.billingTitle": "Paid plans need a sign-in method",
+  "GuestProfile.billingTitle": "Paying needs a sign-in method",
   "GuestProfile.billingText":
-    "Plans are billed to an account you can always sign back in to. Add a sign-in method first.",
+    "Payments belong to an account you can always sign back in to. Add a sign-in method first.",
   "GuestProfile.telegramTitle": "Telegram needs a sign-in method",
   "GuestProfile.telegramText":
     "A linked chat acts as you from outside the browser. Add a sign-in method first.",
+  "GuestProfile.commentTitle": "Comments need a sign-in method",
+  "GuestProfile.commentText": "Add one to your account first, then write your comment.",
   "GuestProfile.otherTitle": "This needs a sign-in method",
   "GuestProfile.otherText": "Add one to your account first, then try again.",
   "GuestProfile.notNow": "Not now",
@@ -1300,14 +1605,21 @@ export default {
   "GuestScreens.offText": "Trying the app without an account isn't available here.",
   "GuestScreens.terms":
     "By continuing you agree to the <terms>terms</terms> and <privacy>privacy notice</privacy>.",
+  "GuestScreens.termsForBoth":
+    "By trying the app or creating an account, you agree to the <terms>terms</terms> and <privacy>privacy notice</privacy>.",
+  "GuestScreens.privacyOnly":
+    "Read the <privacy>privacy notice</privacy> to see how your data is used.",
   "GuestScreens.tryNow": "Try it now",
+  "GuestScreens.dailyWipe": "We delete all demo data every day.",
+  "GuestScreens.noTransfer": "Your demo work doesn't transfer to a real account.",
   "GuestScreens.tryLine": "No account needed. Add a sign-in method later to keep your work.",
   "GuestScreens.noAccount": "No account yet?",
   "GuestScreens.tryWithout": "Try it without an account",
   "GuestScreens.tryFromSignIn": "You'll get a fresh, empty account in this browser.",
   "GuestScreens.tryFromSignInDemo": "You'll get a new account with sample data to explore.",
-  "GuestScreens.demoWipe":
-    "This is a public demo with sample data. Everything here is wiped every night at {time}, even if you add a sign-in method. Add one anyway to see how keeping an account works.",
+  "GuestScreens.demoWipe": "Public demo, wiped every day at {time}.",
+  "GuestScreens.createRealAccount": "Create your real account",
+  "GuestScreens.demoTask": "Try it: <task>Find the monthly rent</task>",
   "GuestScreens.banner":
     "This account lives only in this browser. If the browser's data is cleared, it's gone. Add a sign-in method to keep it.",
   "GuestScreens.hide": "Hide this message",
@@ -1374,9 +1686,9 @@ export default {
     "other": "{count} groups",
   },
   "GuestScreens.confirmEmail":
-    "This deletes its {notes} and {groups} and signs you in to <email>{email}</email>. You can't undo this.",
+    "This deletes its {groups}, with every account and entry, and signs you in to <email>{email}</email>. You can't undo this.",
   "GuestScreens.confirmAccount":
-    "This deletes its {notes} and {groups} and signs you in to that account. You can't undo this.",
+    "This deletes its {groups}, with every account and entry, and signs you in to that account. You can't undo this.",
   "GuestScreens.signOutTitle": "Sign out of a guest account?",
   "GuestScreens.signOutAnyway": "Sign out anyway",
   "GuestScreens.signOutText":
@@ -1436,10 +1748,26 @@ export default {
   "NewNote.keys": "<add>Enter</add> adds · <open>Ctrl Enter</open> adds and opens",
   "NewNote.added": "Added “<title>{title}</title>” to <group>{group}</group>.",
   "NewNote.onDevice": "Saved on this device. It'll sync when you're back online.",
+  "Feedback.title": "Send feedback",
+  "Feedback.close": "Close",
+  "Feedback.message": "Message",
+  "Feedback.rating": "Rating (optional)",
+  "Feedback.noRating": "No rating",
+  "Feedback.mayQuote": "You may quote me on the website",
+  "Feedback.quoteName": "Name to show (optional)",
+  "Feedback.quoteNameHint": "Shown with your quote. Leave empty to be quoted without a name.",
+  "Feedback.showPicture": "Show my profile picture",
+  "Feedback.cancel": "Cancel",
+  "Feedback.send": "Send",
+  "Feedback.sending": "Sending…",
+  "Feedback.sent": "Thanks, your feedback was sent.",
+  "Feedback.failed": "Your feedback wasn't sent. Check your connection and try again.",
   "NoGroup.loading": "Loading the group…",
   "NoGroup.title": "This group does not exist.",
   "NoGroup.back": "Back to groups",
   "NoteAttachments.title": "Attachments",
+  "NoteAttachments.retry": "Try again",
+  "NoteAttachments.loading": "Loading…",
   "NoteAttachments.count": "{count} of {max}",
   "NoteAttachments.attach": "Attach files",
   "NoteAttachments.empty": "Drop images or PDFs here, or choose files.",
@@ -1504,21 +1832,25 @@ export default {
   "NoteEditorView.duplicateFailed": "Could not duplicate the note",
   "NoteEditorView.savedTitle": "Note saved",
   "NoteEditorView.saved": '"{title}" was saved.',
+  "NoteEditor.lostAccess":
+    "You no longer have access to this group. Copy your draft before leaving.",
+  "NoteEditorView.groupChanged":
+    "Your group changed elsewhere. Save or discard this draft to switch.",
   "NoteEditorView.unsaved": "You have unsaved changes. If you leave now, you'll lose them.",
   "NoteMessages.titleRequired": "Enter a title.",
   "NoteMessages.conflict": "Someone changed this note since you opened it.",
   "NoteMessages.deleteConflict": "Someone changed that note, so it was not deleted.",
   "NoteMessages.gone": "This note was deleted.",
-  "NoteMessages.load": "Could not load the notes",
+  "NoteMessages.load": "Could not load the notes.",
   "NoteMessages.create": "Could not create the note. Try again.",
-  "NoteMessages.save": "Could not save the note",
-  "NoteMessages.delete": "Could not delete the note",
-  "NoteMessages.move": "Could not move the notes",
+  "NoteMessages.save": "Could not save the note.",
+  "NoteMessages.delete": "Could not delete the note.",
+  "NoteMessages.move": "Could not move the notes.",
   "NoteMessages.moveOffline":
     "You need a connection to move notes. Try again when you're back online.",
   "NoteMessages.moveNone": "Select the notes you want to move.",
   "NoteMessages.moveUnsaved": "Save or discard your changes before moving the note.",
-  "NoteMessages.restore": "Could not restore the note",
+  "NoteMessages.restore": "Could not restore the note.",
   "NoteMessages.restoreOffline":
     "You need a connection to restore a note. Try again when you're back online.",
   "NoteMessages.restoreGone": "That note is no longer in the deleted notes.",
@@ -1566,6 +1898,8 @@ export default {
   "Notes.deletedLoading": "Loading deleted notes…",
   "Notes.deletedEmpty": "No deleted notes",
   "Notes.loading": "Loading notes…",
+  "Notes.offlineUnavailable": "Notes aren’t available offline yet",
+  "Notes.offlineHint": "Go online to load this group’s notes on this device.",
   "Notes.empty": "No notes yet",
   "Notes.emptyHint": "Notes you write here are shared with everyone in {group}.",
   "Notes.tickToMove": "Select the notes to move",
@@ -1746,7 +2080,6 @@ export default {
   "ProfileAccount.notSet": "Not set",
   "ProfileAccount.editName": "Edit<hidden> name</hidden>",
   "ProfileAccount.email": "Email",
-  "ProfileAccount.enterCode": "Enter code",
   "ProfileAccount.addEmail": "Add<hidden> email</hidden>",
   "ProfileAccount.changeEmail": "Change<hidden> email</hidden>",
   "ProfileAccount.editTitle": "Edit name",
@@ -1865,9 +2198,9 @@ export default {
   "ProfileScreen.appearanceText": "How the app looks on this device.",
   "ProfileScreen.notifications": "Notifications",
   "ProfileScreen.notificationsText": "Where we notify you when something changes in your groups.",
-  "ProfileScreen.apiTokens": "API tokens",
+  "ProfileScreen.apiTokens": "API tokens and apps",
   "ProfileScreen.apiTokensText":
-    "Let a script or another service use one of your groups without your password.",
+    "Let a script, an AI assistant or another service use one of your groups without your password.",
   "ProfileScreen.dangerZone": "Delete account",
   "ProfileScreen.dangerZoneText": "Delete your account and everything only you can see.",
   "ProfileScreen.codeTitle": "Enter your one-time code",
@@ -1905,7 +2238,7 @@ export default {
   "ProfileSecurity.setNeedsEmail":
     "You sign in with a password and your email, and this account has no email yet. Add one first, then come back here to set a password.",
   "ProfileSecurity.setNeedsCode":
-    "You sign in with a password and your email. Confirm <email>{email}</email> first with the code we sent there, then come back here to set a password.",
+    "You sign in with a password and your email. Verify <email>{email}</email> first with the code we sent there, then come back here to set a password.",
   "ProfileSecurity.addEmail": "Add email",
   "ProfileSecurity.codeFromAuthenticator": "Code from your authenticator app",
   "ProfileSecurity.updating": "Updating…",
@@ -1981,8 +2314,8 @@ export default {
   "ProfileView.profileSavedBody": "Your profile was updated.",
   "ProfileView.passwordChanged": "Password changed",
   "ProfileView.tokensRevoked": {
-    "one": "Your API token was revoked.",
-    "other": "Your {count} API tokens were revoked.",
+    "one": "Your API token or app was revoked.",
+    "other": "Your {count} API tokens and apps were revoked.",
   },
   "ProfileView.usePassword": "Use the new password next time you sign in.",
   "ProfileView.passwordSet": "Password set",
@@ -1995,7 +2328,11 @@ export default {
   "ProfileView.emailVerified": "Email verified",
   "ProfileView.emailVerifiedBody": "Your email is verified.",
   "ProfileView.tokenRevoked": "Token revoked",
-  "ProfileView.tokenRevokedBody": "That token no longer works.",
+  "ProfileView.tokenRevokedBody": "“{name}” no longer works.",
+  "ProfileView.appRevoked": "Access revoked",
+  "ProfileView.appRevokedBody": "{app} can no longer use your group.",
+  "ProfileView.credentialsDeleted": "Credentials deleted",
+  "ProfileView.credentialsDeletedBody": "“{name}” can no longer connect.",
   "ProviderProof.passkey": "a passkey",
   "ProviderProof.link": "an email code",
   "ProviderProof.fresh": "You signed in with {methods} a moment ago, so you don't need a password.",
@@ -2069,11 +2406,40 @@ export default {
   "SignInMethods.passkeyName": "Passkey name",
   "SignInMethods.addedUsed": "Added <added></added> · Last used <used></used>",
   "SignInMethods.addedUnused": "Added <added></added> · Not used yet",
+  "SignInMethods.addedLinked": "Added <added></added>",
   "SignInMethods.usedHere": "Used on this device",
+  "SignInMethods.linkedAccount": "Linked account",
   "SignInMethods.onlyPasskey": "This is your only way to sign in, so you can't remove it.",
   "SignInMethods.onlyLinked": "This is your only way to sign in, so you can't unlink it.",
   "SignInMethods.passkeyNotSaved": "Could not save the passkey. Try again.",
   "SignInMethods.passkeyOnDevice": "This device already has a passkey for your account.",
+  "SignInReview.notice":
+    "You reset your password. Other ways to sign in to your account still work.",
+  "SignInReview.review": "Review",
+  "SignInReview.title": "Other ways to sign in",
+  "SignInReview.intro":
+    "You reset your password on <date></date>. Everything listed here still gives access to your account without it. If you added all of it yourself, you can keep it. If not, remove it.",
+  "SignInReview.someInSecurity": "Remove only some in Security",
+  "SignInReview.removing":
+    "Removing signs out every device that signed in with anything listed here. Your password still works. To use a passkey or linked account again, add it again in your profile.",
+  "SignInReview.removingCurrent":
+    "Removing signs out every device that signed in with anything listed here, this one included. Sign in again with your password. To use a passkey or linked account again, add it again in your profile.",
+  "SignInReview.passkeysToo": "Delete removed passkeys from your password manager too.",
+  "SignInReview.telegramToo":
+    "Removing also unlinks your Telegram chat, which gets your notifications and can act for you. To unlink only the chat, go to Notifications in your profile.",
+  "SignInReview.passwordHint":
+    "Use your new password. Both choices need it, so nobody else can decide for you.",
+  "SignInReview.removeAll": "Remove all",
+  "SignInReview.removeBusy": "Removing…",
+  "SignInReview.keepAll": "Keep all",
+  "SignInReview.keepBusy": "Saving…",
+  "SignInReview.failed": "Could not save your choice. Try again.",
+  "SignInReview.removed": "Removed from your account",
+  "SignInReview.removedBody":
+    "The devices that signed in this way were signed out. Your password still works.",
+  "SignInReview.removedHere": "This device was signed out too. Sign in with your password.",
+  "SignInReview.kept": "Nothing was removed",
+  "SignInReview.keptBody": "You can remove a sign-in method anytime in your profile.",
   "SignUpCodeScreen.checkFailed": "Could not check the code",
   "SignUpCodeScreen.offline": "Can't reach the server. Try again.",
   "SignUpCodeScreen.title": "Check your inbox",
@@ -2161,6 +2527,7 @@ export default {
   "Search.downloadDetailPlain": "A ZIP of your profile and groups",
   "Search.changePicture": "Change profile picture",
   "Search.turnOffTwoFactor": "Turn off two-factor sign-in",
+  "Search.feedback": "Send feedback",
   "Search.newAccount": "New account",
   "Search.exportGroup": "Export group",
   "Search.switchToAccount": "Switch to {account}",
@@ -2176,6 +2543,7 @@ export default {
   "Shortcuts.off": "Single-key shortcuts are off on this device.",
   "Shortcuts.search": "Search or run a command",
   "Shortcuts.newNoteRow": "New note",
+  "Shortcuts.feedbackRow": "Send feedback",
   "Shortcuts.undo": "Undo a delete, while its message shows",
   "Shortcuts.notifications": "Notifications",
   "Shortcuts.profile": "Profile",
@@ -2269,7 +2637,7 @@ export default {
   "MoneyWidgets.incomeError": "The income could not be loaded.",
   "MoneyWidgets.spendingError": "The spending could not be loaded.",
   "MoneyWidgets.about": "about {amount}",
-  "MoneyWidgets.rates": "Converted at each day's exchange rate, the latest from {date}",
+  "MoneyWidgets.rates": "Latest exchange rate used here: {date}",
   "MoneyWidgets.netLeftOut": {
     "one": "Leaves out income and spending in {currencies}: no exchange rate for it yet.",
     "other": "Leaves out income and spending in {currencies}: no exchange rate for them yet.",
@@ -2287,19 +2655,23 @@ export default {
   "MoneyWidgets.spendingTooLarge": "The spending is too large to show.",
   "MoneyWidgets.change": "{change} vs {period}",
   "MoneyWidgets.noChange": "No change vs {period}",
+  "MoneyWidgets.noChangeAbout": "About the same as the {period}",
   "MoneyWidgets.netNone": "No income or spending in this range",
   "MoneyWidgets.incomeNone": "No income in this range",
   "MoneyWidgets.spendingNone": "No spending in this range",
   "MoneyWidgets.netKept": "You kept {kept} of {income} ({percent}).",
   "MoneyWidgets.netKeptAbout": "You kept about {kept} of {income} ({percent}).",
+  "MoneyWidgets.netKeptBothAbout": "You kept about {kept} of roughly {income} ({percent}).",
   "MoneyWidgets.netKeptTiny": "You kept {kept} of {income} (less than 1%).",
   "MoneyWidgets.netKeptTinyAbout": "You kept about {kept} of {income} (less than 1%).",
+  "MoneyWidgets.netKeptTinyBothAbout": "You kept about {kept} of roughly {income} (less than 1%).",
   "MoneyWidgets.netOver": "You spent {over} more than your income.",
   "MoneyWidgets.netOverAbout": "You spent about {over} more than your income.",
   "MoneyWidgets.netNoIncome": "You spent {spent} and had no income in this range.",
   "MoneyWidgets.netNoIncomeAbout": "You spent about {spent} and had no income in this range.",
   "MoneyWidgets.netEven": "You spent exactly your income of {income}.",
   "MoneyWidgets.netEvenAbout": "You spent about all of your income of {income}.",
+  "MoneyWidgets.netEvenBothAbout": "You spent about all of your income of roughly {income}.",
   "MoneyWidgets.netLink": "See all transactions in this range",
   "MoneyWidgets.incomeLink": "See income transactions",
   "MoneyWidgets.spendingLink": "See expense transactions",
@@ -2394,7 +2766,8 @@ export default {
     "{kind} does not take {currency}, so the currency was cleared. Choose one again.",
   "AccountEditor.currency": "Currency",
   "AccountEditor.startingBalance": "Starting balance",
-  "AccountEditor.startingBalanceHint": "What the account held when you start tracking it.",
+  "AccountEditor.startingBalanceHint":
+    "What the account held when you start tracking it. If you import a statement, use the balance from before its first transaction.",
   "AccountEditor.liabilityHint": "What you owe is a negative amount, like −1,200.",
   "AccountEditor.chooseCurrencyFirst": "Choose a currency first.",
   "AccountEditor.amountInvalid": "Type an amount, like 12.34.",
@@ -2620,7 +2993,7 @@ export default {
   "ApiDocsLink.newTab": ", opens in a new tab",
   "ApiTokenNewScreen.title": "New API token",
   "ApiTokenNewScreen.copyTitle": "Copy your token",
-  "ApiTokenNewScreen.back": "Back to API tokens",
+  "ApiTokenNewScreen.back": "Back to API tokens and apps",
   "ApiTokenNewScreen.intro": "A token lets a script use one group through the API.",
   "ApiTokenNewScreen.docs": "Read the API docs",
   "ApiTokenNewScreen.loadingGroups": "Loading your groups…",
@@ -2664,21 +3037,33 @@ export default {
   "ApiTokenNewView.discardMessage": "You haven't created this token yet.",
   "ApiTokenNewView.discard": "Discard changes",
   "ApiTokenNewView.keepEditing": "Keep editing",
-  "ApiTokens.failed": "Could not load or revoke your API tokens. Try again.",
-  "ApiTokens.savedCopyTitle": "Saved copy of your API tokens",
+  "ApiTokens.failed": "Could not load or change your tokens and apps. Try again.",
+  "ApiTokens.savedCopyTitle": "Saved copy of your tokens and apps",
   "ApiTokens.savedCopyBody":
-    "Can't reach the server. Showing the list saved on this device: {time}. Tokens created or revoked since then are missing.",
+    "Can't reach the server. Showing the list saved on this device: {time}. Anything added or revoked since then is missing.",
+  "ApiTokens.connectApp": "Connect an app",
   "ApiTokens.new": "New token",
   "ApiTokens.howToUse": "How to use a token",
-  "ApiTokens.loading": "Loading your tokens…",
-  "ApiTokens.emptyTitle": "No API tokens",
-  "ApiTokens.emptyText": "A token acts as you in one group, read only or read and write.",
+  "ApiTokens.loading": "Loading your tokens and apps…",
+  "ApiTokens.emptyTitle": "Nothing has access yet",
+  "ApiTokens.emptyText":
+    "Create a token for a script, or connect an app such as Claude or Gemini. Each works in one group.",
+  "ApiTokens.revokeFailed": "Could not revoke “{name}”. {reason}",
+  "ApiTokens.stillApproved":
+    "The app was approved more than once and still has access. Revoke it in the list.",
+  "ApiTokens.alreadyEnded": "“{name}” has no access any more. There is nothing left to revoke.",
   "ApiTokens.revokeNamed": "Revoke <name>{name}</name>",
-  "ApiTokens.passwordRevokes": "Changing or resetting your password revokes every token.",
+  "ApiTokens.appBadge": "App",
+  "ApiTokens.selfNamed": "Calls itself “<name>{selfName}</name>”",
+  "ApiTokens.passwordRevokes": "Changing or resetting your password revokes every token and app.",
   "ApiTokens.revokeTitle": "Revoke “<name>{name}</name>”?",
   "ApiTokens.revokeMessage":
     "Anything that uses this token stops working right away. You can't undo this.",
   "ApiTokens.revoke": "Revoke",
+  "ApiTokens.revokeAppTitle": "Revoke access for “<name>{name}</name>”?",
+  "ApiTokens.revokeAppMessage":
+    "It can no longer use your group from now on. What it already read stays with the company behind it. To use it again, connect it again.",
+  "ApiTokens.revokeApp": "Revoke access",
   "ApiTokens.cancel": "Cancel",
   "ApiTokens.readWrite": "Read and write",
   "ApiTokens.readOnly": "Read only",
@@ -2686,6 +3071,70 @@ export default {
   "ApiTokens.neverExpires": "Never expires",
   "ApiTokens.lastUsed": "Last used <when>{when}</when>",
   "ApiTokens.neverUsed": "Never used",
+  "AppCredentials.title": "App credentials",
+  "AppCredentials.text": "Each Client ID and Client secret you created for an app.",
+  "AppCredentials.redirect": "Sends you back to <host>{redirectHost}</host>",
+  "AppCredentials.created": "Created <date>{date}</date>",
+  "AppCredentials.deleteFailed": "Could not delete “{name}”. {reason}",
+  "AppCredentials.alreadyDeleted": "The credentials “{name}” are already deleted.",
+  "AppCredentials.deleteNamed": "Delete <name>{name}</name>",
+  "AppCredentials.deleteTitle": "Delete the credentials “<name>{name}</name>”?",
+  "AppCredentials.deleteMessage":
+    "The app that uses them loses access right away. You can't undo this, but you can create new ones.",
+  "AppCredentials.delete": "Delete credentials",
+  "AppCredentials.cancel": "Cancel",
+  "AppCredentials.failed": "Could not load or delete your app credentials. Try again.",
+  "AppNewScreen.title": "Connect an app",
+  "AppNewScreen.back": "Back to API tokens and apps",
+  "AppNewScreen.intro":
+    "Let an AI assistant such as Claude or Gemini use one of your groups. You approve it before it can read anything.",
+  "AppNewScreen.docs": "How to connect an app",
+  "AppNewScreen.noGroupText": "An app works in one group, and you're not in any.",
+  "AppNewScreen.addressTitle": "1. Copy the server address",
+  "AppNewScreen.addressText": "Paste it into the app where it asks for a server address or URL.",
+  "AppNewScreen.address": "Server address",
+  "AppNewScreen.copyAddress": "Copy address",
+  "AppNewScreen.addressEnough":
+    "If the app asks for nothing else, you're done here. It will send you to a page where you approve it.",
+  "AppNewScreen.credentialsTitle": "2. Create credentials, if the app asks",
+  "AppNewScreen.credentialsText":
+    "Some apps, such as Gemini, also ask for a Client ID and a Client secret.",
+  "AppNewScreen.name": "Name",
+  "AppNewScreen.nameHint": "The app you're connecting, like “Gemini”.",
+  "AppNewScreen.nameMissing": "Enter a name.",
+  "AppNewScreen.redirect": "Redirect address",
+  "AppNewScreen.redirectHint": "The app shows it, often as “Redirect URI”. Copy it exactly.",
+  "AppNewScreen.redirectMissing": "Enter the redirect address the app shows.",
+  "AppNewScreen.redirectInvalid": "Enter the full address, starting with https://.",
+  "AppNewScreen.password": "Your password",
+  "AppNewScreen.passwordHint": "Confirms it's you before the credentials are created.",
+  "AppNewScreen.passwordMissing": "Enter your password to create credentials.",
+  "AppNewScreen.noPassword": "This account has no password. Set one in your profile first.",
+  "AppNewScreen.cancel": "Cancel",
+  "AppNewScreen.create": "Create credentials",
+  "AppNewScreen.creating": "Creating…",
+  "AppNewScreen.limit":
+    "You can have {max} sets of credentials at a time. Delete one you no longer use, then try again.",
+  "AppNewScreen.createFailed": "Could not create the credentials. Try again.",
+  "AppNewScreen.answerLost":
+    "No answer from the server. The credentials may have been created, so check your profile before you try again.",
+  "AppNewScreen.offline":
+    "You need a connection to create credentials. Try again when you're back online.",
+  "AppNewScreen.copyTitle": "Copy your credentials",
+  "AppNewScreen.copyNow": "Copy the Client secret now. You won't be able to see it again.",
+  "AppNewScreen.clientId": "Client ID",
+  "AppNewScreen.copyId": "Copy Client ID",
+  "AppNewScreen.clientSecret": "Client secret",
+  "AppNewScreen.copySecret": "Copy Client secret",
+  "AppNewScreen.copied": "Copied",
+  "AppNewScreen.copyFailed": "Could not copy. Select the text and copy it yourself.",
+  "AppNewScreen.next":
+    "Paste all three into the app and connect. It will send you to a page where you approve it.",
+  "AppNewScreen.lostSecret": "Lost the secret later? Delete these credentials and create new ones.",
+  "AppNewScreen.done": "Done",
+  "AppNewView.leaveMessage":
+    "You won't be able to see the Client secret again. Without it, you'll need to delete these credentials and create new ones.",
+  "AppNewView.discardMessage": "You haven't created these credentials yet.",
   "AccountDelete.members": "Other people still use it. Hand it over or remove them.",
   "AccountDelete.subscription": "It still has a paid plan. Cancel the plan first.",
   "AccountDelete.planEnding": "Its plan is cancelled but runs until {day}. Wait for it to end.",
@@ -2700,7 +3149,7 @@ export default {
   },
   "AccountDelete.copyFirst": "Want a copy first? <link>Download your data</link>.",
   "AccountDelete.deleteHidden": "Delete<hidden> my account</hidden>",
-  "AccountDelete.checking": "Checking your groups…",
+  "AccountDelete.checking": "Checking your account…",
   "AccountDelete.explain": {
     "one":
       "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} day. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
@@ -2708,12 +3157,93 @@ export default {
       "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} days. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
   },
   "AccountDelete.deleting": "Deleting…",
-  "AccountDelete.blocked":
-    "You own groups that other people still use or pay for. Sort out each one first, then come back.",
-  "AuthScreen.demoNote":
-    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. New accounts start with sample households to explore. The demo's admin panel is public too, so other visitors can see your email address and IP address until the nightly reset.",
-  "AuthScreen.demoGuestNote":
-    "This is a public demo with sample data. It's wiped every night, so don't enter anything real. Every new account, guest or not, starts with sample households to explore. The demo's admin panel is public too, so other visitors can see your email address and IP address until the nightly reset.",
+  "AccountDelete.blocked": "Before you can delete your account, resolve each item below.",
+  "AccountDelete.personalPlan": "Your personal plan",
+  "AccountDelete.personalSubscription": "Cancel your personal plan first.",
+  "AccountDelete.personalEnding":
+    "Your plan is cancelled but runs until {day}. Wait for it to end.",
+  "AccountDelete.personalEndingPeriod": "Your plan is cancelled. Wait for the paid period to end.",
+  "ApprovalPage.pageTitle": "Connect {app} · {product}",
+  "ApprovalPage.title": "Connect {app} to {product}?",
+  "ApprovalPage.selfNamed":
+    "It calls itself “<name>{selfName}</name>”. We have not checked that name.",
+  "ApprovalPage.ownCredentials": "You created these credentials on {date}.",
+  "ApprovalPage.signedInAs": "Signed in as",
+  "ApprovalPage.sendsBackTo": "Sends you back to",
+  "ApprovalPage.thisComputer": "This computer ({redirectHost})",
+  "ApprovalPage.accessEnds": "Access ends",
+  "ApprovalPage.accessEndsValue": "{date}, or when you revoke it",
+  "ApprovalPage.replaces":
+    "You approved {app} on {date}. Once it connects again, this replaces that approval.",
+  "ApprovalPage.oneAccount":
+    "A group works with one {app} account. If you connect a second account to the same group, the first stops working.",
+  "ApprovalPage.oneGroup": "It will work in your group “<name>{group}</name>” only.",
+  "ApprovalPage.group": "Group",
+  "ApprovalPage.groupHint": "It will work in this group only.",
+  "ApprovalPage.access": "Access",
+  "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
+  "ApprovalPage.readOnlyHint": "It can read the group's notes. It can't change anything.",
+  "ApprovalPage.readWriteHint": "It can also add and edit notes. It can't delete them.",
+  "ApprovalPage.readOnlyDataHint": "It can read the group's data. It can't change anything.",
+  "ApprovalPage.readWriteDataHint": "It can also add and edit the group's data.",
+  "ApprovalPage.cannot": "It never gets your password, your profile or your other groups.",
+  "ApprovalPage.data":
+    "What {app} reads is sent to the company behind it and handled under that company's terms. Revoking access stops new reading. It doesn't delete what was already sent.",
+  "ApprovalPage.loopbackTitle": "This connects a program on your computer",
+  "ApprovalPage.loopback":
+    "Approve only if you are running {app} on this computer right now. Another program here could be using its name.",
+  "ApprovalPage.startedByYou":
+    "Approve only if you just started this in {app} yourself. If someone sent you this link, cancel.",
+  "ApprovalPage.password": "Your password",
+  "ApprovalPage.passwordHint":
+    "The app never sees it. We ask so that nobody else can approve an app for you.",
+  "ApprovalPage.code": "Code from your authenticator app",
+  "ApprovalPage.approve": "Approve access",
+  "ApprovalPage.cancel": "Cancel",
+  "ApprovalPage.groupMissing": "Choose the group it will work in.",
+  "ApprovalPage.passwordMissing": "Enter your password to approve access.",
+  "ApprovalPage.codeMissing":
+    "Enter your password again, and the code from your authenticator app.",
+  "ApprovalPage.codeInvalid": "That code didn't work. Enter your password again and a new code.",
+  "ApprovalPage.locked": "Too many wrong attempts. Wait a while and try again.",
+  "ApprovalPage.failed": "Something went wrong on our side. Nothing was approved. Try again.",
+  "ApprovalPage.expiredTitle": "This request has expired",
+  "ApprovalPage.expiredText": "Nothing was approved here. Go back to the app and connect again.",
+  "ApprovalPage.unknownTitle": "We don't recognise this app",
+  "ApprovalPage.unknownText":
+    "Check the Client ID you entered in the app. If you deleted its credentials, create new ones.",
+  "ApprovalPage.unreachableTitle": "We couldn't check this app",
+  "ApprovalPage.unreachableText":
+    "{app} didn't send the details we need. Wait a few minutes, then connect again from the app.",
+  "ApprovalPage.redirectTitle": "The redirect address doesn't match",
+  "ApprovalPage.redirectText":
+    "We stopped here to keep your data safe. Connect again from the app. If this keeps happening, tell the people who make it.",
+  "ApprovalPage.redirectOwnText":
+    "We stopped here to keep your data safe. Delete these credentials, then create new ones with the exact address the app shows.",
+  "ApprovalPage.notYoursTitle": "These credentials belong to another account",
+  "ApprovalPage.notYoursText":
+    "Only the account that created them can approve them. If it's yours, sign in with it and connect again. If not, create your own credentials.",
+  "ApprovalPage.noGroupTitle": "You need a group first",
+  "ApprovalPage.noGroupText":
+    "An app works in one group, and you're not in any. Create a group, then connect again from the app.",
+  "ApprovalPage.noPasswordTitle": "Set a password first",
+  "ApprovalPage.noPasswordText":
+    "Approving an app needs your password, and this account has none. Set one in your profile, then connect again from the app.",
+  "ApprovalPage.limitTitle": "You've reached the limit of tokens and apps",
+  "ApprovalPage.limitText":
+    "You can have {max} at a time. Revoke one you no longer use, then connect again from the app.",
+  "ApprovalPage.brokenTitle": "This link is incomplete",
+  "ApprovalPage.brokenText": "Go back to the app and connect again. Don't use a copied link.",
+  "ApprovalPage.createGroup": "Create a group",
+  "ApprovalPage.openTokens": "Open API tokens and apps",
+  "ApprovalPage.openCredentials": "Open app credentials",
+  "ApprovalPage.openProduct": "Open {product}",
+  "AuthScreen.demoNote": "This public demo is wiped every day, so don't enter anything real.",
+  "AuthScreen.demoMore": "More about the demo",
+  "AuthScreen.demoDetails":
+    "New accounts start with sample households to explore. The daily wipe deletes your account and everything in it.",
+  "AuthScreen.demoGuestDetails":
+    "Every new account, guest or not, starts with sample households to explore. The daily wipe deletes your account and everything in it.",
   "AuthScreen.tryFirst": "Try the app first, or sign up with your email.",
   "AuthScreen.invitedTitle": "You're invited to a group",
   "AuthScreen.invitedSignIn": "Sign in to see the invitation and join.",
@@ -2730,7 +3260,7 @@ export default {
   "AuthScreen.signInFailed": "Could not sign you in. Try again.",
   "AuthScreen.signUpTitle": "Create your account",
   "AuthScreen.signUpDescription":
-    "Just an email and a password. We'll send you a code to confirm your email.",
+    "Just an email and a password. We'll send you a code to verify your email.",
   "AuthScreen.signUpFailed": "Could not create your account. Try again.",
   "AuthScreen.codeTitle": "Enter your code",
   "AuthScreen.codeDescription":
@@ -2754,7 +3284,12 @@ export default {
   "AuthScreen.lostDevice": "Lost your device? <link>Back to sign in</link>",
   "AuthScreen.sending": "Sending…",
   "AuthScreen.orCreate": "or create an account",
+  "AuthScreen.price": "Recording in a new household needs a paid plan.",
+  "AuthScreen.seePricing": "See pricing",
   "AuthScreen.createAccount": "Create account",
+  "AuthScreen.connectSignIn": "Sign in to continue connecting the app.",
+  "AuthScreen.connectSignUp": "Create an account to continue connecting the app.",
+  "AuthScreen.connectAgain": "Please sign in again to continue connecting the app.",
   "AuthScreen.continue": "Continue",
   "AuthScreen.codeHint": "Six digits from your authenticator app.",
   "AuthScreen.forgotPassword": "Forgot your password?",
@@ -2764,6 +3299,11 @@ export default {
   "AuthScreen.continueWith": "Continue with {provider}",
   "Honeypot.label": "Leave this field blank",
   "ConfirmSignUpScreen.failed": "Could not create your account",
+  "AppSignInScreen.title": "Finish in the app",
+  "AppSignInScreen.openApp":
+    "You started this sign-in in the app. Go back to the app to finish it.",
+  "AppSignInScreen.signInHere": "Sign in here instead",
+  "AppSignInScreen.pending": "Signing you in…",
   "ConfirmSignUpScreen.title": "Create a new account?",
   "ConfirmSignUpScreen.goneTitle": "Nothing to confirm",
   "ConfirmSignUpScreen.gone":
@@ -2774,7 +3314,7 @@ export default {
   "ConfirmSignUpScreen.goBack":
     "Already have an account? Go back and sign in the way you usually do, then link {provider} on your profile. Nothing has been created yet.",
   "ConfirmSignUpScreen.unconfirmed":
-    "<strong>An account here already uses this email but never confirmed it.</strong> Creating a new account locks that one: its password stops working and its devices are signed out. To keep it, go back, sign in with its password and confirm the email with the code we send you.",
+    "<strong>An account here already uses this email but never verified it.</strong> Creating a new account locks that one: its password stops working and its devices are signed out. To keep it, go back, sign in with its password and verify the email with the code we send you.",
   "ConfirmSignUpScreen.back": "I already have an account. Back to sign in",
   "ConfirmSignUpScreen.creating": "Creating your account…",
   "ConfirmSignUpScreen.create": "Create a new account",
@@ -2783,7 +3323,7 @@ export default {
   "EmailScreen.changeFailed": "Could not change your email",
   "EmailScreen.loadFailed": "Could not load your email",
   "EmailScreen.enterCode": "Enter the code",
-  "EmailScreen.banner": "Confirm <email>{email}</email> with the code we send there.",
+  "EmailScreen.banner": "Verify <email>{email}</email> with the code we send there.",
   "EmailScreen.tryAgain": "Try again",
   "EmailScreen.changeTitle": "Change email",
   "EmailScreen.addTitle": "Add an email",
@@ -2802,7 +3342,7 @@ export default {
     "other":
       "Enter the code from the email to <email>{email}</email>. It works once, for {count} minutes. Until then, you'll keep signing in with <current>{current}</current>.",
   },
-  "EmailScreen.confirm": "Confirm email",
+  "EmailScreen.verify": "Verify email",
   "EmailScreen.noMail": "Didn't get it? <button>Send a new code</button>",
   "EmailScreen.changeProvider":
     "We'll send a code to your new email. Your email changes once you enter it. You'll keep signing in with {providers}.",
@@ -2818,6 +3358,7 @@ export default {
   "Benchmark.title": "Benchmark",
   "Benchmark.subtitle": "How a large group performs on this device.",
   "Benchmark.opening": "Opening the benchmark…",
+  "Benchmark.loadFailed": "Could not open the benchmark. Reload the page to try again.",
   "Benchmark.groupLabel": "Group to measure",
   "Benchmark.groupPlaceholder": "Choose a group",
   "Benchmark.groupHint": "The run downloads every note in the group to this device.",
@@ -2833,7 +3374,8 @@ export default {
   "Benchmark.stepSave": "Save to this device",
   "Benchmark.stepStartOffline": "Start offline from the saved copy",
   "Benchmark.stepFirstNotes": "Show the first notes",
-  "Benchmark.stepScroll": "Scroll the list",
+  "Benchmark.stepSteadyScroll": "Scroll at 3,000 px/s",
+  "Benchmark.stepScroll": "Scroll the full list in 2 s",
   "Benchmark.stepSearch": "Search on this device",
   "Benchmark.stepFilter": "Filter the list",
   "Benchmark.stepMemory": "Memory used by the page",
@@ -2842,6 +3384,7 @@ export default {
   "Benchmark.budgetDownload": "Budget: under 10 s on 4G",
   "Benchmark.budgetSecond": "Budget: under 1 s",
   "Benchmark.budgetScroll": "Budget: under 5% of frames dropped",
+  "Benchmark.stressTest": "Stress test · No budget",
   "Benchmark.budgetFast": "Budget: under 100 ms",
   "Benchmark.noBudget": "No budget",
   "Benchmark.within": "Within budget",
@@ -2962,6 +3505,7 @@ export default {
   "GroupSpreadsheets.readme":
     "This group's data as spreadsheets: one CSV file for each kind of item, UTF-8 with a heading row. Dates and times are ISO 8601, in UTC. To move the group to another app, download the JSON file instead: only that file can be imported.",
   "GroupSpreadsheets.notSpreadsheets": "Not available as a spreadsheet (the JSON file holds them):",
+  "FirstGroup.name": "Personal",
   "Frame.categories": "Categories",
   "Search.newCategory": "New category",
   "Search.openCategories": "Go to categories",
@@ -3098,6 +3642,7 @@ export default {
   "Envelopes.moveOn": "Move<hidden> money to {name}</hidden>",
   "MoveDialog.from": "From",
   "MoveDialog.to": "To",
+  "MoveDialog.ownHint": "These amounts leave out subcategories, which have their own envelopes.",
   "MoveDialog.choose": "Choose an envelope",
   "MoveDialog.amount": "Amount",
   "MoveDialog.fromRequired": "Choose where the money comes from.",
@@ -3106,6 +3651,8 @@ export default {
   "MoveDialog.after": "After this: {from} {fromAfter} · {to} {toAfter}",
   "MoveDialog.below": "This takes {name} below zero.",
   "MoveDialog.note": "A move can't be edited or deleted. To undo it, move the money back.",
+  "MoveDialog.noteArchived":
+    "A move can't be edited or deleted. {name} is archived, so the money can't be moved back into it.",
   "MoveDialog.gone": "One of these categories was archived or deleted. Choose another one.",
   "MoveDialog.failed": "The money could not be moved. Try again.",
   "MoveDialog.backFailed": "The money could not be moved back. Try again.",
@@ -3279,6 +3826,36 @@ export default {
     "other":
       "Its plan allows up to {count} transactions. Existing transactions stay readable, editable and deletable.",
   },
+  "PlanRefusalNotice.tooManyTransactionsTitle":
+    "This file has more transactions than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyTransactionsTitleUnnamed":
+    "This file has more transactions than this group's plan has room for",
+  "PlanRefusalNotice.tooManyTransactionsText": {
+    "one": "The plan allows up to {count} transaction. Nothing was imported.",
+    "other": "The plan allows up to {count} transactions. Nothing was imported.",
+  },
+  "PlanRefusalNotice.tooManyAccountsTitle":
+    "This file has more accounts than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyAccountsTitleUnnamed":
+    "This file has more accounts than this group's plan has room for",
+  "PlanRefusalNotice.tooManyAccountsText": {
+    "one": "The plan allows up to {count} account. Nothing was imported.",
+    "other": "The plan allows up to {count} accounts. Nothing was imported.",
+  },
+  "PlanRefusalNotice.tooManyCategoriesTitle":
+    "This file has more categories than {group}'s plan has room for",
+  "PlanRefusalNotice.tooManyCategoriesTitleUnnamed":
+    "This file has more categories than this group's plan has room for",
+  "PlanRefusalNotice.tooManyCategoriesText": {
+    "one": "The plan allows up to {count} category. Nothing was imported.",
+    "other": "The plan allows up to {count} categories. Nothing was imported.",
+  },
+  "PlanRefusalNotice.recurringTitle": "{group} has reached its repeating entry limit",
+  "PlanRefusalNotice.recurringTitleUnnamed": "Repeating entry limit reached",
+  "PlanRefusalNotice.recurringText": {
+    "one": "This household can have up to {count} repeating entry.",
+    "other": "This household can have up to {count} repeating entries.",
+  },
   "Frame.transactions": "Transactions",
   "Search.newTransaction": "New transaction",
   "Search.openTransactions": "Go to transactions",
@@ -3338,6 +3915,7 @@ export default {
   "Transactions.allTags": "All tags",
   "Transactions.kind": "Kind",
   "Transactions.anyKind": "All kinds",
+  "Transactions.countedAs": "Counted as",
   "Transactions.expenses": "Expenses",
   "Transactions.income": "Income",
   "Transactions.from": "From date",
@@ -3394,6 +3972,8 @@ export default {
   "TransactionEditor.accountAmount": "Amount in {currency}",
   "TransactionEditor.accountAmountHint":
     "Leave it empty to convert at the rate of {date}. Type what the account was charged to use your own rate.",
+  "TransactionEditor.accountAmountRequiredHint":
+    "Type what the account was charged in its currency.",
   "TransactionEditor.convertedAt":
     "Converted at the rate of {date}: 1 {currency} = {rate} {accountCurrency}.",
   "TransactionEditor.ownRate": "Your own rate: 1 {currency} = {rate} {accountCurrency}.",
@@ -3474,6 +4054,7 @@ export default {
   "TransferRow.name": "Transfer of {sent} from {from} to {to}, {date}",
   "TransferRow.nameAcross": "Transfer of {sent} from {from} to {to}, {received} received, {date}",
   "TransferRow.received": "{amount} received",
+  "TransferRow.to": "to",
   "TransferRow.sent": "{amount} sent",
   "TransferRow.what": "{amount} from {from} to {to}",
   "TransferEditor.title": "Transfer",
@@ -3591,6 +4172,10 @@ export default {
   "RecurringEditor.nextDates": "Next: {dates}",
   "RecurringEditor.create": "Create",
   "RecurringEditor.save": "Save",
+  "RecurringEditor.takeOver": "Take over",
+  "RecurringEditor.saveAndTakeOver": "Save and take over",
+  "RecurringEditor.takeOverHint":
+    "Take over to resume this entry. Future entries will use your name. Missed dates will be skipped.",
   "RecurringEditor.saving": "Saving…",
   "RecurringEditor.delete": "Delete repeating entry",
   "RecurringEditor.discard": "Your changes to this repeating entry will be lost.",
@@ -3598,6 +4183,7 @@ export default {
   "RecurringMessages.interval": "Enter a whole number from 1 to {max}.",
   "RecurringMessages.weekdays": "Choose at least one day.",
   "RecurringMessages.startDate": "Choose a start date.",
+  "RecurringMessages.startTooOld": "Choose a start date no more than 365 days ago.",
   "RecurringMessages.leapDay":
     "A yearly entry can't start on 29 February. Choose 28 February or 1 March.",
   "RecurringMessages.endDate": "Choose the last date.",
@@ -3705,4 +4291,110 @@ export default {
   "PositionToasts.savedTitle": "Position saved",
   "PositionToasts.deletedTitle": "Position deleted",
   "PositionToasts.deleted": "{name} was deleted.",
+  "Clipper.connectTitle": "Connect to Pursekin",
+  "Clipper.connectIntro":
+    "Save a purchase from a shop's page in one click. The Clipper reads only the page's visible text, and only when you click it.",
+  "Clipper.server": "Server",
+  "Clipper.serverHint": "Change it only if you run Pursekin yourself.",
+  "Clipper.token": "API token",
+  "Clipper.tokenHint":
+    "Create one in Pursekin under Profile, API tokens, with Read and write access.",
+  "Clipper.group": "Household",
+  "Clipper.groupHint": "Open your household in Pursekin and paste its address here, or its id.",
+  "Clipper.connecting": "Connecting…",
+  "Clipper.connect": "Connect",
+  "Clipper.serverInvalid": "Enter the server's https address, like https://app.pursekin.com.",
+  "Clipper.tokenRequired": "Paste your API token.",
+  "Clipper.groupInvalid": "Paste your household's address from Pursekin, or its id.",
+  "Clipper.unreachable":
+    "Can't reach the server. Check its address and your connection, then try again.",
+  "Clipper.permissionDenied": "The Clipper needs your permission to reach this server.",
+  "Clipper.readOnly": "This token can only read. Create one with Read and write access.",
+  "Clipper.wrongGroup": "This token was made for another household.",
+  "Clipper.problemTitle": "Can't open your household",
+  "Clipper.retry": "Try again",
+  "Clipper.readNotice": "Filled in from this page. Check it, then save.",
+  "Clipper.nothingNotice": "No purchase found on this page. Enter it yourself.",
+  "Clipper.readFailed": "Couldn't read this page. Enter the purchase yourself.",
+  "Clipper.pageBlocked": "This page can't be read. Enter the purchase yourself.",
+  "Clipper.repeatWeek": "Repeat weekly",
+  "Clipper.repeatMonth": "Repeat monthly",
+  "Clipper.repeatYear": "Repeat yearly",
+  "Clipper.repeatHint": "{repeat}, starting {date}.",
+  "Clipper.repeatPast": "{hint} Transactions since then are added too.",
+  "Clipper.repeatPlanLimit":
+    "The group has reached its plan's limit. Switch off the repeat to add it once.",
+  "Clipper.repeatingBadge": "Repeating",
+  "Clipper.repeatSplit":
+    "A repeating transaction can't be split. Remove the split or switch off the repeat.",
+  "Clipper.savedTitle": "Saved",
+  "Clipper.saved": "The entry was added to your household.",
+  "Clipper.savedRepeat":
+    "The repeating transaction was added to your household. Its transactions appear on their dates.",
+  "Clipper.open": "Open in Pursekin",
+  "Clipper.connectedTo": "Connected to",
+  "Clipper.disconnect": "Disconnect",
+  "Clipper.disconnectTitle": "Disconnect from {host}?",
+  "Clipper.disconnectBody":
+    "This removes your API token and saved defaults from this device. Entries in your household stay as they are. Pursekin shows each token only once, so to reconnect you may need a new one under Profile, API tokens.",
+  "Clipper.problemNext":
+    "To fix this, disconnect, then connect again with a new API token from Profile, API tokens.",
+  "Clipper.problemNextRole":
+    "Ask an admin or the owner for the editor role, then open the Clipper again.",
+  "Clipper.groupNotFound": "This household doesn't exist, or you're no longer in it.",
+  "Clipper.planLimit": "This household has reached its plan's limit.",
+  "Clipper.offline":
+    "No connection, so the form starts blank. What you save is kept on this device and sent later.",
+  "Clipper.keptTitle": "Kept on this device",
+  "Clipper.kept": "It will be sent the next time you open the Clipper with a connection.",
+  "Clipper.keptServer":
+    "The server couldn't add it just now. It will be tried again the next time you open the Clipper.",
+  "Clipper.storageTitle": "Can't read saved settings",
+  "Clipper.storageFailed":
+    "The Clipper couldn't read its saved settings on this device. Try again. If this keeps happening, restart your browser.",
+  "Clipper.notSaved": "This entry couldn't be saved on this device. Try again.",
+  "Clipper.waiting": {
+    "one": "{count} entry waiting to be sent",
+    "other": "{count} entries waiting to be sent",
+  },
+  "Clipper.waitingRepeat": {
+    "one": "{count} repeating transaction waiting to be sent",
+    "other": "{count} repeating transactions waiting to be sent",
+  },
+  "Clipper.refusedTitle": "Not added",
+  "Clipper.noMemo": "Entry without a note",
+  "Clipper.edit": "Edit",
+  "Clipper.delete": "Delete",
+  "Clipper.replaceTitle": "Replace what you entered?",
+  "Clipper.replaceBody":
+    "{memo}, {amount}. Opening this entry replaces what you entered in the form.",
+  "Clipper.replaceConfirm": "Replace form",
+  "Clipper.replaceCancel": "Cancel",
+  "Clipper.leaveTitle": "Entries are still on this device",
+  "Clipper.leaveBody":
+    "They aren't in your household yet. If you keep them, connect to the same household again to send them.",
+  "Clipper.leaveClose": "Stay connected",
+  "Clipper.keepDrafts": "Keep them",
+  "Clipper.deleteDrafts": "Delete them",
+  "Clipper.deleteFailed": "Couldn't delete them. Try again.",
+  "Clipper.deleteTitle": "Delete this entry?",
+  "Clipper.deleteRepeatTitle": "Delete this repeating transaction?",
+  "Clipper.deleteBody":
+    "{memo}, {amount}. This deletes it from this device. It was never added to your household.",
+  "Clipper.deleteEntry": "Delete entry",
+  "Clipper.deleteRepeat": "Delete repeating transaction",
+  "Clipper.deleteCancel": "Cancel",
+  "Clipper.deleteEntryFailed": "Couldn't delete it. Try again.",
+  "Clipper.notAdded": {
+    "one": "{count} entry wasn't added",
+    "other": "{count} entries weren't added",
+  },
+  "Clipper.notAddedRepeat": {
+    "one": "{count} repeating transaction wasn't added",
+    "other": "{count} repeating transactions weren't added",
+  },
+  "Clipper.seeWhy": "See why",
+  "Clipper.unreadTitle": "Entries may still be on this device",
+  "Clipper.unreadBody":
+    "They couldn't be read. Keep them to leave them on this device, or delete them.",
 } satisfies Catalog

@@ -4,13 +4,14 @@
  * (spy4x/template#353): the proxy serves no dashboard or API of its own and is published on this
  * machine only by default (spy4x/seed#386), Grafana has no router
  * and is published on this machine only, as Postgres and Valkey are, Valkey
- * needs its password, the API's router drops a forged `CF-Connecting-IP` header, and in production
- * plain HTTP redirects to HTTPS.
+ * needs its password, no proxy rule touches the `CF-Connecting-IP` header the API reads, and in
+ * production plain HTTP redirects to HTTPS.
  *
  * It also holds what lets two projects share one host (spy4x/template#354): every published port
  * can be moved through a variable, every container and built image is named after the project,
  * no network claims a fixed subnet, and a container on the shared `proxy` network reaches its own
- * project's services by their container names.
+ * project's services by their container names. Garage logs warnings and errors only, so no signed
+ * URL reaches the logs, and its RPC port listens on loopback.
  */
 
 import { expect } from "@std/expect"
@@ -179,14 +180,14 @@ Deno.test("Valkey does not start without a password and asks for it on every con
   expect(kv.command?.join(" ")).toContain('--requirepass "$$KV_PASSWORD"')
 })
 
-Deno.test("the API's router drops a client's CF-Connecting-IP header, in production too", async () => {
-  const middleware = "strip-cf-ip-${PROJECT}"
-  const header =
-    `traefik.http.middlewares.${middleware}.headers.customrequestheaders.CF-Connecting-IP`
-  const shared = (await services("shared")).api
-  expect(label(shared, header), "an empty value removes the header").toBe("")
-  for (const api of [shared, (await services("prod")).api]) {
-    expect(label(api, "traefik.http.routers.api-${PROJECT}.middlewares")).toBe(middleware)
+Deno.test("no proxy rule touches CF-Connecting-IP, which the API reads behind Cloudflare", async () => {
+  for (const file of ["shared", "dev", "prod", "proxy"]) {
+    for (const [name, service] of Object.entries(await services(file))) {
+      expect(
+        service.labels?.filter((entry) => /cf-connecting-ip|strip-cf/i.test(entry)) ?? [],
+        `compose.${file}.yml's ${name} must pass CF-Connecting-IP on; remove the label (apps/api/services/client-ip.ts decides when it counts)`,
+      ).toEqual([])
+    }
   }
 })
 
@@ -321,6 +322,14 @@ Deno.test("PgBouncer runs as its image's unprivileged user, from an image pinned
   )
 })
 
+Deno.test(`PgBouncer requires SCRAM-SHA-256 authentication`, async () => {
+  const { pgbouncer } = await services(`shared`)
+  expect(
+    environment(pgbouncer).filter((entry) => /^AUTH_TYPE(=|$)/.test(entry)),
+    `In infra/compose/compose.shared.yml, set AUTH_TYPE=scram-sha-256 exactly once in the PgBouncer environment.`,
+  ).toEqual([`AUTH_TYPE=scram-sha-256`])
+})
+
 Deno.test(`PgBouncer restarts when Compose recreates db, after db is healthy`, async () => {
   // Recreating `db` can leave a running PgBouncer stuck on a cached failed DNS lookup
   // (`server DNS lookup failed`), leaving the API unhealthy until PgBouncer restarts
@@ -385,6 +394,7 @@ Deno.test("a container on the shared proxy network reaches no service by a name 
   for (const name of onProxy) {
     for (const file of files) {
       for (const entry of environment(file[name])) {
+        if (entry.startsWith("RUST_LOG=")) continue // a log filter (`garage=warn`), not a host
         const value = entry.slice(entry.indexOf("=") + 1)
         if (hostsIn(value).some((host) => names.has(host))) plain.push(`${name}: ${entry}`)
       }
@@ -403,6 +413,15 @@ Deno.test("a container on the shared proxy network reaches no service by a name 
   for (const service of ["api", "db", "kv", "pgbouncer"]) {
     expect(shared[service]?.container_name).toBe(`\${PROJECT}-${service}`)
   }
+})
+
+Deno.test("Garage logs warnings only and listens for RPC on loopback only", async () => {
+  const { garage } = await services("shared")
+  expect(environment(garage)).toContain("RUST_LOG=garage=warn")
+  const toml = await Deno.readTextFile(
+    fromFileUrl(new URL(`../infra/configs/garage.toml`, import.meta.url)),
+  )
+  expect(toml).toMatch(/^rpc_bind_addr = "127\.0\.0\.1:\d+"$/m)
 })
 
 Deno.test("the proxy logs at info unless the env file asks for another level", async () => {

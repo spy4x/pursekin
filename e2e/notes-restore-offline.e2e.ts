@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { signIn } from "./fixtures/app.ts"
@@ -38,7 +39,6 @@ async function signInOnline(page: Page, email: string): Promise<void> {
 
 test.describe("restoring deleted notes", () => {
   test("offline, a delete is queued and Undo takes it back from the queue, so it never reaches the server", async ({ browser, request }) => {
-    test.setTimeout(90_000)
     const owner = "e2e_notes_restore_offline_owner@example.com"
     await cleanup(request, owner)
     const context = await browser.newContext({ baseURL: test.info().project.use.baseURL })
@@ -54,11 +54,12 @@ test.describe("restoring deleted notes", () => {
       expect(created.status(), await created.text()).toBe(201)
       await payForGroup(page.request, apiBase, groupId)
       const noteId = uuidV7()
-      const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-        headers,
-        data: { id: noteId, title: "Trip", body: "passport" },
+      await seedNote(page.request, headers, {
+        groupId,
+        id: noteId,
+        title: "Trip",
+        body: "passport",
       })
-      expect(note.status(), await note.text()).toBe(201)
       await openNotes(page, "Restore offline team")
       const titles = page.locator("[data-e2e=note-item-title]")
       await expect(titles).toHaveText(["Trip"])

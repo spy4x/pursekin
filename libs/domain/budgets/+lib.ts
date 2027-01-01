@@ -2,9 +2,9 @@ import { type Type, type } from "arktype"
 import type { Command, Query } from "@spy4x/platform/cqrs"
 import type { Actor } from "@domain/identity"
 import {
-  canMutateNotes,
   canRead,
   canRename,
+  canWrite,
   type GroupImportIssue,
   type GroupRole,
   OVERVIEW_RANGE_MAX_DAYS,
@@ -319,7 +319,7 @@ export function assertCanReadBudgets(role: GroupRole | null): void {
 /** Throws unless `role` may set or remove a limit (R16). */
 export function assertCanWriteBudgets(role: GroupRole | null): void {
   assertCanReadBudgets(role)
-  if (!canMutateNotes(role!)) {
+  if (!canWrite(role!)) {
     throw new BudgetError("ROLE_INSUFFICIENT", "Only an editor can change budgets")
   }
 }
@@ -341,7 +341,7 @@ export function assertCanSetBudgetMethod(role: GroupRole | null): void {
 /**
  * Checks the category a set names, read inside the household (R12, R17): another household's or
  * an unknown one is `CATEGORY_NOT_FOUND`, an income category carries no limit, and an archived one
- * takes no new amount but may have its limit removed.
+ * takes no new amount but may have its limit removed or money moved out of it.
  */
 export function assertBudgetCategory(
   category: { kind: CategoryKind; archived: boolean } | null,
@@ -616,6 +616,30 @@ export interface ArchivedEnvelope {
    */
   parentId: string | null
   envelope: BudgetEnvelope
+}
+
+/**
+ * One figure of each envelope without its subcategories': a parent's envelope sums its own money
+ * and its children's, archived ones included, while a move or an assignment changes only its own.
+ * A category with no envelope holds 0; `null` when a figure is past the safe range.
+ */
+export function ownFigures(
+  shown: BudgetMonth,
+  field: keyof BudgetEnvelope,
+): ReadonlyMap<string, number | null> {
+  const held = [...shown.rows, ...shown.archivedEnvelopes ?? []].map((one) => ({
+    categoryId: one.categoryId,
+    parentId: one.parentId,
+    total: one.envelope ? one.envelope[field] : 0,
+  }))
+  const own = new Map(held.map((one) => [one.categoryId, one.total]))
+  for (const { parentId, total } of held) {
+    const left = parentId === null ? undefined : own.get(parentId)
+    if (parentId === null || left === undefined || left === null) continue
+    const rest = total === null ? NaN : left - total
+    own.set(parentId, Number.isSafeInteger(rest) ? rest : null)
+  }
+  return own
 }
 
 /**
@@ -1258,8 +1282,9 @@ export function countedEnvelopes(
 
 /**
  * How `month`'s budgets stand. Under monthly limits a budget is a category's own limit: a parent
- * whose limit is its children's sum is not counted again, as its children are. It is over when its
- * spending is past the limit (band red). Under envelopes a budget is a top-level envelope (a
+ * whose limit is its children's sum is not counted again, as its children are, unless it is over
+ * while none of them is (spending on the parent itself). A budget is over when its spending is
+ * past the limit (band red). Under envelopes a budget is a top-level envelope (a
  * parent's holds its children's) that holds or moved money this month, or was spent from; it is
  * over when what is available is below zero. An archived category's envelope counts the same way
  * when it is top-level, so archiving an overspent one hides nothing; a live category whose parent
@@ -1272,6 +1297,7 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
   const over: (BudgetOver & { limit: number })[] = []
   let total = 0
   let tooLarge = false
+  const counted = month.method === BudgetMethod.ENVELOPES ? [...month.envelopeLeftOut ?? []] : []
   if (month.method === BudgetMethod.ENVELOPES) {
     for (const { categoryId, envelope: { available } } of countedEnvelopes(month)) {
       total++
@@ -1281,9 +1307,16 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
       }
     }
   } else {
+    const childOver = new Set(
+      month.rows.flatMap((row) => row.band === BudgetBand.RED ? row.parentId ?? [] : []),
+    )
     for (const row of month.rows) {
-      if (row.limit === null || row.source !== BudgetLimitSource.OWN) continue
+      // A parent's sum of its children's limits is counted only when nothing under it says so.
+      const sumOver = row.source === BudgetLimitSource.CHILDREN && row.band === BudgetBand.RED &&
+        !childOver.has(row.categoryId)
+      if (row.limit === null || (row.source !== BudgetLimitSource.OWN && !sumOver)) continue
       total++
+      counted.push(...row.leftOut)
       if (row.spending === null) tooLarge = true
       else if (row.band === BudgetBand.RED) {
         over.push({
@@ -1303,11 +1336,6 @@ export function budgetStanding(month: BudgetMonth): BudgetStanding {
     return left === right ? 0 : left > right ? -1 : 1
   }
   over.sort(oneCurrency ? (a, b) => b.amount - a.amount : byShare)
-  const counted = month.method === BudgetMethod.ENVELOPES
-    ? month.envelopeLeftOut ?? []
-    : month.rows.flatMap((row) =>
-      row.limit !== null && row.source === BudgetLimitSource.OWN ? row.leftOut : []
-    )
   return {
     total,
     onTrack: total - over.length,
@@ -1417,9 +1445,10 @@ export interface BudgetRepository {
    */
   setMethod(input: BudgetMethodSetInput, actorId: number): Promise<BudgetMethodSetting>
   /**
-   * Stores a move, an editor or above only. Both categories pass {@link assertBudgetCategory} as a
-   * new amount would. A retry with the same id and fields returns the stored move and records
-   * nothing; the same id with other fields, or another household's, is `ID_ALREADY_EXISTS`.
+   * Stores a move, an editor or above only. Both categories pass {@link assertBudgetCategory},
+   * From first, taking no new amount, so it may be archived; To as a new amount would. A retry
+   * with the same id and fields returns the stored move and records nothing; the same id with
+   * other fields, or another household's, is `ID_ALREADY_EXISTS`.
    */
   move(input: BudgetMoveInput, actorId: number): Promise<BudgetMove>
   /**

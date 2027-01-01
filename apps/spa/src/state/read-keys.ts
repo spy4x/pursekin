@@ -19,7 +19,7 @@ export const READ_KEYS = {
   /** One overview widget's last answer, whatever its range: the value names the range it was for. */
   overviewWidget: (groupId: string, widgetId: string) => `overview:${groupId}:${widgetId}`,
   billing: (groupId: string) => `billing:${groupId}`,
-  /** The main currency, latest ECB rates and coin prices with their dates; never fallback rates. */
+  /** The main currency, latest free rates and coin prices with their dates; never fallback rates. */
   householdSettings: (groupId: string) => `household-settings:${groupId}`,
   /** The signed-in member's own bill reminder in a household. */
   billReminder: (groupId: string) => `bill-reminder:${groupId}`,
@@ -36,5 +36,6 @@ export const READ_KEYS = {
   goals: (groupId: string) => `goals:${groupId}`,
   positions: (groupId: string, accountId: string) => `positions:${groupId}:${accountId}`,
   apiTokens: "api-tokens",
+  appCredentials: "app-credentials",
   devices: "devices",
 } as const

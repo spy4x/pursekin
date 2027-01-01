@@ -212,3 +212,89 @@ Deno.test("household settings: the migration marks a currency a person saved as 
     )
   })
 })
+
+Deno.test("household settings: upgrade backfill keeps AI on when the provider is unchanged", async () => {
+  await withSchema(async (sql) => {
+    const { groupId } = await team(sql)
+    await sql`INSERT INTO household_settings (group_id, ai_review) VALUES (${groupId}, true)`
+    const settings = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `ollama:11434`,
+    })
+
+    expect(await settings.get(groupId)).toMatchObject({ aiReview: true, version: 1 })
+    expect(await settings.isAiProviderChanged(groupId)).toBe(false)
+    expect(
+      await sql`
+        SELECT ai_review_provider, ai_review_host FROM household_settings WHERE group_id = ${groupId}
+      `,
+    ).toEqual([{ aiReviewProvider: `ollama`, aiReviewHost: `ollama:11434` }])
+  })
+})
+
+Deno.test("household settings: changing AI provider or host pauses AI until re-enabled", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, admin } = await team(sql)
+    const ollama = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `ollama:11434`,
+    })
+    await ollama.update(
+      { groupId, baseCurrency: `EUR`, expectedVersion: 0, aiReview: true },
+      admin,
+    )
+
+    // Same preset, different custom host.
+    const movedHost = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `llm.example.com`,
+    })
+    expect((await movedHost.get(groupId)).aiReview).toBe(false)
+    expect(await movedHost.isAiProviderChanged(groupId)).toBe(true)
+
+    // Same preset, different custom origin (https -> http downgrade on same host).
+    const tlsHost = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `https://llm.example.com`,
+    })
+    await tlsHost.update(
+      { groupId, baseCurrency: `EUR`, expectedVersion: 1, aiReview: true },
+      admin,
+    )
+    const downgradedHost = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `http://llm.example.com`,
+    })
+    expect((await downgradedHost.get(groupId)).aiReview).toBe(false)
+    expect(await downgradedHost.isAiProviderChanged(groupId)).toBe(true)
+
+    // Different preset altogether.
+    const deepseek = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `deepseek`,
+      host: null,
+    })
+    expect((await deepseek.get(groupId)).aiReview).toBe(false)
+    expect(await deepseek.isAiProviderChanged(groupId)).toBe(true)
+
+    // Currency-only update preserves the paused state and does not re-consent.
+    const afterCurrency = await deepseek.update(
+      { groupId, baseCurrency: `USD`, expectedVersion: 2 },
+      admin,
+    )
+    expect(afterCurrency).toMatchObject({ baseCurrency: `USD`, aiReview: false, version: 3 })
+    expect(await deepseek.isAiProviderChanged(groupId)).toBe(true)
+
+    // Re-enabling consents to the new provider and clears aiProviderChanged.
+    const afterEnable = await deepseek.update(
+      { groupId, baseCurrency: `USD`, expectedVersion: 3, aiReview: true },
+      admin,
+    )
+    expect(afterEnable).toMatchObject({ aiReview: true, version: 4 })
+    expect(await deepseek.isAiProviderChanged(groupId)).toBe(false)
+    expect(
+      await sql`
+        SELECT ai_review_provider, ai_review_host FROM household_settings WHERE group_id = ${groupId}
+      `,
+    ).toEqual([{ aiReviewProvider: `deepseek`, aiReviewHost: null }])
+  })
+})

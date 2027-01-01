@@ -1,23 +1,25 @@
+/// <reference lib="deno.ns" />
 import { type APIResponse, expect, test } from "@playwright/test"
 import { watchCspViolations } from "../fixtures/csp.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
 /** The app's origin, another host than the website's (`e2e/mpa/run.sh`). */
 const SPA = new URL(Deno.env.get("SPA_BASE_URL")!).origin
-/** The stand-in Umami's origin (`e2e/mpa/run.sh`): analytics is on in these tests. */
+/** The stand-in Umami's origin on the main test site (`e2e/mpa/run.sh`). */
 const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
 
 /**
  * Checks the headers of `response`. No answer allows an inline script: a page's islands wake from
- * a script file. Only a blog post's page (`postPage`) allows `https:` images.
+ * a script file. Only the blog's list and post pages (`blogPage`) allow `https:` images.
  */
-function expectSecurityHeaders(response: APIResponse, postPage = false) {
+function expectSecurityHeaders(response: APIResponse, { blogPage = false, analytics = true } = {}) {
   const headers = response.headers()
+  const tracker = analytics ? ` ${UMAMI}` : ""
   // The website has its own host here, so its forms may also redirect to the app's.
   expect(headers["content-security-policy"]).toBe(
-    `default-src 'self'; script-src 'self' ${UMAMI}; style-src 'self'; ` +
-      `img-src 'self' data:${postPage ? " https:" : ""}; ` +
-      `connect-src 'self' ${UMAMI}; object-src 'none'; base-uri 'self'; ` +
+    `default-src 'self'; script-src 'self'${tracker}; style-src 'self'; ` +
+      `img-src 'self' data:${blogPage ? " https:" : ""}; ` +
+      `connect-src 'self'${tracker}; object-src 'none'; base-uri 'self'; ` +
       `form-action 'self' ${SPA}; ` +
       "frame-ancestors 'none'",
   )
@@ -49,9 +51,27 @@ test("the website sends the security headers with a page, its stylesheet and an 
   for (const path of ["/blog/no-such-post", "/de/blog/no-such-post"]) {
     const post = await request.get(path)
     expect(post.status()).toBe(404)
-    expectSecurityHeaders(post, true)
+    expectSecurityHeaders(post, { blogPage: true })
   }
-  expectSecurityHeaders(await request.get("/blog"))
+  // The list draws each post's cover, so it allows https: images too.
+  expectSecurityHeaders(await request.get("/blog"), { blogPage: true })
+  expectSecurityHeaders(await request.get("/blogs/a-post"))
+})
+
+test("without analytics the website allows scripts and connections only to itself", async ({ request }) => {
+  const page = await request.get(`${Deno.env.get("NO_ANALYTICS_MPA_BASE_URL")!}/`)
+  expect(page.status()).toBe(200)
+  expectSecurityHeaders(page, { analytics: false })
+})
+
+test("the website lets other origins embed its images and no other answer (#1724)", async ({ request }) => {
+  const image = await request.get("/shots/feature-budgets-light-780.webp")
+  expect(image.status()).toBe(200)
+  expect(image.headers()["content-type"]).toBe("image/webp")
+  expect(image.headers()["cross-origin-resource-policy"]).toBe("cross-origin")
+
+  const page = await request.get("/")
+  expect(page.headers()["cross-origin-resource-policy"]).toBe("same-origin")
 })
 
 test("a visitor walks the website and its forms without a refusal under the content security policy", async ({ context, page }) => {
@@ -62,7 +82,7 @@ test("a visitor walks the website and its forms without a refusal under the cont
   await page.goto("/")
   expect((await stylesheet).status()).toBe(200)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Pursekin is a free, open-source (AGPL\u20113.0) finance tracker for a person or a family, in any mix of currencies: self-host it, or wait for the paid cloud.",
+    "All your money in one total, in any currency",
   )
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
 

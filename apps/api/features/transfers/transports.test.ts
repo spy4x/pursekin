@@ -4,15 +4,19 @@ import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { FREE_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
+import type { Actor } from "@domain/identity"
 import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import {
+  type Transfer,
   TRANSFER_DELETED_LIST_MAX,
   TransferCreateCommand,
   TransferDeleteCommand,
   TransferError,
   TransferGetQuery,
   TransferListDeletedQuery,
+  type TransferRepository,
   TransferRestoreCommand,
+  type TransferRestoreInput,
   TransferUpdateCommand,
 } from "@domain/transfers"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
@@ -640,6 +644,33 @@ for (const [via, open] of TRANSPORTS) {
     })
   })
 }
+
+describe("a transfer's restore", () => {
+  it("hands the repository the plan's account cap, and fails closed without the gate", async () => {
+    const seen: (number | null)[] = []
+    const transfers: Partial<TransferRepository> = {
+      restore: (input: TransferRestoreInput) => {
+        seen.push(input.accountAllowance)
+        return Promise.resolve({} as Transfer)
+      },
+    }
+    const groups = { roleOf: () => Promise.resolve(GroupRole.EDITOR) }
+    const handler = createTransferRestoreHandler({
+      transfers: transfers as TransferRepository,
+      groups,
+      now: () => NOW,
+    })
+    const actor = { userId: EDITOR } as Actor
+    const command = new TransferRestoreCommand({ actor, groupId, id: uuidV7() })
+
+    command.allowance = null
+    await expect(handler(command)).rejects.toThrow("without the entitlement gate")
+    command.allowances = { maxAccounts: 5 }
+    await handler(command)
+
+    expect(seen).toEqual([5])
+  })
+})
 
 describe("transfer refusals on the wire", () => {
   it("maps every transfer error code to a request error status", () => {

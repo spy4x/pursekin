@@ -66,6 +66,24 @@ export function amountDecimals(code: string): number {
 }
 
 /**
+ * A form amount moved to currency `to`: the same amount the person sees, in `to`'s smallest
+ * unit, so 12.00 USD (1200) is 12 JPY. `undefined` when `to` cannot hold it exactly (12.34 USD in
+ * JPY) or it grows past the largest amount; rounding would change the amount without a word.
+ * Without a currency the field shows nothing, so clearing the currency clears the amount too.
+ */
+export function balanceInCurrency(
+  amount: number | null,
+  from: string | null,
+  to: string | null,
+): number | null | undefined {
+  if (to === null) return null
+  if (amount === null || from === null) return amount
+  const shift = amountDecimals(to) - amountDecimals(from)
+  const scaled = shift >= 0 ? amount * 10 ** shift : amount / 10 ** -shift
+  return Number.isSafeInteger(scaled) ? scaled : undefined
+}
+
+/**
  * `convertMoney` with each side's decimals from `amountDecimals`, so a coin is scaled by its own 8
  * decimals and not by `Intl`'s guess of 2, which would put 0.5 BTC a million times off.
  */
@@ -83,12 +101,15 @@ export function convertAmount(
 
 /**
  * The sources a rate row names, as the ts-libs clients name themselves: the ECB through
- * Frankfurter, and the paid fallback (exchangerate-api.com). A fallback rate never leaves the
- * server: its provider's terms forbid serving it through an API. `demo` labels the public demo's
- * sample rates, which the nightly reset replaces, so a real rate is never stored under their label.
+ * Frankfurter, Frankfurter's blend of official sources for the currencies the ECB lacks, and the
+ * optional fallback (exchangerate-api.com). Listed in the order they win in on one day. A fallback
+ * rate never leaves the server: its provider's terms forbid serving it through an API. `demo` labels
+ * the public demo's sample rates, which the nightly reset replaces, so a real rate is never stored
+ * under their label.
  */
 export const RATE_SOURCES = {
   ecb: "frankfurter:ECB",
+  blend: "frankfurter",
   fallback: "exchangerate-api",
   demo: "demo",
 } as const
@@ -178,8 +199,15 @@ export function defaultHouseholdSettings(groupId: string): HouseholdSettings {
   }
 }
 
+/** The AI provider preset and custom host a household consents to when turning AI on. */
+export interface AiConsentTarget {
+  provider: string
+  /** Custom host when `AI_BASE_URL` differs from the preset's origin, else `null`. */
+  host: string | null
+}
+
 /**
- * What the settings section reads: the settings, the latest ECB rate of each currency the group
+ * What the settings section reads: the settings, the latest free rate of each currency the group
  * uses with its date, every currency this server has a daily rate for, and today's price of each
  * coin an account on this server holds. Fallback rates are never in `rates`; a currency only the
  * fallback covers is still in `ratedCurrencies`, which names codes, not rates.
@@ -191,8 +219,10 @@ export interface HouseholdSettingsView {
   coinPrices: CoinPrice[]
   /** Whether the server has an AI provider set (`AI_PROVIDER`), so the review can run at all. */
   aiAvailable: boolean
-  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`), or `null` with none. */
+  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`) or custom host, or `null` with none. */
   aiProvider: string | null
+  /** Whether AI review was paused because the server's AI provider or host changed. */
+  aiProviderChanged?: boolean
 }
 
 export type HouseholdErrorCode =
@@ -380,6 +410,8 @@ export interface HouseholdSettingsUpdateInput {
 export interface HouseholdSettingsRepository {
   /** The group's settings, the default when nobody saved. */
   get(groupId: string): Promise<HouseholdSettings>
+  /** Whether AI review is paused because the server's AI provider or host changed. */
+  isAiProviderChanged?(groupId: string): Promise<boolean>
   /**
    * Throws `GROUP_NOT_FOUND` for a removed member or a deleted group, `ROLE_INSUFFICIENT` for a
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
@@ -403,8 +435,8 @@ export interface BillReminderRepository {
 
 /** The rates a settings view needs, without the fallback's. */
 export interface HouseholdRateReader {
-  /** The latest ECB rate of each of `currencies` against the euro, with its date. */
-  latestEcbRates(currencies: readonly string[]): Promise<ExchangeRate[]>
+  /** The latest free rate of each of `currencies` against the euro, with its date and source. */
+  latestServedRates(currencies: readonly string[]): Promise<ExchangeRate[]>
   /** Every currency with a rate from any source in the last week, plus the euro. */
   ratedCurrencies(): Promise<string[]>
   /** Every stored coin price, by coin: one per coin, never a history. */
@@ -464,6 +496,7 @@ const viewShape = type({
   coinPrices: coinPriceShape.array(),
   aiAvailable: "boolean",
   aiProvider: "string | null",
+  "aiProviderChanged?": "boolean",
 })
 
 /** The settings view the API sent, or `null` when it is not one (a client reads untrusted JSON). */
@@ -481,7 +514,7 @@ export function readHouseholdSettings(value: unknown): HouseholdSettings | null 
 
 /**
  * The admin's Exchange rates page (`GET /api/admin/rates`): the daily job's last run, each
- * source's last fetch, the main currencies in use with no rate on the latest rate day, the paid
+ * source's last fetch, the main currencies in use with no rate on the latest rate day, the optional
  * fallback's calls this month, the last 7 days, the coin prices and the security prices' job
  * state. It names no household and counts none.
  */
@@ -492,7 +525,7 @@ export interface AdminRatesSnapshot {
   fetches: { source: string; fetchedAt: string; count: number }[]
   /** The main currencies in use with no rate on `date`: the latest ECB day, else today. */
   missing: { date: string; currencies: string[] }
-  /** The paid fallback's calls this month, or `null` while it is off. */
+  /** The optional fallback's calls this month, or `null` while it is off. */
   fallback: { used: number; cap: number; resetsOn: string } | null
   /** The last 7 days, newest first; a day no source has rates for has no rows. */
   days: { date: string; rows: { source: string; currencies: number; fetchedAt: string }[] }[]

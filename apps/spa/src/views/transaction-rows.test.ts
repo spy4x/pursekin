@@ -127,6 +127,27 @@ describe("transactionRow", () => {
     expect(transactionRow({ ...entry, parts: [] }, context).partCategoryIds).toEqual([])
   })
 
+  it("says the kind of each category the entry counts in, skipping one the device does not know", () => {
+    const salary = {
+      id: "c-pay",
+      name: "Salary",
+      parentId: null,
+      kind: CategoryKind.INCOME,
+      archived: true,
+    }
+    const known = { ...context, categories: [...context.categories, salary] }
+    const part = { amount: -200, accountAmount: -200 }
+
+    expect(transactionRow(entry, known).categoryKinds).toEqual([CategoryKind.EXPENSE])
+    expect(
+      transactionRow({
+        ...entry,
+        parts: [{ ...part, categoryId: "c-coffee" }, { ...part, categoryId: "c-pay" }],
+      }, known).categoryKinds,
+    ).toEqual([CategoryKind.EXPENSE, CategoryKind.INCOME])
+    expect(transactionRow({ ...entry, categoryId: "c-gone" }, known).categoryKinds).toEqual([])
+  })
+
   it("keeps the id of a part whose category the device does not know, with no parent (#709)", () => {
     const parts = [{ categoryId: "c-gone", amount: -450, accountAmount: -450 }]
     expect(transactionRow({ ...entry, parts }, context).partCategoryIds).toEqual(["c-gone"])

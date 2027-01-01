@@ -10,8 +10,9 @@ import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PhoneShot } from "./components/shot.tsx"
 import type { FeatureQuestion } from "./features-data.tsx"
+import { householdValues, lifetimeValues } from "./household.ts"
 import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
-import { householdValues } from "./routes/[[lang]]/pricing.tsx"
+import { type LifetimeOffer, priceUpdated } from "./lifetime.ts"
 
 /**
  * The currencies the European Central Bank publishes a daily rate for, and the euro they are
@@ -65,12 +66,13 @@ export interface AudienceColumn {
 
 /**
  * The block only this page has: a paragraph, a list of terms with an optional closing paragraph,
- * or two columns. `id` is the section's anchor.
+ * or two columns. `id` is the section's anchor. While billing is off, `selfHostedBody` replaces a
+ * body that names the paid cloud, and `note`, which is about its price, is left out.
  */
 export type AudienceBlock =
   & { id: string; title: string }
   & (
-    | { kind: `text`; body: string }
+    | { kind: `text`; body: string; selfHostedBody?: string }
     | { kind: `terms`; terms: readonly AudienceTerm[]; note?: string }
     | { kind: `columns`; columns: readonly AudienceColumn[] }
   )
@@ -104,6 +106,17 @@ export interface AudiencePage {
   features: readonly [string, string]
   /** The day this page's words last changed: its "Last updated" line and the sitemap's `lastmod`. */
   updated: string
+  /**
+   * The words that name the lifetime plan's price, for a page that names the plan's: they replace
+   * the block's note and an answer, by its question's id, while that plan is sold. The page then
+   * also links `/pricing` as "Or pay once" and is dated by that price.
+   */
+  once?: { note: string; answers: Readonly<Record<string, string>> }
+  /**
+   * The cloud's member limit, for a page about running Pursekin yourself: the page then closes with
+   * the self-hosting guide first, and account creation last with this line under it.
+   */
+  cloudLimit?: string
 }
 
 /** The day the pages' words last changed. */
@@ -127,11 +140,17 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       title: `AudienceIndividuals.blockTitle`,
       kind: `text`,
       body: `AudienceIndividuals.blockBody`,
+      selfHostedBody: `AudienceIndividuals.blockBodySelfHosted`,
     },
     limits: [`AudienceIndividuals.limit1`, `AudienceIndividuals.limit2`],
     questions: [
       { id: `alone`, question: `AudienceIndividuals.q1`, answer: `AudienceIndividuals.a1` },
-      { id: `free`, question: `AudienceIndividuals.q2`, answer: `AudienceIndividuals.a2` },
+      {
+        id: `free`,
+        question: `AudienceIndividuals.q2`,
+        answer: `AudienceIndividuals.a2`,
+        billing: true,
+      },
       { id: `statements`, question: `AudienceIndividuals.q3`, answer: `AudienceIndividuals.a3` },
       { id: `add-partner`, question: `AudienceIndividuals.q4`, answer: `AudienceIndividuals.a4` },
     ],
@@ -142,7 +161,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceIndividuals.caption`,
     },
     features: [`import`, `budgets`],
-    updated: `2026-12-20`,
+    updated: `2026-12-27`,
   },
   {
     slug: `expats`,
@@ -197,17 +216,26 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
     questions: [
       { id: `hide-account`, question: `AudienceCouples.q1`, answer: `AudienceCouples.a1` },
       { id: `second-household`, question: `AudienceCouples.q2`, answer: `AudienceCouples.a2` },
-      { id: `second-plan`, question: `AudienceCouples.q3`, answer: `AudienceCouples.a3` },
+      {
+        id: `second-plan`,
+        question: `AudienceCouples.q3`,
+        answer: `AudienceCouples.a3`,
+        billing: true,
+      },
       { id: `split-bills`, question: `AudienceCouples.q4`, answer: `AudienceCouples.a4` },
     ],
     shot: {
       name: `for-couples`,
-      height: 1268,
+      height: 1224,
       alt: `AudienceCouples.alt`,
       caption: `AudienceCouples.caption`,
     },
     features: [`households`, `live-sync`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
+    once: {
+      note: `AudienceCouples.blockNoteOnce`,
+      answers: { "second-plan": `AudienceCouples.a3Once` },
+    },
   },
   {
     slug: `families`,
@@ -235,17 +263,29 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
         answer: `AudienceFamilies.a1`,
       },
       { id: `children`, question: `AudienceFamilies.q2`, answer: `AudienceFamilies.a2` },
-      { id: `member-limit`, question: `AudienceFamilies.q3`, answer: `AudienceFamilies.a3` },
-      { id: `move-from-cloud`, question: `AudienceFamilies.q4`, answer: `AudienceFamilies.a4` },
+      {
+        id: `member-limit`,
+        question: `AudienceFamilies.q3`,
+        answer: `AudienceFamilies.a3`,
+        selfHostedQuestion: `AudienceFamilies.q3SelfHosted`,
+        selfHostedAnswer: `AudienceFamilies.a3SelfHosted`,
+      },
+      {
+        id: `move-from-cloud`,
+        question: `AudienceFamilies.q4`,
+        answer: `AudienceFamilies.a4`,
+        billing: true,
+      },
     ],
     shot: {
       name: `for-families`,
-      height: 880,
+      height: 1000,
       alt: `AudienceFamilies.alt`,
       caption: `AudienceFamilies.caption`,
     },
     features: [`self-hosting`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-29`,
+    cloudLimit: `AudienceFamilies.cloudLimit`,
   },
   {
     slug: `small-business`,
@@ -306,7 +346,7 @@ export const AUDIENCE_PAGES: readonly AudiencePage[] = [
       caption: `AudienceSmallBusiness.caption`,
     },
     features: [`multi-currency`, `households`],
-    updated: AUDIENCE_UPDATED,
+    updated: `2026-12-28`,
   },
 ]
 
@@ -320,14 +360,27 @@ export function audiencePath(slug: string, language: Language = DEFAULT_LANGUAGE
   return localePath(language, `/for/${slug}`)
 }
 
+/** The numbers a page's messages name, with the lifetime plan's while it is sold. */
+function valuesIn(t: Translator<string>, lifetime: LifetimeOffer | undefined) {
+  return lifetime ? lifetimeValues(lifetime, t.language) : householdValues(t.language)
+}
+
 /** The block of a page in the language of `t`, with the values its messages name. */
-function blockIn(t: Translator<string>, block: AudienceBlock): AudienceBlock {
+function blockIn(
+  t: Translator<string>,
+  block: AudienceBlock,
+  lifetime: LifetimeOffer | undefined,
+  billing: boolean,
+): AudienceBlock {
   const values = {
-    ...householdValues(t.language),
+    ...valuesIn(t, lifetime),
     codes: new Intl.ListFormat(t.language, { style: `long` }).format(ECB_CURRENCIES),
   }
   const title = t.t(block.title)
-  if (block.kind === `text`) return { ...block, title, body: t.t(block.body, values) }
+  if (block.kind === `text`) {
+    const body = !billing && block.selfHostedBody || block.body
+    return { ...block, title, body: t.t(body, values) }
+  }
   if (block.kind === `columns`) {
     const columns = block.columns.map((column) => ({
       title: t.t(column.title),
@@ -339,28 +392,45 @@ function blockIn(t: Translator<string>, block: AudienceBlock): AudienceBlock {
     ...block,
     title,
     terms: block.terms.map(({ term, detail }) => ({ term: t.t(term), detail: t.t(detail) })),
-    note: block.note && t.t(block.note, values),
+    note: billing && block.note ? t.t(block.note, values) : undefined,
   }
 }
 
-/** The page `keys` in the language of `t`. */
-export function audiencePageIn(t: Translator<string>, keys: AudiencePage): AudiencePage {
-  const values = householdValues(t.language)
+/**
+ * The page `keys` in the language of `t`, as it reads with `lifetime` (`State.lifetime`) and
+ * `billing` (`State.billing`): without it the page sells nothing.
+ */
+export function audiencePageIn(
+  t: Translator<string>,
+  keys: AudiencePage,
+  lifetime?: LifetimeOffer,
+  billing = true,
+): AudiencePage {
+  const values = valuesIn(t, lifetime)
+  const once = lifetime && keys.once
+  const block = once && keys.block.kind === `terms`
+    ? { ...keys.block, note: once.note }
+    : keys.block
   return {
     ...keys,
+    once,
+    updated: once ? priceUpdated(keys.updated, lifetime) : keys.updated,
     name: t.t(keys.name),
     title: t.t(keys.title),
     description: t.t(keys.description),
     h1: t.t(keys.h1),
     answer: t.t(keys.answer),
     disclaimer: keys.disclaimer && t.t(keys.disclaimer),
+    cloudLimit: keys.cloudLimit && t.t(keys.cloudLimit, values),
     how: keys.how.map((key) => t.t(key)),
-    block: blockIn(t, keys.block),
+    block: blockIn(t, block, lifetime, billing),
     limits: keys.limits.map((key) => t.t(key)),
-    questions: keys.questions.map(({ id, question, answer }) => ({
+    questions: keys.questions.filter((entry) => billing || !entry.billing).map((
+      { id, question, answer, selfHostedQuestion, selfHostedAnswer },
+    ) => ({
       id,
-      question: t.t(question),
-      answer: t.t(answer, values),
+      question: t.t(!billing && selfHostedQuestion || question),
+      answer: t.t(!billing && selfHostedAnswer || (once?.answers[id] ?? answer), values),
     })),
     shot: { ...keys.shot, alt: t.t(keys.shot.alt), caption: t.t(keys.shot.caption) },
   }

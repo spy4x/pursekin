@@ -48,11 +48,52 @@ async function held(notes: NoteItem[], tags: TagItem[] = []) {
   return { copy, reads, titles }
 }
 
+it("reports a failed removal even before the group has been read", async () => {
+  const memory = createMemoryChangesCopy()
+  await memory.replace("g-1", {
+    notes: [note("a", 1)],
+    tags: [],
+    transactions: [],
+    transfers: [],
+    recurring_rules: [],
+  }, 1)
+  const copy = deviceCopy({
+    copy: { ...memory, apply: () => Promise.reject(new Error("write failed")) },
+    fetch: () => Promise.reject(new Error("unexpected fetch")),
+  })
+  await expect(copy.notes.remove("a", "g-1")).rejects.toThrow("write failed")
+})
+
+describe("reading one note from the device copy", () => {
+  it("reads no whole notes kind, and drops a tag the copy no longer holds", async () => {
+    const { copy, reads } = await held(
+      [{ ...note("a", 1), tagIds: ["t", "deleted"] }, note("b", 1)],
+      [tag("t", 1)],
+    )
+
+    expect(await copy.notes.readOne?.("g-1", "a")).toEqual({ ...note("a", 1), tagIds: ["t"] })
+    expect(reads).toEqual(["tags"])
+  })
+
+  it("misses a note held in another group, without reading any whole kind", async () => {
+    const { copy, reads } = await held([note("a", 1, "g-2")], [tag("t", 1)])
+
+    expect(await copy.notes.readOne?.("g-1", "a")).toBeUndefined()
+    expect(reads).toEqual([])
+  })
+
+  it("reads no single tag, whose count of notes needs every note", async () => {
+    const { copy } = await held([], [tag("t", 1)])
+
+    expect(copy.tags.readOne).toBeUndefined()
+  })
+})
+
 describe("putting a row in the device copy", () => {
   it("stores a row the copy does not hold", async () => {
     const { copy, titles } = await held([])
 
-    await copy.notes.putNote(note("a", 1))
+    await copy.notes.put(note("a", 1))
 
     expect(await titles()).toEqual(["v1"])
   })
@@ -60,7 +101,7 @@ describe("putting a row in the device copy", () => {
   it("keeps the newer row when the copy holds a newer version", async () => {
     const { copy, titles } = await held([note("a", 2)])
 
-    await copy.notes.putNote(note("a", 1))
+    await copy.notes.put(note("a", 1))
 
     expect(await titles()).toEqual(["v2"])
   })
@@ -68,17 +109,17 @@ describe("putting a row in the device copy", () => {
   it("stores a row newer than the version the copy holds, or equal to it", async () => {
     const { copy, titles } = await held([note("a", 1)])
 
-    await copy.notes.putNote(note("a", 2))
+    await copy.notes.put(note("a", 2))
     expect(await titles()).toEqual(["v2"])
 
-    await copy.notes.putNote({ ...note("a", 2), title: "v2 edited" })
+    await copy.notes.put({ ...note("a", 2), title: "v2 edited" })
     expect(await titles()).toEqual(["v2 edited"])
   })
 
   it("does not count the same id held in another kind as held", async () => {
     const { copy, titles } = await held([], [tag("a", 5)])
 
-    await copy.notes.putNote(note("a", 1))
+    await copy.notes.put(note("a", 1))
 
     expect(await titles()).toEqual(["v1"])
   })
@@ -86,7 +127,7 @@ describe("putting a row in the device copy", () => {
   it("does not count the same id held in another group as held", async () => {
     const { copy, titles } = await held([note("a", 5, "g-2")])
 
-    await copy.notes.putNote(note("a", 1))
+    await copy.notes.put(note("a", 1))
 
     expect(await titles()).toEqual(["v1"])
     expect(await titles("g-2")).toEqual(["v5"])
@@ -95,8 +136,8 @@ describe("putting a row in the device copy", () => {
   it("reads no whole kind to compare the version", async () => {
     const { copy, reads } = await held([note("a", 1), note("b", 1)], [tag("t", 1)])
 
-    await copy.notes.putNote(note("a", 2))
-    await copy.tags.putTag(tag("t", 2))
+    await copy.notes.put(note("a", 2))
+    await copy.tags.put(tag("t", 2))
 
     expect(reads).toEqual([])
   })
@@ -127,30 +168,30 @@ describe("reading one row of the device copy", () => {
   /** `held`, with the entries `rows` in the copy too. */
   async function holding(rows: TransactionItem[], tags: TagItem[] = [], notes: NoteItem[] = []) {
     const run = await held(notes, tags)
-    for (const row of rows) await run.copy.transactions.putTransaction(row)
+    for (const row of rows) await run.copy.transactions.put(row)
     return run
   }
 
   it("gives an entry with only the tags the copy holds, and reads no whole kind", async () => {
     const { copy, reads } = await holding([entry("a", ["x", "t", "y"])], [tag("t", 1)])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", ["t"]))
+    expect(await copy.transactions.readOne?.("g-1", "a")).toEqual(entry("a", ["t"]))
     expect(reads).toEqual([])
   })
 
   it("gives an entry kept without tagIds as untagged", async () => {
     const { copy } = await holding([entry("a")])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toEqual(entry("a", []))
+    expect(await copy.transactions.readOne?.("g-1", "a")).toEqual(entry("a", []))
     expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
   })
 
   it("gives nothing for a missing entry or transfer", async () => {
     const { copy } = await holding([])
 
-    expect(await copy.transactions.readTransaction("g-1", "a")).toBeUndefined()
+    expect(await copy.transactions.readOne?.("g-1", "a")).toBeUndefined()
     expect(await copy.transactions.hiddenTagIds("g-1", "a")).toEqual([])
-    expect(await copy.transfers.readTransfer("g-1", "a")).toBeUndefined()
+    expect(await copy.transfers.readOne?.("g-1", "a")).toBeUndefined()
   })
 
   it("names the tags the copy lacks in the row's order, and reads no whole kind", async () => {
@@ -176,9 +217,38 @@ describe("reading one row of the device copy", () => {
     }, 1)
     const copy = deviceCopy({ copy: memory, fetch: () => Promise.reject(new TypeError("offline")) })
 
-    await copy.transactions.readTransaction("g-1", "a")
-    await copy.transactions.removeTransaction("a")
+    await copy.transactions.readOne?.("g-1", "a")
+    await copy.transactions.remove("a", "g-1")
 
     expect(await memory.read("transactions", "g-1")).toEqual([])
+  })
+
+  it("removes an entry and a transfer only from the named household", async () => {
+    const { copy } = await holding([{ ...entry("a"), groupId: "g-2" }])
+    const transfer = {
+      id: "x",
+      groupId: "g-2",
+      fromAccountId: "a-1",
+      toAccountId: "a-2",
+      sentAmount: 450,
+      receivedAmount: 450,
+      converted: false,
+      memo: "",
+      date: "2026-11-12",
+      version: 1,
+      changeSequence: "1",
+      createdByUserId: 1,
+      updatedByUserId: 1,
+      createdAt: "2026-11-12T00:00:00.000Z",
+      updatedAt: "2026-11-12T00:00:00.000Z",
+      deletedAt: null,
+    }
+    await copy.transfers.put(transfer)
+
+    await copy.transactions.remove("a", "g-1")
+    await copy.transfers.remove("x", "g-1")
+
+    expect((await copy.transactions.read("g-2")).map((row) => row.id)).toEqual(["a"])
+    expect((await copy.transfers.read("g-2")).map((row) => row.id)).toEqual(["x"])
   })
 })

@@ -1,8 +1,9 @@
-import type { ComponentChildren, JSX } from "preact"
+import { type ComponentChildren, Fragment, type JSX } from "preact"
 import type { Language } from "@domain/identity"
 import type { MessageValues, Translator } from "@spy4x/platform/universal/i18n"
 import { I18nContext, Rich } from "@spy4x/preact-ui/i18n"
-import { useSiteText } from "@ui/site-text.ts"
+import { useSiteText } from "@ui/newsletter/site-text.ts"
+import { inlineText } from "./components/inline-text.tsx"
 import { DEFAULT_LANGUAGE, isSiteLanguage, localePath, siteTranslator } from "./languages.ts"
 
 /**
@@ -43,7 +44,15 @@ export function useSite(): Site {
     t,
     language,
     href: (path) => localePath(language, path),
-    rich: (key, tags, values) => <Rich parts={t.parts(key, values)} tags={tags} />,
+    rich: (key, tags, values) => (
+      <>
+        {t.parts(key, values).map((part, index) => (
+          <Fragment key={index}>
+            {typeof part === `string` ? inlineText(part) : <Rich parts={[part]} tags={tags} />}
+          </Fragment>
+        ))}
+      </>
+    ),
   }
 }
 

@@ -83,6 +83,7 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
     better: `AlternativeZenmoney.better`,
     betterLinks: { zenmoney: ZENMONEY.site, coinkeeper: COINKEEPER.site },
     moving: `AlternativeZenmoney.moving`,
+    importable: true,
     questions: [
       {
         id: `faq-computer`,
@@ -104,6 +105,7 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeMaybe.costQuestion`,
         answer: `AlternativeZenmoney.costAnswer`,
+        selfHostedAnswer: `AlternativeZenmoney.costAnswerSelfHosted`,
       },
     ],
     features: [`multi-currency`, `self-hosting`],
@@ -192,8 +194,10 @@ export const RUSSIAN_ALTERNATIVES: readonly Alternative[] = [
         id: `faq-cost`,
         question: `AlternativeMaybe.costQuestion`,
         answer: `AlternativeCoinkeeper.costAnswer`,
+        selfHostedAnswer: `AlternativeCoinkeeper.costAnswerSelfHosted`,
       },
     ],
+    payOnce: true,
     features: [`multi-currency`, `households`],
     checked: `2026-12-11`,
   },

@@ -7,7 +7,7 @@
 import type { ComparisonValue } from "@spy4x/preact-ui/comparison-table"
 import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import type { FeatureQuestion } from "./features-data.tsx"
+import { type FeatureQuestion, questionsIn } from "./features-data.tsx"
 import { DEFAULT_LANGUAGE, localePath } from "./languages.ts"
 import { ALTERNATIVES } from "./alternatives-data.ts"
 
@@ -28,6 +28,8 @@ export interface AlternativeRow {
   values: readonly ComparisonValue[]
   /** On a page with several other tools, it names which tool is the better pick. */
   note?: string
+  /** The note while billing is off, when `note` names the cloud's price. */
+  selfHostedNote?: string
   source?: AlternativeSource
   sources?: readonly AlternativeSource[]
 }
@@ -83,8 +85,22 @@ export interface Alternative {
    * `<import>` tag links the import page's question about bringing your history.
    */
   moving: string
+  /**
+   * The address of each other tag in `moving` and `steps`: the tool's own page on what the
+   * sentence says.
+   */
+  movingLinks?: Readonly<Record<string, string>>
+  /** The move in order, under `moving`. A step's text may carry the same tags. */
+  steps?: readonly { title: string; text: string }[]
+  /** The app imports this tool's export, so the page says when that import needs a paid plan. */
+  importable?: true
   /** 3 to 5 questions people type, with answers that stand alone. */
   questions: readonly FeatureQuestion[]
+  /**
+   * The other tool is paid, so the page links `/pricing` as "Or pay once" while the lifetime plan
+   * is sold.
+   */
+  payOnce?: boolean
   /**
    * The feature pages the page's closing band shows as cards, by slug. Each of them links back
    * with "Coming from …? Read the comparison", to the first comparison that names it.
@@ -121,9 +137,14 @@ export const ALTERNATIVES_UPDATED: string = ALTERNATIVES.map(({ checked }) => ch
 
 /**
  * One of {@link ALTERNATIVES} in the language of `t`: every key replaced by its words, except
- * `method`, `better` and `moving`, which carry links and stay keys for the page's `rich`.
+ * `method`, `better`, `moving` and `steps`, which carry links and stay keys for the page's `rich`.
+ * It reads as with `billing` (`State.billing`): without it no sentence names the cloud's price.
  */
-export function alternativeIn(t: Translator<string>, page: Alternative): Alternative {
+export function alternativeIn(
+  t: Translator<string>,
+  page: Alternative,
+  billing = true,
+): Alternative {
   const source = ({ label, href }: AlternativeSource) => ({ label: t.t(label), href })
   return {
     ...page,
@@ -140,16 +161,12 @@ export function alternativeIn(t: Translator<string>, page: Alternative): Alterna
     rows: page.rows.map((row) => ({
       ...row,
       capability: t.t(row.capability),
-      note: row.note && t.t(row.note),
+      note: row.note && t.t(!billing && row.selfHostedNote || row.note),
       source: row.source && source(row.source),
       sources: row.sources?.map(source),
     })),
     fit: t.t(page.fit),
-    questions: page.questions.map(({ id, question, answer }) => ({
-      id,
-      question: t.t(question),
-      answer: t.t(answer),
-    })),
+    questions: questionsIn(t, page.questions, billing),
   }
 }
 

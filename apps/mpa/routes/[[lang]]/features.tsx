@@ -6,7 +6,7 @@ import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { PageHero } from "@spy4x/preact-ui/page-hero"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/site-text.ts"
+import { siteEnglishText } from "@ui/newsletter/site-text.ts"
 import { AUDIENCE_PAGES, audiencePath } from "../../audience-data.ts"
 import { Band } from "../../components/band.tsx"
 import { FeatureSection, FeatureTier } from "../../components/features-section.tsx"
@@ -31,7 +31,7 @@ import { define } from "../../utils.ts"
  * The day this page's feature list or wording last changed: the hero's "Updated" line and the
  * sitemap's `lastmod`. Change it with them.
  */
-export const FEATURES_UPDATED = `2026-12-15`
+export const FEATURES_UPDATED = `2026-12-29`
 
 /** The page's title and description in the language of `t`. */
 export function featuresHead(t: Translator<string>): { title: string; description: string } {
@@ -81,14 +81,14 @@ function featuresJsonLd(site: Site, origin: string): unknown[] {
 }
 
 /** The hero: what works today and the code. */
-function Hero(): JSX.Element {
+function Hero({ billing }: { billing: boolean }): JSX.Element {
   const { t } = useSite()
   return (
     <PageHero
       class="site-glow"
       eyebrow={t.t(`SiteNav.features`)}
       title={t.t(`FeaturesHero.title`)}
-      lead={t.t(`FeaturesHero.lead`)}
+      lead={t.t(billing ? `FeaturesHero.lead` : `FeaturesHero.leadSelfHosted`)}
       author={SITE_AUTHOR}
       updated={FEATURES_UPDATED}
     >
@@ -118,7 +118,7 @@ export default define.page(function Features({ state }) {
     og: `features`,
     jsonLd: featuresJsonLd(site, state.webAppOrigin),
   }
-  const sections = tiers(site)
+  const sections = tiers(site, state.billing)
   const nav = [
     ...sections.flatMap((tier) =>
       tier.features.map((feature) => ({ label: feature.nav, href: `#${feature.id}` }))
@@ -127,7 +127,7 @@ export default define.page(function Features({ state }) {
   ]
   return (
     <SiteFrame state={state} path="/features" head={head}>
-      <Hero />
+      <Hero billing={state.billing} />
       <div class="mx-auto grid w-full max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
         <div class="lg:col-span-3 xl:col-span-2">
           <OnThisPage links={sectionLinks(nav)} />

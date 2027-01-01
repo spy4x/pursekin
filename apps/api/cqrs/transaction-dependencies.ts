@@ -1,4 +1,5 @@
 import type { TransactionHandlerDependencies } from "../features/transactions/handlers.ts"
+import { memberRole } from "@server/groups/member-role.ts"
 import { db } from "../services/db.ts"
 
 /**
@@ -8,7 +9,22 @@ import { db } from "../services/db.ts"
 export const transactionDependencies: TransactionHandlerDependencies = {
   transactions: db.transaction,
   groups: {
-    roleOf: async (groupId, userId) => (await db.group.getForMember(groupId, userId))?.role ?? null,
+    roleOf: memberRole(db.group),
   },
   now: () => new Date(),
+}
+
+/**
+ * The ledger runs on the entries and the household's base currency; the rates come with entries.
+ * The overview's money widgets and "Spending so far", one day at a time, read the same ledger.
+ */
+export const transactionLedgerDependencies = {
+  ...transactionDependencies,
+  settings: db.householdSettings,
+}
+
+/** "Where did the money go?" reads the same ledger, and the household's category names. */
+export const transactionCategoryWidgetDependencies = {
+  ...transactionLedgerDependencies,
+  categories: db.category,
 }

@@ -20,7 +20,83 @@ describe("readMpaConfig", () => {
       webAppOrigin: "https://www.example.com",
       apiOrigin: "https://app.example.com",
       notes: true,
+      billing: false,
+      products: [],
+      referrals: false,
     })
+  })
+
+  it("sells plans only with a billing provider the API takes", () => {
+    const rows: [env: string, provider: string | undefined, boolean][] = [
+      ["prod", "stripe", true],
+      ["prod", "fake", false],
+      ["prod", undefined, false],
+      ["prod", "off", false],
+      ["dev", undefined, true],
+      ["dev", "off", false],
+    ]
+
+    for (const [ENV, provider, expected] of rows) {
+      const values = {
+        ...prod,
+        ENV,
+        ...(provider === undefined ? {} : { BILLING_PROVIDER: provider }),
+      }
+      expect(readMpaConfig(env(values)).billing, `${ENV} ${provider}`).toBe(expected)
+    }
+  })
+
+  it("offers each lifetime price only while its Stripe price is set and billing is on", () => {
+    const launch = { STRIPE_PRICE_PRO_LIFETIME_LAUNCH: "price_99" }
+    const regular = { STRIPE_PRICE_PRO_LIFETIME: "price_149" }
+    const stripe = { BILLING_PROVIDER: "stripe" }
+    const both = ["pro-lifetime-launch", "pro-lifetime"]
+    const rows: [string, Record<string, string>, string[]][] = [
+      ["both prices", { ...stripe, ...launch, ...regular }, both],
+      ["the regular price", { ...stripe, ...regular }, ["pro-lifetime"]],
+      ["no price", stripe, []],
+      // As Compose passes a variable the env file does not name.
+      ["a blank price", { ...stripe, STRIPE_PRICE_PRO_LIFETIME: "" }, []],
+      ["billing off", { ...launch, ...regular }, []],
+      ["the development provider", { ENV: "dev" }, both],
+    ]
+
+    for (const [name, extra, expected] of rows) {
+      const { products } = readMpaConfig(env({ ...prod, ...extra }))
+      expect(products?.map(({ id }) => id), name).toEqual(expected)
+    }
+  })
+
+  it("names the referral reward only when referrals and billing are on, as the API reads them", () => {
+    const rows: [env: string, provider: string | undefined, flag: string | undefined, boolean][] = [
+      ["prod", "stripe", "true", true],
+      ["prod", " stripe ", "true", false],
+      ["prod", "stripe", " true ", false],
+      ["dev", "stripe", "true", true],
+      ["dev", "fake", "true", true],
+      ["dev", undefined, "true", true],
+      ["dev", "", "true", true],
+      ["prod", undefined, "true", false],
+      ["prod", "", "true", false],
+      ["prod", "fake", "true", false],
+      ["prod", "off", "true", false],
+      ["dev", "off", "true", false],
+      ["dev", "paddle", "true", false],
+      ["prod", "stripe", undefined, false],
+      ["prod", "stripe", "", false],
+      ["prod", "stripe", "false", false],
+      ["prod", "stripe", "yes", false],
+    ]
+
+    for (const [ENV, provider, flag, expected] of rows) {
+      const values = {
+        ...prod,
+        ENV,
+        ...(provider === undefined ? {} : { BILLING_PROVIDER: provider }),
+        ...(flag === undefined ? {} : { BILLING_REFERRALS: flag }),
+      }
+      expect(readMpaConfig(env(values)).referrals, `${ENV} ${provider} ${flag}`).toBe(expected)
+    }
   })
 
   it("keeps the notes on unless NOTES is false, as the API reads it", () => {
@@ -82,6 +158,11 @@ describe("readMpaConfig", () => {
       origin: "https://stats.example.com",
       websiteId: "0199f1a2-0000-7000-8000-000000000001",
     })
+    const address = "http://Stats.example.com:8080/path;with,delimiters"
+    expect(
+      readMpaConfig(env({ ...prod, MPA_UMAMI_ORIGIN: address, MPA_UMAMI_WEBSITE_ID: "id" }))
+        .analytics?.origin,
+    ).toBe("http://stats.example.com:8080")
   })
 
   it("refuses to start with only one Umami value instead of quietly counting nothing", () => {
@@ -90,6 +171,15 @@ describe("readMpaConfig", () => {
     expect(() => readMpaConfig(env({ ...prod, MPA_UMAMI_WEBSITE_ID: "0199f1a2" })))
       .toThrow("set together or not at all")
   })
+
+  for (const separator of [";", ",", "%3B", "%2C"]) {
+    it(`rejects the CSP separator ${separator} in the Umami origin`, () => {
+      const origin = `https://stats${separator}test.example.com`
+      expect(() =>
+        readMpaConfig(env({ ...prod, MPA_UMAMI_ORIGIN: origin, MPA_UMAMI_WEBSITE_ID: "id" }))
+      ).toThrow("MPA_UMAMI_ORIGIN")
+    })
+  }
 
   it("refuses a Umami origin that is not a web address", () => {
     for (const origin of ["stats.example.com", "javascript:alert(1)"]) {

@@ -1,20 +1,19 @@
 # Publish a release
 
-> Also on the website: [seedsaas.com/docs/releases](https://seedsaas.com/docs/releases).
+How a version tag publishes your product's images to Docker Hub and downloads to GitHub.
 
-How a version tag publishes your product's images to Docker Hub.
-
-**You need** the release pipeline set up as [the CI guide](woodpecker-ci-setup.md#releases) says,
+**You need** the release pipeline and its repository secret `github_release_token` set up as
+[the CI guide](woodpecker-ci-setup.md#releases) says,
 and `IMAGE_PREFIX` set in [`.woodpecker/release.yml`](../.woodpecker/release.yml).
 
 ## Before the first release
 
-Make your Docker Hub repositories private, unless the product is open source. A new Docker Hub
-repository is public unless the account says otherwise, and the API image holds the whole source
-tree, not only the build output.
-
-Make `<IMAGE_PREFIX>-base`, `-api`, `-api-node`, `-api-bun`, `-spa` and `-mpa` private, or set the account's default
-visibility to private, before the first tag.
+Keep `<IMAGE_PREFIX>-base` public: the release pipeline pulls it without a login, and it holds
+Deno and the installed dependencies, not the source tree. A new Docker Hub repository is public
+unless the account says otherwise, and the other images hold the built product (`-api` and `-mpa`
+the whole source tree), so unless the product is open source make `-api`, `-api-node`, `-api-bun`,
+`-spa`, `-mpa`, `-mpa-node`, `-mpa-bun` and `-admin` private before the first tag. `-db` holds only
+Postgres and time-zone names, so it may stay public.
 
 ## Releases
 
@@ -24,10 +23,23 @@ visibility to private, before the first tag.
    git switch main && git pull --ff-only
    ```
 
-2. Tag the release:
+2. For a product copied from Seed, tag the release as usual:
 
    ```sh
    git tag v1.2.3
+   ```
+
+   For `spy4x/seed` itself, use the workstation running the
+   [hourly scheduler](woodpecker-ci-setup.md#the-hourly-check-on-seed-main).
+   Verify the exact commit and attach its Woodpecker number and ID,
+   GitHub run ID and dispatch time to the tag. Use an unused version.
+
+   ```sh
+   sha=$(git rev-parse HEAD) || exit 1
+   ~/.local/lib/seed-hourly.sh --verify "$sha" || exit 1
+   proof=$(jq -er --arg sha "$sha" '.runs[$sha] | select(.result=="pass") |
+     "seed-hourly \(.number) \(.id) \(.run) \(.since)"' ~/.local/state/seed-hourly/runs.json) || exit 1
+   git tag -a v1.2.3 "$sha" -m "$proof"
    ```
 
 3. Push the tag:
@@ -36,11 +48,28 @@ visibility to private, before the first tag.
    git push origin v1.2.3
    ```
 
-The pipeline publishes `<IMAGE_PREFIX>-api`, `-api-node`, `-api-bun`, `-spa` and `-mpa`. The worker
+The pipeline publishes `<IMAGE_PREFIX>-base`, `-api`, `-api-node`, `-api-bun`, `-spa`, `-mpa`,
+`-mpa-node`, `-mpa-bun`, `-admin` and `-db`. The worker
 runs the API image of its runtime. It
 refuses a tag whose commit is not on `main`.
 
-A tag such as `v1.2.3-rc.1` publishes that tag only, never `latest`.
+After all images are pushed, the GitHub release offers `compose.images.yml` and
+`images.env.example`. Both use the product's Docker Hub prefix and the exact tag.
+Generate your own secrets before using the example. A tag such as `v1.2.3-rc.1` creates a
+pre-release and leaves `latest` unchanged on both GitHub and Docker Hub.
+
+## Retry a Seed release
+
+The guard checks both public APIs again before building. Both full suites must have
+passed on the tagged commit within 24 hours of dispatch. After an outage or rate limit,
+restart the same tag pipeline while the evidence is fresh. This reuses the image tags and
+replaces the two downloads. Avoid retrying an older release after a newer one has shipped
+because it can move `latest`. For expired or incorrect evidence, wait for a fresh pass and
+use a new version. Never move a published tag.
+
+To roll back the guard, pause releases and revert its change on main through review.
+Resume tagging only with manual verification of both full suites until the guard is restored.
+Existing tags still run the workflow from their own commit.
 
 ## Next
 

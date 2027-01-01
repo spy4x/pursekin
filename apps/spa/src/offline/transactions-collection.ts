@@ -2,7 +2,6 @@ import {
   classifyByCode,
   type Collection,
   type CollectionDefinition,
-  defineCollection,
 } from "@spy4x/realtime/collections"
 import type { OutboxStore, SendFailure } from "@spy4x/realtime/outbox"
 import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
@@ -13,6 +12,7 @@ import {
   type TransactionsCache,
   transactionsQueueDatabase,
 } from "./transactions-cache.ts"
+import { aggregateCollection, aggregateOps } from "./aggregate-collection.ts"
 import { type DeviceCopy, pullOrKeep, withHiddenTags } from "./device-copy.ts"
 import { TAGS_COLLECTION } from "./tags-collection.ts"
 
@@ -142,37 +142,26 @@ function queuedParts(
 export function transactionsCollection(
   { userId, cache, store }: TransactionsCollectionOptions,
 ): CollectionDefinition<TransactionPayload, TransactionItem, TransactionItem> {
-  return defineCollection<TransactionPayload, TransactionItem, TransactionItem>({
+  return aggregateCollection<TransactionPayload, TransactionItem>({
+    userId,
+    cache,
+    store,
     name: TRANSACTIONS_COLLECTION,
     database: transactionsQueueDatabase(userId),
-    store,
-    toCall({ kind, entityId, payload, baseVersion }) {
-      const base = { groupId: payload.groupId, id: entityId }
-      if (kind === "delete") {
-        return { name: "transaction.delete", payload: { ...base, version: baseVersion } }
-      }
-      // The account's currency is the device's own note; the server reads it from the account.
-      const fields = {
-        accountId: payload.accountId,
-        categoryId: payload.categoryId,
-        kind: payload.kind,
-        amount: payload.amount,
-        currency: payload.currency,
-        ...(payload.accountAmount === null ? {} : { accountAmount: payload.accountAmount }),
-        memo: payload.memo,
-        date: payload.date,
-        ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
-        ...(payload.parts === undefined ? {} : { parts: payload.parts }),
-      }
-      return kind === "create"
-        ? { name: "transaction.create", payload: { ...base, ...fields } }
-        : { name: "transaction.update", payload: { ...base, ...fields, version: baseVersion } }
-    },
-    toQuery: (id, payload) => ({
-      name: "transaction.get",
-      payload: { groupId: payload.groupId, id },
+    command: "transaction",
+    // The account's currency is the device's own note; the server reads it from the account.
+    fields: (payload) => ({
+      accountId: payload.accountId,
+      categoryId: payload.categoryId,
+      kind: payload.kind,
+      amount: payload.amount,
+      currency: payload.currency,
+      ...(payload.accountAmount === null ? {} : { accountAmount: payload.accountAmount }),
+      memo: payload.memo,
+      date: payload.date,
+      ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
+      ...(payload.parts === undefined ? {} : { parts: payload.parts }),
     }),
-    entityFrom: (answer) => (answer as { transaction?: TransactionItem } | undefined)?.transaction,
     classify: classifyTransactionError,
     // Keys of the `app` catalog, shown by `OfflineStatus` in the person's language at that time. A
     // refusal that carries the server's own words (no rate for the date) keeps those instead of
@@ -182,15 +171,9 @@ export function transactionsCollection(
       gone: `TransactionSync.gone`,
       rejected: `TransactionSync.rejected`,
     },
-    cache: {
-      put: (transaction) => cache.putTransaction(transaction),
-      remove: (transactionId) => cache.removeTransaction(transactionId),
-    },
-    itemId: (transaction) => transaction.id,
     // An entry created offline shows with version 0: the server has not seen it.
-    queuedItem: (entry) => ({
-      id: entry.entityId,
-      groupId: entry.payload.groupId,
+    queuedItem: (entry, base) => ({
+      ...base,
       accountId: entry.payload.accountId,
       categoryId: entry.payload.categoryId,
       kind: entry.payload.kind,
@@ -200,12 +183,6 @@ export function transactionsCollection(
       date: entry.payload.date,
       tagIds: entry.payload.tagIds ?? [],
       parts: queuedParts(entry.payload),
-      version: 0,
-      changeSequence: "0",
-      createdByUserId: userId,
-      updatedByUserId: userId,
-      createdAt: entry.queuedAt,
-      updatedAt: entry.queuedAt,
       deletedAt: null,
     }),
     applyEdit: (transaction, entry) => ({
@@ -234,7 +211,6 @@ export function transactionsCollection(
           ? payload
           : { ...payload, tagIds: payload.tagIds.filter((id) => id !== parent.entityId) },
     },
-    inScope: (entry, groupId) => entry.payload.groupId === groupId,
   })
 }
 
@@ -256,34 +232,6 @@ export function offlineTransactions(
   online: TransactionsDependencies,
   current: () => TransactionsLayer | null,
 ): TransactionsDependencies {
-  async function visible(layer: TransactionsLayer, groupId: string): Promise<TransactionItem[]> {
-    const base = await layer.transactionsCache.readTransactions(groupId)
-    return await layer.transactions.overlay(base, groupId)
-  }
-
-  /** The one entry `id` as `visible` would list it, read from its row and the queue alone. */
-  async function visibleOne(
-    layer: TransactionsLayer,
-    groupId: string,
-    id: string,
-  ): Promise<TransactionItem | undefined> {
-    const row = await layer.transactionsCache.readTransaction(groupId, id)
-    const items = await layer.transactions.overlay(row ? [row] : [], groupId)
-    return items.find((item) => item.id === id)
-  }
-
-  async function answer(
-    layer: TransactionsLayer,
-    outcome: Awaited<ReturnType<TransactionsCollection["outbox"]["submit"]>>,
-    groupId: string,
-    id: string,
-  ): Promise<{ transaction: TransactionItem }> {
-    if (outcome.kind === "failed") throw outcome.error
-    const transaction = await visibleOne(layer, groupId, id)
-    if (!transaction) throw new Error("The transaction is not in the local store")
-    return { transaction }
-  }
-
   function payloadOf(
     input: Parameters<TransactionsDependencies["create"]>[0],
   ): TransactionPayload {
@@ -303,70 +251,63 @@ export function offlineTransactions(
     }
   }
 
+  const ops = aggregateOps<
+    TransactionsLayer,
+    TransactionPayload,
+    TransactionItem,
+    Parameters<TransactionsDependencies["create"]>[0]
+  >({
+    parts: (layer) => ({ cache: layer.transactionsCache, collection: layer.transactions }),
+    label: "transaction",
+    payload: payloadOf,
+    tombstone: (groupId, known) => ({
+      groupId,
+      accountId: known?.accountId ?? "",
+      categoryId: known?.categoryId ?? "",
+      kind: known?.kind ?? TransactionKind.EXPENSE,
+      amount: Math.abs(known?.amount ?? 0),
+      currency: known?.currency ?? "",
+      accountAmount: null,
+      memo: known?.memo ?? "",
+      date: known?.date ?? "",
+      accountCurrency: "",
+    }),
+  })
+
   return {
     ...online,
-    async fetchList(groupId) {
+    async fetchList(groupId, publish) {
       const layer = current()
       if (!layer) return await online.fetchList(groupId)
-      await pullOrKeep(layer, groupId)
-      return await visible(layer, groupId)
+      publish?.(await ops.list(layer, groupId))
+      await pullOrKeep(layer, groupId, true)
+      return await ops.list(layer, groupId)
     },
+    readSent: (groupId, id) => ops.readSent(current(), groupId, id),
     async create(input) {
       const layer = current()
-      if (!layer) return await online.create(input)
-      const outcome = await layer.transactions.outbox.submit({
-        kind: "create",
-        entityId: input.id,
-        payload: payloadOf(input),
-      })
-      return await answer(layer, outcome, input.groupId, input.id)
+      return layer ? { transaction: await ops.create(layer, input) } : await online.create(input)
     },
     async update(input) {
       const layer = current()
       if (!layer) return await online.update(input)
-      const outcome = await layer.transactions.outbox.submit({
-        kind: "update",
-        entityId: input.id,
-        payload: {
-          ...payloadOf(input),
-          tagIds: await withHiddenTags(layer.transactionsCache, input, TRANSACTION_TAG_MAX),
-        },
-        version: input.version,
-      })
-      return await answer(layer, outcome, input.groupId, input.id)
+      const tagIds = await withHiddenTags(layer.transactionsCache, input, TRANSACTION_TAG_MAX)
+      return { transaction: await ops.update(layer, tagIds ? { ...input, tagIds } : input) }
     },
     async delete(input) {
       const layer = current()
       if (!layer) return await online.delete(input)
-      const known = await visibleOne(layer, input.groupId, input.id)
-      const outcome = await layer.transactions.outbox.submit({
-        kind: "delete",
-        entityId: input.id,
-        payload: {
-          groupId: input.groupId,
-          accountId: known?.accountId ?? "",
-          categoryId: known?.categoryId ?? "",
-          kind: known?.kind ?? TransactionKind.EXPENSE,
-          amount: Math.abs(known?.amount ?? 0),
-          currency: known?.currency ?? "",
-          accountAmount: null,
-          memo: known?.memo ?? "",
-          date: known?.date ?? "",
-          accountCurrency: "",
-        },
-        version: input.version,
-      })
-      if (outcome.kind === "failed") throw outcome.error
+      await ops.delete(layer, input)
     },
     async restore(input) {
       const layer = current()
       // Undo of a delete that has not left the device takes the queued delete back.
       if (layer && await layer.transactions.outbox.withdraw(input.id)) {
-        const transaction = await visibleOne(layer, input.groupId, input.id)
+        const transaction = await ops.find(layer, input.groupId, input.id)
         if (transaction) return { transaction }
       }
       const result = await online.restore(input)
-      if (layer) await layer.transactionsCache.putTransaction(result.transaction)
+      if (layer) await layer.transactionsCache.put(result.transaction)
       return result
     },
   }

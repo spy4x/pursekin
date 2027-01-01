@@ -62,7 +62,7 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
   await withSchema(async (sql) => {
     const accounts = new PostgresAccountRepository(sql)
     const categories = new PostgresCategoryRepository(sql)
-    const rules = new PostgresRecurringRuleRepository(sql)
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2027-01-01`))
     const choices = new PostgresBillReminderRepository(sql)
     const lines: string[] = []
 
@@ -196,7 +196,7 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
             currency: `EUR`,
             days: 3,
           },
-          link: `/recurring`,
+          link: `/recurring?group=${h.groupId}`,
         }])
         expect(await pushes(h.viewer)).toBe(1)
 
@@ -572,6 +572,9 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
           [`first@example.com`, `Rent: оплата через 3 дня`],
         ])
         expect(sender.sent[0].text).toContain(`€`)
+        expect(sender.sent[0].text).toContain(
+          `https://app.example.com/recurring?group=${h.groupId}`,
+        )
         expect(lines).toEqual([])
       },
     )

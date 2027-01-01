@@ -4,7 +4,7 @@ import type { JSX } from "preact"
 import type { Context } from "@spy4x/preact-server"
 import type { Language } from "@domain/identity"
 import type { Translator } from "@spy4x/platform/universal/i18n"
-import { IconArrowRight, IconArrowUpRight } from "@spy4x/preact-icons"
+import { IconArrowUpRight } from "@spy4x/preact-icons"
 import { Breadcrumbs } from "@spy4x/preact-ui/breadcrumbs"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
@@ -13,11 +13,13 @@ import { useFormat } from "@spy4x/preact-ui/format"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
 import { breadcrumbListJsonLd, faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { ALTERNATIVES } from "../../../alternatives-data.ts"
+import { ArrowLink } from "../../../components/arrow-link.tsx"
 import { Band } from "../../../components/band.tsx"
-import { HEADING, LINK, Section } from "../../../components/page-section.tsx"
+import { HEADING, Section } from "../../../components/page-section.tsx"
 import { FactList, NotYetList } from "../../../components/features-section.tsx"
 import { ShotFigure } from "../../../components/shot.tsx"
-import { shortcutKeys } from "../../../components/shortcut-keys.tsx"
+import { PostLine } from "../../../components/post-line.tsx"
+import { inlineText } from "../../../components/inline-text.tsx"
 import {
   FEATURE_PAGES,
   type FeaturePage,
@@ -59,7 +61,7 @@ export const handler = define.handlers({
     if (!keys) return renderNotFound(ctx)
     const { language } = ctx.state
     const t = siteTranslator(language)
-    const page = featurePageIn(t, keys)
+    const page = featurePageIn(t, keys, ctx.state.billing)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -71,7 +73,12 @@ export const handler = define.handlers({
           jsonLd: pageJsonLd(t, ctx.state.webAppOrigin, page, language),
         }}
       >
-        <FeaturePageBody page={page} demo={demoHref(ctx.state)} />
+        <FeaturePageBody
+          page={page}
+          demo={demoHref(ctx.state)}
+          posts={ctx.state.blogPosts}
+          billing={ctx.state.billing}
+        />
       </SiteFrame>,
     )
   },
@@ -110,8 +117,9 @@ function pageJsonLd(
 }
 
 /** The feature `slug` as `/features` draws it, in the page's language. */
-function useFeature(slug: string): Feature {
-  const feature = tiers(useSite()).flatMap((tier) => tier.features).find((f) => f.id === slug)
+function useFeature(slug: string, billing: boolean): Feature {
+  const feature = tiers(useSite(), billing).flatMap((tier) => tier.features)
+    .find((f) => f.id === slug)
   if (!feature) throw new Error(`The feature page "${slug}" has no feature in tiers()`)
   return feature
 }
@@ -144,9 +152,16 @@ function CodePath({ path }: { path: string }) {
  * 1280 px "On this page" stands beside the body, in the blog post's grid. `demo` is the public
  * demo's address, linked under the answer.
  */
-function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): JSX.Element {
+function FeaturePageBody(
+  { page, demo, posts, billing }: {
+    page: FeaturePage
+    demo: string
+    posts: State[`blogPosts`]
+    billing: boolean
+  },
+): JSX.Element {
   const { t, href, rich } = useSite()
-  const feature = useFeature(page.feature ?? page.slug)
+  const feature = useFeature(page.feature ?? page.slug, billing)
   const format = useFormat().utc()
   const sections = featurePageSections(t, page, feature)
   const code = page.code ?? feature.code.href
@@ -176,12 +191,12 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
             }, { date: format.date(page.updated) })}
           </p>
           <p class="text-lg text-pretty text-foreground" data-e2e="feature-page-answer">
-            {shortcutKeys(page.answer)}
+            {inlineText(page.answer)}
           </p>
           <p>
-            <a href={demo} rel="nofollow" class={LINK} data-e2e="feature-page-demo">
-              {t.t(`FeaturePage.demo`)} <IconArrowRight class="size-4" aria-hidden="true" />
-            </a>
+            <ArrowLink href={demo} rel="nofollow" data-e2e="feature-page-demo">
+              {t.t(page.demoLookOnly ? `FeaturePage.demoLook` : `FeaturePage.demo`)}
+            </ArrowLink>
           </p>
           {comparison && (
             <p class="text-pretty text-muted" data-e2e="feature-page-comparison">
@@ -217,15 +232,15 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
                 <p key={index} class="text-pretty">{paragraph}</p>
               ))}
               {feature.visual && <div class="min-w-0">{feature.visual}</div>}
+              <PostLine path={featurePath(page.slug)} posts={posts} />
               <div class="flex flex-wrap gap-x-6">
                 {page.guide && (
-                  <a
+                  <ArrowLink
                     href={page.guide.startsWith(`/`) ? href(page.guide) : page.guide}
-                    class={LINK}
                     data-e2e="feature-page-guide"
                   >
-                    {t.t(`FeaturePage.guide`)} <IconArrowRight class="size-4" aria-hidden="true" />
-                  </a>
+                    {t.t(`FeaturePage.guide`)}
+                  </ArrowLink>
                 )}
                 <a
                   href={code}
@@ -252,7 +267,7 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
                 items={page.questions.map(({ id, question, answer }) => ({
                   id,
                   question,
-                  answer: <p>{shortcutKeys(answer)}</p>,
+                  answer: <p>{inlineText(answer)}</p>,
                 }))}
               />
             </Section>
@@ -265,14 +280,15 @@ function FeaturePageBody({ page, demo }: { page: FeaturePage; demo: string }): J
 }
 
 /**
- * The three feature pages after this one as cards, wrapping round at the end so every page is
- * offered on three others, then the way to every feature.
+ * Three other feature pages as cards: the page's `related` one, if it names one, then the pages
+ * after it, wrapping round at the end so no page is left out. Then the way to every feature.
  */
 function OtherFeatures({ current }: { current: string }): JSX.Element {
   const { t, language, href } = useSite()
   const at = FEATURE_PAGES.findIndex(({ slug }) => slug === current)
-  const others = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
-    .map((other) => featurePageIn(t, other))
+  const next = [1, 2, 3].map((step) => FEATURE_PAGES[(at + step) % FEATURE_PAGES.length])
+  const others = FEATURE_PAGES.filter(({ slug }) => slug === FEATURE_PAGES[at].related)
+    .concat(next).slice(0, 3).map((other) => featurePageIn(t, other))
   return (
     <Band id="other-features" labelledBy="other-features-title">
       <div class="flex flex-col gap-8">
@@ -292,9 +308,9 @@ function OtherFeatures({ current }: { current: string }): JSX.Element {
           ))}
         </div>
         <p class="flex flex-wrap gap-x-6">
-          <a href={href(`/features`)} class={LINK} data-e2e="feature-page-all">
-            {t.t(`FeaturePage.all`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
+          <ArrowLink href={href(`/features`)} data-e2e="feature-page-all">
+            {t.t(`FeaturePage.all`)}
+          </ArrowLink>
         </p>
       </div>
     </Band>

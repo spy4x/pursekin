@@ -13,10 +13,6 @@ import type { AuthRouteDependencies } from "./auth.ts"
 import { authOTPSchema, authTotpDisconnectSchema, signInMethodProofSchema } from "@domain/identity"
 import { checkUnderFailureCount, PROVIDER_PROOF_REQUIRED } from "./auth-answers.ts"
 
-/** The answer when turning two-factor off is asked for with neither a password nor a code. */
-export const TOTP_DISCONNECT_PROOF_REQUIRED =
-  "Enter your password or the code from your authenticator app"
-
 /** Checking and connecting, mounted by `createAuthRoute` behind the first factor. */
 export function createTotpRoutes(
   {
@@ -32,22 +28,22 @@ export function createTotpRoutes(
         return errorResponse(c, `unauthorized`, { message: "User not signed in" })
       }
       const body = await readApiJson(c)
-      try {
-        const validationResult = validate(authOTPSchema, body)
-        if (validationResult.error) {
-          return validationResponse(c, validationResult.error.details)
-        }
-        const outcome = await checkUnderFailureCount(
-          c,
-          totpFailures,
-          authData.user.id,
-          () => signIn.checkTotp(c, authData, validationResult.data.otp),
-          () => errorResponse(c, `unauthorized`, { message: "Invalid token" }),
-        )
-        return outcome === true ? c.json(authData.user) : outcome
-      } catch (_error) {
-        return errorResponse(c, `bad_request`, { message: "Invalid request format" })
+      const validationResult = validate(authOTPSchema, body)
+      if (validationResult.error) {
+        return validationResponse(c, validationResult.error.details)
       }
+      const outcome = await checkUnderFailureCount(
+        c,
+        totpFailures,
+        authData.user.id,
+        () => signIn.checkTotp(c, authData, validationResult.data.otp),
+        () =>
+          errorResponse(c, `unauthorized`, {
+            message: "Invalid token",
+            reason: `CODE_INCORRECT`,
+          }),
+      )
+      return outcome === true ? c.json(authData.user) : outcome
     })
     // Asks for what the deletion asks: the password, or for an account without one a
     // sign-in with Google or GitHub a moment ago. Finishing the set-up signs every other session
@@ -64,7 +60,10 @@ export function createTotpRoutes(
         if (
           password === undefined || !(await signIn.checkPassword(authData.user.id, password))
         ) {
-          return errorResponse(c, `bad_request`, { message: "Invalid password" })
+          return errorResponse(c, `bad_request`, {
+            message: "Invalid password",
+            reason: `PASSWORD_INVALID`,
+          })
         }
       } else if (!(await signIn.confirmedByProvider(authData))) {
         return errorResponse(c, `bad_request`, { message: PROVIDER_PROOF_REQUIRED })
@@ -87,7 +86,11 @@ export function createTotpRoutes(
         totpFailures,
         authData.user.id,
         () => signIn.connectTotpFinish(authData, validationResult.data.otp),
-        () => errorResponse(c, `bad_request`, { message: "Code is incorrect" }),
+        () =>
+          errorResponse(c, `bad_request`, {
+            message: "Code is incorrect",
+            reason: `CODE_INCORRECT`,
+          }),
       )
       return outcome === true ? c.json({ success: true }) : outcome
     })
@@ -102,8 +105,7 @@ export function createTotpDisconnectRoutes(
   }: AuthRouteDependencies,
 ): Hono<APIContext> {
   return new Hono<APIContext>()
-    // Asks again for what a session left open on a shared machine lacks: the password, or a
-    // current authenticator code. An account with no password proves itself with the code.
+    // A recent passkey sign-in can replace a lost authenticator only for a passwordless account.
     .post(`/totp/disconnect`, rateLimits.strictByUser, async (c) => {
       const body = await readApiJson(c)
       const validationResult = validate(authTotpDisconnectSchema, body)
@@ -118,13 +120,30 @@ export function createTotpDisconnectRoutes(
           totpFailures,
           authData.user.id,
           () => signIn.verifyTotpCode(authData, otp),
-          () => errorResponse(c, `bad_request`, { message: "Code is incorrect" }),
+          () =>
+            errorResponse(c, `bad_request`, {
+              message: "Code is incorrect",
+              reason: `CODE_INCORRECT`,
+            }),
         )
         if (outcome !== true) return outcome
       } else if (password === undefined) {
-        return errorResponse(c, `bad_request`, { message: TOTP_DISCONNECT_PROOF_REQUIRED })
+        if (await signIn.hasPassword(authData.user.id)) {
+          return errorResponse(c, `bad_request`, {
+            message: "Enter your password or the code from your authenticator app",
+          })
+        }
+        if (!await signIn.confirmedByPasskey(authData)) {
+          return errorResponse(c, `bad_request`, {
+            message:
+              "Enter the code from your authenticator app or, if you have a passkey, sign in again with it and retry within five minutes",
+          })
+        }
       } else if (!(await signIn.checkPassword(authData.user.id, password))) {
-        return errorResponse(c, `bad_request`, { message: "Invalid password" })
+        return errorResponse(c, `bad_request`, {
+          message: "Invalid password",
+          reason: `PASSWORD_INVALID`,
+        })
       }
       const isSuccess = await signIn.disconnectTotp(authData)
       if (!isSuccess) {

@@ -1,8 +1,8 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconDollar } from "@spy4x/preact-icons"
-import { AdminRatesScreen } from "@ui/admin-rates-screen.tsx"
-import { useAdminText } from "@ui/i18n.ts"
+import { AdminRatesScreen } from "@ui/admin/rates-screen.tsx"
+import { useAdminText } from "@ui/shell/i18n.ts"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createRatesState, type RatesState } from "./state.ts"
 
@@ -40,7 +40,7 @@ function RatesView({ context }: { context: AdminContext }): JSX.Element {
   )
 }
 
-/** The Exchange rates module: the daily rates, what has none today, and the paid fallback. */
+/** The Exchange rates module: the daily rates, what has none today, and the optional fallback. */
 export const ratesModule: AdminModule = {
   id: `rates`,
   nav: { name: `AdminNav.rates`, href: ADMIN_RATES_PATH, Icon: IconDollar },

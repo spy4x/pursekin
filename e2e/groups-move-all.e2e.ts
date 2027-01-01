@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -30,6 +31,9 @@ async function signInOnline(page: Page, email: string) {
   await signIn(page, email, password)
   await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
 }
+
+// Tall enough that every row is on screen: the notes list draws only the rows in view.
+test.use({ viewport: { width: 1280, height: 1600 } })
 
 test.describe("moving all of a group's data", () => {
   test("moves every note to a group the person can edit, offers no group they only read, shows it live to the target's members, then deletes the emptied group", async ({ browser, request }) => {
@@ -73,11 +77,12 @@ test.describe("moving all of a group's data", () => {
         expect(added.status(), await added.text()).toBe(200)
       }
       for (const title of ["One", "Two", "Three"]) {
-        const note = await ownerPage.request.post(
-          `${apiBase}/api/groups/${groups.Source}/notes`,
-          { headers, data: { id: uuidV7(), title, body: "" } },
-        )
-        expect(note.status(), await note.text()).toBe(201)
+        await seedNote(ownerPage.request, headers, {
+          groupId: groups.Source,
+          id: uuidV7(),
+          title,
+          body: "",
+        })
       }
 
       await signInOnline(watcherPage, watcher)

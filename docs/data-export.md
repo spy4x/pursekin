@@ -1,7 +1,5 @@
 # A person's data export
 
-> Also on the website: [seedsaas.com/docs/data-export](https://seedsaas.com/docs/data-export).
-
 This page shows how a person downloads a copy of everything the product holds about them, and how
 to add a new table to that copy.
 
@@ -27,7 +25,8 @@ then shows no export row and the palette no "Download your data".
    moves its ready export files to be deleted right away instead of waiting out the 7 days.
 
 One request per person per 24 hours: a second one answers 429 with `Retry-After`. A request still
-not ready a day after it was made reads as failed, and the person may ask again.
+not ready a day after it was made reads as failed, and the person may ask again. The routes and
+their answers are in [Data export reference](data-export-reference.md).
 
 | Setting                      | What it does                              | Value |
 | ---------------------------- | ----------------------------------------- | ----- |
@@ -47,10 +46,12 @@ The ZIP has three kinds of file:
 A group's owner downloads the group's own spreadsheets apart from this, from the group's "More
 actions" menu: one CSV per aggregate, also in UTF-8 with a byte order mark, its headings in the
 person's language ([Make it exportable](aggregate-lifecycle.md#make-it-exportable)). Pursekin adds
-six:
+seven:
 
 - `accounts.csv`: each live account with its starting balance and its balance today, the one the
   accounts screen shows;
+- `positions.csv`: each live investment position with its account, ticker, exchange, quantity,
+  currency and average cost;
 - `categories.csv`: each category, a subcategory naming its parent;
 - `budgets.csv`: a row per category for each month a limit applies, with the limit and that month's
   spending as the Budgets screen shows them, in the limit's currency. A last column names the
@@ -64,16 +65,16 @@ six:
   parts' order: each row has its part's category and amounts, the entry's other cells, and the
   main-currency amount shared among the rows (by the parts' account amounts, or by their amounts
   when the entry is typed in the main currency) so they add up to the entry's. The last column,
-  "Entry ID", holds the entry's id on every row, so the rows of one split can be grouped. Amounts are
-  unsigned, and the type column
-  says whether the entry is an expense or an income. The main-currency amount follows the app's
-  ledger: the amount typed when it is in the main currency, else what moved in the account, converted
-  at that day's rate when the account is in another currency. So the rate is from the account's
-  currency to the main currency, and it is empty when no conversion was needed. An entry with no rate
-  keeps its row with empty conversion cells. A rate from the paid fallback provider is left out,
-  because its terms forbid passing it on; the converted amount, the rate's date and its source stay.
-  Adding up the rounded rows can differ slightly from a screen's total, because the ledger rounds
-  once per day and category. The tags column names the entry's tags, sorted and joined with `, `;
+  "Entry ID", holds the entry's id on every row, so the rows of one split can be grouped. Amounts
+  are unsigned, and the type column says whether the entry is an expense or an income. The
+  main-currency amount follows the app's ledger: the amount typed when it is in the main currency,
+  else what moved in the account, converted at that day's rate when the account is in another
+  currency. So the rate is from the account's currency to the main currency, and it is empty when no
+  conversion was needed. An entry with no rate keeps its row with empty conversion cells. A rate
+  from the fallback provider is left out, because its terms forbid passing it on; the converted
+  amount, the rate's date and its source stay. Adding up the rounded rows can differ slightly from a
+  screen's total, because the ledger rounds once per day and category. The tags column names the
+  entry's tags, sorted and joined with `, `;
 - `transfers.csv`: each live transfer, oldest first, with both amounts and, between two currencies,
   how much of the received currency one unit of the sent currency bought;
 - `goals.csv`: each live savings goal, in the goals screen's order, with its target and saved
@@ -109,17 +110,30 @@ It holds only what is about the person or made by them, never another person's d
   on, not the log of messages already sent;
 - the savings goals they created in households they still belong to, deleted ones included, never
   the ones others made;
+- the investment positions they created in households they still belong to, deleted ones included,
+  never the ones others made;
 - the payees whose category they chose last when saving a bank statement, in households they
   still belong to;
+- the bank statement formats they saved last in households they still belong to, with the masked
+  sample when AI read the layout;
 - the files they attached in those groups, of every attachment kind: name, type, size, the kind
   and the record's id, never the bytes, the stored key or the record's title;
 - what they did in their groups, without the details that can name other people;
 - invitations they sent (without the invited address) and accepted;
 - their notifications, and their API tokens without the token or its hash;
+- the OAuth clients they approved, listed with the API tokens under the client's id, without the
+  client's own tokens;
+- the credentials they created for apps, without the secret or its hash;
 - the subscriptions of groups they own;
+- their own [personal plan](billing.md#personal-plans), without its Stripe ids;
+- the plans an operator gave those groups free: the plan, when it was given, when it ends and when
+  it ended, never the operator, the reason or the note;
 - their newsletter subscriptions, without the unsubscribe key;
 - the imports they started in groups they still belong to: the file's name and size and what
   the import saved, never the file or its rows;
+- the feedback they sent from the app: the message, rating, consent to quote with the name and
+  picture id agreed to be shown, page and when an operator marked it done, and every reply written
+  to them, sent yet or not, with its times, never which operator;
 - their blog posts and their earlier exports.
 
 Notes in a group they left stay out, because they can no longer read them in the app either.
@@ -156,10 +170,14 @@ A new table that holds a person's data adds a section to the export.
 
 ## When it fails
 
-The worker needs the file store's settings: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
-`S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. With the bundled Garage, leave `S3_ENDPOINT` and
+The worker needs the file store's settings:
+
+- `S3_ENDPOINT`, `S3_REGION` and `S3_BUCKET`;
+- `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
+
+With the bundled Garage, leave `S3_ENDPOINT` and
 `S3_BUCKET` empty in the env file and keep `S3_REGION=garage`, as
-[Files](files.md#use-the-bundled-garage) says: Compose fills the empty ones with Garage's address
+[Files](files.md#use-the-bundled-garage) says. Compose fills the empty ones with Garage's address
 and bucket, and `deno task init` writes the key and the secret. When one still
 reaches the worker empty, and `FILES=false` is not set, it warns at start. The export job then
 fails and is retried, so the request reads as failed after a day.
@@ -173,4 +191,5 @@ data.
 ## Next
 
 - [The file store](files.md): where the ZIP is kept.
-- [Adding an aggregate](aggregates.md): every file a new feature copies, the export section among them.
+- [Adding an aggregate](aggregates.md): every file a new feature copies, the export section among
+  them.

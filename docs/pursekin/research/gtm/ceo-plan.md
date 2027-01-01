@@ -107,8 +107,9 @@ repeat it. Channels and launch posts are another agent's file; they are only nam
   (2) publish the comparison pages and the public demo the day the launch posts go out (Show HN,
   r/selfhosted, expat and Russian-speaking communities, Product Hunt: the other agent's file);
   (3) answer every message within a day from `hi@pursekin.com`, as a person.
-- **Refuse:** lifetime deals, extending the founding price past 100, a timer, paid ads, and
-  building for people who do not pay.
+- **Refuse:** extending the founding price past 100 or the lifetime plan's New Year price past 10
+  January 2027, a timer, paid ads, and building for people who do not pay. (Lifetime deals stood
+  here until 2026-12-27, when the owner asked for a lifetime plan.)
 
 ### The first three months
 

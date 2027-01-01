@@ -8,18 +8,29 @@ rates come from, what it costs, and what to check when a rate is missing.
 
 ## Where rates come from
 
-- **The ECB, every day, free.** The worker's `rates.fetch` job runs at 16:00 UTC, after the
-  European Central Bank publishes, and stores its reference rates for about 30 currencies through
-  [Frankfurter](https://frankfurter.dev). No key is needed. `RATES_FRANKFURTER_URL` points at a
-  self-hosted Frankfurter instead of the public one.
-- **A paid fallback, only if you turn it on.** Some main currencies (the Vietnamese dong, the UAE
-  dirham) have no ECB rate. With `RATES_FALLBACK_KEY` set, the same job asks
-  [exchangerate-api.com](https://www.exchangerate-api.com) once a day for the main currencies
-  households use that the ECB lacks. `RATES_FALLBACK_MONTHLY_CAP` is required with the key: the
-  most calls in one calendar month. Each call is counted before it is made, and at the cap no call
-  is made until the next month. A failed paid call is not retried. Its rates stay on the server:
-  the provider's terms forbid serving them, so the app's household settings carry ECB rates and
-  coin prices, never a fallback rate.
+More than 150 currencies have a daily rate, with no key.
+
+- **The ECB, first.** The worker's `rates.fetch` job runs at 16:00 UTC, after the European Central
+  Bank publishes, and stores its reference rates for about 30 currencies through
+  [Frankfurter](https://frankfurter.dev). A currency the ECB publishes takes the ECB's rate.
+- **Frankfurter's blend for the rest.** The same job then asks Frankfurter once more, for every
+  currency the ECB's answer lacks (the Vietnamese dong, the UAE dirham, the Ukrainian hryvnia):
+  its rates blended from all the official sources it reads, stored under the source `frankfurter`.
+  A few codes, such as fund units, have no rate from either. A server that already held only ECB
+  rates gets the blend for its past days too: the job opens a backfill request for them.
+  `RATES_FRANKFURTER_URL` points both calls at a self-hosted Frankfurter instead of the public one;
+  one that reads only the ECB answers the second with nothing.
+- **An optional fallback, only if you turn it on.** With `RATES_FALLBACK_KEY` set, the same job
+  asks [exchangerate-api.com](https://www.exchangerate-api.com) once a day for the main currencies
+  households use that neither free source has. A free account is enough: the job asks only for the
+  current rates, never for history. A rate keeps the provider's own date, which may be before
+  today, and one dated after today is refused. `RATES_FALLBACK_MONTHLY_CAP` is required with the
+  key: the most calls in one calendar month. One call a day means 31 covers a month. Each call is
+  counted before it is made, and at the cap no call is made until the next month. A failed fallback
+  call is not retried. Its rates stay on the server:
+  the provider's terms forbid serving them, so the app's household settings carry ECB and
+  blended rates and coin prices, never a fallback rate. The blend may be served: Frankfurter allows
+  commercial use and says a provider's terms do not carry over to its blends.
 
 Every rate is stored once per pair, day and source, and never changed. A rate that is not a plain
 decimal above zero is refused and logged by its pair, day and source.
@@ -48,8 +59,8 @@ are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
   shown, CoinGecko is credited: "Data provided by CoinGecko".
 - **The household total values coins at today's price.** `account.total` converts a crypto
   account's balance at its coin's stored euro price; for a main currency other than the euro, it
-  crosses that price with the euro's latest rate to the main currency (the ECB's, or the
-  fallback's for a currency the ECB lacks). The total then reads
+  crosses that price with the euro's latest rate to the main currency (the ECB's, else the
+  blend's, else the fallback's). The total then reads
   "about" and names the oldest price date (`coinPriceDate`) with CoinGecko's credit line. A coin
   with no stored price, or no euro rate to the main currency, is left out and named in `leftOut`,
   never counted as 0.
@@ -93,11 +104,18 @@ The admin accounts page counts positions with a stored price and without.
 
 ## How a rate is chosen
 
-- **The day's rate, else the latest earlier one.** A Saturday uses Friday's rate, and the lookup
-  returns Friday's date with it.
+- **The day's rate, else the latest earlier one.** A Saturday uses Friday's ECB rate, and the
+  lookup returns Friday's date with it.
 - **Any pair goes through the euro.** Rates are stored against the euro, so US dollars to yen is
-  the yen's rate divided by the dollar's, both from one source on one day.
-- **The ECB first.** On a day both sources have a rate, the ECB's is used.
+  the yen's rate divided by the dollar's.
+- **Each currency has its own leg.** A currency's leg is its latest rate on or before the date,
+  from whichever source that is. When both legs are from one source, they are taken from the
+  latest day that source has both, so dollars to yen is one ECB day. When the sources differ
+  (dong to dollars: the blend and the ECB), each keeps its own latest rate, the answer is dated the
+  older of the two and names both sources. So a pair converts through the euro at the same rates
+  as each currency's own total.
+- **The ECB first.** On a day more than one source has a rate, the ECB's is used, then the
+  blend's, then the fallback's.
 - **No rate is said, never guessed.** Before the oldest stored rate, or for a currency with no
   rate at all, the lookup answers "no rate" with the date asked; no total uses 0 or 1.
 
@@ -129,10 +147,14 @@ days (`requestBackfillBefore`); requests that overlap become one, and nothing be
 the ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
 
 The worker's `rates.backfill` job (**Past exchange rates** in Jobs) runs every hour at minute 41.
-It takes the open requests oldest first and asks Frankfurter for each one's ECB rates in one range
-call. It stores them, skipping any rate stored already, and deletes the request in the same
-transaction. A failed call is retried, and the request stays open until a call succeeds. The paid
-fallback is never asked for past days, so a backfill costs nothing.
+It takes the open requests oldest first and asks Frankfurter for each one's ECB rates over the
+range, then for the blend of the currencies the ECB lacks (a long range takes several calls). It
+stores them, skipping any rate stored already, and deletes the request in the same transaction. A
+failed call is retried, and the request stays open until a call succeeds. The fallback is never
+asked for past days, so a backfill costs nothing.
+
+The daily job also opens a request for the stored days of ECB rates that have no blended rate on
+them or in the week before: what a server that held only the ECB's rates needs.
 
 ## Checking it
 
@@ -142,6 +164,6 @@ and fetch time, the coins accounts hold with no price, and CoinGecko's calls thi
 panel's **Exchange rates** screen shows them: a price under 1 euro with 4 significant digits, a
 price from an earlier day marked "Not updated today", and CoinGecko's credit as a link to
 coingecko.com. The **Jobs** page shows each run of `rates.fetch`
-and `rates.backfill`; a failed ECB call is retried there, a failed coin call is not.
+and `rates.backfill`; a failed ECB or blend call is retried there, a failed coin call is not.
 
 Settings: [settings.md](../settings.md), "Exchange rates".

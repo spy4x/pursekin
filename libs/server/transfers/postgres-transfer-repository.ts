@@ -30,6 +30,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
+import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
 import { countPlanTransactions } from "@server/transactions/plan-count.ts"
 import { asPool } from "../db/as-pool.ts"
@@ -38,11 +39,6 @@ import { asPool } from "../db/as-pool.ts"
 interface TransferRow extends postgres.Row, Omit<Transfer, "sentAmount" | "receivedAmount"> {
   sentAmount: string
   receivedAmount: string
-}
-
-/** Reads a rate on a day, as the rate repository does. */
-interface RateReader {
-  lookup: PostgresRateRepository["lookup"]
 }
 
 /**
@@ -78,14 +74,14 @@ async function assertWriterNow(
  * it (R17). Transfers write no audit event, as entries write none.
  */
 export class PostgresTransferRepository implements TransferRepository {
-  private readonly rates: RateReader
+  private readonly rates: PostgresRateRepository
 
   private readonly sql: postgres.Sql
 
   /** Takes the pool or a transaction handle; see {@link asPool}. */
-  constructor(sql: postgres.Sql | postgres.TransactionSql, rates?: RateReader) {
+  constructor(sql: postgres.Sql | postgres.TransactionSql) {
     this.sql = asPool(sql)
-    this.rates = rates ?? new PostgresRateRepository(sql)
+    this.rates = new PostgresRateRepository(sql)
   }
 
   async get(groupId: string, id: string): Promise<Transfer | null> {
@@ -183,7 +179,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async create(input: TransferCreateInput, actorId: number): Promise<TransferWriteResult> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
       const existing = await repository.find(input.groupId, input.id)
       if (existing) {
@@ -229,7 +225,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async update(input: TransferUpdateInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       const current = (
         await transaction<TransferRow[]>`
@@ -267,7 +263,7 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async delete(input: TransferDeleteInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       await assertWriterNow(transaction, input.groupId, actorId)
       const [row] = await transaction<{ id: string }[]>`
         UPDATE transfers
@@ -294,19 +290,20 @@ export class PostgresTransferRepository implements TransferRepository {
 
   async restore(input: TransferRestoreInput, actorId: number): Promise<Transfer> {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction, this.rates)
+      const repository = new PostgresTransferRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
-      const [row] = await transaction<{ id: string }[]>`
+      const [row] = await transaction<{ from: string; to: string }[]>`
         UPDATE transfers
         SET deleted_at = NULL,
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
-        RETURNING id
+        RETURNING from_account_id AS "from", to_account_id AS "to"
       `
       if (!row) throw new TransferError("TRANSFER_NOT_FOUND", "Transfer not found")
       await repository.assertRoom(input.groupId, input.allowance, role)
+      await restoreNamedAccounts(transaction, input, [row.from, row.to], actorId)
       return await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.restored)
     })
   }

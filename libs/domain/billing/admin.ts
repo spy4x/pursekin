@@ -1,5 +1,6 @@
 import { type } from "arktype"
 import { ONE_DAY_IN_MILLISECONDS } from "@spy4x/platform/universal/time-constants"
+import type { FoundingCount, FoundingOffer } from "./founding.ts"
 import { BillingPeriod, type Plan, PLANS, priceOf } from "./plans.ts"
 import {
   accessEndsAt,
@@ -8,6 +9,8 @@ import {
   type StoredSubscription,
 } from "./subscription.ts"
 import type { AdminBillingGift } from "./gift.ts"
+import type { GroupPurchase } from "./purchases.ts"
+import type { AdminReferrals } from "./referral.ts"
 import { ADMIN_BILLING_NOTE_MAX_LENGTH, adminBillingIdempotencyKey } from "./admin-fields.ts"
 
 export { ADMIN_BILLING_NOTE_MAX_LENGTH, adminBillingIdempotencyKey }
@@ -56,6 +59,12 @@ export const BILLING_AUDIT_EVENTS = {
    * Migration `2027_01_10_0002_billing_gift_endings.sql` lets the table take it.
    */
   giftExpired: 43,
+  /**
+   * An operator refused a pending referral, or revoked a rewarded one. The numbers follow the app
+   * credentials (54); migration `2027_02_03_0002_referral_actions.sql` lets the table take them.
+   */
+  referralRefused: 55,
+  referralRevoked: 56,
 } as const
 
 export type BillingAuditEvent = typeof BILLING_AUDIT_EVENTS[keyof typeof BILLING_AUDIT_EVENTS]
@@ -148,11 +157,23 @@ export interface AdminBillingCustomer {
   quantity: number | null
   /** How often the subscription bills, or `null` for a price no plan maps to. */
   period: BillingPeriod | null
+  /** The subscription is on the founding rate, which prices it. */
+  founding: boolean
   currentPeriodEnd: string | null
   cancelAtPeriodEnd: boolean
   trialEnd: string | null
   pastDueSince: string | null
   everActive: boolean
+  /**
+   * The subscription's customer was handed over by a transfer of ownership, so the subscription
+   * belongs to, and is paid by, the group's previous owner.
+   */
+  handedOver: boolean
+  /**
+   * The owner who pays for a handed-over subscription: `null` when it was not handed over, or when
+   * that person's account was deleted.
+   */
+  previousOwner: AdminBillingOwner | null
   /** When the last webhook changed the stored row. */
   updatedAt: string
 }
@@ -212,6 +233,8 @@ export interface AdminBillingFigures {
   ending: number
   /** When the last provider event arrived, or `null` when none has. */
   lastEventAt: string | null
+  /** Each plan's founding rate: how many places it has, and how many are used and left. */
+  foundingOffers: (FoundingOffer & FoundingCount & { planId: string })[]
 }
 
 /** `GET /api/admin/billing/figures`. */
@@ -250,6 +273,9 @@ export interface AdminBillingDetail {
   graceDays: number
   /** The group's active gift of a paid plan, or `null`. */
   gift: AdminBillingGift | null
+  /** The newest `PURCHASE_LIST_LIMIT` one-time purchases, newest first. */
+  purchases: GroupPurchase[]
+  referrals: AdminReferrals
 }
 
 /** The last payment as the provider reports it when the page opens. */
@@ -320,7 +346,9 @@ export function seatsOf(customer: Pick<AdminBillingCustomer, "quantity">): numbe
 }
 
 /** The fields of a customer its price is read from. */
-type PricedCustomer = Pick<AdminBillingCustomer, "planId" | "quantity" | "period">
+type PricedCustomer = Pick<AdminBillingCustomer, "planId" | "quantity" | "period"> & {
+  founding?: boolean
+}
 
 /**
  * What the subscription's plan costs for one of its periods at its list price, a month or a year:
@@ -335,7 +363,7 @@ export function billedPriceOf(
 ): Money | null {
   const plan = catalog.find((candidate) => candidate.id === customer.planId) ?? null
   if (plan === null || plan.amount === 0) return null
-  const price = priceOf(plan, customer.period ?? BillingPeriod.Monthly)
+  const price = priceOf(plan, customer.period ?? BillingPeriod.Monthly, customer.founding)
   if (price === null) return null
   const seats = plan.perSeat ? seatsOf(customer) : 1
   return { amount: price * seats, currency: plan.currency }
@@ -512,7 +540,7 @@ export const ADMIN_BILLING_SUPERVISOR_ACTIONS: ReadonlySet<AdminBillingActionKin
 /** Why an action cannot run on a subscription in its current state, or `null` when it can. */
 export function adminBillingActionRefusal(
   action: AdminBillingActionKind,
-  customer: Pick<AdminBillingCustomer, "status" | "cancelAtPeriodEnd">,
+  customer: Pick<AdminBillingCustomer, "status" | "cancelAtPeriodEnd" | "handedOver">,
 ): string | null {
   const cancelled = customer.status === BillingStatus.Canceled
   switch (action) {
@@ -536,6 +564,10 @@ export function adminBillingActionRefusal(
       return cancelled ? `This subscription is already cancelled.` : null
     case "undo":
       if (cancelled) return `This subscription is already cancelled.`
+      if (customer.handedOver) {
+        return `This subscription belongs to the group's previous owner, so it cannot be restarted. ` +
+          `The new owner checks out with a plan of their own.`
+      }
       return customer.cancelAtPeriodEnd ? null : `No cancellation is waiting to be undone.`
   }
 }
@@ -592,7 +624,10 @@ const IDENTIFIER_MAX_LENGTH = 320
 /** What one billing audit row says, besides who did it and when. */
 export interface BillingAuditFacts {
   groupId: string
-  /** The provider's object the action changed: the payment for a refund, else the subscription. */
+  /**
+   * What the action changed: the provider's payment for a refund, the gift or the referral of
+   * theirs, else the provider's subscription.
+   */
   objectId: string
   amount?: Money & { decimals: number }
   until?: string

@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
@@ -102,8 +103,9 @@ test.describe("group screens in the shared column", () => {
   })
 
   test("groups, each tab of a group and import pass axe-core and fit a phone and a desktop", async ({ page, request }) => {
-    // Six screens at two widths, each through axe-core on the dev server, outgrow the default 30 s.
-    test.setTimeout(90_000)
+    // Fifteen page loads, thirteen of them checked by axe-core: 50 s on a quiet CI host, and a busy
+    // one is up to three times slower.
+    test.setTimeout(240_000)
     const owner = "e2e_groups_layout_owner@example.com"
     const admin = "e2e_groups_layout_admin@example.com"
     for (const email of [owner, admin]) await cleanup(request, email)
@@ -135,19 +137,17 @@ test.describe("group screens in the shared column", () => {
         },
       })
       expect(invited.status(), await invited.text()).toBe(201)
-      const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-        headers,
-        data: { id: uuidV7(), title: "Plan", body: "" },
-      })
-      expect(note.status(), await note.text()).toBe(201)
+      await seedNote(page.request, headers, { groupId, id: uuidV7(), title: "Plan", body: "" })
 
+      // The pending invitation loads after the members: axe waits for it.
+      const members = {
+        path: `/groups/${groupId}/members`,
+        ready: page.locator("[data-e2e=invitation]").first(),
+      }
       const screens = [
         { path: "/groups", ready: page.locator("[data-e2e=group-list]") },
         { path: `/groups/${groupId}`, ready: page.locator("[data-e2e=group-name]") },
-        {
-          path: `/groups/${groupId}/members`,
-          ready: page.locator("[data-e2e=group-member]").first(),
-        },
+        members,
         {
           path: `/groups/${groupId}/activity`,
           ready: page.locator("[data-e2e=activity-note-link]").first(),
@@ -168,6 +168,11 @@ test.describe("group screens in the shared column", () => {
             .toBeLessThanOrEqual(0)
         }
       }
+      // The members tab with a pending invitation, at the width of a common phone.
+      await page.setViewportSize({ width: 390, height: 2400 })
+      await gotoApp(page, members.path, members.ready)
+      await expect(members.ready).toBeVisible()
+      expect(await violationsInMain(page), `${members.path} at 390 px`).toEqual([])
 
       // "Open the note" is a link that looks like one and opens the note.
       const link = page.locator("[data-e2e=activity-note-link]").first()
@@ -179,6 +184,42 @@ test.describe("group screens in the shared column", () => {
       await expect(page).toHaveURL(/\/notes\/[0-9a-f-]{36}$/)
     } finally {
       for (const email of [owner, admin]) await cleanup(request, email, true)
+    }
+  })
+
+  test("on a phone an unstyled group's name lines up with the others and its Save is in view", async ({ page, request }) => {
+    const email = "e2e_groups_layout_marks@example.com"
+    await cleanup(request, email)
+    try {
+      await signUp(request, email)
+      await signIn(page, email, password)
+      await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
+      const unstyled = uuidV7()
+      for (
+        const data of [
+          { id: uuidV7(), name: "Styled", color: "#7e22ce", emoji: "📚" },
+          { id: unstyled, name: "Unstyled" },
+        ]
+      ) {
+        const created = await page.request.post(`${apiBase}/api/groups`, { headers, data })
+        expect(created.status(), await created.text()).toBe(201)
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 })
+      await gotoApp(page, "/groups", page.locator("[data-e2e=group-list]"))
+      // The account's first group and the two above.
+      const names = page.locator("[data-e2e=group-item-name]")
+      await expect(names).toHaveCount(3)
+      const lefts = await names.evaluateAll((all) =>
+        all.map((name) => name.getBoundingClientRect().x)
+      )
+      expect(new Set(lefts).size, `the names start at ${lefts}`).toBe(1)
+
+      await gotoApp(page, `/groups/${unstyled}`, page.locator("[data-e2e=group-name]"))
+      await page.locator("[data-e2e=group-name]").fill("Renamed")
+      await expect(page.locator("[data-e2e=group-save]")).toBeInViewport({ ratio: 1 })
+    } finally {
+      await cleanup(request, email, true)
     }
   })
 })

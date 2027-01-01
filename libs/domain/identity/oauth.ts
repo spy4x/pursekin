@@ -6,6 +6,7 @@
  * @module
  */
 
+import { type } from "arktype"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 
 /** The providers a person can sign in with besides a password, as the API's paths name them. */
@@ -122,8 +123,39 @@ export interface SignInMethod {
    * is a way in, through a sign-in code. The password is never unlinked.
    */
   canUnlink: boolean
+  /** ISO 8601: when it became a way into the account. */
+  createdAt: string
   /** The passkey's name and dates, on a passkey row only. */
   passkey?: PasskeyDetails
+}
+
+/** The linked Telegram chat in a {@link SignInReview}: it signs nobody in, but acts as the person. */
+export interface ReviewedTelegramChat {
+  id: number
+  kind: "telegram"
+  /** Always `false`: a chat holds no session. */
+  current: boolean
+  /** ISO 8601: when it was linked. */
+  createdAt: string
+}
+
+/**
+ * The other ways in a person reviews after a password reset, as `GET /api/auth/methods/review`
+ * lists them.
+ */
+export interface SignInReview {
+  /** ISO 8601: when the password was reset. */
+  resetAt: string
+  /**
+   * The passkeys and linked providers added up to then, and the Telegram chat linked since, newest
+   * first; never empty.
+   */
+  methods: (Omit<SignInMethod, "canUnlink"> | ReviewedTelegramChat)[]
+}
+
+/** The answer of `GET /api/auth/methods/review`: `null` when there is nothing to review. */
+export interface SignInReviewResponse {
+  review: SignInReview | null
 }
 
 /** The answer of `GET /api/auth/methods`. */
@@ -220,6 +252,31 @@ export const OAUTH_PAGES = {
   /** "That sign-in belongs to another account": where a guest's taken link lands. */
   keepTaken: "/keep/taken",
 } as const
+
+/**
+ * The app link a provider sign-in started from the Android app ends on, with `?code=`. The app
+ * catches it, not the web app, so it is not one of {@link OAUTH_PAGES}, which the SPA routes.
+ */
+export const APP_SIGN_IN_PAGE = "/app-sign-in"
+
+/** 32 bytes in unpadded base64url: an app sign-in's code, and an RFC 7636 S256 challenge. */
+const BASE64URL_32 = "/^[A-Za-z0-9_-]{43}$/"
+
+/** The `app` parameter a provider's start page takes from the app: its S256 PKCE challenge. */
+export const appSignInChallengeSchema = type(BASE64URL_32)
+
+/** The body of `POST /api/auth/app-sign-in`: the code of the app link and its PKCE verifier. */
+export const appSignInSchema = type({
+  code: BASE64URL_32,
+  /** RFC 7636's code verifier: 43 to 128 unreserved characters. */
+  verifier: "/^[A-Za-z0-9._~-]{43,128}$/",
+})
+export type AppSignIn = typeof appSignInSchema.infer
+
+/** What `POST /api/auth/app-sign-in` answers: the web app's page to open, path and query. */
+export interface AppSignInResponse {
+  next: string
+}
 
 /** The query parameter that carries an {@link OAuthNotice}. */
 export const OAUTH_NOTICE_PARAM = "oauth"

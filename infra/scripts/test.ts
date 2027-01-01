@@ -5,13 +5,30 @@
  *
  * - No arguments: a passing run prints one summary line. A failing group prints its failures,
  *   with the output of the failed tests, and the command that runs it again.
+ * - A failed full run lists each failure under `Failed tests:`, above its summary line. A run of
+ *   given paths that spans several groups ends with a line for each failed group.
+ * - A group that starts a test but prints no summary fails even on exit zero. The final line says
+ *   `INCOMPLETE` and gives the number of groups missing from the totals.
  * - `CI=true` or `--verbose`: every group's whole output, as `deno test` prints it.
+ * - A group is killed after 25 minutes (`DEADLINE_MS`). One that was killed, or ended without
+ *   `deno test`'s summary, gets `Stopped:` lines: the cause and the last test Deno named. With
+ *   `--parallel` Deno may not name the test that was running; run the printed command without it
+ *   to see which one it was. A group that exits by itself while a process it started holds its
+ *   output is waited on until the deadline and keeps its own exit status. At the deadline every
+ *   process the group started is stopped. A run of given paths has no deadline and names only a
+ *   signal.
  * - File or folder paths (`deno task test apps/api/routes/auth.test.ts --filter=429`): runs them
  *   with their group's permissions and prints everything. Other `-` arguments go to `deno test`.
  * - A full run first fails, naming each one, when a test file in the repository is in no group.
- * - On a Woodpecker pull request, a full run tests only the files whose imports reach a change
- *   (`relatedFlags` below).
+ * - `--runs-all` as the first argument: reads paths from stdin, one per line, and prints the first
+ *   that runs every test (`runsAll`), or nothing. The pre-push hook asks this way.
+ * - On a pull request in CI or with `--changed` locally, eligible groups run only tests whose
+ *   imports reach a change (`relatedFlags` below).
  */
+
+import { capture, UNIT_ENV } from "./test-capture.ts"
+import { ANSI, missingCounts, type Run, stoppedOf, SUMMARY } from "./test-stopped.ts"
+import { failuresIn, failuresOf } from "./test-failures.ts"
 
 /** One `deno test` run: its permission flags and the files and folders it tests. */
 export interface TestGroup {
@@ -23,10 +40,7 @@ export interface TestGroup {
   serial?: boolean
 }
 
-/**
- * Tests that count timer turns or measure wall time, and fail when other test workers take the CPU.
- * They run in the serial group below.
- */
+/** Run timer and wall-clock tests alone because other workers can delay them. */
 const TIMING_SENSITIVE = [
   `apps/api/routes/group-files.test.ts`,
   `apps/spa/src/offline/OfflineStatus.test.tsx`,
@@ -35,12 +49,14 @@ const TIMING_SENSITIVE = [
 
 /**
  * libs/ui's interaction tests load happy-dom, whose WebSocket package reads the two WS_* variables;
- * the blog's tests read its post-file folder, which Pursekin keeps empty; the bank statement
- * import's tests read its PDF fixtures.
+ * the blog's tests read its post-file folder; the bank statement import's tests read its PDF
+ * fixtures. The preload gives each file Web Lock names of its own, so a file that ends while it
+ * waits for a lock cannot hang the others.
  */
 const APP_FLAGS = [
   `--allow-env=WS_NO_BUFFER_UTIL,WS_NO_UTF_8_VALIDATE`,
   `--allow-read=libs/server/blog/seed-posts,tests/integration/statements`,
+  `--preload=infra/scripts/test-locks.ts`,
 ]
 
 export const GROUPS: TestGroup[] = [
@@ -50,13 +66,28 @@ export const GROUPS: TestGroup[] = [
       `apps/api`,
       `apps/spa/src`,
       `apps/admin/src`,
+      `apps/extension/src`,
       `apps/worker`,
       `apps/healthcheck.test.ts`,
-      `bench`,
       `libs`,
       `e2e/fixtures`,
+      `docs/screenshots`,
     ],
-    ignore: TIMING_SENSITIVE,
+    ignore: [
+      ...TIMING_SENSITIVE,
+      `apps/api/middlewares/open-reads-server.test.ts`,
+      `apps/api/socket-port.test.ts`,
+    ],
+  },
+  // Runs the API's two servers on loopback ports and opens sockets to them.
+  {
+    flags: [...APP_FLAGS, `--allow-net=127.0.0.1`],
+    paths: [`apps/api/socket-port.test.ts`],
+  },
+  // Starts processes and stops them with `Deno.kill`.
+  {
+    flags: [...APP_FLAGS, `--allow-write`, `--allow-run`],
+    paths: [`bench`],
   },
   { flags: APP_FLAGS, paths: TIMING_SENSITIVE, serial: true },
   // Fresh reads its build id from DENO_DEPLOYMENT_ID, GITHUB_SHA or CI_COMMIT_SHA when it loads.
@@ -69,73 +100,92 @@ export const GROUPS: TestGroup[] = [
     ignore: [`apps/mpa/changelog-start.test.ts`],
   },
   {
-    flags: [`--allow-read`, `--allow-write`, `--allow-run=git`],
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=git`, `--allow-env=GIT_DIR`],
     paths: [`apps/mpa/changelog-start.test.ts`],
   },
-  // Each test below reads files, so it runs with its own read grant.
+  // These scans always run together on a pull request. Limit reads to their combined inputs.
   {
-    flags: [`--allow-read=apps,libs`],
-    paths: [`tests/spacing.test.ts`, `tests/test-catalog-boundary.test.ts`],
-  },
-  {
-    flags: [`--allow-read=apps,libs/ui`],
-    paths: [`tests/ui-boundary.test.ts`, `tests/no-direct-date-format.test.ts`],
-  },
-  {
-    flags: [`--allow-read=apps/api`],
+    flags: [
+      `--allow-read=apps,libs,e2e,docs,deno.jsonc,Dockerfile.base,.dockerignore,.gitignore,` +
+      `infra/backup/end-access.sql,` +
+      `infra/deploy/include.txt,infra/compose,infra/configs/garage.toml,infra/postgres,` +
+      `infra/envs/.env.example,infra/scripts/e2e-local.sh,infra/configs/glitchtip-db.sql,` +
+      `infra/agents,.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/wip.yml,` +
+      `.woodpecker/e2e-switched.yml,.woodpecker/e2e-full.yml,.woodpecker/deploy.yml,` +
+      `.woodpecker/release.yml,.woodpecker/deploy.yml.example,tests,playwright.config.ts`,
+    ],
     paths: [
       `tests/api-error-shape.test.ts`,
-      `tests/api-spa-switch.test.ts`,
+      `tests/api-files-switch.test.ts`,
       `tests/api-notes-switch.test.ts`,
-    ],
-  },
-  {
-    flags: [`--allow-read=apps/api,apps/worker`],
-    paths: [`tests/api-files-switch.test.ts`],
-  },
-  {
-    flags: [
-      `--allow-read=deno.jsonc,Dockerfile.base,apps/api/dockerfile.node,apps/api/dockerfile.bun,apps/mpa/dockerfile.node,apps/mpa/dockerfile.bun`,
-    ],
-    paths: [`tests/dockerfile-base.test.ts`],
-  },
-  {
-    flags: [`--allow-read=deno.jsonc,deno.lock`],
-    paths: [`tests/dependency-age.test.ts`],
-  },
-  {
-    flags: [`--allow-read=.dockerignore,.gitignore,infra/deploy/include.txt`],
-    paths: [`tests/dockerignore.test.ts`, `tests/gitignore.test.ts`],
-  },
-  {
-    // Walks whatever a `.dockerignore` exception lets into the build context, wherever it points.
-    flags: [`--allow-read=.`],
-    paths: [`tests/deploy-list.test.ts`],
-  },
-  {
-    flags: [`--allow-read=infra/compose,apps/worker/+main.ts`],
-    paths: [
+      `tests/api-operation-budget.test.ts`,
+      `tests/api-spa-switch.test.ts`,
+      `tests/brand-fonts.test.ts`,
+      `tests/ci-browser-paths.test.ts`,
+      `tests/ci-browser-tests.test.ts`,
+      `tests/ci-runtimes.test.ts`,
+      `tests/compose-admin.test.ts`,
+      `tests/compose-api-env.test.ts`,
+      `tests/compose-assetlinks.test.ts`,
+      `tests/compose-oauth.test.ts`,
+      `tests/compose-deno-dir.test.ts`,
+      `tests/compose-errors.test.ts`,
+      `tests/compose-exposure.test.ts`,
+      `tests/compose-images.test.ts`,
       `tests/compose-migrate.test.ts`,
       `tests/compose-mpa.test.ts`,
-      `tests/compose-api-env.test.ts`,
-      `tests/compose-exposure.test.ts`,
-      `tests/compose-admin.test.ts`,
-      `tests/compose-runtime.test.ts`,
-      `tests/compose-deno-dir.test.ts`,
+      `tests/compose-postgres.test.ts`,
       `tests/compose-profiles.test.ts`,
-      `tests/compose-images.test.ts`,
-      `tests/compose-assetlinks.test.ts`,
+      `tests/compose-runtime.test.ts`,
+      `tests/console-calls.test.ts`,
+      `tests/demo-video-stack.test.ts`,
+      `tests/dockerfile-base.test.ts`,
+      `tests/dockerignore.test.ts`,
+      `tests/docs-map.test.ts`,
+      `tests/e2e-run-scripts.test.ts`,
+      `tests/e2e-spec-location.test.ts`,
+      `tests/gitignore.test.ts`,
+      `tests/help-links.test.ts`,
+      `tests/layer-boundary.test.ts`,
+      `tests/native-apps.test.ts`,
+      `tests/nginx-cache.test.ts`,
+      `tests/no-direct-date-format.test.ts`,
+      `tests/no-issue-numbers-in-comments.test.ts`,
+      `tests/offline-removal.test.ts`,
+      `tests/realtime-listeners.test.ts`,
+      `tests/realtime-removal.test.ts`,
+      `tests/release-images.test.ts`,
+      `tests/restore-access.test.ts`,
+      `tests/self-improve-brief.test.ts`,
+      `tests/spa-reads.test.ts`,
+      `tests/spacing.test.ts`,
+      `tests/tasks-doc.test.ts`,
+      `tests/test-catalog-boundary.test.ts`,
+      `tests/ui-arrows.test.ts`,
+      `tests/ui-boundary.test.ts`,
+    ],
+  },
+  // Both scans walk the whole checkout.
+  {
+    flags: [`--allow-read=.`],
+    paths: [`tests/deploy-list.test.ts`, `tests/dockerfiles.test.ts`],
+  },
+  // These inputs trigger a full run on change, so their tests can still use --related.
+  {
+    flags: [`--allow-read=deno.jsonc,deno.lock,libs/server/db/migrations,.woodpecker`],
+    paths: [
+      `tests/dependency-age.test.ts`,
+      `tests/ci-images.test.ts`,
+      `tests/ci-lane.test.ts`,
     ],
   },
   {
-    flags: [
-      `--allow-read=infra/compose,infra/postgres,infra/envs/.env.example,infra/scripts/e2e-local.sh,.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,docs/handoff.md,docs/woodpecker-ci-setup.md`,
+    flags: [],
+    paths: [
+      `tests/ci-stage-install.test.ts`,
+      `tests/stack-database.test.ts`,
+      `tests/load/group-plan.test.ts`,
     ],
-    paths: [`tests/compose-postgres.test.ts`],
-  },
-  {
-    flags: [`--allow-read=infra/compose,infra/configs/glitchtip-db.sql,infra/envs/.env.example`],
-    paths: [`tests/compose-errors.test.ts`],
   },
   {
     flags: [
@@ -148,24 +198,9 @@ export const GROUPS: TestGroup[] = [
     ],
   },
   {
-    flags: [
-      `--allow-read=apps/android/capacitor.config.json,apps/ios/capacitor.config.json,apps/ios/ios/App/App/Info.plist`,
-    ],
-    paths: [`tests/native-apps.test.ts`],
+    flags: [`--allow-read=infra/compose,infra/configs,tests`, `--allow-write=tests`],
+    paths: [`tests/compose-settings.test.ts`],
   },
-  {
-    flags: [`--allow-read=libs/server/db/migrations`],
-    paths: [`tests/migration-names.test.ts`],
-  },
-  {
-    flags: [`--allow-read=docs`],
-    paths: [`tests/docs-map.test.ts`],
-  },
-  {
-    flags: [`--allow-read=infra/agents`],
-    paths: [`tests/self-improve-brief.test.ts`],
-  },
-  // infra/scripts is left out of the other tools (deno.jsonc "exclude"); its tests run here.
   {
     flags: [
       `--allow-read=infra/envs,infra/compose/compose.shared.yml,deno.jsonc,tests,infra/scripts/init.ts`,
@@ -178,37 +213,97 @@ export const GROUPS: TestGroup[] = [
     ignore: [
       `infra/scripts/video-cut-flow.test.ts`,
       `infra/scripts/heavy.test.ts`,
+      `infra/scripts/e2e-local-reclaim.test.ts`,
       `infra/scripts/compose-ask.test.ts`,
+      `infra/scripts/oauth-callback.test.ts`,
+      `infra/scripts/youtube-sign-in.test.ts`,
+      `infra/scripts/deploy-lock.test.ts`,
       `infra/scripts/test-capture.test.ts`,
+      `infra/scripts/browser-plan.test.ts`,
+      `infra/scripts/check.test.ts`,
+      `infra/scripts/linked.test.ts`,
+      `infra/scripts/e2e-switched.test.ts`,
+      `infra/scripts/signals-tools.test.ts`,
     ],
   },
-  // Runs `sleep` as a command that misses its deadline.
+  // Reads from a real server on a loopback port with a client that stops reading.
   {
-    flags: [`--allow-run=sleep`],
+    flags: [`--allow-net=127.0.0.1`],
+    paths: [`apps/api/middlewares/open-reads-server.test.ts`],
+  },
+  // Open the sign-in scripts' callback on a loopback port and come back to it as the browser does.
+  {
+    flags: [`--allow-net=127.0.0.1`],
+    paths: [`infra/scripts/oauth-callback.test.ts`, `infra/scripts/youtube-sign-in.test.ts`],
+  },
+  // Hangs up on a server of its own in the middle of an upload.
+  { flags: [`--allow-net=127.0.0.1`], paths: [`tests/upload-hang-up.test.ts`] },
+  // Runs deploy.ts twice against a scratch checkout, with fake ssh and rsync on PATH.
+  {
+    flags: [`--allow-read`, `--allow-write=tests`, `--allow-run=git,deno`, `--allow-env=PATH`],
+    paths: [`infra/scripts/deploy-lock.test.ts`],
+  },
+  // Plans the GitHub jobs in a git repository of its own in a temp folder, and runs the
+  // script of the workflow's required check.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash,deno,git`],
+    paths: [`infra/scripts/browser-plan.test.ts`, `tests/github-browser-workflow.test.ts`],
+  },
+  // Run a task's script with a fake `deno`, or fake `gh` and `gitleaks`, first on PATH.
+  // The last runs a shell script with a fake `claude`.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=deno,sh`],
+    paths: [
+      `infra/scripts/e2e-switched.test.ts`,
+      `infra/scripts/signals-tools.test.ts`,
+      `tests/self-improve-run.test.ts`,
+    ],
+  },
+  // Runs the notice's script from its workflow file against a server of its own.
+  {
+    flags: [`--allow-read=.woodpecker`, `--allow-net=127.0.0.1`, `--allow-run=sh`],
+    paths: [`tests/nightly-workflows.test.ts`],
+  },
+  // Runs fake test groups as `deno eval` children.
+  { flags: [`--allow-run=deno`], paths: [`infra/scripts/test-capture.test.ts`] },
+  // Runs `sleep` as a command that misses its deadline, `printenv` to read what a command got.
+  {
+    flags: [`--allow-run=sleep,printenv`],
     paths: [`infra/scripts/compose-ask.test.ts`],
   },
-  // Runs `sh` and `deno test` in a temp dir as groups that hang or finish, and kills their process
-  // groups (`Deno.kill` needs unrestricted run access). It only writes and removes marker files.
+  // Starts the browser tests' proxy between two servers of its own.
   {
-    flags: [`--allow-write`, `--allow-run`],
-    paths: [`infra/scripts/test-capture.test.ts`],
+    flags: [`--allow-net=127.0.0.1`, `--allow-read`, `--allow-run=deno`],
+    paths: [`tests/e2e-proxy.test.ts`],
   },
-  // Runs infra/scripts/heavy.sh against fake limiters in a temp dir.
+  // Runs heavy.sh against fake limiters, and the scripts that reclaim killed runs, with the
+  // reclaim itself, against a fake container engine, in temp dirs.
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-run=bash`],
-    paths: [`infra/scripts/heavy.test.ts`],
+    paths: [
+      `infra/scripts/heavy.test.ts`,
+      `infra/scripts/e2e-local-reclaim.test.ts`,
+      `tests/run-throwaway.test.ts`,
+      `tests/reclaim-run-scripts.test.ts`,
+      `tests/ci-notes-off.test.ts`,
+      `tests/release-assets.test.ts`,
+    ],
+  },
+  {
+    flags: [`--allow-read=docs/deploy.md,tests`, `--allow-write=tests`, `--allow-run=sh`],
+    paths: [`tests/deploy-keys.test.ts`],
   },
   {
     flags: [`--allow-read`, `--allow-write`, `--allow-env`, `--allow-run=deno`],
-    paths: [`tests/db-reset-main.test.ts`, `tests/worker-demo-admins.test.ts`],
-  },
-  {
-    flags: [`--allow-read=apps/spa,docs/offline.md`],
-    paths: [`tests/offline-removal.test.ts`],
-  },
-  {
-    flags: [`--allow-read=apps/spa`],
-    paths: [`tests/realtime-removal.test.ts`, `tests/spa-reads.test.ts`],
+    paths: [
+      `tests/check-types.test.ts`,
+      `infra/scripts/check.test.ts`,
+      `tests/test-locks.test.ts`,
+      `tests/db-reset-main.test.ts`,
+      `tests/load/run.test.ts`,
+      `tests/root-tasks.test.ts`,
+      `tests/worker-demo-admins.test.ts`,
+    ],
   },
   {
     flags: [
@@ -226,46 +321,68 @@ export const GROUPS: TestGroup[] = [
     ],
     paths: [`tests/spa-sourcemaps.test.ts`],
   },
+  // `deno info` modules and `git ls-files` run as child processes, which no grant sandboxes.
   {
-    flags: [
-      `--allow-read=.woodpecker/ci.yml,.woodpecker/ci-browser.yml,.woodpecker/e2e-full.yml,.woodpecker/wip.yml,.woodpecker/release.yml,.woodpecker/deploy.yml.example,.woodpecker/deploy.yml,e2e,docs/browser-tests.md,docs/woodpecker-ci-setup.md,deno.jsonc`,
-    ],
-    // ci-notes-off is Pursekin's: it holds the notes-off spec in the pull-request check.
-    paths: [`tests/ci-browser-tests.test.ts`, `tests/ci-notes-off.test.ts`],
+    flags: [`--allow-read=.`, `--allow-run=deno,git`],
+    paths: [`tests/ci-lighthouse-paths.test.ts`],
   },
-  { flags: [], paths: [`tests/ci-stage-install.test.ts`] },
-  // Reads every file git tracks (docs/ids.md), which `git ls-files` lists.
+  // Reads every file git tracks (docs/ids.md). The migration names are compared with main's, which
+  // moves without a pull request changing, and its tests make repositories under tests/.
   {
     flags: [`--allow-read=.`, `--allow-write=tests`, `--allow-run=git`],
-    paths: [`tests/no-uuid-v4.test.ts`],
+    paths: [`tests/no-uuid-v4.test.ts`, `tests/migration-names.test.ts`],
   },
   // Reads every TypeScript file git tracks, which `git ls-files` lists.
   {
     flags: [`--allow-read=.`, `--allow-run=git`],
-    paths: [`tests/file-size.test.ts`, `tests/no-lib-back-imports.test.ts`],
+    paths: [
+      `tests/file-size.test.ts`,
+      `tests/no-lib-back-imports.test.ts`,
+      `tests/deno-version.test.ts`,
+    ],
   },
-  { flags: [`--allow-read=apps,libs,e2e`], paths: [`tests/no-issue-numbers-in-comments.test.ts`] },
-  { flags: [`--allow-read=e2e`], paths: [`tests/e2e-run-scripts.test.ts`] },
   {
     flags: [
-      `--allow-read=infra/backup,infra/compose/compose.shared.yml,infra/scripts/e2e-local.sh,tests`,
+      `--allow-read=.woodpecker,infra/backup,infra/compose/compose.shared.yml,infra/scripts/e2e-local.sh,` +
+      `infra/scripts/close-fds.sh,infra/scripts/e2e-local-reclaim.sh,tests`,
       `--allow-write=tests`,
       `--allow-run=bash`,
     ],
-    paths: [`tests/backup-and-e2e-scripts.test.ts`],
+    paths: [`tests/backup-and-e2e-scripts.test.ts`, `tests/runtimes-smoke.test.ts`],
   },
-  { flags: [`--allow-read=e2e`], paths: [`tests/e2e-spec-location.test.ts`] },
   {
     flags: [`--allow-read=.`, `--allow-env`, `--allow-sys`],
     paths: [`tests/playwright-retries.test.ts`],
   },
-  // Looks for Dockerfiles in every directory.
-  { flags: [`--allow-read=.`], paths: [`tests/dockerfiles.test.ts`] },
-  { flags: [], paths: [`tests/load/group-plan.test.ts`] },
   // Pushes from a git repository of its own in a temp folder, with a fake deno first on PATH.
   {
-    flags: [`--allow-read`, `--allow-write`, `--allow-run=git`, `--allow-env=PATH`],
-    paths: [`tests/pre-push-hook.test.ts`],
+    flags: [
+      `--allow-read`,
+      `--allow-write`,
+      `--allow-run=git`,
+      // The fixture hands the real runner this process's Deno cache.
+      `--allow-env=PATH,HOME,DENO_DIR,XDG_CACHE_HOME`,
+    ],
+    paths: [
+      `tests/pre-push-hook.test.ts`,
+      `tests/pre-push-hook-install.test.ts`,
+      `tests/pre-push-hook-rules.test.ts`,
+    ],
+  },
+  // The same fake push, and a real `deno check`.
+  {
+    flags: [
+      `--allow-read`,
+      `--allow-write`,
+      `--allow-run=git,deno`,
+      `--allow-env=PATH,HOME,DENO_DIR,XDG_CACHE_HOME`,
+    ],
+    paths: [`tests/pre-push-hook-types.test.ts`, `infra/scripts/linked.test.ts`],
+  },
+  // Runs e2e-local.sh and ci-browser.yml's installs in a temp folder, with fakes first on PATH.
+  {
+    flags: [`--allow-read`, `--allow-write`, `--allow-run=bash`, `--allow-env=PATH`],
+    paths: [`tests/e2e-local-install.test.ts`],
   },
   // The catalogs, and the apps' and libraries' sources for the keys they name.
   { flags: [`--allow-read=i18n,apps,libs`], paths: [`i18n`] },
@@ -313,11 +430,19 @@ export function groupOf(path: string): TestGroup | undefined {
  */
 const ELSEWHERE = [`tests/integration`, `tests/files`, `infra/scripts/video-cut-flow.test.ts`]
 
-/** The files among `files` that no group tests and no other task runs. */
+/**
+ * The shell test files CI runs: GitHub's `shell-tests` job (`shell-tests.sh`) runs the ones
+ * directly in `infra/scripts`, ci.yml's `backup-restore` the other one.
+ */
+const SHELL_TESTS_RUN = /^(infra\/scripts\/[^/]+\.test\.sh|infra\/backup\/restore\.test\.sh)$/
+
+/** The files among `files` that no group tests and no other task or CI step runs. */
 export function ungrouped(files: string[]): string[] {
-  return files.filter((file) =>
-    !groupOf(file) && !ELSEWHERE.some((root) => covers(root, file.replace(/^\.\//, ``)))
-  )
+  return files.filter((file) => {
+    const clean = file.replace(/^\.\//, ``)
+    if (clean.endsWith(`.sh`)) return !SHELL_TESTS_RUN.test(clean)
+    return !groupOf(file) && !ELSEWHERE.some((root) => covers(root, clean))
+  })
 }
 
 /**
@@ -337,8 +462,11 @@ export const RUN_ALL = [
   `apps/mpa/lighthouse/posts`,
   // Pursekin: the bank statement import tests read their synthetic statements.
   `tests/integration/statements`,
+  `infra/scripts/db-migrate.ts`, // The migration test launches this in a subprocess.
   `infra/scripts/test.ts`,
+  `infra/scripts/test-capture.ts`,
   `infra/scripts/test-integration.ts`,
+  `infra/scripts/test-locks.ts`,
 ]
 
 /** Whether a change to `path` runs every test. */
@@ -348,16 +476,19 @@ export function runsAll(path: string): boolean {
 
 /**
  * Whether a pull request may run only the files of `group` whose imports reach a change: it runs no
- * program and reads nothing from disk but what `runsAll`, so its imports are all it depends on.
+ * program, and reads and preloads nothing from disk but what `runsAll`, so its imports are all it
+ * depends on.
  */
 export function selectable(group: TestGroup): boolean {
   return group.flags.every((flag) =>
     flag.startsWith(`--allow-env`) ||
-    flag.startsWith(`--allow-read=`) && flag.slice(`--allow-read=`.length).split(`,`).every(runsAll)
+    flag.startsWith(`--allow-read=`) &&
+      flag.slice(`--allow-read=`.length).split(`,`).every(runsAll) ||
+    flag.startsWith(`--preload=`) && runsAll(flag.slice(`--preload=`.length))
   )
 }
 
-/** A file a pull request changes, and whether its head deleted it. */
+/** A changed file and whether it was deleted. */
 export interface Change {
   path: string
   deleted: boolean
@@ -392,42 +523,56 @@ async function git(args: string[]): Promise<string> {
 const PULL_REQUEST_EVENTS = [`pull_request`, `pull_request_metadata`]
 
 /**
- * The `--related` flags that limit a Woodpecker pull request's tests to the files whose imports
- * reach a change, or none to run every test; on a pull request or its title edit, with a note for
- * the log that says which.
+ * Limit eligible groups to tests whose imports reach a change. Locally, opt in with `--changed`.
+ * Git status includes staged and unstaged edits, plus new files that a diff against HEAD misses.
  *
- * The changes are the diff between the head and the target branch's tip. That needs no shared
- * history, which Woodpecker's one-commit clone lacks, and it also counts the target's newer
- * changes: a test whose imports reach neither runs the same code the target already passed.
- * A git failure throws, so the run fails instead of quietly running every test.
- * `env` and `run` stand in for the process's in tests. The target is fetched into `refs` only:
- * `--refmap=` stops git from also updating `refs/remotes/origin/<target>` through the remote's
- * configured rule, and FETCH_HEAD is left alone. A caller that runs beside another in the same
- * checkout (the `integration` and `check` CI steps) passes refs of its own, so the two never
- * write one ref.
+ * CI fetches the target branch and the history back to it before either test job: on Woodpecker
+ * the secrets step does, on GitHub the checkout.
+ * Diff from the merge base so a newer change on the target alone cannot trigger every test.
+ * A missing base fails the run instead of silently changing coverage.
  */
 export async function relatedFlags(
+  local: boolean,
   env = (name: string) => Deno.env.get(name),
   run = git,
-  refs = `refs/remotes/origin`,
 ): Promise<{ flags: string[]; note?: string }> {
   const event = env(`CI_PIPELINE_EVENT`) ?? ``
   const target = PULL_REQUEST_EVENTS.includes(event) && env(`CI_COMMIT_TARGET_BRANCH`)
-  if (!target) return { flags: [] }
-  const ref = `${refs}/${target}`
-  let changes: Change[]
-  try {
-    await run([
-      `fetch`,
-      `--no-tags`,
-      `--no-write-fetch-head`,
-      `--refmap=`,
-      `origin`,
-      `+refs/heads/${target}:${ref}`,
-    ])
-    changes = changesOf(await run([`diff`, `--name-status`, `--no-renames`, `-z`, ref, `HEAD`]))
-  } catch (error) {
-    throw new Error(`cannot find the files this pull request changed: ${(error as Error).message}`)
+  let changes: Change[] = []
+  if (target) {
+    const ref = `refs/remotes/origin/${target}`
+    try {
+      changes = changesOf(
+        await run([`diff`, `--name-status`, `--no-renames`, `-z`, `${ref}...HEAD`]),
+      )
+    } catch (error) {
+      throw new Error(
+        `cannot find the files this pull request changed: ${(error as Error).message}`,
+      )
+    }
+  } else if (local && !event) {
+    let status: string
+    try {
+      status = await run([
+        `status`,
+        `--porcelain=v1`,
+        `-z`,
+        `--no-renames`,
+        `--untracked-files=all`,
+      ])
+    } catch {
+      return { flags: [], note: `every test runs: git status failed` }
+    }
+    for (const entry of status.split(`\0`).filter(Boolean)) {
+      const path = entry.slice(3)
+      // Only ordinary additions and edits are safe to trace in an unfinished checkout.
+      if (!/^(?:[AM][M ]| M|\?\?) /.test(entry) || !/\.tsx?$/.test(path)) {
+        return { flags: [], note: `every test runs: cannot trace ${path}` }
+      }
+      changes.push({ path, deleted: false })
+    }
+  } else {
+    return { flags: [] }
   }
   const reason = runAllReason(changes)
   if (reason) return { flags: [], note: `every test runs: ${reason}` }
@@ -454,8 +599,8 @@ export function filesLine(task: string, run: number, total: number): string {
 }
 
 /**
- * Every `*.test.ts` and `*.test.tsx` file git tracks or would track: new files count, and ignored
- * folders (`node_modules`, `.volumes`, build output) do not.
+ * Every `*.test.ts`, `*.test.tsx` and `*.test.sh` file git tracks or would track: new files count,
+ * and ignored folders (`node_modules`, `.volumes`, build output) do not.
  */
 export async function testFiles(): Promise<string[]> {
   const files = await git([
@@ -465,6 +610,7 @@ export async function testFiles(): Promise<string[]> {
     `--exclude-standard`,
     `*.test.ts`,
     `*.test.tsx`,
+    `*.test.sh`,
   ])
   return files.split(`\0`).filter(Boolean)
 }
@@ -477,13 +623,11 @@ export interface Totals {
   steps: number
 }
 
-const ANSI = /\x1b\[[0-9;]*m/g
-
 /** Adds up the counts of every `ok | … passed …` or `FAILED | …` line in `output`. */
 export function totalsOf(output: string): Totals {
   const totals: Totals = { passed: 0, failed: 0, ignored: 0, steps: 0 }
   for (const line of output.replace(ANSI, ``).split(`\n`)) {
-    if (!/^(ok|FAILED) \| /.test(line)) continue
+    if (!SUMMARY.test(line)) continue
     for (
       const [, count, kind, steps] of line.matchAll(
         /(\d+) (passed|failed|ignored)(?: \((\d+) steps?\))?/g,
@@ -496,161 +640,42 @@ export function totalsOf(output: string): Totals {
   return totals
 }
 
-const PASSED = / \.\.\. ok \(/
-const BLOCK_START = /^------- (post-test )?output -------$/
-const BLOCK_END = /^----- (post-test )?output end -----$/
-
-/**
- * The output of a failed group without what passed: the result lines of passing tests and steps,
- * the output those tests printed, the "running N tests" headers and the "Check" lines. Failed tests,
- * their output,
- * the ERRORS section and anything else stay.
- */
-export function failuresOf(output: string): string {
-  // Lines, with each output block gathered into one entry; a block belongs to the result line
-  // that follows it.
-  const entries: string[][] = []
-  let block: string[] | undefined
-  for (const line of output.split(`\n`)) {
-    const plain = line.replace(ANSI, ``)
-    if (block) {
-      block.push(line)
-      if (BLOCK_END.test(plain)) block = undefined
-    } else if (BLOCK_START.test(plain)) entries.push(block = [line])
-    else entries.push([line])
-  }
-  const kept = entries.filter((entry, index) => {
-    const plain = entry[0].replace(ANSI, ``)
-    if (entry.length > 1 || BLOCK_START.test(plain)) {
-      const result = entries.slice(index + 1).find((next) => next.length === 1)?.[0] ?? ``
-      return !PASSED.test(result.replace(ANSI, ``))
-    }
-    return !PASSED.test(plain) && !/ \.\.\.$/.test(plain) && !/^Check /.test(plain) &&
-      !/^running \d+ tests? from /.test(plain)
+/** Counts and group outcomes for the final line, failure reports and exit status. */
+export function summaryOf(runs: readonly Run[], seconds: number) {
+  let silent = 0
+  const results = runs.map((run) => {
+    if (!missingCounts(run)) return run
+    silent++
+    return { ...run, success: false }
   })
-  return kept.flat().join(`\n`).replace(/\n{3,}/g, `\n\n`).trim()
+  const totals = totalsOf(runs.map((run) => run.output).join(`\n`))
+  const counts = `${totals.passed} passed (${totals.steps} steps) | ${totals.failed} failed` +
+    (totals.ignored ? ` | ${totals.ignored} ignored` : ``)
+  const failed = results.filter((run) => !run.success).length
+  let line = failed
+    ? `test: FAILED | ${counts} | ${failed} of ${runs.length} groups failed | ${seconds}s`
+    : `test: ok | ${counts} | ${runs.length} groups | ${seconds}s`
+  if (silent) {
+    line += ` | INCOMPLETE: no counts from ${silent} stopped group${silent > 1 ? `s` : ``}`
+  }
+  return { line, results, failed }
 }
 
 /**
- * The locale every test run gets, whatever the machine's, so a test that formats through the
- * default locale sees the same result everywhere. CI's image sets no locale: `Intl` formats as
- * `en-US` there already, and this only turns its `navigator.language` from `en-US-u-va-posix`
- * into `en-US`. The image lacks this locale, so a shell a test starts may warn about it on stderr.
+ * Everything printed for a failed group: its failures, why it stopped and the command that runs it
+ * again. A verbose run has printed the group's output already.
  */
-export const LOCALE_ENV = { LANG: `en_US.UTF-8`, LC_ALL: `en_US.UTF-8` }
-
-/**
- * How long one group may run before it is killed. The slowest group takes a few minutes on a loaded
- * CI host, so this leaves a wide margin and still ends a hung group long before CI's own limit.
- */
-const GROUP_DEADLINE_MS = 20 * 60_000
-
-/** What `deno test` prints on SIGINT before the tests that were still running. */
-const PENDING = `The following tests were pending:`
-
-/** How long a group gets to exit after each signal of the kill, before the next one. */
-const KILL_GRACE_MS = 5_000
-
-/**
- * Runs `command args` and returns whether it passed, and its stdout and then its stderr. A run
- * still going after two minutes is named once. One going after `deadlineMs` gets SIGINT, which
- * makes `deno test` print the tests still pending, then SIGTERM and SIGKILL if it stays alive, and
- * fails with the output so far and those pending tests. The group leads its own process group, so
- * the kill reaches every child it started, and a SIGHUP, SIGINT or SIGTERM to this process is
- * forwarded to the group before this process exits. A SIGKILL to this process cannot be forwarded,
- * so it leaves the group running.
- */
-export async function capture(
-  args: string[],
-  { command = `deno`, deadlineMs = GROUP_DEADLINE_MS, cwd, signal }: {
-    command?: string
-    deadlineMs?: number
-    cwd?: string
-    /** Ends the run at once like the deadline, for a test that must not race the clock. */
-    signal?: AbortSignal
-  } = {},
-): Promise<{ success: boolean; output: string }> {
-  const startedAt = performance.now()
-  const timers = new Set<number>()
-  const aborted = new Promise<`late`>((resolve) => {
-    if (signal?.aborted) resolve(`late`)
-    else signal?.addEventListener(`abort`, () => resolve(`late`), { once: true })
-  })
-  const after = (ms: number) =>
-    new Promise<`late`>((resolve) => timers.add(setTimeout(() => resolve(`late`), ms)))
-  timers.add(setTimeout(
-    () => console.log(`Still running after 2 min: ${command} ${args.join(` `)}`),
-    120_000,
-  ))
-  const child = new Deno.Command(command, {
-    args,
-    cwd,
-    env: LOCALE_ENV,
-    detached: true,
-    stdout: `piped`,
-    stderr: `piped`,
-  }).spawn()
-  const collect = (stream: ReadableStream<Uint8Array>, into: string[]) => {
-    const decoder = new TextDecoder()
-    const write = (chunk: Uint8Array) => void into.push(decoder.decode(chunk, { stream: true }))
-    const close = () => void into.push(decoder.decode())
-    return stream.pipeTo(new WritableStream({ write, close }))
-  }
-  const out: string[] = []
-  const err: string[] = []
-  const reading = Promise.all([collect(child.stdout, out), collect(child.stderr, err)])
-  reading.catch(() => {}) // A read that fails after the wait below gave up is not a crash.
-  // A closed terminal sends SIGHUP; the group, in a session of its own, would never get it.
-  const forwarded = [[`SIGHUP`, 129], [`SIGINT`, 130], [`SIGTERM`, 143]] as const
-  const listeners = forwarded.map(([name, code]) => {
-    const listener = () => {
-      try {
-        Deno.kill(-child.pid, name)
-      } catch { /* The group is already gone. */ }
-      // A microtask, so every group's listener runs before the exit, when two groups run at once.
-      queueMicrotask(() => Deno.exit(code))
-    }
-    Deno.addSignalListener(name, listener)
-    return [name, listener] as const
-  })
-  let timedOut = false
-  let success: boolean
-  try {
-    if (await Promise.race([child.status, after(deadlineMs), aborted]) === `late`) {
-      timedOut = true
-      for (const signal of [`SIGINT`, `SIGTERM`, `SIGKILL`] as const) {
-        try {
-          Deno.kill(-child.pid, signal)
-        } catch {
-          break // It exited between the deadline and the signal.
-        }
-        if (await Promise.race([child.status, after(KILL_GRACE_MS)]) !== `late`) break
-      }
-      try {
-        // The leader may exit on SIGINT while a child that ignores it lives on.
-        Deno.kill(-child.pid, `SIGKILL`)
-      } catch { /* No process is left in the group. */ }
-    }
-    success = (await child.status).success
-    await Promise.race([reading, after(2_000)])
-  } finally {
-    for (const [name, listener] of listeners) Deno.removeSignalListener(name, listener)
-    timers.forEach(clearTimeout)
-  }
-  let output = out.join(``) + err.join(``)
-  if (timedOut) {
-    const pending = output.replace(ANSI, ``).split(PENDING).at(1)?.trim()
-    const seconds = Math.round((performance.now() - startedAt) / 1000)
-    output += `\nKilled after ${seconds}s without finishing. Running: ${
-      pending ? `\n${pending}` : `unknown`
-    }\n`
-  }
-  return { success, output }
+export function reportOf(run: Run, paths: string[], args: string[], verbose: boolean): string {
+  return [
+    verbose ? undefined : failuresOf(run.output),
+    stoppedOf(run, args, paths),
+    `\nFailed: deno ${args.join(` `)}\n`,
+  ].filter((part) => part !== undefined).join(`\n`)
 }
 
 /**
- * Groups run at once. Each already runs its files on every core (`--parallel`); two at a time
- * hides the small groups' start-up behind the large one without starving it.
+ * Two groups at a time hide the small groups' start-up behind the large one.
+ * UNIT_ENV limits each parallel group to four workers.
  */
 const JOBS = 2
 
@@ -680,13 +705,20 @@ async function runPaths(paths: string[], extra: string[]): Promise<number> {
     runs.set(group, [...runs.get(group) ?? [], path])
   }
   let code = 0
+  const red: string[] = []
   for (const [group, groupPaths] of runs) {
-    const { success } = await new Deno.Command(`deno`, {
+    const { success, signal } = await new Deno.Command(`deno`, {
       args: testArgs(group, groupPaths, extra),
-      env: LOCALE_ENV,
+      env: UNIT_ENV,
     }).spawn().status
-    if (!success) code = 1
+    if (signal) console.log(`Stopped: ${groupPaths.join(` `)}: killed by ${signal}`)
+    if (!success) {
+      code = 1
+      red.push(groupPaths.join(` `))
+    }
   }
+  // A later group's output buries an earlier failure; a single group's end already names it.
+  if (runs.size > 1) { for (const failed of red) console.log(`Failed: deno task test ${failed}`) }
   return code
 }
 
@@ -698,50 +730,53 @@ async function runAll(extra: string[], verbose: boolean, related: string[]): Pro
   const files = await testFiles()
   const missing = ungrouped(files)
   if (missing.length) {
-    console.error(`No test group covers these files; add each to a group in infra/scripts/test.ts:`)
+    console.error(
+      `Nothing runs these test files. Add a TypeScript one to a group in infra/scripts/test.ts; ` +
+        `move a shell one directly into infra/scripts/, where CI's shell-tests job runs it:`,
+    )
     for (const file of missing.sort()) console.error(`  ${file}`)
     return 2
   }
   const started = performance.now()
-  const args = (group: TestGroup) =>
-    testArgs(group, group.paths, extra, related)
+  const args = (group: TestGroup) => testArgs(group, group.paths, extra, related)
   const run = (group: TestGroup) => () => capture(args(group))
   const parallel = GROUPS.filter((group) => !group.serial)
   const serial = GROUPS.filter((group) => group.serial)
-  const results = await pool(parallel.map(run), JOBS)
-  for (const group of serial) results.push(await run(group)())
+  const runs = await pool(parallel.map(run), JOBS)
+  for (const group of serial) runs.push(await run(group)())
   const order = [...parallel, ...serial]
-  let failed = 0
-  results.forEach(({ success, output }, index) => {
-    if (verbose) console.log(output)
-    if (success) return
-    if (!verbose) console.log(failuresOf(output))
-    failed++
-    console.log(`\nFailed: deno ${args(order[index]).join(` `)}\n`)
+  const seconds = Math.round((performance.now() - started) / 1000)
+  const { line, results, failed } = summaryOf(runs, seconds)
+  results.forEach((result, index) => {
+    if (verbose) console.log(result.output)
+    if (result.success) return
+    console.log(reportOf(result, order[index].paths, args(order[index]), verbose))
   })
-  const output = results.map((result) => result.output).join(`\n`)
   if (related.length) {
+    const output = results.map((result) => result.output).join(`\n`)
     console.log(filesLine(`test`, filesRun(output), files.filter((file) => groupOf(file)).length))
   }
-  const totals = totalsOf(output)
-  const seconds = Math.round((performance.now() - started) / 1000)
-  const counts = `${totals.passed} passed (${totals.steps} steps) | ${totals.failed} failed` +
-    (totals.ignored ? ` | ${totals.ignored} ignored` : ``)
-  console.log(
-    failed
-      ? `test: FAILED | ${counts} | ${failed} of ${GROUPS.length} groups failed | ${seconds}s`
-      : `test: ok | ${counts} | ${GROUPS.length} groups | ${seconds}s`,
-  )
+  const failures = results.flatMap((result, index) => failuresIn(result, order[index].paths))
+  if (failures.length) console.log([`Failed tests:`, ...failures].join(`\n  `))
+  console.log(line)
   if (failed) console.log(`One file with all its output: deno task test <file>`)
   return failed ? 1 : 0
 }
 
 if (import.meta.main) {
+  if (Deno.args[0] === `--runs-all`) {
+    const changed = await new Response(Deno.stdin.readable).text()
+    const path = changed.split(`\n`).find(runsAll)
+    if (path) console.log(path)
+    Deno.exit(0)
+  }
   const verbose = Deno.args.includes(`--verbose`) || Deno.env.get(`CI`) === `true`
-  const extra = Deno.args.filter((arg) => arg.startsWith(`-`) && arg !== `--verbose`)
+  const extra = Deno.args.filter((arg) =>
+    arg.startsWith(`-`) && arg !== `--verbose` && arg !== `--changed`
+  )
   const paths = Deno.args.filter((arg) => !arg.startsWith(`-`))
   if (paths.length) Deno.exit(await runPaths(paths, extra))
-  const { flags, note } = await relatedFlags()
+  const { flags, note } = await relatedFlags(Deno.args.includes(`--changed`))
   if (note) console.log(`test: ${note}`)
   Deno.exit(await runAll(extra, verbose, flags))
 }

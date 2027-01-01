@@ -7,9 +7,15 @@ import { GroupRole } from "@domain/groups"
 import { RATE_SOURCES } from "@domain/money"
 import { UserMFAStatus, UserRole } from "@domain/identity"
 import { DEV_ADMIN_EMAIL, PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
-import { JOB_AGGREGATE, OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
-import { WELCOME_NOTE_TITLE } from "@server/jobs/starter-data.ts"
+import { enqueueJob, JOB_AGGREGATE, OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
+import {
+  announceNotificationChange,
+  listenForNotificationChanges,
+} from "@server/notifications/notification-hint.ts"
+import { queueSubscriberIssue } from "@server/jobs/subscriber-issue.ts"
+import { STARTER_DATA_JOB, starterDataJob, WELCOME_NOTE_TITLE } from "@server/jobs/starter-data.ts"
 import { postgresFakePayments } from "@server/billing/fake-payments.ts"
+import type { OutboxEvent } from "@spy4x/server/outbox"
 import { readOnboarding } from "@server/auth/onboarding.ts"
 import { createOutboxProcessor } from "@server/jobs/wiring.ts"
 import { makeRecurringEntries } from "@server/jobs/recurring-entries.ts"
@@ -52,6 +58,8 @@ import {
   SeedRefusedError,
   seedWorkspace,
 } from "../../apps/worker/demo/seed.ts"
+import { apiCallRows, fakeApiCalls } from "../../apps/worker/demo/api-calls.ts"
+import { FAKE_FEEDBACK } from "../../apps/worker/demo/feedback.ts"
 import { KEPT_TABLES, wipeDatabase } from "../../apps/worker/demo/wipe.ts"
 import { readSeedPosts, upsertSeedPosts } from "@server/blog/seed-posts.ts"
 import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
@@ -72,6 +80,7 @@ import {
   findPlan,
   groupPlanId,
   PRO_PLAN_ID,
+  ReferralStatus,
 } from "@domain/billing"
 import { readBillingGift } from "@server/billing/billing-gifts.ts"
 import { PostgresBillingRepository } from "@server/billing/postgres-billing-repository.ts"
@@ -138,10 +147,10 @@ const STALE_TEMPLATE_MS = 2 * 60 * 60_000
 /** The starting points several tests share, each built once by the real function. */
 const FIXTURES = {
   seeded: async (sql: postgres.Sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)).toBe(true)
+    expect(await seedDemo(sql, OPTIONS)).toBe(true)
   },
   seededDev: async (sql: postgres.Sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, DEV_OPTIONS)).toBe(true)
+    expect(await seedDemo(sql, DEV_OPTIONS)).toBe(true)
   },
   resetPlain: (sql: postgres.Sql) =>
     resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY),
@@ -297,6 +306,7 @@ interface Counts extends postgres.Row {
   subscribers: number
   activeSessions: number
   passkeys: number
+  apiCallDays: number
 }
 
 async function count(sql: postgres.Sql): Promise<Counts> {
@@ -315,7 +325,8 @@ async function count(sql: postgres.Sql): Promise<Counts> {
       (SELECT COUNT(*)::int FROM subscribers) AS subscribers,
       (SELECT COUNT(*)::int FROM auth_sessions WHERE status = ${SessionStatus.Active})
         AS active_sessions,
-      (SELECT COUNT(*)::int FROM auth_passkeys) AS passkeys
+      (SELECT COUNT(*)::int FROM auth_passkeys) AS passkeys,
+      (SELECT COUNT(*)::int FROM api_calls_daily) AS api_call_days
   `
   return row
 }
@@ -381,6 +392,10 @@ function fakeFiles() {
   const stored = new Map<string, string>()
   return {
     stored,
+    delete(key: string) {
+      stored.delete(key)
+      return Promise.resolve()
+    },
     put: (key: string, bytes: Uint8Array) => {
       stored.set(key, String(bytes.length))
       return Promise.resolve()
@@ -394,22 +409,17 @@ async function drainJobs(
   dataSeed = OPTIONS.dataSeed,
   files = fakeFiles(),
 ): Promise<void> {
-  const db = new AppDbBase({ sql })
   const mail = {
     store: createPostgresAuthStore(sql),
     sender: null,
     brand: { webAppUrl: "http://app.localhost" },
     log: () => {},
   }
-  const processor = createOutboxProcessor(
+  const processor = createOutboxProcessor({
     sql,
     mail,
-    null,
-    null,
-    0,
-    true,
-    (userId) => seedWorkspace(db, sql, userId, dataSeed, new Date(), files),
-  )
+    sampleData: (userId) => seedWorkspace(sql, userId, dataSeed, NOW, files),
+  })
   // One batch at a time, until every queued job ran: the population queues theirs too.
   for (;;) {
     const result = await processor.drainOnce()
@@ -523,6 +533,58 @@ Deno.test("the development seed adds an administrator", async () => {
     expect(account.provenAt).not.toBeNull()
     expect(account.mfa).toBe(1)
     expect(account.role).toBe(UserRole.ADMIN)
+  })
+})
+
+Deno.test("the seeded administrator revoked the demo's revoked referral, on the audit trail", async () => {
+  await withSnapshot("seededDev", async (sql) => {
+    const [revoked] = await sql<{ id: string; groupId: string; reason: string }[]>`
+      SELECT id, referrer_group_id AS group_id, status_reason AS reason FROM referrals
+      WHERE status = ${ReferralStatus.Revoked}
+    `
+    const trail = await sql<{ email: string; identifier: string }[]>`
+      SELECT k.email, a.identifier
+      FROM auth_audits a JOIN auth_keys k ON k.user_id = a.user_id
+      WHERE a.event_type = ${BILLING_AUDIT_EVENTS.referralRevoked}
+    `
+    expect([...trail]).toEqual([{
+      email: DEV_ADMIN_EMAIL,
+      identifier: `group:${revoked.groupId} obj:${revoked.id} note:${revoked.reason}`,
+    }])
+  })
+})
+
+Deno.test("the demo seed shows feedback, some new, some done by the administrator, one quotable", async () => {
+  await withSnapshot("seededDev", async (sql) => {
+    const admin = await sql`SELECT id FROM users WHERE role = ${UserRole.ADMIN}`
+    const rows = await sql<{ done: boolean; doneBy: number | null; mayQuote: boolean }[]>`
+      SELECT done_at IS NOT NULL AS done, done_by AS "doneBy", may_quote AS "mayQuote"
+      FROM feedback ORDER BY created_at DESC
+    `
+    expect(rows.length).toBe(FAKE_FEEDBACK.length)
+    expect(rows.filter((row) => !row.done).length).toBeGreaterThan(0)
+    expect(rows.filter((row) => row.done).map((row) => row.doneBy)).toEqual([
+      admin[0].id,
+      admin[0].id,
+    ])
+    expect(rows.filter((row) => row.mayQuote).length).toBe(1)
+    expect(await sql`SELECT may_quote AS consent FROM feedback WHERE testimonial_approved`)
+      .toEqual([{ consent: true }])
+    // The quotable one is shown under its sender's own name.
+    const names = await sql`
+      SELECT f.quote_name AS "quoteName", u.first_name || ' ' || u.last_name AS name
+      FROM feedback f JOIN users u ON u.id = f.user_id WHERE f.may_quote
+    `
+    expect(names[0].quoteName).toBe(names[0].name)
+
+    // One done item shows a reply, already sent, and no mail waits for it.
+    const replies = await sql`
+      SELECT r.sent_by AS "sentBy", r.sent_at IS NOT NULL AS sent, f.done_at IS NOT NULL AS done
+      FROM feedback_replies r JOIN feedback f ON f.id = r.feedback_id
+    `
+    expect(replies).toEqual([{ sentBy: admin[0].id, sent: true, done: true }])
+    expect(await sql`SELECT id FROM outbox_events WHERE event_kind = 'feedback.reply-mail'`)
+      .toEqual([])
   })
 })
 
@@ -643,7 +705,6 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
     expect(amounts.map((row) => row.amounts).sort()).toEqual(expectedAmounts.sort())
     expect(Object.keys(expectedTransfers).some((key) => key.endsWith(`EUR>USD`))).toBe(true)
     expect(Object.keys(expectedTransfers).some((key) => key.endsWith(`USD>VND`))).toBe(true)
-    expect(Object.keys(expectedTransfers).some((key) => key.endsWith(`EUR>BTC`))).toBe(true)
     // No transfer is dated after its household's today or written before either account, and each
     // was written on its date's day in the household's zone.
     const [{ strays }] = await sql<{ strays: number }[]>`
@@ -740,12 +801,34 @@ Deno.test("the demo seed fills the database with the fake data", async () => {
       SELECT COUNT(*)::int AS items FROM catalog_items
     `
     expect(items).toBe(SAMPLE_CATALOG_ITEMS.length)
-    // Its tracking link sources (#483); the links are made by an operator's "Copy link".
+    // Its tracking link sources; the links are made by an operator's "Copy link".
     const [{ sources, links }] = await sql<{ sources: number; links: number }[]>`
       SELECT (SELECT COUNT(*)::int FROM catalog_link_sources) AS sources,
         (SELECT COUNT(*)::int FROM catalog_tracking_links) AS links
     `
     expect({ sources, links }).toEqual({ sources: SAMPLE_CATALOG_SOURCES.length, links: 0 })
+    // A few themed groups' token API calls over the last days, for the admin's chart.
+    const calls = fakeApiCalls(OPTIONS.dataSeed, data.groups.length)
+    const written = await sql<{ name: string; day: string; calls: number }[]>`
+      SELECT g.name, a.day::text AS day, a.calls FROM api_calls_daily a
+      JOIN groups g ON g.id = a.group_id ORDER BY g.name, a.day
+    `
+    const names = data.groups.map((group) => group.name)
+    expect(counts.apiCallDays).toBe(calls.length)
+    expect([...written]).toEqual(
+      apiCallRows(calls, names, NOW)
+        .map(({ groupId, day, calls }) => ({ name: groupId, day, calls }))
+        .sort((a, b) => a.name.localeCompare(b.name) || a.day.localeCompare(b.day)),
+    )
+    // The sample search counts: queries that found nothing, and picks in every position bucket.
+    const [searches] = await sql<{ empty: number; first: number; last: number }[]>`
+      SELECT COUNT(*) FILTER (WHERE empty > 0)::int AS empty,
+        COUNT(*) FILTER (WHERE picked_1 > 0)::int AS first,
+        COUNT(*) FILTER (WHERE picked_4_plus > 0)::int AS last FROM search_counts
+    `
+    expect(searches.empty).toBeGreaterThan(1)
+    expect(searches.first).toBeGreaterThan(0)
+    expect(searches.last).toBeGreaterThan(0)
     // A few days of recorded exchange rates, so a demo household converts without the network.
     const [{ rates }] = await sql<{ rates: number }[]>`
       SELECT COUNT(*)::int AS rates FROM exchange_rates
@@ -842,17 +925,136 @@ Deno.test("the demo household's spreadsheets hold its accounts, categories, budg
 
 Deno.test("the demo seed run again writes nothing but the administrator's role", async () => {
   await withSnapshot("seededDev", async (sql) => {
-    const db = new AppDbBase({ sql })
     const seeded = await count(sql)
     await sql`UPDATE users SET role = ${UserRole.VIEWER}`
     await sql`UPDATE auth_keys SET proven_at = NULL WHERE email = ${DEV_ADMIN_EMAIL}`
 
-    expect(await seedDemo(db, sql, DEV_OPTIONS)).toBe(false)
+    expect(await seedDemo(sql, DEV_OPTIONS)).toBe(false)
 
     expect(await count(sql)).toEqual(seeded)
     const admin = await accountOf(sql, DEV_ADMIN_EMAIL)
     expect(admin.role).toBe(UserRole.ADMIN)
     expect(admin.provenAt).not.toBeNull()
+  })
+})
+
+Deno.test("the sample groups tell the person's open pages once, after the write is saved", async () => {
+  await withSchema(async (sql) => {
+    await seedDemo(sql, OPTIONS)
+    const userId = await signUpVisitor(sql, "visitor@example.net")
+    const markerId = userId + 1_000_000
+    const told: Promise<number>[] = []
+    let markers = 0
+    // Other runs share the database's channels, so only this visitor and the marker count.
+    const stop = await listenForNotificationChanges(sql, (change) => {
+      if (change.userId === markerId) markers++
+      if (change.userId !== userId) return
+      told.push(workspaceOf(sql, userId).then(({ groups }) => groups.length))
+    }, () => {})
+    /** Postgres delivers in order: once the marker is here, everything before it is too. */
+    const delivered = async () => {
+      const wanted = markers + 1
+      await announceNotificationChange(sql, markerId)
+      const until = Date.now() + 10_000
+      while (markers < wanted && Date.now() < until) await new Promise((r) => setTimeout(r, 10))
+      expect(markers).toBe(wanted)
+    }
+    try {
+      const broken = {
+        put: () => Promise.reject(new Error("storage is down")),
+        delete: () => Promise.resolve(),
+      }
+      await expect(seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), broken))
+        .rejects.toThrow("storage is down")
+      await delivered()
+      expect(told).toEqual([])
+
+      await seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), fakeFiles())
+      await delivered()
+      expect(await Promise.all(told))
+        .toEqual([fakeWorkspace(OPTIONS.dataSeed).length + 1])
+    } finally {
+      await stop()
+    }
+  })
+})
+
+Deno.test("a sample group write that fails halfway leaves nothing, and the next try writes it all", async () => {
+  await withSchema(async (sql) => {
+    await seedDemo(sql, OPTIONS)
+    const userId = await signUpVisitor(sql, "visitor@example.net")
+    const broken = { ...fakeFiles(), put: () => Promise.reject(new Error("storage is down")) }
+
+    await expect(seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), broken))
+      .rejects.toThrow("storage is down")
+    expect((await workspaceOf(sql, userId)).groups).toHaveLength(1)
+
+    await seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), fakeFiles())
+    expect((await workspaceOf(sql, userId)).groups)
+      .toHaveLength(fakeWorkspace(OPTIONS.dataSeed).length + 1)
+  })
+})
+
+Deno.test("a failed starter upload leaves no sample files and a retry seeds the visitor", async () => {
+  await withSnapshot("seeded", async (sql) => {
+    const userId = await signUpVisitor(sql, "retry@example.net")
+    const files = fakeFiles()
+    const broken = {
+      ...files,
+      async put(key: string, bytes: Uint8Array) {
+        await files.put(key, bytes)
+        throw new Error("Upload failed")
+      },
+    }
+    await expect(seedWorkspace(sql, userId, OPTIONS.dataSeed, NOW, broken))
+      .rejects.toThrow("Upload failed")
+    expect(files.stored.size).toBe(0)
+    expect((await workspaceOf(sql, userId)).groups).toHaveLength(1)
+    await seedWorkspace(sql, userId, OPTIONS.dataSeed, NOW, files)
+    expect((await workspaceOf(sql, userId)).groups).toHaveLength(
+      1 + fakeWorkspace(OPTIONS.dataSeed).length,
+    )
+  })
+})
+
+Deno.test("two starter jobs give a visitor one set of sample groups", async () => {
+  await withSnapshot("seeded", async (sql) => {
+    const userId = await signUpVisitor(sql, "race@example.net")
+    const [request] = await sql`SELECT id FROM starter_data_requests WHERE user_id = ${userId}`
+    const event = {
+      aggregateType: JOB_AGGREGATE,
+      aggregateId: request.id,
+      eventKind: STARTER_DATA_JOB,
+    } as OutboxEvent
+    const job = starterDataJob(sql, {
+      sampleData: (id) => seedWorkspace(sql, id, OPTIONS.dataSeed, NOW),
+    })
+    // Hold the first group insert until both jobs are blocked. Without serialization both
+    // have now counted the same single membership and will write the entire workspace.
+    const jobs: Promise<void>[] = []
+    try {
+      await sql.begin(async (tx) => {
+        await tx`LOCK TABLE groups IN SHARE MODE`
+        jobs.push(job(event), job(event))
+        const deadline = Date.now() + 15000
+        while (Date.now() < deadline) {
+          const waiting = await tx`
+            SELECT pid FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'
+          `
+          if (waiting.length === 2) return
+          await tx`SELECT pg_stat_clear_snapshot(), pg_sleep(0.05)`
+        }
+        throw new Error("Both starter jobs must reach the lock before releasing the inserts")
+      })
+    } finally {
+      await Promise.all(jobs)
+    }
+    const workspace = await workspaceOf(sql, userId)
+    expect(workspace.groups.map((g) => g.name)).toEqual([
+      "Personal",
+      ...fakeWorkspace(OPTIONS.dataSeed).map((g) => g.name),
+    ])
   })
 })
 
@@ -875,7 +1077,7 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
           : group.members.find((m) => m.member === "you")!.role,
         notes: group.notes.length,
         tags: group.tags.length,
-        currencies: ["BTC", "EUR", "USD", "VND"],
+        currencies: ["EUR", "USD", "VND"],
       })),
     ])
     expect(workspace.selected).toBe(owned.name)
@@ -980,7 +1182,7 @@ Deno.test("the demo's and a visitor's households repeat rent and a subscription 
     const userId = await signUpVisitor(sql, "visitor@example.net")
     await drainJobs(sql)
     const population = fakeDemoData(OPTIONS.dataSeed, NOW).groups
-    const sample = fakeWorkspace(OPTIONS.dataSeed)
+    const sample = fakeWorkspace(OPTIONS.dataSeed, NOW)
     const rules = await sql<
       {
         group: string
@@ -1080,7 +1282,7 @@ Deno.test("a visitor gets tags and notes in the group they own when its partner 
   // fake-data.test.ts.
   for (const today of [18]) {
     await withSchema(async (sql) => {
-      await seedDemo(new AppDbBase({ sql }), sql, { ...OPTIONS, dataSeed: today })
+      await seedDemo(sql, { ...OPTIONS, dataSeed: today })
       const userId = await signUpVisitor(sql, "late@example.net")
       await drainJobs(sql, today + 1)
 
@@ -1099,7 +1301,7 @@ Deno.test("the demo seed fails when sign-up refuses an account that does not exi
     // Longer than the password hasher takes, so sign-up answers `null` as for a taken address.
     const refused = { ...OPTIONS, adminPassword: "x".repeat(100_000) }
 
-    await expect(seedDemo(new AppDbBase({ sql }), sql, refused)).rejects.toThrow(SeedRefusedError)
+    await expect(seedDemo(sql, refused)).rejects.toThrow(SeedRefusedError)
 
     expect((await count(sql)).users).toBe(0)
   })
@@ -1116,12 +1318,12 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
     expect(seedPosts.length).toBeGreaterThan(0)
     await upsertSeedPosts(sql, seedPosts)
-    // A live post moved with "Change URL": its old address is the website's too (#418).
+    // A live post moved with "Change URL": its old address is the website's too.
     await sql`
       UPDATE blog_posts SET slug = slug || '-moved'
       WHERE id = (SELECT id FROM blog_posts WHERE published_at IS NOT NULL ORDER BY id LIMIT 1)
     `
-    // An operator's earlier version of a post, which History brings back (#418).
+    // An operator's earlier version of a post, which History brings back.
     await sql`
       INSERT INTO blog_post_revisions (
         id, post_id, slug, title, description, body_md, language, saved_by_id, saved_by_name
@@ -1129,7 +1331,7 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       SELECT ${uuidV7()}, id, slug, title, description, body_md, language, ${before}, 'Maya Chen'
       FROM blog_posts ORDER BY id LIMIT 1
     `
-    // A post's draft video and a Short upload in progress (#1130): the website's, not demo data.
+    // A post's draft video and a Short upload in progress: the website's, not demo data.
     await sql`
       INSERT INTO post_videos (id, post_id, kind, file_key, content_type, size)
       SELECT ${uuidV7()}, id, 1, 'blog/videos/' || id || '/v.mp4', 'video/mp4', 1000
@@ -1153,19 +1355,34 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     `
     // A website reader who left: the seed writes no unsubscribes, so this is the kept row.
     await websiteReader(sql, `left@seed.test`, { leaves: true })
+    // An address the mail server refused for an issue: the seed writes none.
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      SELECT list_id, issue, 'refused-mark', 'permanent' FROM subscriber_sends LIMIT 1
+    `
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
     await signUpVisitor(sql, "wiped@example.net")
     await drainJobs(sql)
+    await sql`
+      INSERT INTO subscriber_issue_content (id, list_id, issue_id, subject, html, text)
+      VALUES (${uuidV7()}, 'news', 'past', 'Past issue', '<p>Past</p>', 'Past')
+    `
+    await sql`
+      INSERT INTO outbox_events
+        (id, event_kind, aggregate_type, aggregate_id, aggregate_version, group_id, actor_user_id)
+      SELECT ${uuidV7()}, 'blog.publish', 'job', ${uuidV7()}, 1, group_id, user_id
+      FROM group_members LIMIT 1
+    `
     const keys = await sql<{ objectKey: string }[]>`SELECT object_key FROM note_attachments`
     expect(keys.length).toBeGreaterThan(0)
-    // A profile picture's object is queued too (#228); the seed gives nobody one.
+    // A profile picture's object is queued too; the seed gives nobody one.
     const picture = uuidV7()
     await sql`
       UPDATE users SET picture_id = ${picture}, picture_type = 'image/webp', picture_state = 2
       WHERE id = (SELECT min(id) FROM users)
     `
     keys.push({ objectKey: `pictures/${picture}` })
-    // And its processed width (#464).
+    // And its processed width.
     await sql`
       INSERT INTO images (id, object_key, processed_at) VALUES (${picture}, ${`pictures/${picture}`}, now())
     `
@@ -1174,6 +1391,15 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       VALUES (${`pictures/${picture}/480.webp`}, ${picture}, 'image/webp', 480, 480)
     `
     keys.push({ objectKey: `pictures/${picture}/480.webp` })
+    // An image a post's body shows stays, with its width, and nothing of it is queued.
+    const blogImage = await insertBlogImage(sql)
+    // A picture with no images row, as one not yet processed: only the user's own row names it.
+    const unprocessed = uuidV7()
+    await sql`
+      UPDATE users SET picture_id = ${unprocessed}, picture_type = 'image/webp', picture_state = 2
+      WHERE id = (SELECT max(id) FROM users)
+    `
+    keys.push({ objectKey: `pictures/${unprocessed}` })
     // A paid rate source's calls this month: its cap holds across the wipe.
     await sql`INSERT INTO rate_source_calls (source, month, calls) VALUES ('paid', date_trunc('month', now()), 3)`
     // Rate history next to the seed's sample rates: the ECB's real rate on a sample day, the
@@ -1245,6 +1471,8 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
         (SELECT COUNT(*)::int FROM blog_share_results) AS results
     `
     expect(shared).toEqual({ channels: SAMPLE_CHANNELS.length, shares: 2, results: 1 })
+    const images = await sql<{ id: string }[]>`SELECT id FROM images`
+    expect(images.map((row) => row.id)).toEqual([blogImage])
     const [{ calls }] = await sql<{ calls: number }[]>`
       SELECT sum(calls)::int AS calls FROM rate_source_calls
     `
@@ -1263,7 +1491,7 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     ])
 
     // The next seed writes the sample rates fresh, next to the real ones.
-    await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
+    await seedDemo(sql, OPTIONS)
     const [{ after }] = await sql<{ after: number }[]>`SELECT min(id) AS after FROM users`
     expect(after).toBeGreaterThan(before)
     const reseeded = await rateRows()
@@ -1273,6 +1501,86 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     )
   })
 })
+
+Deno.test("the wipe keeps only pending website jobs with their schedules, claims and retries (#2723)", async () => {
+  await withSchema(async (sql) => {
+    const jobs = () => sql`SELECT * FROM outbox_events ORDER BY id`
+    await wipeDatabase(sql)
+    expect(await jobs()).toHaveLength(0)
+
+    await enqueueJob(sql, `blog.video-send`, uuidV7(), { inMs: 86_400_000 })
+    const retry = await enqueueJob(sql, `blog.post-telegram`, uuidV7(), { inMs: 60_000 })
+    await sql`
+      UPDATE outbox_events SET attempt_count = 2, last_error_code = 'timeout' WHERE id = ${retry}
+    `
+    await queueSubscriberIssue(sql, `news`, {
+      id: `partial`,
+      subject: `Update`,
+      letter: { html: `<p>News</p>`, text: `News` },
+      language: null,
+    })
+    await sql`UPDATE outbox_events SET claimed_at = now() WHERE event_kind = 'subscribers.send-issue'`
+    await sql`
+      INSERT INTO subscriber_sends (list_id, issue, subject, started_at)
+      VALUES ('news', 'partial', 'Update', now())
+    `
+    await sql`INSERT INTO subscriber_send_recipients VALUES ('news', 'partial', 'already-sent')`
+    const expected = await jobs()
+    expect(expected).toHaveLength(3)
+    const content = await sql`SELECT * FROM subscriber_issue_content`
+
+    await sql`
+      INSERT INTO outbox_events
+        (id, event_kind, aggregate_type, aggregate_id, aggregate_version, processed_at, cancelled_at)
+      VALUES
+        (${uuidV7()}, 'blog.publish', 'job', ${uuidV7()}, 1, now(), NULL),
+        (${uuidV7()}, 'blog.publish', 'job', ${uuidV7()}, 1, NULL, now()),
+        (${uuidV7()}, 'blog.publish', 'post', ${uuidV7()}, 1, NULL, NULL),
+        (${uuidV7()}, 'subscribers.confirm-mail', 'job', ${uuidV7()}, 1, NULL, NULL)
+    `
+    await sql`CREATE TABLE demo_website_jobs (id int)`
+    await sql`INSERT INTO demo_website_jobs VALUES (1)`
+    await wipeDatabase(sql)
+    expect(await sql`SELECT * FROM demo_website_jobs`).toHaveLength(0)
+    await wipeDatabase(sql)
+    expect(await jobs()).toEqual(expected)
+    expect(await sql`SELECT * FROM subscriber_issue_content`).toEqual(content)
+    const sent = await sql`
+      SELECT mark FROM subscriber_send_recipients WHERE list_id = 'news' AND issue = 'partial'
+    `
+    expect(sent).toEqual([{ mark: `already-sent` }])
+  })
+})
+
+Deno.test("a failed wipe rolls back the job queue (#2723)", async () => {
+  await withSchema(async (sql) => {
+    await enqueueJob(sql, `blog.video-send`, uuidV7(), { inMs: 0 })
+    await enqueueJob(sql, OUTBOX_CLEANUP_JOB, uuidV7(), { inMs: 0 })
+    const before = await sql`SELECT * FROM outbox_events ORDER BY id`
+    await sql`
+      CREATE FUNCTION fail_wipe() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'wipe interrupted'; END $$
+    `
+    await sql`
+      CREATE TRIGGER fail_wipe AFTER TRUNCATE ON outbox_events
+      FOR EACH STATEMENT EXECUTE FUNCTION fail_wipe()
+    `
+    await expect(wipeDatabase(sql)).rejects.toThrow("wipe interrupted")
+    expect(await sql`SELECT * FROM outbox_events ORDER BY id`).toEqual(before)
+  })
+})
+
+/** A blog image the worker made only its first width of, as an upload leaves it; answers its id. */
+async function insertBlogImage(sql: postgres.Sql): Promise<string> {
+  const id = uuidV7()
+  await sql`INSERT INTO images (id, object_key) VALUES (${id}, ${`blog/${id}`})`
+  await sql`
+    INSERT INTO image_variants (object_key, image_id, content_type, width, height)
+    VALUES (${`blog/${id}/480.webp`}, ${id}, 'image/webp', 480, 320)
+  `
+  await sql`INSERT INTO blog_images (id, created_by) VALUES (${id}, 1)`
+  return id
+}
 
 /** Subscribes `email` to the newsletter as the website's confirm link does, and unsubscribes it. */
 async function websiteReader(sql: postgres.Sql, email: string, { leaves = false } = {}) {
@@ -1301,6 +1609,10 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
       INSERT INTO subscriber_sends (list_id, issue, subject, started_at)
       VALUES (${list}, 'welcome-post', 'Welcome', now())
     `
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      VALUES (${list}, 'welcome-post', 'refused-mark', 'permanent')
+    `
 
     // Two nights: the second day's fake people are others, so yesterday's must go.
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
@@ -1317,6 +1629,8 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
     expect(emails.filter(isExampleAddress).length).toBe(FAKE_COUNTS.subscribers)
     const marks = await sql<{ mark: string }[]>`SELECT mark FROM subscriber_unsubscribes`
     expect(marks.map((row) => row.mark)).toEqual([left])
+    const refusals = await sql`SELECT mark FROM subscriber_send_failures WHERE list_id = ${list}`
+    expect(refusals).toEqual([{ mark: `refused-mark` }])
     const sends = await sql<{ issue: string }[]>`SELECT issue FROM subscriber_sends ORDER BY issue`
     expect(sends.map((row) => row.issue)).toEqual(
       [`welcome-post`, ...SENT_ISSUES.map((sent) => sent.issue)].sort(),
@@ -1327,7 +1641,7 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
 Deno.test("an operator account left in the demo makes the worker seed it again", async () => {
   await withSchema(async (sql) => {
     // What a development seed of the same day leaves: the population and an administrator.
-    await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, dataSeed: 20261020 })
+    await seedDemo(sql, { ...DEV_OPTIONS, dataSeed: 20261020 })
     expect(await isDemoSeeded(sql, DAY)).toBe(false)
 
     await resetDemo(sql, { subscribers: SUBSCRIBERS, admins: null }, DAY)
@@ -1528,9 +1842,10 @@ Deno.test("what a visitor can start with a seeded address between the wipe and t
     }
 
     await createAdmin(db, sql, PEPPER, PASSWORD)
-    expect(await seedDemo(db, sql, options)).toBe(true)
+    expect(await seedDemo(sql, options)).toBe(true)
 
     // The day's population and the private administrator are there, so the worker is done.
+    await sql`INSERT INTO demo_seeds (data_seed) VALUES (${options.dataSeed})`
     expect(await isDemoSeeded(sql, DAY, { privateAdmin: true, publicAdmin: false })).toBe(true)
     const owners = await sql<{ userId: number }[]>`
       SELECT user_id FROM auth_keys WHERE method = 'password' AND subject IN ${
@@ -1644,10 +1959,10 @@ async function outOfOrder(
 }
 
 Deno.test("the seeds' audit rows are never after now and have ids in the order of their times", async () => {
-  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now (#469).
+  // A Friday that passed, and the Tuesday that dated a GitHub link 50 minutes after now.
   for (const now of [new Date("2026-10-23T12:00:00Z"), new Date("2026-10-27T18:25:59Z")]) {
     await withSchema(async (sql) => {
-      await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, now })
+      await seedDemo(sql, { ...DEV_OPTIONS, now })
       for (const table of ["audit_events", "auth_audits"]) {
         const [{ latest }] = await sql<{ latest: Date }[]>`
           SELECT max(created_at) AS latest FROM ${sql(table)}
@@ -1802,7 +2117,7 @@ const NO_NOTES = { notes: 0, tags: 0, noteTags: 0, attachments: 0, imports: 0, a
 
 Deno.test("with notes off, the demo seed writes every person and group but no notes, tags or attachments", async () => {
   await withSchema(async (sql) => {
-    expect(await seedDemo(new AppDbBase({ sql }), sql, { ...DEV_OPTIONS, notes: NOTES_OFF }))
+    expect(await seedDemo(sql, { ...DEV_OPTIONS, notes: NOTES_OFF }))
       .toBe(true)
 
     expect(await notesRows(sql)).toEqual(NO_NOTES)
@@ -1843,12 +2158,11 @@ Deno.test("with notes off, the demo seed writes every person and group but no no
 
 Deno.test("with notes off, a visitor's sample groups have members but no notes, tags or files", async () => {
   await withSchema(async (sql) => {
-    const db = new AppDbBase({ sql })
-    await seedDemo(db, sql, { ...OPTIONS, notes: NOTES_OFF })
+    await seedDemo(sql, { ...OPTIONS, notes: NOTES_OFF })
     const userId = await signUpVisitor(sql, "visitor@example.net")
     const files = fakeFiles()
 
-    await seedWorkspace(db, sql, userId, OPTIONS.dataSeed, new Date(), files, NOTES_OFF)
+    await seedWorkspace(sql, userId, OPTIONS.dataSeed, new Date(), files, NOTES_OFF)
 
     const { groups } = await workspaceOf(sql, userId)
     // The visitor's own first group and the three sample groups.
