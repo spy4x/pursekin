@@ -405,13 +405,13 @@ export function createTransactionsStore(
 
   /**
    * Takes what the person changed, kept consistent by {@link entryChange}: the category, the
-   * currency and the stated account amount follow the kind and the account. A new account,
-   * currency or date drops the rate prompt.
+   * currency and the stated account amount follow the kind, the account and the amount. A new
+   * account, currency or date drops the rate prompt.
    */
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
     if (!current) return
-    const changed = entryChange(current, next, references)
+    const changed = entryChange(current, next, references, current.base)
     form.value = next.kind === undefined ? changed : {
       ...changed,
       parts: clearUnfitParts(changed.parts, changed.kind, references.categoryKind),

@@ -450,6 +450,24 @@ describe("the transaction editor", () => {
     expect(calls[0].input).not.toHaveProperty("accountAmount")
   })
 
+  it("sends no old account amount with a corrected amount, and keeps it when the amount is put back", async () => {
+    const { store, calls } = harness({}, [
+      entry("t-1", { currency: "EUR", amount: -10000, accountAmount: -10800, converted: false }),
+    ])
+    await store.open(groupId)
+    store.startEdit("t-1")
+    store.change({ amount: 5000 })
+    store.change({ amount: 10000 })
+    expect(store.unsaved.value).toBe(false)
+    expect(store.form.value?.accountAmount).toBe(10800)
+
+    store.change({ amount: 5000 })
+    await store.save()
+
+    expect(calls[0].input).toMatchObject({ amount: 5000, currency: "EUR" })
+    expect(calls[0].input).not.toHaveProperty("accountAmount")
+  })
+
   it("opens an entry with the person's own rate with that account amount", async () => {
     const { store } = harness({}, [
       entry("t-1", { currency: "EUR", amount: -450, accountAmount: -500, converted: false }),
