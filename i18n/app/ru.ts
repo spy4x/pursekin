@@ -3603,6 +3603,15 @@ export default {
   "Accounts.valueAsOf": "Стоимость на {date}",
   "Accounts.balanceAsOf": "Остаток на {date}",
   "Accounts.balanceTooLarge": "Слишком большая сумма",
+  "Accounts.savedCopyTitle": "Сохранённая копия счетов",
+  "Accounts.savedCopyBody":
+    "Нет связи с сервером. Показаны балансы и чистые активы, сохранённые на этом устройстве: {time}. Изменений, сделанных с тех пор, здесь нет.",
+  "Accounts.waiting": {
+    "one": "{count} изменение в операциях ждёт отправки, поэтому в балансах его пока нет.",
+    "few": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "many": "{count} изменений в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "other": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+  },
   "Accounts.updateValue": "Обновить стоимость…",
   "Accounts.updateBalance": "Обновить остаток…",
   "AccountEditor.valueSummary": "Стоимость {amount} · на {date}",

@@ -2795,6 +2795,12 @@ export default {
   "Accounts.valueAsOf": "截至 {date} 的估值",
   "Accounts.balanceAsOf": "截至 {date} 的余额",
   "Accounts.balanceTooLarge": "金额太大，无法显示",
+  "Accounts.savedCopyTitle": "账户的已保存副本",
+  "Accounts.savedCopyBody":
+    "无法连接服务器。正在显示此设备上保存的余额和净资产：{time}。此后的更改不在其中。",
+  "Accounts.waiting": {
+    "other": "{count} 项交易更改等待发送，尚未计入这些余额。",
+  },
   "Accounts.updateValue": "更新估值…",
   "Accounts.updateBalance": "更新余额…",
   "AccountEditor.valueSummary": "估值 {amount} · 截至 {date}",

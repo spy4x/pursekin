@@ -70,6 +70,15 @@ describe("transactionRow", () => {
     expect(row.accountCurrency).toBe("USD")
   })
 
+  it("marks an entry the server has not converted yet as queued, a new one or an offline edit", () => {
+    const foreign = { ...entry, amount: -500, currency: "USD", converted: true }
+    const queued = (over: Partial<TransactionItem>) =>
+      transactionRow({ ...foreign, ...over }, context).queued
+    expect(queued({ version: 0, accountAmount: 0 })).toBe(true)
+    expect(queued({ version: 3, accountAmount: 0 })).toBe(true)
+    expect(queued({ version: 3, accountAmount: -450 })).toBe(false)
+  })
+
   describe("otherParts", () => {
     const part = (categoryId: string) => ({ categoryId, amount: -150, accountAmount: -150 })
     const others = (parts?: TransactionItem["parts"]) =>

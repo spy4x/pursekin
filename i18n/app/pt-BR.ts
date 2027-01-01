@@ -3438,6 +3438,17 @@ export default {
   "Accounts.valueAsOf": "Valor em {date}",
   "Accounts.balanceAsOf": "Saldo em {date}",
   "Accounts.balanceTooLarge": "Grande demais",
+  "Accounts.savedCopyTitle": "Cópia salva das suas contas",
+  "Accounts.savedCopyBody":
+    "Não foi possível falar com o servidor. Mostrando os saldos e o patrimônio líquido salvos neste dispositivo: {time}. Alterações feitas desde então não aparecem.",
+  "Accounts.waiting": {
+    "one":
+      "{count} alteração nos seus lançamentos está aguardando envio e ainda não entrou nestes saldos.",
+    "many":
+      "{count} de alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+    "other":
+      "{count} alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+  },
   "Accounts.updateValue": "Atualizar valor…",
   "Accounts.updateBalance": "Atualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · em {date}",

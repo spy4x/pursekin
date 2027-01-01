@@ -3556,6 +3556,17 @@ export default {
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
   "Accounts.balanceTooLarge": "Trop élevé",
+  "Accounts.savedCopyTitle": "Copie enregistrée de vos comptes",
+  "Accounts.savedCopyBody":
+    "Impossible de joindre le serveur. Voici les soldes et le patrimoine net enregistrés sur cet appareil : {time}. Les modifications faites depuis n’y figurent pas.",
+  "Accounts.waiting": {
+    "one":
+      "{count} modification de vos opérations est en attente d’envoi et ne figure pas encore dans ces soldes.",
+    "many":
+      "{count} de modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+    "other":
+      "{count} modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+  },
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",
