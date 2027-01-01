@@ -96,11 +96,14 @@ export function BudgetsView() {
   }, [now])
   // Every minute, and when a suspended app, whose timers stood still, is shown again.
   useEffect(() => {
-    const tick = () =>
+    const tick = () => {
+      // The month's end never closes a dialog someone is filling in: a later minute moves on.
+      if (store.form.value ?? store.assignForm.value ?? store.moveForm.value) return
       setNow((last) => {
         const next = new Date()
         return monthAt(next) === monthAt(last) ? last : next
       })
+    }
     const timer = setInterval(tick, 60_000)
     document.addEventListener(`visibilitychange`, tick)
     return () => {

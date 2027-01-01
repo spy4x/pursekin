@@ -117,6 +117,26 @@ describe("Budgets over the end of a month", () => {
     expect(budgetsStore.month.value).toBe("2026-11")
   })
 
+  it("waits for an open dialog to close before it moves to the new month", async () => {
+    await show()
+    await act(() => {
+      budgetsStore.assignForm.value = {
+        categoryId: null,
+        amount: 500,
+        base: 0,
+        conflict: false,
+        categoryError: null,
+        error: null,
+        plan: null,
+      }
+    })
+    await act(() => time.tick(60 * 60 * 1000))
+    expect([budgetsStore.month.value, past()]).toEqual(["2026-11", false])
+    await act(() => budgetsStore.closeAssign())
+    await act(() => time.tick(60 * 1000))
+    expect(budgetsStore.month.value).toBe("2026-12")
+  })
+
   it("opens the month a link names, even the month that has ended", async () => {
     await show()
     await leave()
