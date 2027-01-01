@@ -2760,8 +2760,8 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}。</label>{text}",
   "ApprovalPage.readOnlyHint": "グループのメモを閲覧できます。変更はできません。",
   "ApprovalPage.readWriteHint": "メモの追加と編集もできます。削除はできません。",
-  "ApprovalPage.readOnlyDataHint": "グループのデータを閲覧できます。変更はできません。",
-  "ApprovalPage.readWriteDataHint": "グループのデータの追加と編集もできます。",
+  "ApprovalPage.readOnlyDataHint": "口座、カテゴリ、取引、振替を閲覧できます。変更はできません。",
+  "ApprovalPage.readWriteDataHint": "取引と振替の追加もできます。変更や削除はできません。",
   "ApprovalPage.cannot":
     "パスワード、プロフィール、ほかのグループの情報がアプリに渡ることはありません。",
   "ApprovalPage.data":

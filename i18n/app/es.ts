@@ -3123,8 +3123,10 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
   "ApprovalPage.readOnlyHint": "Puede leer las notas del grupo. No puede cambiar nada.",
   "ApprovalPage.readWriteHint": "También puede añadir y editar notas. No puede eliminarlas.",
-  "ApprovalPage.readOnlyDataHint": "Puede leer los datos del grupo. No puede cambiar nada.",
-  "ApprovalPage.readWriteDataHint": "También puede añadir y editar los datos del grupo.",
+  "ApprovalPage.readOnlyDataHint":
+    "Puede leer cuentas, categorías, movimientos y transferencias. No puede cambiar nada.",
+  "ApprovalPage.readWriteDataHint":
+    "También puede añadir movimientos y transferencias. No puede cambiarlos ni eliminarlos.",
   "ApprovalPage.cannot": "Nunca recibe tu contraseña, tu perfil ni tus otros grupos.",
   "ApprovalPage.data":
     "Lo que lee {app} se envía a la empresa responsable de la app y se trata según las condiciones de esa empresa. Si revocas el acceso, deja de leer, pero no se elimina lo que ya se envió.",
