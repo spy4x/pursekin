@@ -60,11 +60,12 @@ export const statementAiPayloadSchema = type({
   "+": `reject`,
 })
 
-/** The payload of `statement.aiSend`: the import and optionally the provider shown in the sample. */
+/** The payload of `statement.aiSend`: the import and optionally the provider/target shown in the sample. */
 export const statementAiSendPayloadSchema = type({
   groupId: UUID_PATTERN,
   importId: UUID_PATTERN,
   "provider?": `string`,
+  "target?": `string`,
   "+": `reject`,
 })
 
@@ -92,8 +93,10 @@ export interface StatementAiPayload {
   actor: Actor
   groupId: string
   importId: string
-  /** The provider the person consented to in `statement.aiSample`. */
+  /** The provider display name the person consented to in `statement.aiSample`. */
   provider?: string
+  /** The full provider target key (preset + custom origin) consented to in `statement.aiSample`. */
+  target?: string
   /** The request this came from. */
   requestId?: string
   /** Makes a retried send safe; see the idempotency middleware on the command bus. */
@@ -102,10 +105,12 @@ export interface StatementAiPayload {
 
 /**
  * What would be sent to the AI provider for an import that asks {@link MAP_COLUMNS}: the
- * provider's name and the exact prompt, or `null` when the library reads the file without one.
+ * provider's display name, its full target key (preset + custom origin), and the exact prompt, or
+ * `null` when the library reads the file without one.
  */
 export interface StatementAiSample {
   provider: string
+  target?: string
   prompt: string | null
 }
 

@@ -348,7 +348,7 @@ export default {
   "GroupAiReview.providerChangedAdmin":
     "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Schalte sie wieder ein, um sie zu nutzen.",
   "GroupAiReview.providerChangedMember":
-    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Bitte eine Verwaltungsperson oder den Eigentümer, sie wieder einzuschalten.",
+    "Die KI-Auswertung ist aus, damit nichts an {provider} gesendet wird. Bitte einen Admin oder den Inhaber, sie wieder einzuschalten.",
   "AiReview.providerUnknown": "der KI-Dienst dieses Servers",
   "AiReview.providerUnknownStart": "Der KI-Dienst dieses Servers",
   "AiReview.title": "KI-Auswertung",

@@ -252,6 +252,22 @@ Deno.test("household settings: changing AI provider or host pauses AI until re-e
     expect((await movedHost.get(groupId)).aiReview).toBe(false)
     expect(await movedHost.isAiProviderChanged(groupId)).toBe(true)
 
+    // Same preset, different custom origin (https -> http downgrade on same host).
+    const tlsHost = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `https://llm.example.com`,
+    })
+    await tlsHost.update(
+      { groupId, baseCurrency: `EUR`, expectedVersion: 1, aiReview: true },
+      admin,
+    )
+    const downgradedHost = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `http://llm.example.com`,
+    })
+    expect((await downgradedHost.get(groupId)).aiReview).toBe(false)
+    expect(await downgradedHost.isAiProviderChanged(groupId)).toBe(true)
+
     // Different preset altogether.
     const deepseek = new PostgresHouseholdSettingsRepository(sql, {
       provider: `deepseek`,
@@ -262,18 +278,18 @@ Deno.test("household settings: changing AI provider or host pauses AI until re-e
 
     // Currency-only update preserves the paused state and does not re-consent.
     const afterCurrency = await deepseek.update(
-      { groupId, baseCurrency: `USD`, expectedVersion: 1 },
+      { groupId, baseCurrency: `USD`, expectedVersion: 2 },
       admin,
     )
-    expect(afterCurrency).toMatchObject({ baseCurrency: `USD`, aiReview: false, version: 2 })
+    expect(afterCurrency).toMatchObject({ baseCurrency: `USD`, aiReview: false, version: 3 })
     expect(await deepseek.isAiProviderChanged(groupId)).toBe(true)
 
     // Re-enabling consents to the new provider and clears aiProviderChanged.
     const afterEnable = await deepseek.update(
-      { groupId, baseCurrency: `USD`, expectedVersion: 2, aiReview: true },
+      { groupId, baseCurrency: `USD`, expectedVersion: 3, aiReview: true },
       admin,
     )
-    expect(afterEnable).toMatchObject({ aiReview: true, version: 3 })
+    expect(afterEnable).toMatchObject({ aiReview: true, version: 4 })
     expect(await deepseek.isAiProviderChanged(groupId)).toBe(false)
     expect(
       await sql`

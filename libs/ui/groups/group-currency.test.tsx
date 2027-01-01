@@ -359,7 +359,7 @@ describe("GroupAiReviewSettings", () => {
     const warning = find("[data-e2e=group-ai-review-provider-changed]")
     expect(warning.textContent).toContain("The AI service changed")
     expect(warning.textContent).toContain(
-      "The AI review is off so nothing is sent to \u2068llm.example.com\u2069. Turn it back on to use it.",
+      "The AI review is off so nothing is sent to \u2066llm.example.com\u2069. Turn it back on to use it.",
     )
     expect(toggle().getAttribute("aria-describedby")).toBe("group-ai-review-provider-changed")
 
@@ -369,7 +369,7 @@ describe("GroupAiReviewSettings", () => {
       view: { ...AI_VIEW, aiProvider: "llm.example.com", aiProviderChanged: true },
     })
     expect(find("[data-e2e=group-ai-review-provider-changed]").textContent).toContain(
-      "The AI review is off so nothing is sent to \u2068llm.example.com\u2069. Ask an admin or the owner to turn it back on.",
+      "The AI review is off so nothing is sent to \u2066llm.example.com\u2069. Ask an admin or the owner to turn it back on.",
     )
   })
 

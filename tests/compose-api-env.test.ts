@@ -70,11 +70,13 @@ Deno.test("the worker hands the notes switch from its environment to its jobs", 
 })
 
 // The worker's read asks a CSV's columns and says whether the AI read is on offer; it never calls
-// the provider, so it gets the provider's name and neither its key nor its address.
-Deno.test("the worker container receives the AI provider's name but not its key or address", async () => {
+// the provider, so it gets the provider's name and base URL (to display a custom host) and neither
+// its key nor its model.
+Deno.test("the worker container receives the AI provider's name and base URL but not its key or model", async () => {
   const names = await environmentOf("worker")
   expect(names).toContain("AI_PROVIDER")
-  for (const name of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL"]) expect(names).not.toContain(name)
+  expect(names).toContain("AI_BASE_URL")
+  for (const name of ["AI_API_KEY", "AI_MODEL"]) expect(names).not.toContain(name)
 })
 
 Deno.test("the worker hands the AI provider's name from its environment to its jobs", async () => {

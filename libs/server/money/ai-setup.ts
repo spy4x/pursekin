@@ -22,7 +22,7 @@ export interface AiCaps {
  */
 export interface AiSetup {
   provider: AiProviderName
-  /** Custom host when `AI_BASE_URL` moves the preset to another origin, else `null`. */
+  /** Custom origin (e.g. `https://llm.example.com`) when `AI_BASE_URL` moves the preset to another origin, else `null`. */
   host: string | null
   /** What screens show as the recipient: the custom host if set, else the preset name. */
   displayProvider: string
@@ -30,6 +30,11 @@ export interface AiSetup {
   review: AiCaps
   imports: AiCaps
   clips: AiCaps
+}
+
+/** Stable consent/target key distinguishing preset and custom origin (including scheme). */
+export function aiTargetKey(ai: { provider: string; host: string | null }): string {
+  return ai.host ? `${ai.provider}@${ai.host}` : ai.provider
 }
 
 /** The environment variables of the AI provider, by name; docs/settings.md lists them. */
@@ -76,12 +81,7 @@ function isProvider(name: string): name is AiProviderName {
   return Object.hasOwn(LLM_PRESETS, name)
 }
 
-/**
- * Returns the host of `rawBaseUrl` when it points at a different origin than the preset's default
- * URL, else `null`. Throws an error naming only `AI_BASE_URL` when the URL is malformed, uses a
- * non-http(s) scheme, or carries credentials.
- */
-export function customAiHost(provider: AiProviderName, rawBaseUrl: string): string | null {
+function customAiUrl(provider: AiProviderName, rawBaseUrl: string): URL | null {
   if (rawBaseUrl === ``) return null
   let parsed: URL
   try {
@@ -96,7 +96,16 @@ export function customAiHost(provider: AiProviderName, rawBaseUrl: string): stri
   ) {
     throw new Error(`${AI_ENV.baseUrl} must be an http or https address without credentials`)
   }
-  return parsed.origin === new URL(LLM_PRESETS[provider].baseUrl).origin ? null : parsed.host
+  return parsed.origin === new URL(LLM_PRESETS[provider].baseUrl).origin ? null : parsed
+}
+
+/**
+ * Returns the host of `rawBaseUrl` when it points at a different origin than the preset's default
+ * URL, else `null`. Throws an error naming only `AI_BASE_URL` when the URL is malformed, uses a
+ * non-http(s) scheme, or carries credentials.
+ */
+export function customAiHost(provider: AiProviderName, rawBaseUrl: string): string | null {
+  return customAiUrl(provider, rawBaseUrl)?.host ?? null
 }
 
 function readPresetName(
@@ -144,7 +153,7 @@ export function readAiSetup(
   if (provider === null) return null
   const preset = LLM_PRESETS[provider]
   const rawBaseUrl = env.get(AI_ENV.baseUrl)?.trim() ?? ``
-  const host = customAiHost(provider, rawBaseUrl)
+  const customUrl = customAiUrl(provider, rawBaseUrl)
   const model = env.get(AI_ENV.model)?.trim() ?? ``
   if (model === ``) throw new Error(`${AI_ENV.model} is required when ${AI_ENV.provider} is set`)
   const apiKey = env.get(AI_ENV.apiKey)?.trim() || undefined
@@ -169,8 +178,8 @@ export function readAiSetup(
   }
   return {
     provider,
-    host,
-    displayProvider: host ?? provider,
+    host: customUrl?.origin ?? null,
+    displayProvider: customUrl?.host ?? provider,
     client,
     review: {
       perHousehold: readCap(

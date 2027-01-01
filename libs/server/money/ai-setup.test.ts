@@ -4,6 +4,7 @@ import {
   AI_CLIP_DEFAULT_CAPS,
   AI_IMPORT_DEFAULT_CAPS,
   AI_REVIEW_DEFAULT_CAPS,
+  aiTargetKey,
   readAiProviderName,
   readAiSetup,
 } from "./ai-setup.ts"
@@ -56,20 +57,43 @@ describe("the AI provider from the environment", () => {
     }))).toBe("deepseek")
   })
 
-  it("takes Ollama without a key, on the host AI_BASE_URL names", () => {
+  it("takes Ollama without a key, on the origin AI_BASE_URL names", () => {
     const setup = readAiSetup(
       env({ AI_PROVIDER: "ollama", AI_MODEL: "llama3", AI_BASE_URL: "http://ollama:11434/v1" }),
     )
     expect(setup?.provider).toBe("ollama")
-    expect(setup?.host).toBe("ollama:11434")
+    expect(setup?.host).toBe("http://ollama:11434")
     expect(setup?.displayProvider).toBe("ollama:11434")
   })
 
-  it("exposes IPv6 and custom ports verbatim as the host", () => {
+  it("distinguishes https from http on the same custom host while keeping the display host", () => {
+    const tls = readAiSetup(
+      env({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "llama3",
+        AI_BASE_URL: "https://llm.example.com/v1",
+      }),
+    )
+    const plain = readAiSetup(
+      env({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "llama3",
+        AI_BASE_URL: "http://llm.example.com/v1",
+      }),
+    )
+    expect(tls?.host).toBe("https://llm.example.com")
+    expect(plain?.host).toBe("http://llm.example.com")
+    expect(tls?.displayProvider).toBe("llm.example.com")
+    expect(plain?.displayProvider).toBe("llm.example.com")
+    expect(aiTargetKey(tls!)).toBe("ollama@https://llm.example.com")
+    expect(aiTargetKey(plain!)).toBe("ollama@http://llm.example.com")
+  })
+
+  it("exposes IPv6 and custom ports verbatim in displayProvider and with scheme in host", () => {
     const setup = readAiSetup(
       env({ AI_PROVIDER: "ollama", AI_MODEL: "llama3", AI_BASE_URL: "http://[::1]:11434/v1" }),
     )
-    expect(setup?.host).toBe("[::1]:11434")
+    expect(setup?.host).toBe("http://[::1]:11434")
     expect(setup?.displayProvider).toBe("[::1]:11434")
     expect(readAiProviderName(env({
       AI_PROVIDER: "ollama",

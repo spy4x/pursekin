@@ -28,7 +28,7 @@ export interface StatementAiPort {
   /** The provider's name and the masked prompt `send` would send; sends nothing. */
   sample(): Promise<StatementAiSample>
   /** Sends the sample. On `read` the app shows the import being read again. */
-  send(provider?: string): Promise<StatementAiResult>
+  send(provider?: string, target?: string): Promise<StatementAiResult>
 }
 
 interface StatementAiReadProps {
@@ -113,7 +113,7 @@ export function StatementAiRead(
     const { sample } = step
     setStep({ at: `sending`, sample })
     try {
-      const result = await ai.send(sample.provider)
+      const result = await ai.send(sample.provider, sample.target)
       if (result.status === `refused`) {
         if (result.guess) onGuess(result.guess)
         setNote({

@@ -380,7 +380,7 @@ export default {
   "GroupAiReview.providerChangedAdmin":
     "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. أعد تشغيلها لاستخدامها.",
   "GroupAiReview.providerChangedMember":
-    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. اطلب من مشرف أو المالك إعادة تشغيلها.",
+    "مراجعة الذكاء الاصطناعي متوقفة حتى لا يُرسَل شيء إلى {provider}. اطلب من أحد المسؤولين أو المالك إعادة تشغيلها.",
   "AiReview.providerUnknown": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.providerUnknownStart": "خدمة الذكاء الاصطناعي في هذا الخادم",
   "AiReview.title": "مراجعة الذكاء الاصطناعي",

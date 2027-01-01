@@ -56,12 +56,16 @@ export function createStatementAiPort(
         throw ownError(error)
       }
     },
-    async send(provider?: string) {
+    async send(provider?: string, target?: string) {
       let result: StatementAiResult
       try {
         result = await calls.command<StatementAiResult>(
           `statement.aiSend`,
-          { ...payload, ...(provider ? { provider } : {}) },
+          {
+            ...payload,
+            ...(provider ? { provider } : {}),
+            ...(target ? { target } : {}),
+          },
           { newKey: uuidV7 },
         )
       } catch (error) {

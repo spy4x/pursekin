@@ -199,14 +199,14 @@ describe(`when the AI read is offered`, () => {
     })
     await page(customQuestion, ai)
     expect(find(`[data-e2e=statement-ai]`).textContent).toContain(
-      `Pursekin can ask \u2068llm.example.com\u2069 which column holds what.`,
+      `Pursekin can ask \u2066llm.example.com\u2069 which column holds what.`,
     )
     await press(`Let AI read the format`)
     expect(find(`[data-e2e=statement-ai-consent] h3`).textContent).toBe(
-      `What will be sent to \u2068llm.example.com\u2069`,
+      `What will be sent to \u2066llm.example.com\u2069`,
     )
     expect(find(`[data-e2e=statement-ai-sample]`).getAttribute(`aria-label`)).toBe(
-      `The sample for \u2068llm.example.com\u2069`,
+      `The sample for \u2066llm.example.com\u2069`,
     )
     await press(`Send this sample`)
     expect(calls.sentProviders).toEqual([`llm.example.com`])

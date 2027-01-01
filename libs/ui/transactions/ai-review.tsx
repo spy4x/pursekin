@@ -54,7 +54,8 @@ export function aiProviderName(
     return t.t(start ? `AiReview.providerUnknownStart` : `AiReview.providerUnknown`)
   }
   if (Object.hasOwn(PROVIDER_NAMES, trimmed)) return isolate(PROVIDER_NAMES[trimmed])
-  return isolate(trimmed)
+  // LRI…PDI (not FSI) keeps IPv6 and numeric hosts like `[::1]:11434` left-to-right in RTL text.
+  return `\u2066${trimmed}\u2069`
 }
 
 /**

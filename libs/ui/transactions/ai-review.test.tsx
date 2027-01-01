@@ -167,10 +167,10 @@ describe(`aiProviderName`, () => {
     })
   }
 
-  it(`shows a custom host verbatim inside bidi isolation marks without capitalizing`, () => {
-    expect(aiProviderName(ENGLISH, `llm.example.com`)).toBe(`\u2068llm.example.com\u2069`)
-    expect(aiProviderName(ENGLISH, `ollama:11434`, true)).toBe(`\u2068ollama:11434\u2069`)
-    expect(aiProviderName(ENGLISH, `[::1]:11434`, true)).toBe(`\u2068[::1]:11434\u2069`)
+  it(`shows a custom host verbatim inside LRI bidi isolation marks without capitalizing`, () => {
+    expect(aiProviderName(ENGLISH, `llm.example.com`)).toBe(`\u2066llm.example.com\u2069`)
+    expect(aiProviderName(ENGLISH, `ollama:11434`, true)).toBe(`\u2066ollama:11434\u2069`)
+    expect(aiProviderName(ENGLISH, `[::1]:11434`, true)).toBe(`\u2066[::1]:11434\u2069`)
   })
 
   it(`calls a missing or empty provider this server's AI service, capitalised at a sentence's start`, () => {

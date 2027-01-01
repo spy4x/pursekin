@@ -206,7 +206,7 @@ test.describe("the AI review", () => {
       const providerHost = new URL(process.env.E2E_LLM_URL!).host
       await open(page, "/overview")
       await button.click()
-      await expect(failure).toContainText(`${providerHost} didn't return a review`)
+      await expect(failure).toContainText(`\u2066${providerHost}\u2069 didn't return a review`)
       await expect(section.locator("[data-e2e=ai-review-retry]")).toBeVisible()
       // A client that sends again does so within its backoff of a few seconds.
       await page.waitForTimeout(5_000)

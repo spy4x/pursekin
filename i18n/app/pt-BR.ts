@@ -344,7 +344,7 @@ export default {
   "GroupAiReview.providerChangedAdmin":
     "A revisão por IA está desativada para que nada seja enviado para {provider}. Ative-a novamente para usar.",
   "GroupAiReview.providerChangedMember":
-    "A revisão por IA está desativada para que nada seja enviado para {provider}. Peça a um administrador ou ao proprietário para ativá-la novamente.",
+    "A revisão por IA está desativada para que nada seja enviado para {provider}. Peça a um administrador ou o dono para ativá-la novamente.",
   "AiReview.providerUnknown": "o serviço de IA deste servidor",
   "AiReview.providerUnknownStart": "O serviço de IA deste servidor",
   "AiReview.title": "Revisão por IA",
