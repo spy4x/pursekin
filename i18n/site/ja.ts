@@ -67,6 +67,8 @@ export default {
   "SubscribeForm.botCheckRefused": "人間であることを確認してから、もう一度お試しください。",
   "SubscribeForm.botCheckNoScript":
     "ボット対策の確認にはJavaScriptが必要です。購読するには、ブラウザでJavaScriptを有効にしてください。",
+  "SubscribeForm.ticketRefused":
+    "フォームの準備ができていなかったため、何も送信されませんでした。数秒待ってから、もう一度「購読する」を押してください。",
   "SubscriptionConfirm.askAgain": "新しいリンクをリクエスト",
   "SubscriptionConfirm.doneTitle": "購読が完了しました",
   "SubscriptionConfirm.doneText":
@@ -117,6 +119,8 @@ export default {
     "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
   "NewsletterOff.releases": "GitHubのリリース",
   "CtaBand.title": "1分で動くところを見てみましょう",
+  "CtaBand.signInTitle": "すでにアカウントをお持ちですか？",
+  "CtaBand.invitation": "アカウントの作成には招待が必要です。",
   "CtaBand.lead": "実際に触って、自分に合うか確かめてみてください。",
   "CtaBand.seedLead":
     "登録なしでデモを開けます。ゲストアカウントには最初からサンプルデータが入っています。",
@@ -2000,4 +2004,9 @@ export default {
   "ContactCompany.title": "会社",
   "ContactCompany.text":
     "Pursekin のクラウドは、シンガポールの会社 NeatSoft PTE LTD が運営しています。データを保存しているサーバーはベトナムにあります。",
+  "Testimonials.eyebrow": "利用者の声",
+  "Testimonials.title": "Seedを試した人たちの感想",
+  "Testimonials.lead":
+    "Seedのアプリから送られたフィードバックの中から選び、書いた人の許可を得て全文を掲載しています。",
+  "Testimonials.pictureAlt": "感想を寄せた人のプロフィール写真",
 } satisfies Catalog

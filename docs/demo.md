@@ -76,7 +76,7 @@ hides that line in that browser for good.
 | Sample groups | `fake-data.ts` (`fakeWorkspace`), `seed.ts` (`seedWorkspace`), started by the starter-data job (`libs/server/jobs/starter-data.ts`) | Every new account gets three sample households (a couple's home in Hanoi it owns, a family in Lisbon where it is an editor, and a care fund for parents where it is a viewer), with the population's people as members, tags, notes, invitations, the same accounts, categories, entries, transfers, budgets, goals and repeating entries as the population's households (sized at the moment of sign-up; the Lisbon family on envelopes with its move, where the visitor as an editor can move money but not switch the method), and a few attached images and PDFs (`sample-files.ts`, put in the file store by the worker), and opens the one it owns. In the one it owns, the dollar card's oldest entries (up to `STATEMENT_ENTRIES`) came from one saved bank statement import in the visitor's own name (`withStatementImport`, `seedStatementImport`), with bank references and no file kept, so the import screen shows a past batch with its Undo. |
 | Get-started checklist | `apps/spa/src/views/OnboardingView.tsx` | A guest sees no "Get started" checklist, because the sample household already shows what it asks for. For a signed-up account, "Invite someone to your group" starts done, because every sample group already has members. |
 | Sign-in and sign-up pages | `libs/ui/auth/auth-screen.tsx` (`DemoNotice`), `apps/spa/src/state/demo.ts` | One short sentence above the form: the demo is public and wiped every day, so nothing real goes in. The rest is folded under "More about the demo", so the form stays on a phone's first screen: every new account, guest or not, starts with sample households, and the wipe deletes it. These texts say "every day", because midnight Pacific time is daytime for many visitors. They name no admin panel, unlike Seed's, because Pursekin's demo runs none: a demo that turns one on says there that other visitors can see an account's email address and IP address. A guest's banner gives the wipe's time in the visitor's own time zone. The SPA reads `demo` from its `/config.json` (`SPA_DEMO` in `apps/spa/public-env.allow`, which compose sets from `DEMO_MODE`). |
-| Wipe | `apps/worker/demo/wipe.ts` | Empties every table except `KEPT_TABLES` (the migration history, the backup status, the blog's posts, their videos, images and where they were shared, the contact links, the newsletter's subscribers, unsubscribes, issue content and send log, the queue of file deletions, the exchange-rate history and the calls made to a paid rate source this month) in one transaction: what is real survives, the rest goes. It restores pending blog and newsletter jobs. It queues every attached file's object, every profile picture and every image but a post's, which the worker's nightly clean-up then deletes from the file store. Ids are not restarted, so nothing cached under an old id describes a new row. |
+| Wipe | `apps/worker/demo/wipe.ts` | Empties every table except `KEPT_TABLES` (the migration history, the backup status, the blog's posts, the slugs of deleted mailed posts, their videos, images and where they were shared, the contact links, the newsletter's subscribers, unsubscribes, issue content and send log, the queue of file deletions, the exchange-rate history and the calls made to a paid rate source this month) in one transaction: what is real survives, the rest goes. It restores pending blog and newsletter jobs. It queues every attached file's object, every profile picture and every image but a post's, which the worker's nightly clean-up then deletes from the file store. Ids are not restarted, so nothing cached under an old id describes a new row. |
 | Nightly reset | `apps/worker/demo/reset.ts`, `run.ts`, started in `apps/worker/+main.ts` | Checks every minute. When the date in `America/Los_Angeles` changes, it wipes, seeds the population, gives the welcome post its video and Short (when files are on) and schedules the nightly cleanup again. After a deploy it seeds at once only when the day's `demo_seeds` row is missing, the public administrator (`demo-admin@example.com`) is missing or no longer an administrator, an operator account other than the public and the private administrator exists, or `DEMO_ADMIN_PASSWORD` is set and the private administrator is missing. A visitor cannot make it fail by taking a seeded address between the wipe and the seed: every way to claim an address (a password sign-up, a sign-in code, an address change, Google or GitHub) waits for a code mailed there, or for the provider to vouch for it, and `example.com` takes no mail. It refuses to wipe a database that has accounts and no fake person (`mayWipeForDemo`). A failed reset is tried again a minute later; a worker that restarts in between seeds again at once, because the reset writes a `demo_seeds` row for the day's seed as its last step and the check looks for it. |
 
 **Signing up during a reset.** From the wipe until the worker writes the final `demo_seeds` row,
@@ -130,7 +130,8 @@ The account is shared, so the API keeps visitors from taking it over or reaching
   (its published items and tracking links show on the website), billing's refund, free time and
   cancel (a production server's provider is Stripe or off, never the fake one) and its gifts of a
   plan, with the rest of the billing area, the newsletter's
-  remove and resend, background jobs, role changes, password resets and authenticator resets.
+  remove and resend, background jobs, role changes, password resets, authenticator resets and
+  opening a read-only view of a person.
   Blocking people, ending sessions, removing devices and tokens, and the groups' actions work on
   the demo's data, which the wipe empties. Visitors' accounts are in that data, so removing a member
   from a group or transferring a group sends that person an in-app notification
@@ -197,6 +198,8 @@ updates the demo in the same PR:
 - **The sign-in review** (`users.sign_in_review_since`, set by a password reset until the person
   reviews their other ways in) goes with the users. The seed writes none, because no seeded person
   reset a password.
+- **Recovery codes** (`user_totp.recovery_code_hashes`) go with the authenticator apps. The seed
+  gives each fake person with one ten hashes and keeps no code, so nobody can use them.
 - **Replaced subscriptions** (`billing_replaced_subscriptions`) are wiped with their holders.
   The seed gives nobody a previous subscription.
 - **Founding places** (`billing_founding_places`) are wiped like the rest, and the seed writes
@@ -214,8 +217,10 @@ updates the demo in the same PR:
   one. A post keeps its author's name in `author_name`, and the page it links to in `author_url`,
   with no foreign key to `users`, so the wipe never takes them along. The wipe restores pending
   global `blog.*` and `subscribers.send-issue` jobs with their schedules, claims and retry counts.
-  The worker fills gaps with `queueDueBlogJobs`. The wipe keeps `newsletter_skipped` with the post.
-  Seeded posts default to false, and reloading a file preserves the worker's decision.
+  `queueDueBlogJobs` fills gaps, an earlier time included.
+  The wipe keeps `newsletter_skipped` with the post.
+  Seeded posts default to false, and reloading a file preserves the worker's decision. So is
+  `blog_mailed_slugs`, the slugs of deleted mailed posts, or a file would be mailed again.
   The wipe clears the audit log, so the operators'
   audit rows about posts last a day. A
   post's `language` and `translation_of` stay with it; a subscriber keeps their `language`
@@ -365,7 +370,8 @@ They are reviewed in pull requests like code, and a product built on Seed delete
   future schedules it, and the `blog.publish` job publishes it then.
 - **Mailed only when asked.** `newsletter: true` stores the `news` list, and the `blog.publish`
   job emails the post once when it is live. `newsletter: false`, the default, stores no list and
-  sets `newsletter_sent_at`, so the post is never mailed, also when a list is added later.
+  sets `newsletter_sent_at`, so the post is never mailed, also when a list is added later. A
+  mailed post deleted in the admin app and loaded again is not mailed a second time.
 - **Translations** name their original's slug in `translationOf`, and are linked through
   `translation_of`.
 - **Cross-posted only when asked.** `devto: true` copies an original to Dev.to once it is live,

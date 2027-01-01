@@ -1086,6 +1086,7 @@ export default {
     "other": "メンバー{count}人の場合、<group>{group}</group>のお支払いは年額{total}です。",
   },
   "GroupBillingPanel.saving": "月払いより{amount}お得です。",
+  "GroupBillingPanel.savingMember": "月払いよりメンバー1人あたり{amount}お得です。",
   "GroupBillingPanel.finePrintYear":
     "メンバー1人ごとに毎年請求されます。いつでも解約でき、期間の終わりまで{plan}を使えます。",
   "GroupBillingPanel.trialThenYear":
@@ -1138,7 +1139,7 @@ export default {
   },
   "GroupBillingPanel.yearlyOffer": "年払いなら年額{price}で、{amount}お得です。",
   "GroupBillingPanel.yearlyOfferMember":
-    "年払いならメンバー1人あたり年額{price}で、{amount}お得です。",
+    "年払いならメンバー1人あたり年額{price}で、1人あたり{amount}お得です。",
   "GroupBillingPanel.continueToPaymentYear": "年払いで支払いに進む",
   "GroupBillingPanel.upgradeYear": "{plan}に年払いでアップグレード",
   "GroupBillingPanel.renewsYear": "本日{amount}、その後は解約するまで毎年{amount}が請求されます。",
@@ -1532,6 +1533,17 @@ export default {
     "{groups}を、口座と取引もすべて含めて削除し、<email>{email}</email>でログインします。この操作は元に戻せません。",
   "GuestScreens.confirmAccount":
     "{groups}を、口座と取引もすべて含めて削除し、そのアカウントでログインします。この操作は元に戻せません。",
+  "GuestScreens.sendTitle": "先に最新の変更を送信しますか？",
+  "GuestScreens.sendText":
+    "一部の変更はこのデバイスにのみ保存されています。ゲストアカウントに送信してから、アカウントを切り替えてグループを移動します。",
+  "GuestScreens.sendAndSwitch": "送信して切り替える",
+  "GuestScreens.moveConflict":
+    "一部の変更が新しい変更と競合しているため、何も移動されていません。メモまたはタグで残すバージョンを選んでから、もう一度お試しください。",
+  "GuestScreens.moveBlocked":
+    "最新の変更が送信されたことを確認できなかったため、何も移動されていません。接続を確認して、もう一度お試しください。繰り返し発生する場合は、ページを再読み込みしてください。",
+  "GuestScreens.deleteUnsent": "まだ送信されていない変更も失われます。",
+  "GuestScreens.deleteUnchecked":
+    "まだ送信されていない変更があるか確認できませんでした。ある場合は失われます。",
   "GuestScreens.signOutTitle": "ゲストアカウントからログアウトしますか？",
   "GuestScreens.signOutAnyway": "ログアウトする",
   "GuestScreens.signOutText":
@@ -2069,6 +2081,11 @@ export default {
   "ProfileSecurity.noPassword": "なし。{names}でログインしています。",
   "ProfileSecurity.passwordAsked": "新しいデバイスでログインするときに入力を求められます。",
   "ProfileSecurity.twoFactor": "2段階認証",
+  "ProfileSecurity.saveCodes": "リカバリーコードを保存",
+  "ProfileSecurity.codesHint":
+    "認証アプリが使えなくなったら、以下のコードのいずれかを使ってログインしてください。各コードは1回だけ使えます。この画面を閉じるとコードは再表示できません。安全な場所に保管してください。",
+  "ProfileSecurity.downloadCodes": "コードをダウンロード",
+  "ProfileSecurity.savedCodes": "コードを保存しました",
   "ProfileSecurity.twoFactorText":
     "ログイン時に認証アプリのコードも求められるため、パスワードが漏れただけではログインされません。",
   "ProfileSecurity.app": "認証アプリ",
@@ -2281,6 +2298,14 @@ export default {
     "このデバイスもログアウトされました。パスワードでログインしてください。",
   "SignInReview.kept": "何も削除していません",
   "SignInReview.keptBody": "ログイン方法はプロフィールでいつでも削除できます。",
+  "SupportView.viewing": "<person>{person}</person>のアカウントを表示中",
+  "SupportView.user": "ユーザー #{id}",
+  "SupportView.by":
+    "<operator>{operator}</operator>が開いた閲覧専用の表示です。何も変更できません。",
+  "SupportView.byId": "オペレーター #{id} が開いた閲覧専用の表示です。何も変更できません。",
+  "SupportView.leave": "表示を終了",
+  "SupportView.leaving": "終了しています…",
+  "SupportView.leaveFailed": "表示を終了できませんでした。接続を確認して、もう一度お試しください。",
   "SignUpCodeScreen.checkFailed": "コードを確認できませんでした",
   "SignUpCodeScreen.offline": "サーバーに接続できません。もう一度お試しください。",
   "SignUpCodeScreen.title": "受信トレイを確認してください",
@@ -2782,7 +2807,12 @@ export default {
   "ApprovalPage.codeMissing": "パスワードをもう一度入力し、認証アプリのコードも入力してください。",
   "ApprovalPage.codeInvalid":
     "コードが正しくありません。パスワードをもう一度入力し、新しいコードを入力してください。",
-  "ApprovalPage.locked": "間違いが続きました。しばらく待ってから、もう一度お試しください。",
+  "ApprovalPage.lockedMinutes": {
+    "other": "間違いが続きました。{count}分後にもう一度お試しください。",
+  },
+  "ApprovalPage.lockedHours": {
+    "other": "間違いが続きました。{count}時間後にもう一度お試しください。",
+  },
   "ApprovalPage.failed":
     "サーバー側で問題が発生しました。何も承認されていません。もう一度お試しください。",
   "ApprovalPage.expiredTitle": "このリクエストは期限切れです",
@@ -2793,6 +2823,9 @@ export default {
   "ApprovalPage.unreachableTitle": "アプリの情報を取得できませんでした",
   "ApprovalPage.unreachableText":
     "{app}から必要な情報が届きませんでした。数分待ってから、アプリからもう一度接続してください。",
+  "ApprovalPage.untrustedTitle": "このアプリはこの方法では接続できません",
+  "ApprovalPage.untrustedText":
+    "{app}は、このサーバーの信頼済みアプリの一覧にありません。アプリにClient IDとClient secretを入力できる場合は、プロフィールでこのアプリ用の認証情報を作成してください。",
   "ApprovalPage.redirectTitle": "リダイレクト先のアドレスが一致しません",
   "ApprovalPage.redirectText":
     "データを守るため、ここで処理を止めました。アプリからもう一度接続してください。何度も起こる場合は、アプリの開発元にお知らせください。",
@@ -2859,11 +2892,20 @@ export default {
   "AuthScreen.signedInText": "ここで行う操作はありません。",
   "AuthScreen.newHere": "はじめてですか？<link>アカウントを作成</link>",
   "AuthScreen.haveAccount": "すでにアカウントをお持ちですか？<link>ログイン</link>",
-  "AuthScreen.lostDevice": "デバイスをなくしましたか？<link>ログインに戻る</link>",
+  "AuthScreen.lostDevice": "デバイスをなくしましたか？リカバリーコードを使う",
+  "AuthScreen.recoveryTitle": "リカバリーコードを使う",
+  "AuthScreen.recoveryHint":
+    "2段階認証の設定時に保存したコードを1つ入力してください。各コードは1回だけ使えます。",
+  "AuthScreen.recoveryCode": "リカバリーコード",
+  "AuthScreen.recoveryMissing": "リカバリーコードを入力してください。",
+  "AuthScreen.recoveryRejected":
+    "このコードは正しくないか、すでに使用済みです。入力内容を確認するか、別のリカバリーコードをお試しください。",
+  "AuthScreen.useAuthenticator": "認証アプリのコードを使う",
   "AuthScreen.sending": "送信しています…",
   "AuthScreen.orCreate": "またはアカウントを作成",
   "AuthScreen.price": "新しい世帯で記録するには、有料プランが必要です。",
   "AuthScreen.seePricing": "料金を見る",
+  "AuthScreen.dataProtection": "データの保護について",
   "AuthScreen.createAccount": "アカウントを作成",
   "AuthScreen.connectSignIn": "アプリの接続を続けるにはログインしてください。",
   "AuthScreen.connectSignUp": "アプリの接続を続けるにはアカウントを作成してください。",

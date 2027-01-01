@@ -614,8 +614,10 @@ ContactPlaces.securityLink	3e420ce238cadcc6
 ContactPlaces.securityText	1ef4ea0ed007c67a
 ContactPlaces.securityTitle	2009ec4c4ac4d3fb
 ContactPlaces.title	0efd45a42d85d990
+CtaBand.invitation	7f8d37aafcdb7e68
 CtaBand.lead	82a3acc30f2fb8b2
 CtaBand.seedLead	3bbc9ee9e3d67fec
+CtaBand.signInTitle	e77fea936d3e0118
 CtaBand.signUp	86033f75a4c0876a
 CtaBand.title	9c4428edad3b8050
 ErrorPage.errorDescription	b3a0b6714cc29f3a
@@ -1400,6 +1402,7 @@ SubscribeForm.sending	b8ed5279e897be5d
 SubscribeForm.sentText	b74bc317bf6bfa2c
 SubscribeForm.sentTitle	4ee2c02184f0fe62
 SubscribeForm.submit	767e87ff68a25880
+SubscribeForm.ticketRefused	a61333a338de96f2
 SubscribeForm.title	b5044340f8fad8ef
 SubscriptionConfirm.askAgain	7b60613c7f6de774
 SubscriptionConfirm.confirming	b9378c00f9db9004
@@ -1413,6 +1416,10 @@ SubscriptionConfirm.question	1e348602fa9a76f9
 SubscriptionConfirm.questionNoEmail	d78bfdf8d0e610f7
 SubscriptionConfirm.submit	eebdd24a77d9ad32
 SubscriptionConfirm.title	85f32e23f5b1091c
+Testimonials.eyebrow	569b459eca0da12c
+Testimonials.lead	d308ac40d5b231a9
+Testimonials.pictureAlt	761dd2a589574650
+Testimonials.title	8e7da918c008d65b
 Unsubscribe.again	1e99b18aa9066241
 Unsubscribe.doneText	9ade155f2f479704
 Unsubscribe.doneTitle	1ae0b7b9f616168c

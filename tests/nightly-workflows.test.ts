@@ -42,6 +42,17 @@ Deno.test(`e2e-full runs on the nightly run whether or not an earlier step faile
     .toEqual([{ event: `cron`, cron: `nightly`, status: [`success`, `failure`] }])
 })
 
+Deno.test(`e2e-full's deadline, the offline pass and setup fit in a workflow's 90 minutes`, async () => {
+  const { steps } = await workflow(`e2e-full`)
+  const first = Number(steps[`e2e-full`].environment?.E2E_LOCAL_TIMEOUT)
+  const offline = 300
+  const setupAndShutdown = 600
+  expect(
+    first + offline + setupAndShutdown,
+    `In .woodpecker/e2e-full.yml, lower E2E_LOCAL_TIMEOUT so the step ends within 90 minutes.`,
+  ).toBeLessThanOrEqual(5400)
+})
+
 const suite = [`ci`, `ci-browser`, `e2e-switched`]
 
 Deno.test(`hourly runs the full suite on main alone and nightly adds the notice`, async () => {
@@ -100,16 +111,18 @@ Deno.test(`the switched specs and notice skip pull requests, edits, pushes and t
 
 Deno.test(`the switched specs run nightly as e2e-full does, on copies of ci.yml's services`, async () => {
   const { steps, services } = await workflow(`e2e-switched`)
-  const { steps: { "e2e-full": full } } = await workflow(`e2e-full`)
-  const { E2E_LOCAL_TIMEOUT: _deadline, ...environment } = full.environment!
+  const full = await workflow(`e2e-full`)
+  const step = full.steps[`e2e-full`]
+  const { E2E_LOCAL_TIMEOUT: _deadline, ...environment } = step.environment!
   expect(Object.keys(steps)).toEqual([`e2e-switched`])
   expect(steps[`e2e-switched`]).toEqual({
-    image: full.image,
+    image: step.image,
     environment,
-    commands: [...full.commands!.slice(0, -1), `deno task e2e:switched`],
+    commands: [...step.commands!.slice(0, -1), `deno task e2e:switched`],
   })
   const { registry: _registry, ...copies } = (await workflow(`ci`)).services!
   expect(services, `Copy the services of ci.yml into e2e-switched.yml.`).toEqual(copies)
+  expect(full.services, `Copy the services of ci.yml into e2e-full.yml.`).toEqual(copies)
 })
 
 Deno.test(`the notice waits for every other nightly workflow and runs after a red or a green one`, async () => {
@@ -228,15 +241,17 @@ const NIGHTS: [night: string, workflows: unknown[], title?: string][] = [
       GREEN[0],
       ran(`ci-browser`, `failure`, [[`lighthouse`, `failure`], [`later`, `skipped`]]),
       GREEN[2],
+      GREEN[3],
     ],
     `Seed nightly failed: lighthouse`,
   ],
   [
-    `two workflows are red`,
+    `three workflows are red`,
     [
       ran(`ci`, `failure`, [[`check`, `success`], [`runtimes`, `error`]]),
-      ran(`ci-browser`, `failure`, [[`lighthouse`, `failure`], [`e2e-full`, `killed`]]),
-      GREEN[2],
+      ran(`ci-browser`, `failure`, [[`lighthouse`, `failure`]]),
+      ran(`e2e-full`, `killed`, [[`postgres`, `success`], [`e2e-full`, `killed`]]),
+      GREEN[3],
     ],
     `Seed nightly failed: runtimes, lighthouse, e2e-full`,
   ],

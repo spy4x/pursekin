@@ -9,6 +9,7 @@ import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
 import Home from "./routes/index.tsx"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
+import { isSiteLanguage } from "@domain/identity"
 
 const config = {
   apiUrl: "http://api:8000",
@@ -65,7 +66,9 @@ describe("the website in a right-to-left language", () => {
     }
   })
 
-  it("draws every sideways arrow as an icon that flips in Arabic, and no text arrow", async () => {
+  it("draws every sideways arrow as an icon that flips in Arabic, and no text arrow", {
+    ignore: !isSiteLanguage(`ar`),
+  }, async () => {
     for (const path of ARABIC_PAGES) {
       const response = await handler(new Request(`${config.webAppOrigin}${path}`), info)
       const html = await response.text()

@@ -64,6 +64,8 @@ export default {
   "SubscribeForm.botCheckRefused": "Подтвердите, что вы человек, и попробуйте ещё раз.",
   "SubscribeForm.botCheckNoScript":
     "Для проверки на робота нужен JavaScript. Включите его в браузере, чтобы подписаться.",
+  "SubscribeForm.ticketRefused":
+    "Форма ещё не была готова, поэтому ничего не отправлено. Подождите несколько секунд и снова нажмите «Подписаться».",
   "SubscriptionConfirm.askAgain": "Получить новую ссылку",
   "SubscriptionConfirm.doneTitle": "Вы подписались",
   "SubscriptionConfirm.doneText":
@@ -111,6 +113,8 @@ export default {
     "Чтобы узнавать об изменениях в {site}, следите за релизами на GitHub. Или посмотрите, что он умеет уже сейчас.",
   "NewsletterOff.releases": "Релизы на GitHub",
   "CtaBand.title": "Посмотрите, как это работает, за минуту",
+  "CtaBand.signInTitle": "Уже есть аккаунт?",
+  "CtaBand.invitation": "Чтобы создать аккаунт, нужно приглашение.",
   "CtaBand.lead": "Осмотритесь и решите, подходит ли вам это.",
   "CtaBand.seedLead": "Откройте демо без регистрации: в гостевом аккаунте уже есть демо-данные.",
   "CtaBand.signUp": "Создать аккаунт",
@@ -2025,4 +2029,9 @@ export default {
   "ContactCompany.title": "Компания",
   "ContactCompany.text":
     "Облако Pursekin ведёт NeatSoft PTE LTD, компания в Сингапуре. Сервер, на котором хранятся ваши данные, находится во Вьетнаме.",
+  "Testimonials.eyebrow": "Своими словами",
+  "Testimonials.title": "Отзывы тех, кто попробовал Seed",
+  "Testimonials.lead":
+    "Выбраны из отзывов, отправленных из приложения Seed, и приведены целиком с разрешения авторов.",
+  "Testimonials.pictureAlt": "Фото профиля автора отзыва",
 } satisfies Catalog

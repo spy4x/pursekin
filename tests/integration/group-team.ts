@@ -167,7 +167,7 @@ export async function listenForLosses(sql: postgres.Sql, groupId: string) {
       `)[0]
       losses.push({ loss, deletedWhenHeard: row.deleted })
     })())
-  })
+  }, () => {})
   /** Waits a moment for stragglers, then returns every loss heard, in arrival order. */
   async function heard(count: number) {
     const deadline = Date.now() + 5_000

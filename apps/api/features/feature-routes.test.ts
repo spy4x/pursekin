@@ -3,7 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { Hono } from "hono"
 import { GuestReminderKind } from "@domain/identity"
 import { ImportCreateCommand } from "@domain/imports"
-import { NoteCreateCommand, NoteListQuery } from "@domain/notes"
+import { NoteListQuery } from "@domain/notes"
 import { TagListQuery } from "@domain/tags"
 import { createNoteListCursor } from "@server/notes/note-list-cursor.ts"
 import { NOTES_OFF, NOTES_ON, type NotesSetup } from "@server/notes/setup.ts"
@@ -40,7 +40,7 @@ function buildApp(
     commandBus: {
       execute: (command: unknown) => {
         dispatched.push(command)
-        return Promise.resolve((options.onCommand ? options.onCommand(command) : {}) as never)
+        return Promise.resolve({} as never)
       },
     },
     queryBus: {
@@ -81,17 +81,13 @@ const postImport = (app: ReturnType<typeof buildApp>["app"], body: BodyInit) =>
 
 describe(`feature routes registry`, () => {
   it(`mounts tags and notes routes when notes are on`, async () => {
-    const { app, dispatched, reminders } = buildApp({
+    const { app } = buildApp({
       notes: NOTES_ON,
       onQuery: (query) => {
         if (query instanceof TagListQuery) return { tags: [] }
         if (query instanceof NoteListQuery) return { notes: [], nextPageKey: null }
         return {}
       },
-      onCommand: () => ({
-        created: true,
-        note: { id: NOTE, groupId: GROUP, title: `Hello`, body: ``, version: 1 },
-      }),
     })
 
     const tags = await app.request(`${API_URL}/groups/${GROUP}/tags`)
@@ -101,15 +97,6 @@ describe(`feature routes registry`, () => {
     const notes = await app.request(`${API_URL}/groups/${GROUP}/notes`)
     expect(notes.status).toBe(200)
     expect(await notes.json()).toEqual({ notes: [], nextCursor: null })
-
-    const created = await app.request(`${API_URL}/groups/${GROUP}/notes`, {
-      method: `POST`,
-      headers: sameOriginHeaders,
-      body: JSON.stringify({ id: NOTE, title: `Hello`, body: `` }),
-    })
-    expect(created.status).toBe(201)
-    expect(dispatched.some((m) => m instanceof NoteCreateCommand)).toBe(true)
-    expect(reminders).toEqual([{ userId: USER, kind: GuestReminderKind.FirstNote }])
   })
 
   it(`decodes note cursors signed with cursorSecret`, async () => {

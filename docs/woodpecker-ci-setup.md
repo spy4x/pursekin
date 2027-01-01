@@ -284,10 +284,12 @@ does not match `deno.jsonc` fails the pipeline instead of being rewritten.
 
 One user timer on the merge workstation checks the latest main commit each hour. It also
 checks once after a missed tick. Keep the user manager running between logins. Use the same
-account as `merge-seed.sh` so a merge cannot start between dispatches. The timer
-needs Bash, jq, flock, GNU coreutils and `gh` signed in as `spy4x` with Actions and Issues
-write access. The workstation's Woodpecker API helper needs permission to run repository
-15's crons.
+account as `merge-seed.sh`, which refuses to merge while the timer starts both runs; a direct
+merge can still land between them. When a provider then runs another commit, the timer drops
+that record and reports nothing. It checks the same commit again if it is still main's tip,
+else the newer one. The timer needs Bash, jq, flock, GNU coreutils and `gh` signed in as
+`spy4x` with Actions and Issues write access. The workstation's Woodpecker API helper needs
+permission to run repository 15's crons.
 
 First check the repository's **Crons** settings. Create `hourly` once, **disabled**.
 Woodpecker accepts manual runs of a disabled cron. Enabling it would bypass the commit check.
@@ -311,8 +313,8 @@ systemctl --user list-timers seed-hourly.timer
 After the first tick, inspect `journalctl --user -u seed-hourly.service` and
 `jq '.main as $sha | {$sha, run:.runs[$sha]}' ~/.local/state/seed-hourly/runs.json`.
 Follow both links and compare both commits with the recorded SHA. Only `pass` means all
-three Woodpecker workflows, their required steps and both GitHub jobs succeeded for that SHA.
-The timer rechecks the same commit without dispatching again. It also follows earlier
+four Woodpecker workflows, their required steps and both GitHub jobs succeeded for that SHA.
+The timer rechecks a recorded commit without dispatching again. It also follows earlier
 `pending` runs and read errors after main moves, for up to a day. A null main means the
 tick could not confirm the tip. A service exit of zero can still mean work is pending.
 
@@ -506,9 +508,14 @@ branch runs the deploy. A failed deploy turns that push pipeline red; fix it bef
    Products deploying from `.woodpecker/deploy.yml` must omit `push` so a later push cannot
    interrupt a deploy between staging and startup. The server lock serializes deploys but
    cannot undo a cancelled one.
-4. Check that a pull request without `[WIP]` in its title shows both statuses,
+4. If you host your own agents, set `WOODPECKER_AGENT_LABELS=size=small,lane=*` on a general
+   build agent. Keep any existing labels in the comma-separated list. The wildcard `lane=*`
+   matches every lane, including `now/` for pushes to `main`, release tags and pull requests
+   from `now/…` branches. The pipeline stays pending until an available agent matches both
+   `size` and `lane`.
+5. Check that a pull request without `[WIP]` in its title shows both statuses,
    `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` (`gh pr checks <number>`).
-5. In the forge's branch protection of `main`, require both statuses.
+6. In the forge's branch protection of `main`, require both statuses.
 
 ## Pull request steps on GitHub
 
@@ -554,9 +561,8 @@ pushed. Setup:
 2. Set `IMAGE_PREFIX` at the top of `release.yml` (the Docker Hub name, without the image suffix).
 3. Keep `<IMAGE_PREFIX>-base` public: the product images start from the published base image,
    which kaniko pulls without a login. The other nine may be private ([releases](releases.md)).
-4. Add `github_release_token` as a Woodpecker repository secret for the `tag` event only.
-   Use a fine-grained GitHub token for this repository alone with **Contents** read and write.
-   This permission also allows changes to repository files. Restrict who can push release tags.
+4. Keep GitHub Actions enabled for the GitHub release. It needs no GitHub secret. Restrict who can
+   push release tags.
 
 For `spy4x/seed` only, install the hourly scheduler above and follow the
 [annotated tag instructions](releases.md). Allow the guard outbound access to
@@ -570,10 +576,12 @@ into a tar file without any secret, and only crane gets the Docker Hub token to 
 without a pre-release suffix also gets `latest`. The worker and the migration run the API image, so
 there is no worker image. How to cut a release: [Publish a release](releases.md).
 
-After all pushes, `render-assets` fills in the image prefix and tag in `compose.images.yml`
-and `images.env.example` without secrets. Only `github-release` receives `github_release_token`.
-It runs GitHub CLI outside the checkout, uploads both files to a draft and publishes it.
-Retrying reuses the release for that tag and replaces the two files.
+The GitHub release comes from `.github/workflows/release.yml`, which the same tag starts. It waits
+until Woodpecker reports `ci/woodpecker/tag/release` as passed on the commit, and fails when that
+workflow, `ci` or `ci-browser` fails. Then it fills in the image prefix and tag in
+`compose.images.yml` and `images.env.example`, uploads both to a draft and publishes it. It uses
+GitHub's own token for the job, which may write repository contents, so it runs no repository code.
+What to do when it fails: [Retry a release](releases.md#retry-a-release).
 
 ## The CI image
 

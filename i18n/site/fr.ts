@@ -65,6 +65,8 @@ export default {
   "SubscribeForm.botCheckRefused": "Confirmez que vous êtes une personne, puis réessayez.",
   "SubscribeForm.botCheckNoScript":
     "La vérification anti-robot a besoin de JavaScript. Activez-le dans votre navigateur pour vous abonner.",
+  "SubscribeForm.ticketRefused":
+    "Le formulaire n’était pas prêt, rien n’a donc été envoyé. Patientez quelques secondes, puis appuyez de nouveau sur le bouton S’abonner.",
   "SubscriptionConfirm.askAgain": "Demander un nouveau lien",
   "SubscriptionConfirm.doneTitle": "Vous êtes abonné",
   "SubscriptionConfirm.doneText":
@@ -116,6 +118,8 @@ export default {
     "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
   "NewsletterOff.releases": "Versions sur GitHub",
   "CtaBand.title": "Voyez-le fonctionner en une minute",
+  "CtaBand.signInTitle": "Vous avez déjà un compte ?",
+  "CtaBand.invitation": "Vous avez besoin d’une invitation pour créer un compte.",
   "CtaBand.lead": "Faites-en le tour et voyez si cela vous convient.",
   "CtaBand.seedLead":
     "Ouvrez la démo sans inscription : votre compte invité démarre avec des données d’exemple.",
@@ -2085,4 +2089,9 @@ export default {
   "ContactCompany.title": "La société",
   "ContactCompany.text":
     "Le cloud de Pursekin est géré par NeatSoft PTE LTD, une société à Singapour. Le serveur qui conserve vos données est au Vietnam.",
+  "Testimonials.eyebrow": "Avec leurs mots",
+  "Testimonials.title": "L’avis de personnes qui ont essayé Seed",
+  "Testimonials.lead":
+    "Une sélection des avis envoyés depuis l’application Seed, publiés en entier avec l’accord de leurs auteurs.",
+  "Testimonials.pictureAlt": "Photo de profil de la personne citée",
 } satisfies Catalog

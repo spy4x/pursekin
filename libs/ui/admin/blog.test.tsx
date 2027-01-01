@@ -638,6 +638,8 @@ describe("the blog editor", () => {
       coverAlt: null,
     }
     const value = { ...blogDraftOf(saved), language: "de" as const }
+    // The last one, so a website that serves several never picks its default here.
+    const other = SITE_LANGUAGES.findLast((language) => language !== value.language)!
     await mount(
       <AdminBlogEditorScreen {...editorProps(calls, { value, originals: [english, german] })} />,
     )
@@ -648,7 +650,7 @@ describe("the blog editor", () => {
 
     await choose(
       "select[data-e2e=admin-blog-language]",
-      "es",
+      other,
     )
     await choose(
       "select[data-e2e=admin-blog-translation-of]",
@@ -656,7 +658,7 @@ describe("the blog editor", () => {
     )
 
     expect(calls).toEqual([
-      ["change", { ...value, language: "es" }],
+      ["change", { ...value, language: other }],
       ["change", {
         ...value,
         translationOf: english.id,
@@ -1157,6 +1159,9 @@ describe("the blog editor", () => {
     expect(find("[data-e2e=admin-blog-emailed]").textContent).toBe(
       `Email queued on ${createFormatters().dateTime(queuedAt)} for 312 subscribers.`,
     )
+    expect(find("[data-e2e=admin-blog-publishing]").textContent).toContain(
+      "No delivery report yet.",
+    )
     expect(find<HTMLInputElement>("[data-e2e=admin-blog-slug]").readOnly).toBe(true)
     await mount(
       <AdminBlogEditorScreen
@@ -1351,6 +1356,21 @@ describe("the blog editor", () => {
     expect(document.body.textContent).toContain(`Delete "Jobs explained"?`)
     await clickOn(button("Delete post"))
     expect(calls).toEqual([["delete"]])
+  })
+
+  it("tells the operator that a post from a file comes back until the file is removed", async () => {
+    const post = { ...saved, authorId: null }
+    await mount(<AdminBlogEditorScreen {...editorProps([], { post, dialog: "delete" })} />)
+    expect(document.body.textContent).toContain(
+      "This post comes from a file in the repository. It will come back after a restart until you remove that file too.",
+    )
+    expect(document.body.textContent).not.toContain("deleted for good")
+  })
+
+  it("says that an operator's own post is deleted for good", async () => {
+    await mount(<AdminBlogEditorScreen {...editorProps([], { dialog: "delete" })} />)
+    expect(document.body.textContent).toContain("The post is deleted for good.")
+    expect(document.body.textContent).not.toContain("comes from a file")
   })
 
   it("holds back saving and publishing while someone else's change is not reloaded", async () => {
@@ -1861,6 +1881,9 @@ describe("the blog screens in en-XA", () => {
         <AdminBlogListScreen {...listProps([])} />
         <AdminBlogEditorScreen {...editorProps([], { dialog: "publish" })} />
         <AdminBlogEditorScreen {...editorProps([], { post: skipped, dialog: "delete" })} />
+        <AdminBlogEditorScreen
+          {...editorProps([], { post: { ...saved, authorId: null }, dialog: "delete" })}
+        />
       </I18nContext.Provider>,
     )
     // A language is named in its own language, as every language picker does: data, not English.

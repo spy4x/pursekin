@@ -63,6 +63,8 @@ export default {
   "SubscribeForm.botCheckRefused": "Confirm you are a person, then try again.",
   "SubscribeForm.botCheckNoScript":
     "The bot check needs JavaScript. Turn it on in your browser to subscribe.",
+  "SubscribeForm.ticketRefused":
+    "This form wasn't ready, so nothing was sent. Wait a few seconds, then press Subscribe again.",
   "SubscriptionConfirm.askAgain": "Ask for a new link",
   "SubscriptionConfirm.doneTitle": "You're subscribed",
   "SubscriptionConfirm.doneText":
@@ -108,6 +110,8 @@ export default {
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
   "CtaBand.title": "See it working in a minute",
+  "CtaBand.signInTitle": "Already have an account?",
+  "CtaBand.invitation": "You need an invitation to create an account.",
   "CtaBand.lead": "Take a look around and see whether it suits you.",
   "CtaBand.seedLead":
     "Open the demo without signing up: your guest account starts with sample data.",
@@ -2001,4 +2005,9 @@ export default {
   "ContactCompany.title": "The company",
   "ContactCompany.text":
     "Pursekin's cloud is run by NeatSoft PTE LTD, a company in Singapore. The server that keeps your data is in Vietnam.",
+  "Testimonials.eyebrow": "In their own words",
+  "Testimonials.title": "Feedback from people who tried Seed",
+  "Testimonials.lead":
+    "Picked from the feedback sent in Seed's app, and shown in full with the writer's permission.",
+  "Testimonials.pictureAlt": "Profile picture of the person quoted",
 } satisfies Catalog

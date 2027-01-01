@@ -13,7 +13,7 @@ import {
 } from "./features-data.tsx"
 import { type Feature, tiers } from "./feature-tiers.tsx"
 import type { Site } from "./use-site.tsx"
-import type { Language } from "@domain/identity"
+import { isSiteLanguage, type Language, LANGUAGES } from "@domain/identity"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
@@ -270,16 +270,22 @@ describe("the feature pages", () => {
     }
   })
 
-  it("answers another language's address in that language, its language picker keeping the page", async () => {
+  it("answers another language's address in that language, its language picker keeping the page", {
+    ignore: !isSiteLanguage(`fr`),
+  }, async () => {
     const { status, html } = await get(`/fr/features/households`)
 
     expect(status).toBe(200)
     expect(html).toMatch(/<html [^>]*lang="fr"/)
     // The language picker goes to the same page in German, not to /de/features.
-    expect(html).toContain(`<a href="/de/features/households" hreflang="de"`)
+    expect(html.includes(`<a href="/de/features/households" hreflang="de"`)).toBe(
+      isSiteLanguage(`de`),
+    )
   })
 
-  it("keeps a French page's links to the other feature pages in French", async () => {
+  it("keeps a French page's links to the other feature pages in French", {
+    ignore: !isSiteLanguage(`fr`),
+  }, async () => {
     const { html } = await get(`/fr/features/households`)
     const band = html.match(/id="other-features-title"[\s\S]*?data-e2e="feature-page-all"/)?.[0] ??
       ``
@@ -319,8 +325,9 @@ describe("the feature pages", () => {
     expect(html).toMatch(/<meta name="robots" content="noindex/)
   })
 
-  for (const prefix of [``, `/ru`, `/de`]) {
-    it(`names one language prefix in the canonical address and language links of a missing feature at ${prefix}/features (spy4x/seed#1475)`, async () => {
+  const prefixes = [``, `/ru`, `/de`]
+  for (const prefix of prefixes.filter((p) => p === `` || isSiteLanguage(p.slice(1)))) {
+    it(`names one language prefix in the canonical address and language links of a missing feature at ${prefix}/features (#1475)`, async () => {
       const { status, html } = await get(`${prefix}/features/no-such-xyz`)
 
       expect(status).toBe(404)
@@ -361,7 +368,9 @@ describe("the feature pages", () => {
     }
   })
 
-  it("describes a translated page in its own language, with its trail in that language", async () => {
+  it("describes a translated page in its own language, with its trail in that language", {
+    ignore: !isSiteLanguage(`de`),
+  }, async () => {
     const german = siteTranslator(`de`)
     const graph = jsonLdGraph((await get(`/de/features/budgets`)).html)
     const webPage = graph.find((entity) => entity["@type"] === `WebPage`)!
@@ -423,7 +432,7 @@ describe("the feature pages", () => {
 
   it("answers each /features question in words that stand alone, with no pointer up or down the page, in every language", async () => {
     expect(Object.keys(POINTS_UP_OR_DOWN).sort(), `a language has no words in the table`)
-      .toEqual([...SITE_LANGUAGES].sort())
+      .toEqual([...LANGUAGES].sort())
     for (const language of SITE_LANGUAGES) {
       const faq = jsonLdGraph((await get(localePath(language, `/features`))).html)
         .find((entity) => entity["@type"] === `FAQPage`) as {
@@ -486,7 +495,8 @@ describe("the feature pages", () => {
   })
 
   it("links every feature page from its section on /features, in the page's language", async () => {
-    for (const [path, prefix] of [[`/features`, ``], [`/de/features`, `/de`]]) {
+    const cases = [[`/features`, ``], [`/de/features`, `/de`]] as const
+    for (const [path, prefix] of cases.filter(([, p]) => p === `` || isSiteLanguage(p.slice(1)))) {
       const { html } = await get(path)
 
       for (const keys of KEYED_PAGES) {
