@@ -1,7 +1,16 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ACCOUNT_MAX_PER_GROUP } from "@domain/accounts"
-import { groupId, harness, item, refused, settle, type Store } from "./account-fixtures.ts"
+import {
+  groupId,
+  harness,
+  item,
+  NO_PLAN,
+  planRefused,
+  refused,
+  settle,
+  type Store,
+} from "./account-fixtures.ts"
 import { ACCOUNT_MESSAGES, type AccountItem } from "./accounts.ts"
 
 describe("accounts store, the reason a change was refused", () => {
@@ -31,6 +40,32 @@ describe("accounts store, the reason a change was refused", () => {
       expect(store.listError.value).toBe(ACCOUNT_MESSAGES.conflict)
     })
   }
+
+  it("says that the account is gone when it was deleted meanwhile", async () => {
+    const { store, others } = harness({
+      delete: () => Promise.reject(refused("ACCOUNT_NOT_FOUND")),
+    })
+    await store.open(groupId)
+    others.remove("a")
+
+    expect(await store.remove("a")).toBeNull()
+    expect(store.byId.value.has("a")).toBe(false)
+    expect(store.listError.value).toBe(ACCOUNT_MESSAGES.gone)
+  })
+
+  it("drops the plan's refusal of a restore once the next change is refused for another reason", async () => {
+    const { store } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+      restore: () => Promise.reject(planRefused()),
+    })
+    await store.open(groupId)
+    await store.restore("b")
+    expect(store.listPlan.value).toEqual(NO_PLAN)
+
+    await store.archive("a", true)
+    expect(store.listPlan.value).toBeNull()
+    expect(store.listError.value).toBe(ACCOUNT_MESSAGES.conflict)
+  })
 
   it("keeps the limit on screen when a full household restores an account", async () => {
     const { store } = harness({
