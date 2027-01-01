@@ -476,14 +476,21 @@ test.describe("budgets", () => {
         const move = page.locator("[data-e2e=envelopes-move-money]")
         await expect(assign).toBeVisible()
         await expect(move).toBeVisible()
+        await assign.click()
+        const dialog = page.locator("[data-e2e=assign-dialog]")
+        await expect(dialog).toBeVisible()
         // The browser keeps an open socket through `setOffline`, so the server closes it first.
         const closed = await request.post(`${apiBase}/api/test/close-sockets`, {
           data: { login: owner },
         })
         expect(closed.status(), await closed.text()).toBe(200)
         await page.context().setOffline(true)
-        await expect(assign).toBeHidden()
+        // Move money goes while the Assign dialog, open when the connection dropped, stays.
         await expect(move).toBeHidden()
+        await expect(dialog).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(dialog).toBeHidden()
+        await expect(assign).toBeHidden()
 
         // Opened offline, the page has only the saved copy, and a fresh read follows the connection.
         await page.getByRole("link", { name: "Accounts", exact: true }).click()
@@ -502,6 +509,15 @@ test.describe("budgets", () => {
       await page.locator("#move-from").selectOption(groceries)
       await page.locator("#move-to").selectOption(eatingOut)
       await page.locator("#move-amount").fill("50")
+      await test.step("the open Move dialog stays through a dropped connection", async () => {
+        await page.context().setOffline(true)
+        // The page behind the dialog has heard of the drop once its Assign money is gone.
+        await expect(page.locator("[data-e2e=envelopes-assign-money]")).toBeHidden()
+        await expect(page.locator("#move-amount")).toBeFocused()
+        await expect(page.locator("#move-amount")).toHaveValue("50")
+        await page.context().setOffline(false)
+        await expect(page.locator("[data-e2e=envelopes-assign-money]")).toBeVisible()
+      })
       await page.locator("[data-e2e=move-save]").click()
       await expect(page.locator("#move-from")).toHaveCount(0)
       await expect(available(groceries)).toHaveText("€250.00")
