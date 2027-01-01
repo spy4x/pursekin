@@ -415,15 +415,11 @@ async function drainJobs(
     brand: { webAppUrl: "http://app.localhost" },
     log: () => {},
   }
-  const processor = createOutboxProcessor(
+  const processor = createOutboxProcessor({
     sql,
     mail,
-    null,
-    null,
-    0,
-    true,
-    (userId) => seedWorkspace(sql, userId, dataSeed, NOW, files),
-  )
+    sampleData: (userId) => seedWorkspace(sql, userId, dataSeed, NOW, files),
+  })
   // One batch at a time, until every queued job ran: the population queues theirs too.
   for (;;) {
     const result = await processor.drainOnce()

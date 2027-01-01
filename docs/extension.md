@@ -68,7 +68,7 @@ When the page states a price per week, month or year, the form shows a switch, o
 that says how the entry repeats and from which date. With it on, Add transaction sends one repeating
 entry to `POST /recurring-rules` instead of the entry, with an id and a key in the same way.
 Pursekin then adds the entries on their dates, from the form's date on. A split entry cannot
-repeat.
+repeat. A repeating entry can start at most 365 days back.
 
 The token stays in the extension's own storage and in the `Authorization` header of these calls.
 It is never in an address, a message on screen or a log.

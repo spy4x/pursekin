@@ -168,7 +168,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
   offline level and the rules each enforces.
 - [Finance glossary](pursekin/glossary.md): the finance words of Pursekin's screens in all nine
   languages, next to the shared glossary in `i18n/TRANSLATING.md`.
-- [Exchange rates](pursekin/exchange-rates.md): where the daily rates come from, the paid
+- [Exchange rates](pursekin/exchange-rates.md): where the daily rates come from, the optional
   fallback and its cap, and how a rate is chosen.
 - [The Android app](pursekin/android.md): its app id, name and address, and how its icon and
   splash are made from Pursekin's logo.

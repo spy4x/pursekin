@@ -41,6 +41,7 @@ export class DbService extends AppDbBase {
       userCache: publicAPICache.user,
       notes: config.notes,
       aiTarget: config.ai ? { provider: config.ai.provider, host: config.ai.host } : null,
+      demo: config.demo,
     })
   }
 }

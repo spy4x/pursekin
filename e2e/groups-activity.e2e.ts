@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Browser, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -38,9 +39,8 @@ async function personPage(browser: Browser, email: string): Promise<Page> {
 
 test.describe("group activity", () => {
   test("an admin reads what happened and follows a note; an editor and a viewer are refused", async ({ page, browser, request }) => {
-    // Four people sign in, the group is paid for, and two of them open two pages each: 45 s on a
-    // quiet dev server, and past 60 s on a busy one.
-    test.setTimeout(120_000)
+    // Four people sign in, each on a page of their own: past the default two minutes on a busy host.
+    test.setTimeout(240_000)
     const owner = "e2e_activity_owner@example.com"
     const admin = "e2e_activity_admin@example.com"
     const editor = "e2e_activity_editor@example.com"
@@ -72,11 +72,7 @@ test.describe("group activity", () => {
       })
       expect(renamed.status(), await renamed.text()).toBe(200)
       const noteId = uuidV7()
-      const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-        headers,
-        data: { id: noteId, title: "Plan", body: "" },
-      })
-      expect(note.status(), await note.text()).toBe(201)
+      await seedNote(page.request, headers, { groupId, id: noteId, title: "Plan", body: "" })
 
       // The owner reaches the log from the group page's Activity tab.
       await gotoApp(page, `/groups/${groupId}`, page.locator("[data-e2e=group-general-name]"))

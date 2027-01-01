@@ -120,7 +120,7 @@ export function repeatValue(
  */
 export function entryFields(
   value: TransactionEditorValue,
-  lists: EntryLists,
+  lists: EntryLists & { today: string },
   every: PurchaseRepeat | null = null,
 ): { fields: EntryFields | RuleFields } | { errors: TransactionEditorErrors } {
   const references = entryReferences(lists)
@@ -155,7 +155,7 @@ export function entryFields(
       : hasUnsafeTextCharacters(memo)
       ? `TransactionMessages.memoUnsafe`
       : null,
-    date: rule && recurringErrors(rule, lists).startDate,
+    date: rule && recurringErrors(rule, lists, { today: lists.today }).startDate,
     parts: rule && value.parts.length > 0
       ? `Clipper.repeatSplit`
       : value.parts.some((part, at) => !fits(at === 0 ? value.categoryId : part.categoryId))
