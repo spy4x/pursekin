@@ -13,6 +13,7 @@ import { feedbackOperationsOnBuses } from "./feedback/operations.ts"
 import { groupOperationsOnBuses } from "./groups/operations.ts"
 import { householdOperationsOnBuses } from "./household/operations.ts"
 import { insightsOperationsOnBuses } from "./insights/operations.ts"
+import { entryReadOperationsOnBuses } from "./clips/operations.ts"
 import { createNotesOperations } from "./notes/switch.ts"
 import { positionOperationsOnBuses } from "./positions/operations.ts"
 import { recurringRuleOperationsOnBuses } from "./recurring/operations.ts"
@@ -254,6 +255,7 @@ const OPERATIONS: ReadonlyArray<[string, unknown, `command` | `query`, string]> 
   [`insights.review`, group, `query`, `InsightsReviewQuery`],
   [`statement.aiSample`, statement, `query`, `StatementAiSampleQuery`],
   [`statement.aiSend`, statement, `command`, `StatementAiSendCommand`],
+  [`entry.read`, { groupId, text: `coffee`, today: `2026-01-15` }, `command`, `EntryReadCommand`],
   [`recurring.create`, rule, `command`, `RecurringRuleCreateCommand`],
   [
     `recurring.update`,
@@ -302,6 +304,7 @@ function build() {
     ...householdOperationsOnBuses(buses),
     ...insightsOperationsOnBuses(buses),
     ...statementAiOperationsOnBuses(buses),
+    ...entryReadOperationsOnBuses(buses),
     ...recurringRuleOperationsOnBuses(buses),
   }
   return { operations, buses }

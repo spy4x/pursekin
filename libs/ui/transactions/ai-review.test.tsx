@@ -161,14 +161,21 @@ describe(`aiProviderName`, () => {
     [`ollama`, `Ollama`],
   ]
   for (const [preset, name] of presets) {
-    it(`names the ${preset} preset ${name}`, () => {
-      expect(aiProviderName(ENGLISH, preset)).toBe(name)
-      expect(aiProviderName(ENGLISH, preset, true)).toBe(name)
+    it(`names the ${preset} preset ${name} inside bidi isolation marks`, () => {
+      expect(aiProviderName(ENGLISH, preset)).toBe(`\u2068${name}\u2069`)
+      expect(aiProviderName(ENGLISH, preset, true)).toBe(`\u2068${name}\u2069`)
     })
   }
 
-  it(`calls an unknown provider this server's AI service, capitalised at a sentence's start`, () => {
-    expect(aiProviderName(ENGLISH, `mistral`)).toBe(`this server's AI service`)
+  it(`shows a custom host verbatim inside LRI bidi isolation marks without capitalizing`, () => {
+    expect(aiProviderName(ENGLISH, `llm.example.com`)).toBe(`\u2066llm.example.com\u2069`)
+    expect(aiProviderName(ENGLISH, `ollama:11434`, true)).toBe(`\u2066ollama:11434\u2069`)
+    expect(aiProviderName(ENGLISH, `[::1]:11434`, true)).toBe(`\u2066[::1]:11434\u2069`)
+  })
+
+  it(`calls a missing or empty provider this server's AI service, capitalised at a sentence's start`, () => {
+    expect(aiProviderName(ENGLISH, null)).toBe(`this server's AI service`)
+    expect(aiProviderName(ENGLISH, `  `)).toBe(`this server's AI service`)
     expect(aiProviderName(ENGLISH, null, true)).toBe(`This server's AI service`)
   })
 })
@@ -296,7 +303,7 @@ describe(`AiReviewSection`, () => {
     let asked = 0
     await mount(section({ onRequest: () => asked++ }))
     expect(plain(query(`h2`)?.textContent)).toBe(`AI review`)
-    expect(query(`section`)?.textContent).toContain(
+    expect(plain(query(`section`)?.textContent)).toContain(
       `DeepSeek reads the group's totals and points out where money is slipping.`,
     )
     expect(query(`section`)?.textContent).toContain(`counts toward the group's monthly allowance`)
@@ -441,7 +448,7 @@ describe(`AiReviewSection`, () => {
       await mount(section({ result: { status: `failed`, failure: row.failure } }))
       const notice = query(`[data-e2e="ai-review-failure"]`)!
       expect(notice.className).toContain(`border-${row.tone}`)
-      expect(notice.textContent).toContain(row.title)
+      expect(plain(notice.textContent)).toContain(row.title)
       const action = notice.querySelector(`button, a`)
       expect(action?.textContent ?? null).toBe(row.action)
       expect(requestButton() !== null).toBe(row.button)

@@ -15,7 +15,7 @@ import { type } from "arktype"
 import { assertRoomFor } from "@domain/billing"
 import { CategoryKind } from "@domain/categories"
 import { canWrite } from "@domain/groups"
-import { ImportError, ImportStatus } from "@domain/imports"
+import { fieldReason, ImportError, type ImportReason, ImportStatus } from "@domain/imports"
 import {
   BANK_STATEMENT_IMPORT_KIND,
   categoryFitsKind,
@@ -60,9 +60,9 @@ export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, ref
 /** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
 const WRITE_BATCH = 1_000
 
-/** Why a review leaves a row out, in words. */
-export const SKIP_SAVED_BEFORE = `Saved before`
-export const SKIP_TRANSFER = `Matches a transfer`
+/** Why a review leaves a row out. */
+export const SKIP_SAVED_BEFORE: ImportReason = { code: `savedBefore` }
+export const SKIP_TRANSFER: ImportReason = { code: `matchesTransfer` }
 
 const optionsSchema = type({
   accountId: UUID_PATTERN,
@@ -131,20 +131,21 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
     },
     check(row, mapping, options) {
       const { currency } = options as StatementOptions
-      const problems: string[] = []
+      const problems: ImportReason[] = []
       const date = cellOf(row, mapping, `date`)
-      if (!isCalendarDate(date)) problems.push(`The date is not a date like 2026-01-31.`)
+      if (!isCalendarDate(date)) problems.push({ code: `dateInvalid` })
       const stated = cellOf(row, mapping, `currency`)
       let amount = 0
       if (stated !== `` && stated !== currency) {
-        problems.push(`The statement is in ${stated}, but the account is in ${currency}.`)
+        problems.push({ code: `accountCurrency`, values: { held: currency, stated } })
       } else {
         const parsed = parseAmount(cellOf(row, mapping, `amount`), currency, {
           decimal: `.`,
           group: ``,
         })
-        if (!parsed.ok) problems.push(`The amount is not a sum in ${currency}.`)
-        else if (parsed.value === 0) problems.push(`An entry of zero cannot be saved.`)
+        if (!parsed.ok) {
+          problems.push({ code: `amountInvalid`, values: { field: `amount`, currency } })
+        } else if (parsed.value === 0) problems.push({ code: `amountZero` })
         else amount = parsed.value
       }
       const payee = oneLine(cellOf(row, mapping, `payee`))
@@ -153,15 +154,15 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
           .map(oneLine).filter((part) => part !== ``).join(` · `),
       ).slice(0, TRANSACTION_MEMO_MAX_LENGTH).join(``).trim()
       if (hasUnsafeTextCharacters(memo)) {
-        problems.push(`The payee or memo holds control or invisible characters.`)
+        const field = hasUnsafeTextCharacters(payee) ? `payee` : `memo`
+        problems.push(fieldReason(`fieldUnsafe`, field))
       }
       const reference = oneLine(cellOf(row, mapping, `reference`))
       if (Array.from(reference).length > TRANSACTION_BANK_REFERENCE_MAX_LENGTH) {
-        problems.push(
-          `The reference is longer than ${TRANSACTION_BANK_REFERENCE_MAX_LENGTH} characters.`,
-        )
+        const max = TRANSACTION_BANK_REFERENCE_MAX_LENGTH
+        problems.push(fieldReason(`fieldTooLong`, `reference`, max))
       } else if (hasUnsafeTextCharacters(reference)) {
-        problems.push(`The reference holds control or invisible characters.`)
+        problems.push(fieldReason(`fieldUnsafe`, `reference`))
       }
       if (problems.length > 0) return err(problems)
       return ok({ date, amount, memo, reference: reference === `` ? null : reference, payee })
@@ -485,7 +486,7 @@ async function reviewStatement(
     keys.push(entry.key)
     keysOfReference.set(entry.reference, keys)
   }
-  const skips: (string | null)[] = values.map((value) => {
+  const skips: (ImportReason | null)[] = values.map((value) => {
     if (value.reference === null) return null
     const key = keysOfReference.get(value.reference)?.pop()
     if (key === undefined) return null

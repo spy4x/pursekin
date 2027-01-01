@@ -1,7 +1,7 @@
 import { type } from "arktype"
 import { assertRoomFor } from "@domain/billing"
 import { canWrite } from "@domain/groups"
-import { parseImportRequest } from "@domain/imports"
+import { fieldReasons, type ImportReason, parseImportRequest } from "@domain/imports"
 import { NOTE_IMPORT_KIND, NoteError, parseNoteRequest } from "@domain/notes"
 import {
   type CsvParseError,
@@ -45,7 +45,7 @@ const noteOptionsSchema = type({
  * Why the review skips a row whose title a live note of the group has. Two notes may share a
  * title, so the person can import it anyway; a second save of the same file then adds nothing.
  */
-export const NOTE_TITLE_TAKEN = `A note with this title exists`
+export const NOTE_TITLE_TAKEN: ImportReason = { code: `noteTitleTaken` }
 
 /**
  * Seed's own import kind: notes from a CSV file, one note per row (`docs/imports.md`). The file may
@@ -108,7 +108,7 @@ export const noteImportKind = importKind<{ title: string; body: string }>({
       })
       return ok({ title: note.title.trim(), body: note.body })
     } catch (error) {
-      if (error instanceof NoteError) return err([error.message])
+      if (error instanceof NoteError) return err(fieldReasons(error.fields ?? {}))
       throw error
     }
   },

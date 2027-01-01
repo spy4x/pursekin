@@ -10,6 +10,7 @@ import { TransferEditorScreen } from "@ui/transfers/transfer-editor-screen.tsx"
 import { TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
+import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { membersStore } from "../state/members.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -144,20 +145,31 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
         offline={writable && !network.online.value}
         onKind={transferId === null && groupId
           ? (kind: TransactionKind) => {
-            const carried = entryFromTransfer(form ?? prefillTransfer([], today), accountCurrency)
+            const entry = form?.entry
+            const carried = entryFromTransfer(
+              form ?? prefillTransfer([], today),
+              accountCurrency,
+              entry,
+            )
             store.closeForm()
             void transactionsStore.open(groupId)
-            transactionsStore.startCreate({
-              ...prefillEntry({
-                transactions: transactionsStore.transactions.value,
-                accounts: accountsStore.accounts.value,
-                userId: youId,
-                today,
-              }),
-              kind,
-              categoryId: null,
-            })
-            transactionsStore.change(carried)
+            if (entry) {
+              transactionsStore.startCreate(entry, entry.base)
+              transactionsStore.change({ ...carried, kind })
+            } else {
+              transactionsStore.startCreate({
+                ...prefillEntry({
+                  transactions: transactionsStore.transactions.value,
+                  accounts: accountsStore.accounts.value,
+                  categories: categoriesStore.categories.value,
+                  userId: youId,
+                  today,
+                }),
+                kind,
+                categoryId: null,
+              })
+              transactionsStore.change(carried)
+            }
             navigate(TRANSACTION_PATHS.new, { replace: true })
           }
           : undefined}

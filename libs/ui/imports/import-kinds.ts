@@ -164,6 +164,12 @@ export interface ImportKindView {
   words(t: Translator<string>): ImportKindWords
   /** The kind knows each file's columns, so the picker never says the first row can name them. */
   fixedColumns?: boolean
+  /**
+   * For a kind of money rows whose columns the read sets: the ready step has no column matcher and
+   * lists the rows as amounts, dates and names (`import-money-rows.tsx`). It holds the fields shown
+   * muted under the payee.
+   */
+  moneyDetails?: readonly string[]
   /** The kind's upload options; a kind without them uploads with none. */
   options?: ImportKindOptions
   /** How the kind answers a read that asked the person for something; the notes never ask. */

@@ -199,6 +199,13 @@ export function defaultHouseholdSettings(groupId: string): HouseholdSettings {
   }
 }
 
+/** The AI provider preset and custom host a household consents to when turning AI on. */
+export interface AiConsentTarget {
+  provider: string
+  /** Custom host when `AI_BASE_URL` differs from the preset's origin, else `null`. */
+  host: string | null
+}
+
 /**
  * What the settings section reads: the settings, the latest free rate of each currency the group
  * uses with its date, every currency this server has a daily rate for, and today's price of each
@@ -212,8 +219,10 @@ export interface HouseholdSettingsView {
   coinPrices: CoinPrice[]
   /** Whether the server has an AI provider set (`AI_PROVIDER`), so the review can run at all. */
   aiAvailable: boolean
-  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`), or `null` with none. */
+  /** The provider's preset name (`openai`, `deepseek`, `gemini`, `ollama`) or custom host, or `null` with none. */
   aiProvider: string | null
+  /** Whether AI review was paused because the server's AI provider or host changed. */
+  aiProviderChanged?: boolean
 }
 
 export type HouseholdErrorCode =
@@ -401,6 +410,8 @@ export interface HouseholdSettingsUpdateInput {
 export interface HouseholdSettingsRepository {
   /** The group's settings, the default when nobody saved. */
   get(groupId: string): Promise<HouseholdSettings>
+  /** Whether AI review is paused because the server's AI provider or host changed. */
+  isAiProviderChanged?(groupId: string): Promise<boolean>
   /**
    * Throws `GROUP_NOT_FOUND` for a removed member or a deleted group, `ROLE_INSUFFICIENT` for a
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
@@ -485,6 +496,7 @@ const viewShape = type({
   coinPrices: coinPriceShape.array(),
   aiAvailable: "boolean",
   aiProvider: "string | null",
+  "aiProviderChanged?": "boolean",
 })
 
 /** The settings view the API sent, or `null` when it is not one (a client reads untrusted JSON). */

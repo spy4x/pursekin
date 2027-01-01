@@ -626,7 +626,9 @@ Deno.test("statement imports: a statement in another currency than the account's
     })
     const checked = await preview(sql, h, read.id)
     expect(checked).toMatchObject({ valid: 0, withErrors: 2 })
-    expect(checked.rows[0].errors).toEqual([`The statement is in EUR, but the account is in USD.`])
+    expect(checked.rows[0].errors).toEqual([
+      { code: `accountCurrency`, values: { held: `USD`, stated: `EUR` } },
+    ])
   })
 })
 

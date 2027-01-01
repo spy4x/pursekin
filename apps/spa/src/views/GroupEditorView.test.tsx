@@ -350,7 +350,7 @@ describe("GroupCurrency's AI review switch", () => {
     )
     expect(html).toContain(`role="switch"`)
     expect(html).toContain(`aria-checked="true"`)
-    expect(html).toContain("Reviews are written by OpenAI.")
+    expect(html).toContain("Reviews are written by \u2068OpenAI\u2069.")
   })
 
   it("draws no switch on a server with no provider", async () => {

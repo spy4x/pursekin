@@ -491,9 +491,8 @@ export function OverviewRangeRow(props: OverviewRangeRowProps): JSX.Element {
   return (
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
       <DateRangePicker
-        // The picker takes a class for its root only; its trigger is the root's one direct button.
         // 44 px tall on a phone, the house touch target, 36 px from `sm` like the other controls.
-        class="[&>button]:min-h-11 sm:[&>button]:min-h-9"
+        triggerClass="min-h-11 sm:min-h-9"
         range={props.range.range}
         selectedPreset={props.range.preset}
         presets={OVERVIEW_PRESETS.map(({ preset, key }): DateRangePresetOption => ({

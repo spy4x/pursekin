@@ -185,7 +185,7 @@ describe("an import whose save the plan refused", () => {
   it("says so over the buttons, with until when the file is kept, and can be saved again", async () => {
     let commits = 0
     const onCommit = () => commits++
-    const mapping = { title: 0, content: 1 }
+    const mapping = { title: 0, body: 1 }
     await draw(screen({ summary: waiting(), mapping, mayUpgrade: true, onCommit }))
     expect(text("plan-refusal-kept")).toContain("30 Dec 2026, 14:05")
     expect(billing()?.getAttribute("href")).toContain(summary().groupId)

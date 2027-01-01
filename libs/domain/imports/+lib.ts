@@ -7,6 +7,9 @@ import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 import type { LimitKey, PlanRefusal } from "@domain/billing"
 import type { Actor } from "@domain/identity"
 import { canRead, GroupRole } from "@domain/groups"
+import type { ImportReason } from "./reasons.ts"
+
+export * from "./reasons.ts"
 
 /**
  * Imports: records brought into a group from a file a person uploads (`docs/imports.md`). The
@@ -241,7 +244,9 @@ export interface ImportSummary {
 /** One row a check refused: its number among the file's rows (1 is the first) and why. */
 export interface ImportRowErrors {
   row: number
-  errors: string[]
+  /** The line of the person's own file it came from, when the kind has a `line` field. */
+  line?: number
+  errors: ImportReason[]
 }
 
 /** What a check of every row found, saving nothing. */
@@ -253,6 +258,8 @@ export interface ImportCheckResult {
   withErrors: number
   /** The first {@link IMPORT_CHECK_ROWS_MAX} rows with errors, in file order. */
   rows: ImportRowErrors[]
+  /** The keys of the mapped fields that have a value in at least one row, listed here or not. */
+  filled: string[]
   /**
    * Only for a kind with a `review`: the first {@link IMPORT_REVIEW_ROWS_MAX} valid rows, in file
    * order, with what the review said of each.
@@ -265,8 +272,8 @@ export interface ImportRowReview {
   /** Its number among the file's rows; 1 is the first. */
   row: number
   cells: string[]
-  /** Why a save leaves it out, in words, or `null` when it is saved. */
-  skip: string | null
+  /** Why a save leaves it out, or `null` when it is saved. */
+  skip: ImportReason | null
   /** Values the kind proposes for its choice fields; the person's choices override them. */
   suggestions: Record<string, string>
   /** Whether a skipped row is saved anyway when the save names it in `keep`. */

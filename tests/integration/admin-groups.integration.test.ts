@@ -631,5 +631,24 @@ Deno.test(`a group's page carries its AI review switch, monthly count and cap`, 
 
     const withoutCap = await rows.find(groupId, GRACE_DAYS, { now, aiReviewCap: null })
     expect(withoutCap?.aiReview).toEqual({ enabled: true, used: 4, cap: null })
+
+    await sql`
+      UPDATE household_settings
+      SET ai_review_provider = 'ollama', ai_review_host = 'ollama:11434'
+      WHERE group_id = ${groupId}
+    `
+    const mismatched = await rows.find(groupId, GRACE_DAYS, {
+      now,
+      aiReviewCap: 10,
+      aiTarget: { provider: `deepseek`, host: null },
+    })
+    expect(mismatched?.aiReview).toEqual({ enabled: false, used: 4, cap: 10 })
+
+    const matched = await rows.find(groupId, GRACE_DAYS, {
+      now,
+      aiReviewCap: 10,
+      aiTarget: { provider: `ollama`, host: `ollama:11434` },
+    })
+    expect(matched?.aiReview).toEqual({ enabled: true, used: 4, cap: 10 })
   })
 })
