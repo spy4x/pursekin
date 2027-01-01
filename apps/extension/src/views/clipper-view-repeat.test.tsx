@@ -1,6 +1,6 @@
 /** The popup on a subscription's page: the repeat switch, what Save sends and what it says. */
 import { expect } from "@std/expect"
-import { describe, it } from "@std/testing/bdd"
+import { afterEach, beforeEach, describe, it } from "@std/testing/bdd"
 import { FakeTime } from "@std/testing/time"
 import { act } from "preact/test-utils"
 import { fakes, GROUP, network, type Sent } from "./clipper-view.fakes.ts"
@@ -25,8 +25,14 @@ const repeatSwitch = () => find(`#clipper-repeat`)
 describe("ClipperView on a subscription's page", () => {
   const kept = (): Kept => ({ connection: CONNECTION, categoryId: "food" })
 
+  // The fake page's date must stay recent, whenever these tests run.
+  let clock: FakeTime
+  beforeEach(() => {
+    clock = new FakeTime(Date.parse(`2026-12-20T10:30Z`), { advanceRate: 1 })
+  })
+  afterEach(() => clock.restore())
+
   it(`compares the page date with the household day in the repeat preview`, async () => {
-    using _clock = new FakeTime(Date.parse(`2026-12-20T10:30Z`), { advanceRate: 1 })
     for (const timeZone of [`Pacific/Pago_Pago`, `Pacific/Kiritimati`]) {
       fakes(kept(), { timeZone, draft: { repeat: `month` } })
       await popup()
@@ -289,5 +295,112 @@ describe("ClipperView on a subscription's page", () => {
     await press("clipper-draft-edit")
 
     expect(repeatSwitch().getAttribute("aria-checked")).toBe("true")
+  })
+
+  const TOO_OLD = `Choose a start date no more than 365 days ago.`
+  const oldRepeat = { draft: { repeat: `month`, date: `2020-01-15` } } as const
+  const form = () => document.querySelector(`form`)?.textContent ?? ``
+
+  it(`explains a too-old start under the date, and adds one entry with the switch off`, async () => {
+    const { sent } = fakes(kept(), oldRepeat)
+    await popup()
+    await press(`transaction-save`)
+
+    expect(form()).toContain(TOO_OLD)
+    expect(document.activeElement?.id).toBe(`transaction-date`)
+    expect(added(sent)).toEqual([])
+    expect(shown(`clipper-kept`)).toBeNull()
+
+    await act(() => repeatSwitch().click())
+    expect(form()).not.toContain(TOO_OLD)
+    await press(`transaction-save`)
+
+    expect(added(sent)).toMatchObject([{ path: `/entries`, body: { date: `2020-01-15` } }])
+  })
+
+  it(`adds the rule once a too-old start date is corrected`, async () => {
+    const { sent } = fakes(kept(), oldRepeat)
+    await popup()
+    await press(`transaction-save`)
+    expect(form()).toContain(TOO_OLD)
+
+    const date = find<HTMLInputElement>(`#transaction-date`)
+    date.value = `2026-12-01`
+    await act(() =>
+      void date.dispatchEvent(new window.Event(`change`, { bubbles: true }) as unknown as Event)
+    )
+    await press(`transaction-save`)
+
+    expect(added(sent)).toMatchObject([
+      { path: `/recurring-rules`, body: { startDate: `2026-12-01` } },
+    ])
+  })
+
+  // At noon UTC it is 20 December in Pago Pago and already 21 December in Kiritimati.
+  for (
+    const [timeZone, accepted] of [[`Pacific/Pago_Pago`, true], [
+      `Pacific/Kiritimati`,
+      false,
+    ]] as const
+  ) {
+    it(`counts the 365 days from the household's day in ${timeZone}`, async () => {
+      clock.now = Date.parse(`2026-12-20T12:00Z`)
+      const draft = { repeat: `month`, date: `2025-12-20` } as const
+      const { sent } = fakes(kept(), { timeZone, draft })
+      await popup()
+      await press(`transaction-save`)
+
+      expect(added(sent).length).toBe(accepted ? 1 : 0)
+      if (!accepted) expect(form()).toContain(TOO_OLD)
+    })
+  }
+
+  it(`counts the 365 days from the day of Save, not the day the popup opened`, async () => {
+    const draft = { repeat: `month`, date: `2025-12-20` } as const
+    const { sent } = fakes(kept(), { timeZone: `UTC`, draft })
+    await popup()
+    clock.now = Date.parse(`2026-12-21T10:30Z`)
+    await press(`transaction-save`)
+
+    expect(form()).toContain(TOO_OLD)
+    expect(added(sent)).toEqual([])
+  })
+
+  it(`refuses a too-old repeat in the form offline, and keeps nothing to send`, async () => {
+    const { sent } = fakes(kept(), oldRepeat)
+    await popup()
+    network.online = false
+    await press(`transaction-save`)
+
+    expect(form()).toContain(TOO_OLD)
+    expect(shown(`clipper-kept`)).toBeNull()
+
+    network.online = true
+    await popup()
+    expect(added(sent)).toEqual([])
+    expect(shown(`clipper-not-added`)).toBeNull()
+  })
+
+  it(`explains the start date of a refused rule reopened after it became too old`, async () => {
+    const server: Parameters<typeof fakes>[1] = {
+      timeZone: `UTC`,
+      draft: { repeat: `month`, date: `2025-12-20` },
+      refuseSave: [404, `ACCOUNT_NOT_FOUND`],
+    }
+    const { sent } = fakes(kept(), server)
+    await popup()
+    network.online = false
+    await press(`transaction-save`)
+    network.online = true
+    delete server.draft
+    await popup()
+    delete server.refuseSave
+    await press(`clipper-draft-edit`)
+    clock.now = Date.parse(`2026-12-21T10:30Z`)
+    const before = added(sent).length
+    await press(`transaction-save`)
+
+    expect(form()).toContain(TOO_OLD)
+    expect(added(sent).length).toBe(before)
   })
 })

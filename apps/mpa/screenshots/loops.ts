@@ -30,6 +30,7 @@ import {
   signUpPeople,
   storeSampleRates,
 } from "./capture.ts"
+import { withPeople } from "./capture-run.ts"
 import { SAMPLE_NOW } from "./sample.ts"
 import { LOOP_NAMES, LOOP_SIZE, type LoopName, type LoopTheme, loopThemes } from "../loops.ts"
 
@@ -575,15 +576,12 @@ async function main(): Promise<void> {
     const adaContext = await browser.newContext({ baseURL: APP })
     contexts.push(adaContext)
     const ada = await adaContext.newPage()
-    await cleanupPeople(ada)
-    try {
+    await withPeople(() => cleanupPeople(ada), async () => {
       const seeded = await seed(browser, contexts, ada)
       for (const loop of loops) {
         for (const theme of loopThemes(loop)) await record(browser, seeded, loop, theme)
       }
-    } finally {
-      await cleanupPeople(ada)
-    }
+    }, [])
   } finally {
     for (const context of contexts) await context.close().catch(() => {})
     await browser.close()

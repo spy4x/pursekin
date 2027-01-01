@@ -139,7 +139,7 @@ describe("sendQueueOnce", () => {
     const { databases, deleted } = databasesHolding(TRANSACTIONS_QUEUE, "reads:7")
     const { calls, sent } = serverAnswering(() => Promise.resolve({}))
 
-    expect(await countQueueOnce({ userId: 7, storage, databases })).toBe(1)
+    expect(await countQueueOnce({ userId: 7, storage }, [TRANSACTIONS_QUEUE, "reads:7"])).toBe(1)
     const result = await sendQueueOnce({
       userId: 7,
       transport: { calls, canSend: () => true },
@@ -185,7 +185,7 @@ describe("sendQueueOnce", () => {
         : Promise.resolve({})
     )
 
-    expect(await countQueueOnce({ userId: 7, storage, databases })).toBe(2)
+    expect(await countQueueOnce({ userId: 7, storage }, [TRANSFERS_QUEUE, "reads:7"])).toBe(2)
     const result = await sendQueueOnce({
       userId: 7,
       transport: { calls, canSend: () => true },

@@ -172,7 +172,7 @@ Deno.test(`the daily budget messages job against Postgres`, async (t) => {
         expect(await inbox(h.viewer)).toEqual([{
           kind: NotificationKind.BudgetDaily,
           payload: { groupName: `Team`, amount: 4500, currency: `EUR` },
-          link: `/budgets`,
+          link: `/budgets?group=${h.groupId}`,
         }])
         expect(await pushes(h.viewer)).toBe(1)
         expect(await keys(h.viewer)).toEqual([{ groupId: h.groupId, localDate: `2027-03-10` }])

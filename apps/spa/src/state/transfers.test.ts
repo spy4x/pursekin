@@ -506,4 +506,9 @@ describe("the kind control's carry-over", () => {
       memo: "ATM",
     })
   })
+
+  it("keeps a foreign entry's amount and currency when the transfer has no sent amount", () => {
+    const back = entryFromTransfer(blank, currencyOf, { ...entry, currency: "USD" })
+    expect(back).toEqual({ accountId: "a-eur", date: "2026-11-12", memo: "" })
+  })
 })

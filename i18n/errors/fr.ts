@@ -251,7 +251,7 @@ export default {
   "Reason.AI_OFF":
     "L’IA est désactivée pour votre foyer. Un administrateur ou le propriétaire peut l’activer dans les paramètres du foyer.",
   "Reason.AI_BUDGET_SPENT":
-    "Les jetons de ce mois pour écrire des publications sont épuisés. Réessayez plus tard.",
+    "Le catalogue a atteint sa limite de rédaction de publications sur 30 jours. Réessayez plus tard.",
   "Reason.AI_FAILED": "Le modèle n’a pas écrit la publication. Réessayez plus tard.",
   "Reason.HOUSEHOLD_LIMIT":
     "Votre foyer a utilisé toutes ses lectures d’achats de ce mois. Réessayez le mois prochain.",

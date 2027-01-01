@@ -1,3 +1,4 @@
+import { seedNote } from "./fixtures/notes.ts"
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
@@ -41,11 +42,7 @@ async function groupOnDevice(page: Page, name: string, title: string, body: stri
   })
   expect(group.status(), await group.text()).toBe(201)
   await payForGroup(page.request, apiBase, groupId)
-  const note = await page.request.post(`${apiBase}/api/groups/${groupId}/notes`, {
-    headers,
-    data: { id: uuidV7(), title, body },
-  })
-  expect(note.status(), await note.text()).toBe(201)
+  await seedNote(page.request, headers, { groupId, id: uuidV7(), title, body })
   const selected = await page.request.put(`${apiBase}/api/groups/selected`, {
     headers,
     data: { groupId },
@@ -63,9 +60,6 @@ async function groupOnDevice(page: Page, name: string, title: string, body: stri
 }
 
 test.describe("search with no network", () => {
-  // Signs up, loads the app twice so the service worker holds it, and starts it again offline.
-  test.describe.configure({ timeout: 60_000 })
-
   test("searches the notes on this device and says so, and offers to create what nothing matches", async ({ browser, request }) => {
     const user = "e2e_search_offline@example.com"
     await cleanup(request, user)

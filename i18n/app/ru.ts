@@ -46,6 +46,10 @@ export default {
   "BlogComment.loadFailed":
     "Не удалось загрузить пост. Проверьте подключение и попробуйте ещё раз.",
   "BlogComment.retry": "Повторить",
+  "BlogComment.limited": "Слишком много запросов. Подождите немного и попробуйте ещё раз.",
+  "BlogComment.blog": "Перейти в блог",
+  "BlogComment.copyDraft":
+    "Скопируйте комментарий, прежде чем покинуть эту страницу. Затем добавьте способ входа в аккаунт.",
   "BlogComment.gone": "Этого поста больше нет.",
   "BlogComment.field": "Ваш комментарий",
   "BlogComment.hint": "Каждый комментарий перед публикацией читает человек.",
@@ -364,6 +368,11 @@ export default {
     "Пока страница была открыта, кто-то другой включил ИИ-разбор. Сейчас он включён.",
   "GroupAiReview.changedElsewhereOff":
     "Пока страница была открыта, кто-то другой выключил ИИ-разбор. Сейчас он выключен.",
+  "GroupAiReview.providerChangedTitle": "Сервис ИИ изменился",
+  "GroupAiReview.providerChangedAdmin":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Включите его снова, чтобы продолжить пользоваться.",
+  "GroupAiReview.providerChangedMember":
+    "ИИ-разбор выключен, чтобы ничего не отправлялось в {provider}. Попросите администратора или владельца включить его снова.",
   "AiReview.providerUnknown": "ИИ-сервис этого сервера",
   "AiReview.providerUnknownStart": "ИИ-сервис этого сервера",
   "AiReview.title": "ИИ-разбор",
@@ -718,6 +727,40 @@ export default {
     "В группе «{group}» у вас роль читателя. Попросите администратора или владельца дать вам роль редактора.",
   "Import.offline": "Нет сети. Чтобы импортировать файл, нужно подключение.",
   "Import.failed": "Что-то пошло не так, ничего не изменилось. Попробуйте ещё раз.",
+  "Import.problems": "Строки с проблемой",
+  "Import.seeProblems": {
+    "one": "Показать {count} строку с проблемой",
+    "few": "Показать {count} строки с проблемой",
+    "many": "Показать {count} строк с проблемой",
+    "other": "Показать {count} строки с проблемой",
+  },
+  "Import.checkingRows": "Проверяем строки…",
+  "Import.outdated": "Этот предпросмотр устарел. Загрузите файл ещё раз.",
+  "Import.noValidFixed": "В каждой строке есть проблема. Исправьте файл и загрузите его ещё раз.",
+  "ImportReason.savedBefore": "Уже сохранено",
+  "ImportReason.matchesTransfer": "Совпадает с переводом",
+  "ImportReason.noteTitleTaken": "Заметка с таким заголовком уже есть",
+  "ImportReason.positionHeld": "Уже есть на этом счёте",
+  "ImportReason.listedTwice": "Повторяется в этом файле",
+  "ImportReason.accountCurrency": "Счёт в {held}, строка в {stated}",
+  "ImportReason.fromCurrency": "Счёт списания в {held}, строка в {stated}",
+  "ImportReason.toCurrency": "Счёт зачисления в {held}, строка в {stated}",
+  "ImportReason.sameAccount": "С обеих сторон один и тот же счёт",
+  "ImportReason.lineUnreadable": "Эту строку не удалось прочитать",
+  "ImportReason.dateInvalid": "Неверная дата",
+  "ImportReason.currencyMissing":
+    "Валюта не указана. Загрузите файл ещё раз и выберите валюту экспорта.",
+  "ImportReason.amountZero": "Сумма равна нулю",
+  "ImportReason.transferNegative": "Сумма перевода отрицательная",
+  "ImportReason.foreignSign": "Сумма в другой валюте направлена не так, как основная сумма",
+  "ImportReason.accountIsPayee": "{field}: в экспорте это получатель, а не счёт",
+  "ImportReason.amountInvalid": "{field}: не сумма в {currency}",
+  "ImportReason.amountDecimals": "{field}: знаков после запятой больше, чем есть у {currency}",
+  "ImportReason.fieldEmpty": "{field}: пусто",
+  "ImportReason.fieldTooLong": "{field}: длиннее {max} символов",
+  "ImportReason.fieldUnsafe": "{field}: есть управляющие или невидимые символы",
+  "ImportReason.fieldInvalid": "{field}: неверное значение",
+  "ImportReason.skipped": "Пропущено",
   "ImportNotes.title": "Импорт заметок",
   "ImportNotes.fieldTitle": "Заголовок",
   "ImportNotes.fieldBody": "Текст",
@@ -919,6 +962,8 @@ export default {
     "Ваша семья уже израсходовала лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
   "ImportStatement.aiServerLimit":
     "Этот сервер уже израсходовал лимит запросов к ИИ на этот месяц. Выберите столбцы ниже.",
+  "ImportStatement.aiProviderChanged":
+    "Сервис ИИ на сервере изменился. Проверьте образец ещё раз перед отправкой.",
   "ImportStatement.aiProviderFailed":
     "{provider} не ответил, но попытка засчитана в месячный лимит запросов к ИИ. Выберите столбцы ниже или попробуйте позже.",
   "ImportStatement.aiUnavailable":
@@ -948,6 +993,7 @@ export default {
   "ImportHistory.currencyHint":
     "Только для экспорта из YNAB или Actual Budget, где валюта не указана. Если оставить пустой, будет основная валюта семьи. Firefly III, Wallet by BudgetBakers, Toshl, Spendee, Cashew и Zenmoney указывают валюту каждой строки.",
   "ImportHistory.newRecord": "Будет создано: {name}",
+  "ImportHistory.newUnnamed": "Будет создано",
   "ImportHistory.fieldKind": "Тип",
   "ImportHistory.fieldAccount": "Счёт",
   "ImportHistory.fieldAccountIban": "IBAN счёта",
@@ -1760,6 +1806,8 @@ export default {
   "GuestScreens.privacyOnly":
     "О том, как используются ваши данные, читайте в <privacy>политике конфиденциальности</privacy>.",
   "GuestScreens.tryNow": "Попробовать",
+  "GuestScreens.dailyWipe": "Мы каждый день удаляем все данные демоверсии.",
+  "GuestScreens.noTransfer": "Результаты работы в демоверсии не переносятся в настоящий аккаунт.",
   "GuestScreens.tryLine":
     "Аккаунт не нужен. Чтобы не потерять свою работу, позже добавьте способ входа.",
   "GuestScreens.noAccount": "Ещё нет аккаунта?",
@@ -4549,6 +4597,7 @@ export default {
   "TransferRow.nameAcross":
     "Перевод {sent} со счёта {from} на счёт {to}, зачислено {received}, {date}",
   "TransferRow.received": "зачислено {amount}",
+  "TransferRow.to": "на",
   "TransferRow.sent": "отправлено {amount}",
   "TransferRow.what": "{amount} со счёта {from} на счёт {to}",
   "TransferEditor.title": "Перевод",

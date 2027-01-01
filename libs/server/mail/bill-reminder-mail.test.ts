@@ -9,6 +9,7 @@ const EN: MailReader = { language: "en", locale: "en-US", timeZone: "UTC", hourC
 const iso = (value: string) => `\u2068${value}\u2069`
 
 describe("billReminderMail", () => {
+  const household = "019a0000-0000-7000-8000-00000000000a"
   const brand = { webAppUrl: "https://app.example.com" }
   const link = "https://app.example.com/api/bill-reminders/unsubscribe?token=7.sig"
   const reminder = (overrides: Partial<Parameters<typeof billReminderMail>[1]> = {}) =>
@@ -16,6 +17,7 @@ describe("billReminderMail", () => {
       to: "ann@example.com",
       title: "Rent",
       groupName: "Family",
+      groupId: household,
       amount: 120000,
       currency: "EUR",
       days: 3,
@@ -30,7 +32,7 @@ describe("billReminderMail", () => {
     expect(mail.text).toContain(
       `${iso("Rent")}, €1,200.00, is due in 3 days in “${iso("Family")}”.`,
     )
-    expect(mail.html).toContain('href="https://app.example.com/recurring"')
+    expect(mail.html).toContain(`href="https://app.example.com/recurring?group=${household}"`)
   })
 
   it("says today for a bill due on the day", () => {

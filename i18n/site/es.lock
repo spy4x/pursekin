@@ -37,6 +37,7 @@ Alternative.caption	139895913ee31a74
 Alternative.checked	353da3537bb1c5c5
 Alternative.demo	6e5fe4ca7c07142f
 Alternative.glance	46b396c85919af7d
+Alternative.importPlan	856e0da7872acbef
 Alternative.moving	d41832db4c3e9003
 Alternative.next	db1007ee494e5b5f
 Alternative.selfHost	e0960e5c3a8ed983
@@ -309,7 +310,7 @@ AlternativeSpendee.freeAnswer	1a37cdaf96cfd0a2
 AlternativeSpendee.freeQuestion	c890192ca023205e
 AlternativeSpendee.h1	2bec438c6056643c
 AlternativeSpendee.method	317aa72fc9d90fd5
-AlternativeSpendee.moving	a9ff316ae25ec437
+AlternativeSpendee.moving	be194e9c6c8e45d2
 AlternativeSpendee.payAnswer	a6a5a1ce18a0ceea
 AlternativeSpendee.payAnswerSelfHosted	6463b1f286d78eaf
 AlternativeSpendee.payQuestion	5d33db9667ca5d77
@@ -331,6 +332,14 @@ AlternativeSpendee.sourcePricing	7ec601d1522b2c50
 AlternativeSpendee.sourceReceipts	81783a51e8767aca
 AlternativeSpendee.sourceSharing	227634e03eff2667
 AlternativeSpendee.sourceTerms	c39cf8131d8c337c
+AlternativeSpendee.stepBalances	a350de451b152829
+AlternativeSpendee.stepBalancesText	af876fc7df2db871
+AlternativeSpendee.stepClose	61d346b387f9c685
+AlternativeSpendee.stepCloseText	58200ee045a24540
+AlternativeSpendee.stepExport	b2714f1b8a4aa2dd
+AlternativeSpendee.stepExportText	f5973a586544a23b
+AlternativeSpendee.stepImport	c922fe4dfba9d734
+AlternativeSpendee.stepImportText	d534bce909c6e76c
 AlternativeSpendee.title	59f3af4b0312c578
 AlternativeSpendee.transfersAnswer	c7edb053a3fa0c99
 AlternativeSpendee.transfersQuestion	4c06dad1f3ed3e04
@@ -801,9 +810,10 @@ FeaturePageImport.description	8620dd7e4bd8e454
 FeaturePageImport.duplicatesAnswer	e57beb4958c00b96
 FeaturePageImport.duplicatesQuestion	220ac82a10c1bf1d
 FeaturePageImport.h1	20be783701a76e4f
-FeaturePageImport.historyAnswer	46128b5a07a3aae5
+FeaturePageImport.historyAnswer	1dc27d169d05d0c5
+FeaturePageImport.historyAnswerSelfHosted	b78f34a0e9129c14
 FeaturePageImport.historyQuestion	de4d19d940d459ea
-FeaturePageImport.how1	6603108e8920cf50
+FeaturePageImport.how1	5e469900119933f2
 FeaturePageImport.how2	76b0ec16a01ed5a9
 FeaturePageImport.name	853fdb47fa9fcee7
 FeaturePageImport.pdfAnswer	b8332874ba5bbfca

@@ -9,7 +9,7 @@ import CurrencySwing, {
   START,
   startState,
   swing,
-} from "./islands/post/CurrencySwing.tsx"
+} from "@ui/blog/islands/CurrencySwing.tsx"
 import { figureCatalog, siteTranslator } from "./languages.ts"
 
 const FIGURE = { id: `currency-swing`, language: `en`, messages: figureCatalog(`en`) }

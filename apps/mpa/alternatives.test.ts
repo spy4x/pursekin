@@ -31,8 +31,8 @@ const info = {
 
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
 
-/** The comparison pages behind the website's middleware, with the newsletter on or off. */
-function siteWith(newsletter: () => boolean) {
+/** The comparison pages behind the website's middleware, with the newsletter and billing on or off. */
+function siteWith(newsletter: () => boolean, billing = true) {
   return new App<State>()
     .use(
       pageMiddleware(
@@ -40,7 +40,7 @@ function siteWith(newsletter: () => boolean) {
           apiUrl: "http://api:8000",
           webAppOrigin: site,
           apiOrigin: "https://app.example.com",
-          billing: true,
+          billing,
         },
         () => Promise.resolve(Response.json({ ticket: "page-ticket" })),
         newsletter,
@@ -56,6 +56,8 @@ function siteWith(newsletter: () => boolean) {
 const handler = siteWith(() => true)
 /** The same pages while the API takes no subscriptions. */
 const withoutNewsletter = siteWith(() => false)
+/** The same pages on a self-hosted copy that sells nothing. */
+const withoutBilling = siteWith(() => true, false)
 
 async function get(path: string, app = handler) {
   const response = await app(
@@ -63,6 +65,11 @@ async function get(path: string, app = handler) {
     info,
   )
   return { status: response.status, html: await response.text() }
+}
+
+/** The "Moving from …" section of a comparison page. */
+function movingSection(html: string): string {
+  return html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0] ?? ``
 }
 
 /** The opening tag of the link marked `data-e2e="<name>"`, if the page has one. */
@@ -441,7 +448,7 @@ describe("the comparison pages", () => {
       for (const page of ALTERNATIVES) {
         const label = `${language} ${page.slug}`
         const { html } = await get(alternativePath(page.slug, language))
-        const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
+        const moving = movingSection(html)
         // The guide is written in English only, so the other languages open their own import page.
         const target = language === `en`
           ? `/docs/import-from-another-app#which-file-to-export`
@@ -449,11 +456,11 @@ describe("the comparison pages", () => {
         const link = `href="${target}"`
         const importable = ({ name }: { name: string }) => HISTORY_APPS.includes(name)
 
-        expect(moving, label).toBeDefined()
+        expect(moving, label).not.toBe(``)
         if (rivals(page).some(importable)) expect(moving, label).toContain(link)
         else expect(moving, label).not.toContain(link)
         // On a page with several tools, no sentence about one the import cannot read links to it.
-        const sentences = moving!.split(/(?<=[.。!?؟])\s*/)
+        const sentences = moving.split(/(?<=[.。!?؟])\s*/)
         for (const { name } of rivals(page).filter((rival) => !importable(rival))) {
           for (const sentence of sentences.filter((sentence) => sentence.includes(name))) {
             expect(sentence, `${label} ${name}`).not.toContain(link)
@@ -529,23 +536,78 @@ describe("the comparison pages", () => {
     }
   })
 
+  it("gives the move as steps on the Spendee page only, in order between the plan and the end, in every language", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const t = siteTranslator(language)
+      for (const { slug } of KEYED) {
+        const label = `${language} ${slug}`
+        const moving = movingSection((await get(alternativePath(slug, language))).html)
+        const steps = [...moving.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(([, title]) => title)
+        if (slug !== `spendee`) {
+          expect(moving, label).not.toContain(`<ol`)
+          expect(steps, label).toEqual([])
+          continue
+        }
+        expect(steps, label).toEqual(
+          [`stepExport`, `stepImport`, `stepBalances`, `stepClose`].map((key) =>
+            t.t(`AlternativeSpendee.${key}`)
+          ),
+        )
+        const items = moving.match(/<li[\s\S]*?<\/li>/g) ?? []
+        for (
+          const [index, key] of [`stepExport`, `stepImport`, `stepBalances`, `stepClose`].entries()
+        ) {
+          const text = t.t(`AlternativeSpendee.${key}Text`)
+          expect(items[index], `${label} ${key}`).toContain(text.split(`<`)[0].slice(0, 40))
+        }
+        const plan = moving.indexOf(`data-e2e="alternative-import-plan"`)
+        expect(plan, label).toBeGreaterThan(moving.indexOf(`disconnect-bank-account`))
+        expect(moving.indexOf(`<ol`), label).toBeGreaterThan(plan)
+        const importStep = moving.match(/<li[\s\S]*?<\/li>/g)?.[1]
+        expect(importStep, label).toContain(
+          language === `en`
+            ? `href="/docs/import-from-another-app#which-file-to-export"`
+            : `href="${featurePath(`import`, language)}#faq-history"`,
+        )
+      }
+    }
+  })
+
+  it("says that the import needs a paid plan on the cloud only where the app can be imported, and never with billing off", async () => {
+    for (const language of SITE_LANGUAGES) {
+      const sentence = siteTranslator(language).t(`Alternative.importPlan`)
+      for (const page of ALTERNATIVES) {
+        const label = `${language} ${page.slug}`
+        const address = alternativePath(page.slug, language)
+        const importable = rivals(page).some(({ name }) => HISTORY_APPS.includes(name))
+        const cloud = movingSection((await get(address)).html)
+        expect(cloud.includes(sentence), label).toBe(importable)
+        const copy = movingSection((await get(address, withoutBilling)).html)
+        expect(copy, label).not.toBe(``)
+        expect(copy, label).not.toContain(sentence)
+      }
+    }
+  })
+
   it("names what a Spendee export leaves behind: old entries on the free plan, labels, budgets and starting balances", () => {
-    const moving = english.t(`AlternativeSpendee.moving`)
+    const moving = [`stepExportText`, `stepBalancesText`]
+      .map((key) => english.t(`AlternativeSpendee.${key}`)).join(` `)
     for (const lost of [`365 days`, `Labels`, `budgets`, `starting balances`]) {
       expect(moving).toContain(lost)
     }
     for (const language of SITE_LANGUAGES) {
-      expect(siteTranslator(language).t(`AlternativeSpendee.moving`), language).toContain(`365`)
+      expect(siteTranslator(language).t(`AlternativeSpendee.stepExportText`), language)
+        .toContain(`365`)
     }
   })
 
   it("links Spendee's help for the export period and for what removing a bank connection deletes, in every language", async () => {
-    expect(english.t(`AlternativeSpendee.moving`)).toContain(
-      `Last 365 days, or All History on a paid plan`,
+    expect(english.t(`AlternativeSpendee.stepExportText`)).toContain(
+      `Last 365 days, or All History if you pay Spendee`,
     )
     for (const language of SITE_LANGUAGES) {
       const { html } = await get(alternativePath(`spendee`, language))
-      const moving = html.match(/<section id="moving"[\s\S]*?<\/section>/)?.[0]
+      const moving = movingSection(html)
       for (const page of [`export-data`, `disconnect-bank-account`]) {
         expect(moving, language).toContain(`href="https://www.spendee.com/help/${page}/"`)
       }

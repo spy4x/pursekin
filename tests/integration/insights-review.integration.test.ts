@@ -309,3 +309,78 @@ Deno.test(`AI review: the facts come from the household's figures, and the reque
     ])
   })
 })
+
+Deno.test(`AI review: changing the provider or host pauses review with AI_OFF, counts 0 and sends 0 calls`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await sql`
+      UPDATE household_settings
+      SET ai_review = true, ai_review_provider = 'ollama', ai_review_host = 'ollama:11434'
+      WHERE group_id = ${h.groupId}
+    `
+    let sent = 0
+    const fetch = () => {
+      sent++
+      return Promise.reject(new Error(`should not be called`))
+    }
+    const ai = readAiSetup(
+      {
+        get: (name) =>
+          ({ AI_PROVIDER: `deepseek`, AI_API_KEY: `sk-test`, AI_MODEL: `test-model` })[name],
+      },
+      fetch,
+    )!
+    const groups = new PostgresGroupRepository(sql)
+    const roleOf = async (group: string, user: number) =>
+      (await groups.getForMember(group, user))?.role ?? null
+    const settings = new PostgresHouseholdSettingsRepository(sql, {
+      provider: ai.provider,
+      host: ai.host,
+    })
+    const transactions = new PostgresTransactionRepository(sql)
+    const budgets = new PostgresBudgetRepository(sql)
+    const rates = new PostgresRateRepository(sql)
+    const now = () => new Date(`2026-11-15T10:00:00.000Z`)
+    const budgetMonth = createBudgetMonthHandler({
+      budgets,
+      groups: { roleOf },
+      settings,
+      ledger: (groupId, currency, from, to) => transactions.ledger(groupId, currency, from, to),
+      ledgerMonths: (groupId, currency, from, to) =>
+        transactions.ledgerMonths(groupId, currency, from, to),
+      rate: async (base, quote, date) => {
+        const lookup = await rates.lookup(base, quote, date)
+        return lookup.found ? lookup.rate : null
+      },
+      rateRun: (codes, quote, from, to) => rates.lookupRun(codes, quote, from, to),
+      now,
+    })
+    const review = createInsightsReviewHandler({
+      groups: { roleOf },
+      settings,
+      ai,
+      counter: new PostgresAiReviewCounter(sql),
+      source: new PostgresInsightsSource(sql),
+      ledgerMonths: (groupId, currency, from, to) =>
+        transactions.ledgerMonths(groupId, currency, from, to),
+      budgetMonth: (query) => budgetMonth(query),
+      timeZoneOf: (groupId) => budgets.timeZoneOf(groupId),
+      language: () => Promise.resolve(null),
+      now,
+    })
+    const actor: Actor = {
+      userId: h.viewer,
+      userMfa: UserMFAStatus.NOT_CONFIGURED,
+      sessionSecondFactor: SecondFactorStatus.NotRequired,
+    }
+    const refusal = await review(new InsightsReviewQuery({ actor, groupId: h.groupId })).catch(
+      (error: unknown) => error,
+    ) as { code: string; message: string }
+    expect(refusal.code).toBe(`AI_OFF`)
+    expect(refusal.message).not.toMatch(/deepseek|ollama/i)
+    expect(sent).toBe(0)
+    expect(await sql`SELECT reviews FROM ai_review_counts WHERE group_id = ${h.groupId}`).toEqual(
+      [],
+    )
+  })
+})
