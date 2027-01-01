@@ -59,6 +59,7 @@ export function BudgetsView() {
   const t = useAppText()
   const format = useFormat()
   const store = budgetsStore
+  useEffect(() => online.watch(), [])
   const groupId = useLinkedGroup()
   // A month the overview's budgets card names: the household's first read below asks for it.
   const linked = useLinkedMonth(groupId, (group, at) => void store.open(group, at))
@@ -208,7 +209,8 @@ export function BudgetsView() {
     month,
     thisMonth,
     saved: store.savedAt.value !== null,
-    online: online.online.value,
+    // A drop never closes a dialog someone is filling in.
+    online: online.online.value || store.moveForm.value !== null,
   })
   /**
    * The toast that says a move happened; `back` adds its Move it back, which a move back lacks, as
@@ -306,7 +308,9 @@ export function BudgetsView() {
       saving={store.saving.value}
       actions={writable ? actions : undefined}
       assignForm={store.assignForm.value}
-      assignActions={writable && online.online.value ? assignActions : undefined}
+      assignActions={writable && (online.online.value || store.assignForm.value !== null)
+        ? assignActions
+        : undefined}
       assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}
