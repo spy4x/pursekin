@@ -138,8 +138,8 @@ const HELP_SHOTS: HelpShot[] = [
       // The rows are cards there, and a table in the computer's window.
       await page.setViewportSize(NARROW)
       const row = review.locator(`[data-e2e=import-review-row]`).first()
-      await expectTexts(row, [`City Supermarket`, `Category`])
-      return [row.getByText(`Amount`, { exact: true }), row.getByRole(`combobox`)]
+      await expectTexts(row, [`City Supermarket`, `64.18`, `Groceries`])
+      return [row]
     },
   },
   {
@@ -162,8 +162,8 @@ const HELP_SHOTS: HelpShot[] = [
       await page.setViewportSize(NARROW)
       const row = review.locator(`[data-e2e=import-review-row]`).first()
       await expectTexts(review, [`3 to import`, `New: Savings`])
-      await expectTexts(row, [`-12.34`, `New: Checking`])
-      return [row.getByText(`Kind`, { exact: true }), row.getByText(`New: Checking`)]
+      await expectTexts(row, [`12.34`, `New: Checking`])
+      return [row]
     },
   },
   {
