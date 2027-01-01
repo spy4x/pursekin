@@ -401,6 +401,7 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
         [`/features/self-hosting`, `FeaturePageSelfHosting.moveQuestion`],
         [`/for/families`, `AudienceFamilies.q3`, `AudienceFamilies.q4`],
         [`/features/telegram-bot`, `FeaturePageTelegramBot.costAnswer`],
+        [`/features/import`, `FeaturePageImport.historyAnswer`],
         [`/alternatives/spendee`, `AlternativeSpendee.payAnswer`],
       ]
     ) {

@@ -80,9 +80,9 @@ function deferred<T>() {
 /** A port that counts its calls and answers `sample` and `send` as each test sets. */
 function port(answers: {
   sample?: () => Promise<StatementAiSample>
-  send?: () => Promise<StatementAiResult>
+  send?: (provider?: string) => Promise<StatementAiResult>
 } = {}) {
-  const calls = { sample: 0, send: 0 }
+  const calls = { sample: 0, send: 0, sentProviders: [] as (string | undefined)[] }
   return {
     calls,
     ai: {
@@ -90,9 +90,10 @@ function port(answers: {
         calls.sample++
         return answers.sample?.() ?? Promise.resolve({ provider: `deepseek`, prompt: PROMPT })
       },
-      send() {
+      send(provider?: string) {
         calls.send++
-        return answers.send?.() ??
+        calls.sentProviders.push(provider)
+        return answers.send?.(provider) ??
           Promise.resolve({ status: `refused`, failure: `invalid-reply`, guess: null })
       },
     },
@@ -185,10 +186,30 @@ describe(`when the AI read is offered`, () => {
   it(`offers the AI read, naming the provider, when the question names one`, async () => {
     await page(QUESTION, port().ai)
     expect(find(`[data-e2e=statement-ai]`).textContent).toContain(
-      `Pursekin can ask deepseek which column holds what. You see exactly what is sent before anything leaves.`,
+      `Pursekin can ask \u2068DeepSeek\u2069 which column holds what. You see exactly what is sent before anything leaves.`,
     )
     expect(buttonNamed(`Let AI read the format`)?.disabled).toBe(false)
     expect(shows(`[data-e2e=statement-columns]`)).toBe(true)
+  })
+
+  it(`shows a custom host verbatim in the offer and consent panel without naming the preset`, async () => {
+    const customQuestion = { ...QUESTION, aiProvider: `llm.example.com` }
+    const { ai, calls } = port({
+      sample: () => Promise.resolve({ provider: `llm.example.com`, prompt: PROMPT }),
+    })
+    await page(customQuestion, ai)
+    expect(find(`[data-e2e=statement-ai]`).textContent).toContain(
+      `Pursekin can ask \u2066llm.example.com\u2069 which column holds what.`,
+    )
+    await press(`Let AI read the format`)
+    expect(find(`[data-e2e=statement-ai-consent] h3`).textContent).toBe(
+      `What will be sent to \u2066llm.example.com\u2069`,
+    )
+    expect(find(`[data-e2e=statement-ai-sample]`).getAttribute(`aria-label`)).toBe(
+      `The sample for \u2066llm.example.com\u2069`,
+    )
+    await press(`Send this sample`)
+    expect(calls.sentProviders).toEqual([`llm.example.com`])
   })
 
   it(`disables the offer while the page is offline`, async () => {
@@ -202,9 +223,9 @@ describe(`the consent panel`, () => {
     const { ai, calls } = port()
     await page(QUESTION, ai)
     await press(`Let AI read the format`)
-    expect(calls).toEqual({ sample: 1, send: 0 })
+    expect({ sample: calls.sample, send: calls.send }).toEqual({ sample: 1, send: 0 })
     const heading = find(`[data-e2e=statement-ai-consent] h3`)
-    expect(heading.textContent).toBe(`What will be sent to deepseek`)
+    expect(heading.textContent).toBe(`What will be sent to \u2068DeepSeek\u2069`)
     expect(document.activeElement).toBe(heading)
     expect(find(`[data-e2e=statement-ai-consent]`).textContent).toContain(
       `Every letter in the rows becomes x and every digit 9; only the column names stay.`,
@@ -212,7 +233,7 @@ describe(`the consent panel`, () => {
     const sample = find(`[data-e2e=statement-ai-sample]`)
     expect(sample.textContent).toBe(PROMPT)
     expect(sample.getAttribute(`tabindex`)).toBe(`0`)
-    expect(sample.getAttribute(`aria-label`)).toBe(`The sample for deepseek`)
+    expect(sample.getAttribute(`aria-label`)).toBe(`The sample for \u2068DeepSeek\u2069`)
     // In a right-to-left language the browser would reorder the sample's punctuation.
     expect(sample.getAttribute(`dir`)).toBe(`ltr`)
     expect(buttonNamed(`Send this sample`)).toBeDefined()
@@ -226,7 +247,7 @@ describe(`the consent panel`, () => {
     await press(`Let AI read the format`)
     expect(shows(`[data-e2e=statement-ai-sample]`)).toBe(false)
     expect(find(`[data-e2e=statement-ai-consent]`).textContent).toContain(
-      `Pursekin can read this file on its own, so nothing is sent to deepseek.`,
+      `Pursekin can read this file on its own, so nothing is sent to \u2068DeepSeek\u2069.`,
     )
     expect(calls.send).toBe(0)
     await press(`Read the file`)
@@ -322,8 +343,12 @@ describe(`when the AI read is refused`, () => {
     ],
     [`SERVER_LIMIT`, `This server has used this month's AI reads. Choose the columns below.`],
     [
+      `PROVIDER_CHANGED`,
+      `The server's AI service changed. Review the sample again before sending.`,
+    ],
+    [
       `PROVIDER_FAILED`,
-      `deepseek did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.`,
+      `\u2068DeepSeek\u2069 did not answer, and the try counts toward this month's AI reads. Choose the columns below, or try again later.`,
     ],
     [`AI_UNAVAILABLE`, `AI reading is turned off on this server. Choose the columns below.`],
   ]

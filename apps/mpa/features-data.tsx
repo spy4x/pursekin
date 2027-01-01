@@ -490,6 +490,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         id: `faq-history`,
         question: `FeaturePageImport.historyQuestion`,
         answer: `FeaturePageImport.historyAnswer`,
+        selfHostedAnswer: `FeaturePageImport.historyAnswerSelfHosted`,
       },
       {
         id: `faq-pdf`,
@@ -506,7 +507,7 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
       caption: `FeaturePageImport.caption`,
     },
     demoLookOnly: true,
-    updated: `2026-12-28`,
+    updated: `2026-12-29`,
   },
   {
     slug: `no-bank-login`,

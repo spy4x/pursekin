@@ -1,9 +1,11 @@
 import { computed, type ReadonlySignal, signal } from "@preact/signals"
 import type { SyncRunner, SyncRunnerState } from "@spy4x/realtime/sync-runner"
 import type { OfflineLayer } from "./index.ts"
-import { TAGS_COLLECTION } from "./tags-collection.ts"
-import { goneReference } from "./transactions-collection.ts"
-import { goneAccount } from "./transfers-collection.ts"
+import type { TransactionEntry } from "./transactions-cache.ts"
+import { goneReference, TRANSACTIONS_COLLECTION } from "./transactions-collection.ts"
+import type { TransferEntry } from "./transfers-cache.ts"
+import { goneAccount, TRANSFERS_COLLECTION } from "./transfers-collection.ts"
+import type { Collections, CollectionsOptions } from "@spy4x/realtime/collections"
 
 /**
  * What a sign-out must know about the writes that have not reached the server: how many there are,
@@ -27,32 +29,42 @@ export interface UnsentCounts {
   reviewAt: "strip" | "transactions"
 }
 
+/** Read only the fields common to the registered outboxes, in parent-first order. */
+export function queuedWrites(
+  collections: Collections,
+  definitions: CollectionsOptions[`collections`],
+) {
+  const held = new Set(
+    collections.waiting().filter((entry) => entry.onPerson)
+      .map((entry) => `${entry.collection}\0${entry.entityId}`),
+  )
+  return definitions.flatMap((definition) =>
+    collections.get(definition).outbox.entries().map((entry) => ({
+      collection: definition.name,
+      entry,
+      payload: entry.payload as {
+        groupId: string
+        name?: string
+        title?: string
+        date?: string
+        memo?: string
+      },
+      conflict: entry.status === `conflict` || held.has(`${definition.name}\0${entry.entityId}`),
+    }))
+  )
+}
+
 /** Counts the layer's queued writes as {@link UnsentCounts}. */
 export function countUnsent(layer: OfflineLayer): UnsentCounts {
-  const notes = layer.entries.value
-  const tags = layer.tagEntries.value
-  const transactions = layer.transactionEntries.value
-  const transfers = layer.transferEntries.value
-  const refused = [...tags, ...notes, ...transactions, ...transfers].filter((entry) =>
-    entry.status === "conflict"
+  const writes = layer.queued.value
+  const stuck = writes.filter((write) => write.conflict)
+  const onStrip = stuck.find((write) =>
+    !(write.collection === TRANSACTIONS_COLLECTION &&
+      goneReference(write.entry as TransactionEntry) !== null) &&
+    !(write.collection === TRANSFERS_COLLECTION && goneAccount(write.entry as TransferEntry))
   )
-  // A write held back by a refused parent is still `pending` in its own queue, so it is not counted
-  // twice. Entries and transfers name no queued parent, so none is held.
-  const held = layer.collections.waiting().filter((waiting) => waiting.onPerson)
-    .map((waiting) =>
-      (waiting.collection === TAGS_COLLECTION ? tags : notes).find((entry) =>
-        entry.entityId === waiting.entityId && entry.status === "pending"
-      )
-    )
-    .filter((entry) => entry !== undefined)
-  const stuck = [...refused, ...held]
-  const gone = new Set<unknown>([
-    ...transactions.filter((entry) => goneReference(entry) !== null),
-    ...transfers.filter(goneAccount),
-  ])
-  const onStrip = stuck.find((entry) => !gone.has(entry))
   return {
-    unsent: notes.length + tags.length + transactions.length + transfers.length,
+    unsent: writes.length,
     conflicts: stuck.length,
     reviewGroupId: (onStrip ?? stuck[0])?.payload.groupId ?? null,
     reviewAt: onStrip || stuck.length === 0 ? "strip" : "transactions",

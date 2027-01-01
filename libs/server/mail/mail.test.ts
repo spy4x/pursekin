@@ -643,6 +643,7 @@ function everyMail(reader: MailReader) {
       to: "a@example.com",
       title: "Rent",
       groupName: "Team",
+      groupId: "019a0000-0000-7000-8000-00000000000a",
       amount: 120000,
       currency: "EUR",
       days: 3,

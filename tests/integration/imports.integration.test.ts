@@ -5,6 +5,7 @@ import { err, ok } from "@spy4x/platform/universal/result"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { GroupRole } from "@domain/groups"
 import {
+  fieldReason,
   IMPORT_INPUT_PAYLOAD_MAX_BYTES,
   IMPORT_PENDING_BYTES_MAX,
   IMPORT_PENDING_MAX,
@@ -493,8 +494,10 @@ function linkedKind(seen: CommitSeen[]): ImportKind {
     read: noteImportKind.read,
     check: (row, mapping, options) => {
       const title = (row[mapping.title] ?? ``).trim()
-      if (!(options as LinkedOptions | null)?.parentNoteId) return err([`No parent`])
-      return title ? ok({ title }) : err([`A title is required`])
+      if (!(options as LinkedOptions | null)?.parentNoteId) {
+        return err([fieldReason(`fieldInvalid`, `parentNoteId`)])
+      }
+      return title ? ok({ title }) : err([fieldReason(`fieldEmpty`, `title`)])
     },
     async readOptions(tx, raw, context): Promise<LinkedOptions> {
       if (!raw.parentNoteId) throw new ImportError(`INVALID_REQUEST`, `Choose the parent note`)
@@ -512,7 +515,7 @@ function linkedKind(seen: CommitSeen[]): ImportKind {
       `
       const have = new Set(existing.map((row) => row.title))
       return values.map((value) => ({
-        skip: have.has(value.title) ? `Saved before` : null,
+        skip: have.has(value.title) ? { code: `savedBefore` } : null,
         suggestions: { tag: `auto ${value.title}` },
       }))
     },
@@ -677,7 +680,7 @@ Deno.test("imports with a review: a check answers each valid row with its cells,
       {
         row: 1,
         cells: [`Have`],
-        skip: `Saved before`,
+        skip: { code: `savedBefore` },
         suggestions: { tag: `auto Have` },
         overridable: false,
       },
@@ -846,8 +849,8 @@ function overridableKind(seen: CommitSeen[]): ImportKind {
         const seenBefore = final.get(value.title)
         if (seenBefore === undefined) return { skip: null, suggestions: { tag: `auto` } }
         return seenBefore
-          ? { skip: `Saved before`, suggestions: {} }
-          : { skip: `Matches a note`, suggestions: { tag: `auto` }, overridable: true }
+          ? { skip: { code: `savedBefore` }, suggestions: {} }
+          : { skip: { code: `matchesTransfer` }, suggestions: { tag: `auto` }, overridable: true }
       })
     },
   })
@@ -888,9 +891,9 @@ Deno.test("imports with keep: an overridable skip the person keeps is saved, an 
     const preview = await api.check(new ImportCheckQuery(ref))
     expect(preview.reviews?.map(({ row, skip, overridable }) => ({ row, skip, overridable })))
       .toEqual([
-        { row: 1, skip: `Matches a note`, overridable: true },
-        { row: 2, skip: `Matches a note`, overridable: true },
-        { row: 3, skip: `Saved before`, overridable: false },
+        { row: 1, skip: { code: `matchesTransfer` }, overridable: true },
+        { row: 2, skip: { code: `matchesTransfer` }, overridable: true },
+        { row: 3, skip: { code: `savedBefore` }, overridable: false },
         { row: 4, skip: null, overridable: false },
       ])
 

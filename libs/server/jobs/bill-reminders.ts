@@ -136,7 +136,7 @@ async function sendOnce(
         currency: bill.currency,
         days: setting.daysBefore,
       },
-      link: `/recurring`,
+      link: `/recurring?group=${setting.groupId}`,
     }, { push: true })
     if (id) await enqueueJob(tx, BILL_REMINDER_MAIL_JOB, id, { inMs: 0 })
     return 1

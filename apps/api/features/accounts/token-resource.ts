@@ -21,6 +21,7 @@ import {
   type TokenApiResource,
 } from "../../routes/token-api.ts"
 import { accountErrorResponse, AccountFeatureError } from "./errors.ts"
+import { createAccountMcpTools } from "./mcp-tools.ts"
 
 /** The account messages a token may send: reads, with any token. */
 export const ACCOUNT_TOKEN_MESSAGES: ReadonlyMap<MessageConstructor, TokenNeed> = new Map<
@@ -55,6 +56,7 @@ export function createAccountsTokenResource(): TokenApiResource {
               }),
             ),
           )),
+    mcpTools: createAccountMcpTools,
   }
 }
 

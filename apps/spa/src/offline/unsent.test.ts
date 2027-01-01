@@ -1,9 +1,9 @@
 import { signal } from "@preact/signals"
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import type { WaitingEntry } from "@spy4x/realtime/collections"
+import type { Collections, WaitingEntry } from "@spy4x/realtime/collections"
 import type { SyncRunnerState } from "@spy4x/realtime/sync-runner"
-import type { OfflineLayer } from "./index.ts"
+import { browserStorage, type OfflineLayer } from "./index.ts"
 import type { NoteEntry } from "./notes-cache.ts"
 import type { TagEntry } from "./tags-cache.ts"
 import type { TransactionEntry } from "./transactions-cache.ts"
@@ -11,7 +11,7 @@ import { TransactionKind } from "@domain/transactions"
 import { REFERENCE_GONE } from "./transactions-collection.ts"
 import type { TransferEntry } from "./transfers-cache.ts"
 import { TRANSFER_ACCOUNT_GONE } from "./transfers-collection.ts"
-import { countUnsent, watchUnsent } from "./unsent.ts"
+import { countUnsent, queuedWrites, watchUnsent } from "./unsent.ts"
 
 function noteEntry(entityId: string, status: "pending" | "conflict", groupId = "g-1"): NoteEntry {
   return {
@@ -126,15 +126,31 @@ function layerWith(
 ) {
   const entries = signal<readonly NoteEntry[]>(notes)
   const tagEntries = signal<readonly TagEntry[]>(tags)
+  const transactionEntries = signal<readonly TransactionEntry[]>(transactions)
+  const transferEntries = signal<readonly TransferEntry[]>(transfers)
   let state = idle
   const listeners = new Set<(state: SyncRunnerState) => void>()
   const kicks: number[] = []
+  const definitions = browserStorage.writableCollections(1)
+  const collections = {
+    waiting: () => waiting,
+    get: (definition: { name: string }) => ({
+      outbox: {
+        entries: () => {
+          if (definition.name === `notes`) return entries.value
+          if (definition.name === `tags`) return tagEntries.value
+          if (definition.name === `transactions`) return transactionEntries.value
+          return transferEntries.value
+        },
+      },
+    }),
+  } as unknown as Collections
   const layer = {
-    entries,
-    tagEntries,
-    transactionEntries: signal<readonly TransactionEntry[]>(transactions),
-    transferEntries: signal<readonly TransferEntry[]>(transfers),
-    collections: { waiting: () => waiting },
+    queued: {
+      get value() {
+        return queuedWrites(collections, Object.values(definitions))
+      },
+    },
     runner: {
       getState: () => state,
       subscribe: (listener: (state: SyncRunnerState) => void) => {

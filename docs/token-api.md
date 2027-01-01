@@ -501,7 +501,7 @@ viewer), whether the server has an AI provider (`AI_UNAVAILABLE`), whether the h
 on in its settings (`AI_OFF`), and the monthly caps (`HOUSEHOLD_LIMIT`, `SERVER_LIMIT`). Each read
 counts against the household's cap and the server's before the call, and a failed call keeps its
 count (`PROVIDER_FAILED`); the call is never retried. The caps are the operator's
-([Settings](settings.md), "AI").
+([Settings](settings.md), "AI"), and the app's read of a typed line shares them.
 
 What leaves the server: the first 20 000 characters of `text`, sent to the AI provider the operator
 chose, with the instructions to read one purchase from it. Nothing else from your household goes
@@ -824,9 +824,10 @@ failed field's path with its code and rule.
   editor), read its activity (admins and the owner only) or export it (the owner only).
 - **403** `AI_UNAVAILABLE`: The server has no AI provider, so it cannot read a purchase.
 - **403** `AI_OFF`: The household's AI is off. An owner or admin can turn it on in its settings.
-- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase reads. They come back on the
-  first of the next month (UTC).
-- **403** `SERVER_LIMIT`: The server used this month's purchase reads, for every household.
+- **403** `HOUSEHOLD_LIMIT`: The household used this month's purchase and entry reads. They come
+  back on the first of the next month (UTC).
+- **403** `SERVER_LIMIT`: The server used this month's purchase and entry reads, for every
+  household.
 - **404** `GROUP_NOT_FOUND`: No group with this id.
 - **404** `ACCOUNT_NOT_FOUND`: No live account with this id in this group.
 - **404** `CATEGORY_NOT_FOUND`: No category with this id in this group. For a part's category,
@@ -857,8 +858,7 @@ Every error carries a `requestId`. Quote it when you ask for help.
 - Repeating entries can only be created through the API: listing, reading, updating and deleting
   them is for the app.
 - Accounts and categories are read only.
-- The MCP endpoint has no tools for accounts, categories, entries, transfers, repeating entries or
-  the purchase read yet.
+- The MCP endpoint has no tools for repeating entries or the purchase read yet.
 - A group's details, members and invitations cannot be changed through the API.
 - There is no OpenAPI file.
 - A token cannot be edited after it is created: revoke it and create a new one.
@@ -970,6 +970,11 @@ An unknown token or a grant presented outside MCP counts nowhere. No path, body 
 A failed count is reported and the request is answered as usual. The same nightly job runs
 `purgeOldApiCallCounts`, which deletes days more than `API_CALL_RETENTION_DAYS` (732 days, the
 overview's longest range and the period before it) before today.
+
+On a group's admin page, **Daily token API calls (UTC)** shows the selected dates as UTC days,
+even with notes off. Days without calls count as zero. The chart names the busiest day and compares
+the previous period when the group existed throughout it. Only operators can see this chart.
+The member overview never requests it.
 
 Every token row in `auth_audits` (created 8, used 9, revoked 10, purged 11, refused 12; an app's
 approval is 51 when it is given and 52 when it ends, and shares the others) names the

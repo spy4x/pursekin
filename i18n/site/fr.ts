@@ -937,7 +937,7 @@ export default {
   "FeaturePageImport.summary":
     "Importez un relevé bancaire, vérifiez chaque ligne et annulez le tout en une fois.",
   "FeaturePageImport.how1":
-    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit le fichier et associe ses colonnes à la date, au montant, au bénéficiaire, au libellé et à la référence bancaire. Vous pouvez modifier cette association, et chaque ligne indique si elle sera importée ou ignorée.",
+    "Choisissez le compte du relevé, une catégorie pour l’argent qui sort et une pour celui qui entre. Pursekin lit dans le fichier la date, le montant, le bénéficiaire, le libellé et la référence bancaire. S’il ne connaît pas le CSV de votre banque, il vous demande à quoi correspond chaque colonne. Chaque ligne ignorée indique pourquoi.",
   "FeaturePageImport.how2":
     "Une ligne reprend la catégorie que vous avez choisie la dernière fois pour son bénéficiaire, sinon celle choisie pour l’argent qui sort ou qui entre. Quand un autre de vos comptes a le montant opposé dans la même devise à 3 jours près, la ligne est proposée comme virement, pour que l’argent ne compte qu’une fois. L’import enregistre les lignes ensemble, et Annuler l’import les retire ensemble.",
   "FeaturePageImport.duplicatesQuestion":
@@ -953,7 +953,9 @@ export default {
   "FeaturePageImport.historyQuestion":
     "Puis-je reprendre mon historique de Firefly III, YNAB ou Actual Budget ?",
   "FeaturePageImport.historyAnswer":
-    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Elle prend l’export de Firefly III, YNAB, Actual Budget, Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, avec ses comptes, ses catégories et ses virements.",
+    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Les comptes, les catégories et les virements suivent avec le fichier. Dans Firefly III, exportez toutes les opérations en CSV. Dans YNAB, utilisez Export Plan : le zip, ou le registre en CSV ou TSV. Dans Actual Budget, utilisez Exporter les données et ne décompressez pas le zip. Dans Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exportez les opérations en CSV, pour tous les comptes et toutes les dates si l’application le demande. Sur le cloud Pursekin, cet import demande un forfait payant ; sur votre propre serveur, aucun.",
+  "FeaturePageImport.historyAnswerSelfHosted":
+    "Oui. Sur la page Comptes, ouvrez le menu à trois points et choisissez Importer depuis une autre application. Les comptes, les catégories et les virements suivent avec le fichier. Dans Firefly III, exportez toutes les opérations en CSV. Dans YNAB, utilisez Export Plan : le zip, ou le registre en CSV ou TSV. Dans Actual Budget, utilisez Exporter les données et ne décompressez pas le zip. Dans Wallet by BudgetBakers, Toshl, Spendee, Cashew ou Zenmoney, exportez les opérations en CSV, pour tous les comptes et toutes les dates si l’application le demande.",
   "FeaturePageImport.pdfQuestion": "Puis-je importer un relevé en PDF ?",
   "FeaturePageImport.pdfAnswer":
     "Non. Pursekin refuse les PDF et vous demande le fichier que votre banque exporte en CSV, OFX, QFX, QIF, CAMT.053 ou MT940.",
@@ -1013,6 +1015,8 @@ export default {
   "Alternative.caption": "Pursekin et {name}, côte à côte",
   "Alternative.better": "Quand un autre outil convient mieux",
   "Alternative.moving": "Migrer depuis {name}",
+  "Alternative.importPlan":
+    "Sur le cloud Pursekin, l’import depuis une autre appli demande un forfait payant ; sur votre propre serveur, aucun.",
   "Alternative.next": "Essayez Pursekin",
   "Alternative.demo": "Essayer la démo",
   "Alternative.selfHost": "Lire le guide d’auto-hébergement",
@@ -1482,7 +1486,19 @@ export default {
   "AlternativeSpendee.better":
     "Si vous voulez que les paiements arrivent tout seuls depuis votre banque, restez sur <spendee>Spendee</spendee> : son offre Premium le fait pour $35,99 par an aux États-Unis. Vous avez aussi des applis sur l’App Store et Google Play, et vous pouvez partager un portefeuille avec votre moitié et garder les autres pour vous. Si vous notez seulement vos dépenses en espèces, l’offre gratuite peut suffire.",
   "AlternativeSpendee.moving":
-    "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire avec une offre payante</export>, puis CSV. Le fichier arrive par e-mail. Ensuite, sur la page Comptes de Pursekin, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. Les étiquettes, les budgets et les soldes de départ ne suivent pas : saisissez vous-même ce que contenait chaque portefeuille au début. <import>En savoir plus sur l’import de votre historique</import>.",
+    "Exportez avant de supprimer une connexion bancaire dans Spendee : <removal>la supprimer efface ses portefeuilles et ses opérations</removal> pour de bon.",
+  "AlternativeSpendee.stepExport": "Exportez vos portefeuilles depuis Spendee",
+  "AlternativeSpendee.stepExportText":
+    "Si deux portefeuilles portent le même nom, renommez-en d’abord un, sinon ils deviennent un seul compte. Dans l’appli mobile de Spendee, ouvrez Plus, touchez Exporter et choisissez Tous les portefeuilles, puis <export>Derniers 365 jours, ou Toute l’histoire si vous payez Spendee</export>, puis CSV, pas Excel. Le fichier arrive par e-mail. Ce qui est plus ancien que le fichier reste seulement dans Spendee.",
+  "AlternativeSpendee.stepImport": "Importez le fichier dans Pursekin",
+  "AlternativeSpendee.stepImportText":
+    "Sur la page Comptes, ouvrez le menu à trois points, choisissez Importer depuis une autre application et envoyez le fichier. Vérifiez les lignes, puis importez-les. Chaque portefeuille devient un compte dans sa propre devise, avec ses catégories et ses virements. <import>En savoir plus sur l’import de votre historique</import>.",
+  "AlternativeSpendee.stepBalances": "Ajoutez les soldes initiaux",
+  "AlternativeSpendee.stepBalancesText":
+    "Les étiquettes, les budgets et les soldes initiaux ne sont pas dans le fichier. Modifiez chaque compte et saisissez ce que contenait le portefeuille avant la première opération du fichier.",
+  "AlternativeSpendee.stepClose": "Comparez les soldes, puis quittez Spendee",
+  "AlternativeSpendee.stepCloseText":
+    "Comparez chaque compte à son portefeuille dans Spendee. Ne supprimez les connexions bancaires ou votre compte Spendee que lorsque les soldes concordent et que vous n’avez besoin de rien de plus ancien que le fichier.",
   "AlternativeSpendee.freeQuestion": "Spendee est-il gratuit ?",
   "AlternativeSpendee.freeAnswer":
     "En partie. L’offre gratuite comprend un portefeuille d’espèces à remplir à la main et un budget total. Pour d’autres portefeuilles, des budgets par catégorie et des portefeuilles partagés, il faut Plus. La connexion bancaire et le scan de reçus demandent Premium.",

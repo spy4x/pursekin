@@ -555,14 +555,14 @@ describe("TransactionsScreen", () => {
     await mount(<TransactionsScreen {...listDefaults} />)
     const action = document.querySelector("[data-e2e=transaction-new]")!
     expect(action.getAttribute("aria-keyshortcuts")).toBe("T")
-    expect(action.querySelector("[data-hotkey-hint]")?.textContent).toBe("T")
+    expect(action.nextElementSibling?.querySelector("[data-hotkey-hint]")?.textContent).toBe("T")
   })
 
   it("shows and announces no key on New transaction where its key does nothing", async () => {
     await mount(<TransactionsScreen {...listDefaults} newKey={undefined} />)
     const action = document.querySelector("[data-e2e=transaction-new]")!
     expect(action.hasAttribute("aria-keyshortcuts")).toBe(false)
-    expect(action.querySelector("[data-hotkey-hint]")).toBe(null)
+    expect(document.querySelector("[data-hotkey-hint]")).toBe(null)
   })
 
   it("offers a viewer no New transaction, so no key either, while the key works", async () => {
@@ -1313,9 +1313,83 @@ describe("TransactionEditorScreen, split into parts", () => {
     )
   })
 
-  it("keeps Save disabled while a part's category was archived, so it is no option", async () => {
+  const partSelect = (at: number) =>
+    document.querySelectorAll<HTMLSelectElement>("[data-e2e=transaction-parts] select")[at]
+  const rowText = (at: number) =>
+    text(document.querySelectorAll("[data-e2e=transaction-part]")[at] ?? null)
+  const offers = (at: number, id: string) =>
+    [...partSelect(at).querySelectorAll("option")].some((option) => option.value === id)
+  const gone = "This category no longer exists. Pick another one."
+  const required = "Choose a category."
+
+  it("offers a later part its archived category and leaves Save on", async () => {
     await mountSplit([part(coffee.id, 600), part(oldHobby.id, 400)])
+    expect(offers(1, oldHobby.id)).toBe(true)
+    expect(saveOf().disabled).toBe(false)
+    expect(rowText(1)).not.toContain(gone)
+  })
+
+  it("offers the first part its archived category and leaves Save on", async () => {
+    await mountSplit([part(oldHobby.id, 600), part(travel.id, 400)], {}, {
+      categoryId: oldHobby.id,
+    })
+    expect(offers(0, oldHobby.id)).toBe(true)
+    expect(saveOf().disabled).toBe(false)
+  })
+
+  it("offers one part's archived category to no other part", async () => {
+    await mountSplit([part(coffee.id, 500), part(oldHobby.id, 300), part(food.id, 200)])
+    expect([0, 1, 2].map((at) => offers(at, oldHobby.id))).toEqual([false, true, false])
+  })
+
+  for (const [name, at] of [["a later", 1], ["the first", 0]] as const) {
+    it(`says next to ${name} part that its deleted category is gone`, async () => {
+      const ids = [coffee.id, travel.id]
+      ids[at] = "c-deleted"
+      await mountSplit([part(ids[0], 600), part(ids[1], 400)], {}, { categoryId: ids[0] })
+      expect(saveOf().disabled).toBe(true)
+      expect(rowText(at)).toContain(gone)
+      expect(rowText(1 - at)).not.toContain(gone)
+      expect(partSelect(at).getAttribute("aria-invalid")).toBe("true")
+    })
+  }
+
+  it("asks for a category next to a part that has an amount and none", async () => {
+    await mountSplit([part(coffee.id, 600), part(null, 400)])
     expect(saveOf().disabled).toBe(true)
+    expect(rowText(1)).toContain(required)
+    expect(partSelect(1).getAttribute("aria-invalid")).toBe("true")
+  })
+
+  it("shows no error on a part with neither category nor amount", async () => {
+    await mountSplit([part(coffee.id, 1000), part(null, null)])
+    expect(saveOf().disabled).toBe(true)
+    expect(rowText(1)).not.toContain(required)
+    expect(partSelect(1).getAttribute("aria-invalid")).toBe("false")
+  })
+
+  it("says only that a category is in another part when it is a duplicate", async () => {
+    await mountSplit([part("c-deleted", 600), part("c-deleted", 400)], {}, {
+      categoryId: "c-deleted",
+    })
+    expect(rowText(1)).toContain("This category is already in another part.")
+    expect(rowText(1)).not.toContain(gone)
+  })
+
+  it("calls no category gone while the categories are not read yet", async () => {
+    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], { categories: [] })
+    expect(saveOf().disabled).toBe(true)
+    expect(rowText(0)).not.toContain(gone)
+    expect(rowText(1)).not.toContain(gone)
+  })
+
+  it("lists an income split's archived expense part under refunds and leaves Save on", async () => {
+    await mountSplit([part(salary.id, 600), part(oldHobby.id, 400)], {}, {
+      kind: TransactionKind.INCOME,
+      categoryId: salary.id,
+    })
+    expect(partSelect(1).querySelector(`optgroup option[value=${oldHobby.id}]`)).not.toBe(null)
+    expect(saveOf().disabled).toBe(false)
   })
 
   describe("moves focus when the pressed button leaves the page", () => {

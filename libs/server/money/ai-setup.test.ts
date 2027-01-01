@@ -4,6 +4,7 @@ import {
   AI_CLIP_DEFAULT_CAPS,
   AI_IMPORT_DEFAULT_CAPS,
   AI_REVIEW_DEFAULT_CAPS,
+  aiTargetKey,
   readAiProviderName,
   readAiSetup,
 } from "./ai-setup.ts"
@@ -35,15 +36,69 @@ describe("the AI provider from the environment", () => {
       env({ AI_PROVIDER: "deepseek", AI_API_KEY: SECRET, AI_MODEL: "deepseek-chat" }),
     )
     expect(setup?.provider).toBe("deepseek")
+    expect(setup?.host).toBeNull()
+    expect(setup?.displayProvider).toBe("deepseek")
     expect(setup?.review).toEqual(AI_REVIEW_DEFAULT_CAPS)
     expect(AI_REVIEW_DEFAULT_CAPS).toEqual({ perHousehold: 10, server: 500 })
   })
 
-  it("takes Ollama without a key, on the host AI_BASE_URL names", () => {
+  it("treats a same-origin AI_BASE_URL as the preset itself", () => {
+    const setup = readAiSetup(env({
+      AI_PROVIDER: "deepseek",
+      AI_API_KEY: SECRET,
+      AI_MODEL: "deepseek-chat",
+      AI_BASE_URL: "https://api.deepseek.com/v1",
+    }))
+    expect(setup?.host).toBeNull()
+    expect(setup?.displayProvider).toBe("deepseek")
+    expect(readAiProviderName(env({
+      AI_PROVIDER: "deepseek",
+      AI_BASE_URL: "https://api.deepseek.com/v1",
+    }))).toBe("deepseek")
+  })
+
+  it("takes Ollama without a key, on the origin AI_BASE_URL names", () => {
     const setup = readAiSetup(
       env({ AI_PROVIDER: "ollama", AI_MODEL: "llama3", AI_BASE_URL: "http://ollama:11434/v1" }),
     )
     expect(setup?.provider).toBe("ollama")
+    expect(setup?.host).toBe("http://ollama:11434")
+    expect(setup?.displayProvider).toBe("ollama:11434")
+  })
+
+  it("distinguishes https from http on the same custom host while keeping the display host", () => {
+    const tls = readAiSetup(
+      env({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "llama3",
+        AI_BASE_URL: "https://llm.example.com/v1",
+      }),
+    )
+    const plain = readAiSetup(
+      env({
+        AI_PROVIDER: "ollama",
+        AI_MODEL: "llama3",
+        AI_BASE_URL: "http://llm.example.com/v1",
+      }),
+    )
+    expect(tls?.host).toBe("https://llm.example.com")
+    expect(plain?.host).toBe("http://llm.example.com")
+    expect(tls?.displayProvider).toBe("llm.example.com")
+    expect(plain?.displayProvider).toBe("llm.example.com")
+    expect(aiTargetKey(tls!)).toBe("ollama@https://llm.example.com")
+    expect(aiTargetKey(plain!)).toBe("ollama@http://llm.example.com")
+  })
+
+  it("exposes IPv6 and custom ports verbatim in displayProvider and with scheme in host", () => {
+    const setup = readAiSetup(
+      env({ AI_PROVIDER: "ollama", AI_MODEL: "llama3", AI_BASE_URL: "http://[::1]:11434/v1" }),
+    )
+    expect(setup?.host).toBe("http://[::1]:11434")
+    expect(setup?.displayProvider).toBe("[::1]:11434")
+    expect(readAiProviderName(env({
+      AI_PROVIDER: "ollama",
+      AI_BASE_URL: "http://[::1]:11434/v1",
+    }))).toBe("[::1]:11434")
   })
 
   it("reads both caps, zero included", () => {
@@ -106,10 +161,25 @@ describe("the AI provider from the environment", () => {
     }
   })
 
-  it("gives the worker only the provider's name: none while AI_PROVIDER is empty, else the preset", () => {
+  it("gives the worker the custom host when AI_BASE_URL differs, else the preset", () => {
     expect(readAiProviderName(env({ AI_PROVIDER: " " }))).toBeNull()
     expect(readAiProviderName(env({ AI_PROVIDER: "deepseek" }))).toBe("deepseek")
+    expect(readAiProviderName(env({
+      AI_PROVIDER: "deepseek",
+      AI_BASE_URL: "https://llm.example.com/v1",
+    }))).toBe("llm.example.com")
     expect(() => readAiProviderName(env({ AI_PROVIDER: "mystery" }))).toThrow("AI_PROVIDER")
+    for (const bad of ["not-a-url", "ftp://llm.example.com", "https://user:pass@llm.example.com"]) {
+      let message = ""
+      try {
+        readAiProviderName(env({ AI_PROVIDER: "deepseek", AI_BASE_URL: bad }))
+      } catch (error) {
+        message = (error as Error).message
+      }
+      expect(message).toContain("AI_BASE_URL")
+      expect(message).not.toContain(bad)
+      expect(message).not.toContain("pass")
+    }
   })
 
   it("refuses to send a key over plain http to another host, without printing the key", () => {

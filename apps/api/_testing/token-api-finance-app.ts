@@ -499,6 +499,7 @@ export async function buildFinanceApp(
     transfers,
     memberships,
     rateLookups,
+    categoryReferences,
   }
 }
 

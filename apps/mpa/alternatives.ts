@@ -85,8 +85,15 @@ export interface Alternative {
    * `<import>` tag links the import page's question about bringing your history.
    */
   moving: string
-  /** The address of each other tag in `moving`: the tool's own page on what the sentence says. */
+  /**
+   * The address of each other tag in `moving` and `steps`: the tool's own page on what the
+   * sentence says.
+   */
   movingLinks?: Readonly<Record<string, string>>
+  /** The move in order, under `moving`. A step's text may carry the same tags. */
+  steps?: readonly { title: string; text: string }[]
+  /** The app imports this tool's export, so the page says when that import needs a paid plan. */
+  importable?: true
   /** 3 to 5 questions people type, with answers that stand alone. */
   questions: readonly FeatureQuestion[]
   /**
@@ -130,8 +137,8 @@ export const ALTERNATIVES_UPDATED: string = ALTERNATIVES.map(({ checked }) => ch
 
 /**
  * One of {@link ALTERNATIVES} in the language of `t`: every key replaced by its words, except
- * `method`, `better` and `moving`, which carry links and stay keys for the page's `rich`. It reads
- * as with `billing` (`State.billing`): without it no sentence names the cloud's price.
+ * `method`, `better`, `moving` and `steps`, which carry links and stay keys for the page's `rich`.
+ * It reads as with `billing` (`State.billing`): without it no sentence names the cloud's price.
  */
 export function alternativeIn(
   t: Translator<string>,

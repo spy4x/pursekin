@@ -237,7 +237,7 @@ export default {
   "Reason.AI_OFF":
     "A IA está desativada para a sua família. Um administrador ou o dono pode ativá-la nas configurações da família.",
   "Reason.AI_BUDGET_SPENT":
-    "Os tokens deste mês para escrever publicações acabaram. Tente novamente mais tarde.",
+    "O catálogo atingiu o limite de 30 dias para escrever posts. Tente novamente mais tarde.",
   "Reason.AI_FAILED": "O modelo não escreveu a publicação. Tente novamente mais tarde.",
   "Reason.HOUSEHOLD_LIMIT":
     "Sua família já usou as leituras de compras deste mês. Tente de novo no mês que vem.",

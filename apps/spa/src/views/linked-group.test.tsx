@@ -15,6 +15,7 @@ import { memoryLocation } from "wouter-preact/memory-location"
 import { GroupRole } from "@domain/groups"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
+import { BudgetsView } from "./BudgetsView.tsx"
 import { RecurringView } from "./RecurringView.tsx"
 import { type LinkedGroupDependencies, useLinkedGroup, useLinkedMonth } from "./linked-group.ts"
 
@@ -144,6 +145,27 @@ describe("the repeating entries page", () => {
     const page = renderToString(
       <Router hook={memoryLocation({ path: `/recurring?group=${A}` }).hook}>
         <RecurringView />
+      </Router>,
+    )
+    groupsStore.reset()
+    selectionStore.groupId.value = null
+
+    expect(page).toContain("Seaside flat")
+    expect(page).not.toContain("Town house")
+  })
+})
+
+describe("the budgets page", () => {
+  it("opens the household a daily budget message's link names, not the selected one", () => {
+    groupsStore.groups.value = [
+      { id: A, name: "Seaside flat", role: GroupRole.EDITOR },
+      { id: B, name: "Town house", role: GroupRole.EDITOR },
+    ] as unknown as typeof groupsStore.groups.value
+    selectionStore.groupId.value = B
+
+    const page = renderToString(
+      <Router hook={memoryLocation({ path: `/budgets?group=${A}` }).hook}>
+        <BudgetsView />
       </Router>,
     )
     groupsStore.reset()

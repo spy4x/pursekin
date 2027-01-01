@@ -209,9 +209,9 @@ Deno.test("positions import against Postgres", async (t) => {
         const third = await upload(sql, h, accountId)
         const again = await preview(sql, h, third)
         expect(again.reviews!.map((review) => review.skip)).toEqual([
-          `Already in this account`,
-          `Already in this account`,
-          `Already in this account`,
+          { code: `positionHeld` },
+          { code: `positionHeld` },
+          { code: `positionHeld` },
         ])
         expect(again.reviews!.map((review) => review.overridable)).toEqual([false, false, false])
       },
@@ -232,13 +232,13 @@ Deno.test("positions import against Postgres", async (t) => {
         const importId = await upload(sql, h, accountId, text)
         const checked = await preview(sql, h, importId, { ticker: 0, quantity: 1, exchange: 2 })
         expect(checked.reviews!.map((review) => review.skip)).toEqual([
-          `Already in this account`, // held with the same exchange
+          { code: `positionHeld` }, // held with the same exchange
           null, // the same ticker on another exchange
-          `Already in this account`, // held with no exchange
+          { code: `positionHeld` }, // held with no exchange
           null, // a deleted position with the same key
           null, // another account's position
-          `Listed twice in this file`,
-          `Already in this account`, // held, and also a repeat: the account wins
+          { code: `listedTwice` },
+          { code: `positionHeld` }, // held, and also a repeat: the account wins
         ])
         expect(checked.reviews!.map((review) => review.overridable)).toEqual(
           checked.reviews!.map(() => false),

@@ -798,13 +798,15 @@ function Trash(
                   data-e2e={`${transfer ? `transfer` : `transaction`}-${row.id}`}
                 >
                   <div class="flex min-w-0 flex-1 flex-col gap-1">
-                    {transfer ? <TransferAccounts row={row} /> : (
-                      <span
-                        class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
-                      >
-                        {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
-                      </span>
-                    )}
+                    {transfer
+                      ? <TransferAccounts from={row.fromAccountName} to={row.toAccountName} />
+                      : (
+                        <span
+                          class={`break-words font-medium ${row.otherParts ? `` : `line-clamp-2`}`}
+                        >
+                          {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
+                        </span>
+                      )}
                     {row.deletedAt && (
                       <span class="text-sm text-muted">
                         <Rich

@@ -33,13 +33,12 @@ import { IMPORT_PATHS, type Navigate, ScreenForm } from "../shell/progressive.ts
 import {
   CancelImport,
   IMPORT_MAPPER_ID,
-  IMPORT_REVIEW_PAGE,
-  IMPORT_WIDE_BUTTON,
   ImportActionError,
   ImportReadyStep,
   RefusedRows,
   toSave,
 } from "./import-ready.tsx"
+import { IMPORT_REVIEW_PAGE, IMPORT_WIDE_BUTTON } from "./import-review.tsx"
 import { FOCUSABLE, ImportPlanSwitch } from "./import-plan.tsx"
 
 export { IMPORT_MAPPER_ID, IMPORT_REVIEW_PAGE, RefusedRows, toSave }
@@ -186,7 +185,7 @@ export function ImportNewScreen(props: ImportNewScreenProps): JSX.Element {
                   >
                     <bdi class="min-w-0 truncate font-medium text-foreground">{item.fileName}</bdi>
                     <span class="flex shrink-0 gap-2 text-sm text-muted">
-                      <span>{statusWord(t, item)}</span>
+                      <span>{statusWord(t, kind, item)}</span>
                       <span aria-hidden="true">·</span>
                       <When at={item.createdAt} />
                     </span>
@@ -237,6 +236,8 @@ export interface ImportScreenProps extends ImportPageProps {
   onChoose?: (row: number, field: string, value: string) => void
   /** The person ticked or cleared "Import anyway" on `row`. */
   onKeep?: (row: number, on: boolean) => void
+  /** The server refused the import's saved column match: the file has to be uploaded again. */
+  outdated?: boolean
   /** The answer to what the read asked was sent and has not answered yet. */
   answering?: boolean
   /** Sends the kind's form value as the import's new options, so the file is read again. */
@@ -277,7 +278,7 @@ export function ImportScreen(props: ImportScreenProps): JSX.Element {
     }
     if (!refused) heading.current?.focus()
   }, [status])
-  const title = summary === null ? `` : headingOf(t, words, summary, props.check, props.keep ?? [])
+  const title = summary === null ? `` : headingOf(t, kind, summary, props.check, props.keep ?? [])
   return (
     <Stack gap="xl">
       <PageHeader
@@ -354,16 +355,17 @@ function stepOf(summary: ImportSummary): string {
 /** The heading of each step, which the live region says too. */
 function headingOf(
   t: Translator<string>,
-  words: ImportKindWords,
+  kind: ImportKindView,
   summary: ImportSummary,
   check: ImportCheckResult | null,
   keep: readonly number[],
 ): string {
+  const words = kind.words(t)
   switch (summary.status) {
     case ImportStatus.READING:
       return t.t(`Import.reading`, { file: summary.fileName })
     case ImportStatus.READY:
-      return t.t(`Import.match`)
+      return kind.moneyDetails ? t.t(`Import.review`) : t.t(`Import.match`)
     case ImportStatus.FAILED:
       return summary.commitRequestedAt === null
         ? t.t(`Import.readFailed`)
@@ -408,7 +410,7 @@ function Step(
     case ImportStatus.READING:
       return <LoadingSkeleton rows={3} />
     case ImportStatus.READY:
-      return <ImportReadyStep {...props} />
+      return <ImportReadyStep {...props} another={another(t.t(`Import.chooseAnother`))} />
     case ImportStatus.FAILED:
       return (
         <>
@@ -539,12 +541,13 @@ function Offline(): JSX.Element {
 }
 
 /** A status as the recent list says it. */
-function statusWord(t: Translator<string>, item: ImportSummary): string {
+function statusWord(t: Translator<string>, kind: ImportKindView, item: ImportSummary): string {
   switch (item.status) {
     case ImportStatus.READING:
       return t.t(`Import.statusReading`)
     case ImportStatus.READY:
-      return item.refusal ? t.t(`Import.statusRefused`) : t.t(`Import.statusReady`)
+      if (item.refusal) return t.t(`Import.statusRefused`)
+      return kind.moneyDetails ? t.t(`Import.review`) : t.t(`Import.statusReady`)
     case ImportStatus.FAILED:
       return t.t(`Import.statusFailed`)
     case ImportStatus.COMMITTING:

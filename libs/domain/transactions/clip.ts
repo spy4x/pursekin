@@ -17,14 +17,17 @@ export type ClipErrorCode =
   | `AI_UNAVAILABLE`
   /** The household's AI switch is off. */
   | `AI_OFF`
-  /** The household used its clip reads for this month. */
+  /** The household used its purchase and entry reads for this month. */
   | `HOUSEHOLD_LIMIT`
-  /** The server used its clip reads for this month. */
+  /** The server used its purchase and entry reads for this month. */
   | `SERVER_LIMIT`
   /** The provider's call failed. The read still counts. */
   | `PROVIDER_FAILED`
 
-/** A refusal of `POST /api/v1/groups/:groupId/clips/read` of its own; a role's is `TransactionError`. */
+/**
+ * A refusal of a purchase read (`clip.read`) or a typed line's read (`entry.read`) of its own; a
+ * role's is `TransactionError`.
+ */
 export class ClipError extends Error {
   constructor(
     public readonly code: ClipErrorCode,

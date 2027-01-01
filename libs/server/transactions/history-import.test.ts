@@ -237,7 +237,7 @@ Deno.test("history check: an export that names no currency is saved in the uploa
 Deno.test("history check: an amount with more decimals than the upload's currency has is refused", async () => {
   const result = await checked(ynabCsv(`$12.3456`), `KWD`)
   expect(result.result.rows).toEqual([
-    { row: 1, errors: [`Line 2 of the export could not be read.`] },
+    { row: 1, line: 2, errors: [{ code: `lineUnreadable` }] },
   ])
   expect(result.values).toHaveLength(2)
 })
@@ -289,7 +289,8 @@ Deno.test("history check: a YNAB amount that does not read in a two-decimal curr
   const result = await checked(ynabCsv(`$1.2345`), `EUR`)
   expect(result.result.rows).toEqual([{
     row: 1,
-    errors: [`Line 2 of the export could not be read.`],
+    line: 2,
+    errors: [{ code: `lineUnreadable` }],
   }])
 })
 
@@ -299,7 +300,8 @@ Deno.test("history check: every YNAB row the upload's currency cannot read is li
   expect(result.result.rows).toEqual(
     [2, 3, 4].map((line, index) => ({
       row: index + 1,
-      errors: [`Line ${line} of the export could not be read.`],
+      line,
+      errors: [{ code: `lineUnreadable` }],
     })),
   )
   expect((result.values as HistoryValue[]).map(({ amount }) => amount)).toEqual([1_234])
@@ -317,12 +319,12 @@ Deno.test("history check: YNAB's thousands in a currency without decimals read a
 Deno.test("history check: a YNAB amount that does not read without decimals is refused in such a currency", async () => {
   const result = await checked(ynabCsv(), `JPY`)
   expect(result.result.rows[0])
-    .toEqual({ row: 1, errors: [`Line 2 of the export could not be read.`] })
+    .toEqual({ row: 1, line: 2, errors: [{ code: `lineUnreadable` }] })
 })
 
 Deno.test("history check: an export that names no currency needs the upload's", async () => {
   const result = checkRows(historyImportKind, await rowsOf(ynabCsv()), MAPPING, null)
-  expect(result.result.rows[0].errors).toEqual([`Choose the currency the export is in.`])
+  expect(result.result.rows[0].errors).toEqual([{ code: `currencyMissing` }])
 })
 
 Deno.test("history check: a Firefly III currency beats the upload's, the payee goes into the memo, a foreign amount is kept", async () => {
@@ -354,7 +356,11 @@ Deno.test("history check: a transfer with a negative amount is refused", async (
   expect(transfer[0]).toBe(`transfer`)
   transfer[2] = `-${transfer[2]}`
   const result = checkRows(historyImportKind, [transfer], MAPPING, { currency: `EUR` })
-  expect(result.result.rows).toEqual([{ row: 1, errors: [`A transfer's amount is negative.`] }])
+  expect(result.result.rows).toEqual([{
+    row: 1,
+    line: 4,
+    errors: [{ code: `transferNegative` }],
+  }])
 })
 
 Deno.test("history check: a foreign amount going the other way from the amount is refused", async () => {
@@ -365,8 +371,75 @@ Deno.test("history check: a foreign amount going the other way from the amount i
   const result = checkRows(historyImportKind, [foreign], MAPPING, { currency: `EUR` })
   expect(result.result.rows).toEqual([{
     row: 1,
-    errors: [`The foreign amount does not go the same way as the amount.`],
+    line: 5,
+    errors: [{ code: `foreignSign` }],
   }])
+})
+
+/** The Zenmoney export with `sent` leaving Checking and `income` reaching Savings. */
+function zenmoneyReceiving(sent: string, income: string, currency: string) {
+  const csv = PHONE_APP_EXPORTS.find(({ format }) => format === `zenmoney`)!.csv()
+  return encode(
+    new TextDecoder().decode(csv).replace(
+      `;Checking;100;EUR;Savings;100;EUR;`,
+      `;Checking;${sent};EUR;Savings;${income};${currency};`,
+    ),
+  )
+}
+
+for (
+  const [difference, sent, income, account, amount] of [
+    [`less than was sent saves the fee as an expense`, `1010`, `1000`, `Checking`, -1000],
+    [`more than was sent saves the rest as an income`, `1000`, `1010`, `Savings`, 1000],
+  ] as const
+) {
+  Deno.test(`history check: a one-currency transfer that arrived ${difference}`, async () => {
+    const values = await valuesOf(zenmoneyReceiving(sent, income, `EUR`))
+    expect(values.slice(2)).toMatchObject([
+      {
+        kind: `transfer`,
+        date: `2024-03-17`,
+        amount: 100000,
+        foreignAmount: null,
+        account: { name: `Checking` },
+        to: { name: `Savings` },
+      },
+      {
+        kind: `entry`,
+        date: `2024-03-17`,
+        amount,
+        currency: `EUR`,
+        account: { name: account },
+        category: null,
+        memo: `Saving`,
+      },
+    ])
+  })
+}
+
+Deno.test("history check: a transfer into another currency keeps what arrived, in one row", async () => {
+  const values = await valuesOf(zenmoneyReceiving(`1010`, `1100`, `USD`))
+  expect(values).toHaveLength(3)
+  expect(values[2]).toMatchObject({
+    kind: `transfer`,
+    amount: 101000,
+    foreignAmount: 110000,
+    foreignCurrency: `USD`,
+  })
+})
+
+Deno.test("history check: a transfer stating zero in its own currency stays one transfer", async () => {
+  const values = await valuesOf(fireflyCsv([
+    { ...FIREFLY_ROWS[2], foreign_currency_code: `EUR`, foreign_amount: `0.00` },
+  ]))
+  expect(values).toMatchObject([{ kind: `transfer`, amount: 10000, foreignAmount: null }])
+})
+
+Deno.test("history check: an entry's foreign amount in its own currency is ignored", async () => {
+  const values = await valuesOf(fireflyCsv([
+    { ...FIREFLY_ROWS[0], foreign_currency_code: `EUR`, foreign_amount: `'-99.00` },
+  ]))
+  expect(values).toMatchObject([{ amount: -1234, foreignAmount: null, foreignCurrency: null }])
 })
 
 Deno.test("history check: a row on the export's expense or revenue account is refused: it is a payee", async () => {
@@ -375,7 +448,7 @@ Deno.test("history check: a row on the export's expense or revenue account is re
   row[6] = `expense`
   const result = checkRows(historyImportKind, [row], MAPPING, { currency: `EUR` })
   expect(result.result.rows[0].errors).toEqual([
-    `The account is a payee in the export, not an account.`,
+    { code: `accountIsPayee`, values: { field: `account` } },
   ])
 })
 
@@ -388,8 +461,8 @@ Deno.test("history check: a transfer to its own account and a row the reader cou
   unread[16] = `7`
   const result = checkRows(historyImportKind, [loop, unread], MAPPING, { currency: `EUR` })
   expect(result.result.rows).toEqual([
-    { row: 1, errors: [`A transfer needs two different accounts.`] },
-    { row: 2, errors: [`Line 7 of the export could not be read.`] },
+    { row: 1, line: 4, errors: [{ code: `sameAccount` }] },
+    { row: 2, line: 7, errors: [{ code: `lineUnreadable` }] },
   ])
 })
 
@@ -399,7 +472,8 @@ Deno.test("history read: a Firefly III row that does not read becomes a refused 
   const result = checkRows(historyImportKind, rows, MAPPING, { currency: `EUR` })
   expect(result.result.rows).toEqual([{
     row: 5,
-    errors: [`Line 6 of the export could not be read.`],
+    line: 6,
+    errors: [{ code: `lineUnreadable` }],
   }])
   expect(result.values).toHaveLength(4)
 })
@@ -590,8 +664,8 @@ Deno.test("history plan: a row in another currency than its account has a proble
   const plan = planHistory([values[0], dollars, intoDollars], STORED_ACCOUNTS, [])
   expect(plan.rows.map((row) => row.problem)).toEqual([
     null,
-    `The account is in USD, the row in EUR`,
-    `The account it went to is in USD, the row in EUR`,
+    { code: `accountCurrency`, values: { held: `USD`, stated: `EUR` } },
+    { code: `toCurrency`, values: { held: `USD`, stated: `EUR` } },
   ])
 })
 
@@ -599,7 +673,7 @@ Deno.test("history plan: a transfer whose sides resolve to one stored account ha
   const values = await valuesOf(fireflyCsv(FIREFLY_ROWS))
   const sameIban = { ...values[2], to: { name: `Other`, iban: FIREFLY_IBAN, type: null } }
   const plan = planHistory([sameIban], STORED_ACCOUNTS, [])
-  expect(plan.rows[0].problem).toBe(`Both sides are the same account`)
+  expect(plan.rows[0].problem).toEqual({ code: `sameAccount` })
 })
 
 Deno.test("history plan: a new account takes the currency of the first row naming it", async () => {
@@ -607,7 +681,10 @@ Deno.test("history plan: a new account takes the currency of the first row namin
   const inDollars = { ...values[0], currency: `USD` }
   const plan = planHistory([inDollars, values[0]], [], [])
   expect(plan.accounts[0].currency).toBe(`USD`)
-  expect(plan.rows[1].problem).toBe(`The account is in USD, the row in EUR`)
+  expect(plan.rows[1].problem).toEqual({
+    code: `accountCurrency`,
+    values: { held: `USD`, stated: `EUR` },
+  })
 })
 
 Deno.test("history plan: a Firefly III loan payment and payout are transfers, and the loan is created once as a liability", async () => {

@@ -9,6 +9,7 @@
 
 import type { PurchaseDraft } from "@spy4x/bank-statements/purchase"
 import type { CategoryKind } from "@domain/categories"
+import { groupTimeZone } from "@domain/groups"
 import type { RecurringRuleRequestFields } from "@domain/recurring"
 import type { TransactionKind } from "@domain/transactions"
 import type { ErrorAnswer, Message } from "@ui/shell/message.ts"
@@ -127,6 +128,12 @@ export function tokenApi(connection: Connection, fetcher: typeof fetch = fetch) 
     async read(text: string): Promise<PurchaseDraft | null> {
       const answer = await call<ReadAnswer>(`/clips/read`, { body: { text }, timeout: false })
       return answer.status === `read` ? answer.draft : null
+    },
+
+    /** The household's time zone, with the same fallback as the app's editor. */
+    async timeZone(): Promise<string> {
+      const { group } = await call<{ group: { timeZone?: string } }>(``)
+      return groupTimeZone(group)
     },
 
     /** Every account of the household, archived ones marked. */
