@@ -15,10 +15,15 @@ export interface TransactionPayload {
   amount: number
   currency: string
   /**
-   * What moved in the account, positive, when the person stated it (a manual rate); omitted keeps
-   * the stored amount when unchanged, and `null` clears it so the server converts at the date's rate.
+   * What moved in the account, positive, when the person stated it (a manual rate); `null` keeps
+   * the stored amount when unchanged (also how pre-deploy queued writes encode an omitted field).
    */
-  accountAmount?: number | null
+  accountAmount: number | null
+  /**
+   * Set on an update that explicitly clears the manual rate so the server converts at the date's
+   * rate. Separate from `accountAmount: null` so pre-deploy queued updates stay omitted.
+   */
+  clearAccountAmount?: true
   memo: string
   date: string
   /**

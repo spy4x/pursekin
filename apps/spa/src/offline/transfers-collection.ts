@@ -84,7 +84,10 @@ export function queuedReceived(
   previous?: TransferItem,
 ): Pick<TransferItem, "receivedAmount" | "converted"> {
   const known = knownTransferAmounts(
-    payload,
+    {
+      ...payload,
+      receivedAmount: payload.clearReceivedAmount ? null : payload.receivedAmount ?? undefined,
+    },
     payload.fromCurrency,
     payload.toCurrency,
     previous ?? null,
@@ -109,20 +112,22 @@ export function transfersCollection(
     database: transfersQueueDatabase(userId),
     command: "transfer",
     // The currencies are the device's own note; the server reads them from the accounts.
-    fields: (payload, kind) => ({
-      fromAccountId: payload.fromAccountId,
-      toAccountId: payload.toAccountId,
-      sentAmount: payload.sentAmount,
-      ...(kind === "create"
-        ? typeof payload.receivedAmount === "number"
-          ? { receivedAmount: payload.receivedAmount }
-          : {}
-        : payload.receivedAmount !== undefined
-        ? { receivedAmount: payload.receivedAmount }
-        : {}),
-      memo: payload.memo,
-      date: payload.date,
-    }),
+    fields: (payload, kind) => {
+      let receivedAmount: { receivedAmount?: number | null } = {}
+      if (typeof payload.receivedAmount === "number") {
+        receivedAmount = { receivedAmount: payload.receivedAmount }
+      } else if (kind === "update" && payload.clearReceivedAmount) {
+        receivedAmount = { receivedAmount: null }
+      }
+      return {
+        fromAccountId: payload.fromAccountId,
+        toAccountId: payload.toAccountId,
+        sentAmount: payload.sentAmount,
+        ...receivedAmount,
+        memo: payload.memo,
+        date: payload.date,
+      }
+    },
     classify: classifyTransferError,
     // Keys of the `app` catalog, shown by `OfflineStatus` in the person's language at that time. A
     // refusal that carries the server's own words (no rate for the date) keeps those instead of
@@ -181,7 +186,8 @@ export function offlineTransfers(
       fromAccountId: fields.fromAccountId,
       toAccountId: fields.toAccountId,
       sentAmount: fields.sentAmount,
-      receivedAmount: fields.receivedAmount,
+      receivedAmount: typeof fields.receivedAmount === "number" ? fields.receivedAmount : null,
+      ...(fields.receivedAmount === null ? { clearReceivedAmount: true as const } : {}),
       memo: fields.memo,
       date: fields.date,
       fromCurrency: accountCurrency(fields.fromAccountId) ?? ``,
@@ -203,7 +209,7 @@ export function offlineTransfers(
       fromAccountId: known?.fromAccountId ?? ``,
       toAccountId: known?.toAccountId ?? ``,
       sentAmount: known?.sentAmount ?? 0,
-      receivedAmount: undefined,
+      receivedAmount: null,
       memo: known?.memo ?? ``,
       date: known?.date ?? ``,
       // The conflict screen shows the deleted transfer's amount in its currency.

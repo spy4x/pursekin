@@ -354,6 +354,68 @@ describe("the entries queue", () => {
     expect(after).toMatchObject({ accountAmount: -488, converted: true })
   })
 
+  it("keeps stored accountAmount and converted on a pre-deploy queued update with accountAmount null", async () => {
+    const { transactions, dependencies, cache, state, collections, sent } = harness()
+    await cache.put(entry("t-1", { accountAmount: -488, converted: false }))
+    state.online = false
+    const preDeploy: TransactionPayload = {
+      groupId,
+      accountId: "a-usd",
+      categoryId: "c-food",
+      kind: TransactionKind.EXPENSE,
+      amount: 450,
+      currency: "EUR",
+      accountAmount: null,
+      memo: "Espresso",
+      date: "2026-11-10",
+      accountCurrency: "USD",
+    }
+
+    await transactions.outbox.submit({
+      kind: "update",
+      entityId: "t-1",
+      payload: preDeploy,
+      version: 1,
+    })
+    const [shown] = await dependencies.fetchList(groupId)
+    state.online = true
+    await collections.flush()
+
+    expect(shown).toMatchObject({ memo: "Espresso", accountAmount: -488, converted: false })
+    expect(sent).toHaveLength(1)
+    expect("accountAmount" in sent[0].payload).toBe(false)
+  })
+
+  it("omits accountAmount on a queued create even when clearAccountAmount is true", async () => {
+    const { transactions, state, collections, sent } = harness()
+    state.online = false
+    const queuedCreate: TransactionPayload = {
+      groupId,
+      accountId: "a-usd",
+      categoryId: "c-food",
+      kind: TransactionKind.EXPENSE,
+      amount: 450,
+      currency: "EUR",
+      accountAmount: null,
+      clearAccountAmount: true,
+      memo: "Coffee",
+      date: "2026-11-12",
+      accountCurrency: "USD",
+    }
+
+    await transactions.outbox.submit({
+      kind: "create",
+      entityId: "t-new",
+      payload: queuedCreate,
+    })
+    state.online = true
+    await collections.flush()
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].name).toBe("transaction.create")
+    expect("accountAmount" in sent[0].payload).toBe(false)
+  })
+
   it("answers a refused write with the server's code and queues nothing", async () => {
     const { dependencies, state, transactions } = harness()
     state.server = () => {
