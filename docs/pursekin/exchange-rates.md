@@ -42,7 +42,8 @@ A crypto account holds a listed coin (`COINS` in `libs/domain/money/+lib.ts`). W
 [CoinGecko](https://www.coingecko.com) for today's price in euros of each listed coin an account
 holds (a deleted account or group does not count, an archived account does). `RATES_COINGECKO_PLAN`
 is `demo` (the default) or `pro`. Without a key, the admin's Exchange rates page says coin prices
-are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
+are off; the API gets only `RATES_KEYS_SET`, set by compose, which names the keys that are set,
+never a key.
 
 - **Only today's price is kept.** `coin_prices` holds one row per coin, replaced each day, never a
   history. A coin no account holds loses its row. CoinGecko's terms ask for stored prices to be
@@ -100,7 +101,7 @@ The admin accounts page counts positions with a stored price and without.
   the holdings whose last call failed, the 20 newest with the count of the rest. `failed_at` of
   `security_prices` is a holding's last failed call; its last call failed while `failed_at` is not
   before `attempted_at`. Only holdings a live position names count. Without a key the card says
-  security prices are off; the API gets only `RATES_TWELVEDATA_ON`, set by compose, never the key.
+  security prices are off; the API gets only `RATES_KEYS_SET`, as for coin prices, never the key.
 
 ## How a rate is chosen
 
@@ -171,5 +172,8 @@ panel's **Exchange rates** screen shows them: a price under 1 euro with 4 signif
 price from an earlier day marked "Not updated today", and CoinGecko's credit as a link to
 coingecko.com. The **Jobs** page shows each run of `rates.fetch`
 and `rates.backfill`; a failed ECB or blend call is retried there, a failed coin call is not.
+
+The **System** page shows which rate and price sources and which AI features are set up. It calls
+no provider.
 
 Settings: [settings.md](../settings.md), "Exchange rates".

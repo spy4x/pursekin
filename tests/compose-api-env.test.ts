@@ -393,16 +393,12 @@ Deno.test("the worker receives every exchange-rate variable, and only the worker
   expect(api).not.toContain("RATES_TWELVEDATA_KEY")
 })
 
-// The API learns only that a key is set: the admin page must never be able to show the key.
-Deno.test("the api container receives whether a CoinGecko key is set, never the key", async () => {
+// The API learns only which keys are set: the admin pages must never be able to show one. The
+// value starts with a fixed word, so it is never blank and "not told" differs from "no key".
+Deno.test("the api container receives which rate source keys are set, never a key", async () => {
   expect(await Deno.readTextFile(COMPOSE)).toContain(
-    "\n      - RATES_COINGECKO_ON=${RATES_COINGECKO_KEY:+on}\n",
-  )
-})
-
-Deno.test("the api container receives whether a Twelve Data key is set, never the key", async () => {
-  expect(await Deno.readTextFile(COMPOSE)).toContain(
-    "\n      - RATES_TWELVEDATA_ON=${RATES_TWELVEDATA_KEY:+on}\n",
+    "\n      - RATES_KEYS_SET=known${RATES_FALLBACK_KEY:+,exchangerate}" +
+      "${RATES_COINGECKO_KEY:+,coingecko}${RATES_TWELVEDATA_KEY:+,twelvedata}\n",
   )
 })
 

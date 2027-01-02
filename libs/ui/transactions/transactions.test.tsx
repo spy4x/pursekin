@@ -77,6 +77,16 @@ function text(element: Element | null): string {
 
 const has = (selector: string) => document.querySelector(selector) !== null
 
+/** What the link of a row is described by: the text of each element it names, in order. */
+function description(row: string): string[] | null {
+  const ids = document.querySelector(`[data-e2e=${row}] a`)!.getAttribute("aria-describedby")
+  return ids === null ? null : ids.split(" ").map((id) => {
+    const named = document.querySelectorAll(`[id="${id}"]`)
+    expect(named.length).toBe(1)
+    return text(named[0])
+  })
+}
+
 async function click(element: Element): Promise<void> {
   await act(() => {
     element.dispatchEvent(
@@ -457,10 +467,10 @@ describe("TransactionsScreen", () => {
     expect(text(message)).toBe(
       "Its account was deleted while you were offline. Pick another account, or discard this transaction.",
     )
-    const link = document.querySelector(
-      `[data-e2e=transaction-${latte.id}] a[data-e2e=transaction-row]`,
-    )!
-    expect(link.getAttribute("aria-describedby")).toBe(message.id)
+    expect(description(`transaction-${latte.id}`)).toEqual([
+      "Oat latte at the corner · Wallet · You",
+      text(message),
+    ])
     const pick = document.querySelector("[data-e2e=transaction-conflict-pick]")!
     expect(text(pick)).toBe("Pick another account")
     // The editor opens on the account field, the one to fix.
@@ -651,11 +661,38 @@ describe("TransactionsScreen", () => {
     const tagged = "[data-e2e=transaction-t-latte]"
     expect(document.querySelectorAll(`${tagged} [data-e2e=note-tag]`)).toHaveLength(3)
     expect(text(document.querySelector(`${tagged} [data-e2e=note-tags-more]`))).toContain("1")
-    const link = document.querySelector(`${tagged} a`)!
-    const described = document.getElementById(link.getAttribute("aria-describedby")!)
-    expect(text(described)).toBe("Trip, Work, Gifts, Rent")
+    expect(description("transaction-t-latte")).toEqual([
+      "Oat latte at the corner · Wallet · You",
+      "Trip, Work, Gifts, Rent",
+    ])
     expect(has("[data-e2e=transaction-t-train] [data-e2e=transaction-tags]")).toBe(false)
     expect(has("[data-e2e=filter-tag]")).toBe(true)
+  })
+
+  it("describes a row by its memo line, then the account's amount, tags and refusal", async () => {
+    const byHand = { ...train, id: "t-hand", converted: false, memo: "" }
+    const queued = { ...train, id: "t-queued", queued: true, accountAmount: 0 }
+    const all = { ...queued, id: "t-all", gone: "account" as const, tagIds: ["tag-a"] }
+    await mount(
+      <FormatContext.Provider value={britishFormat}>
+        <TransactionsScreen
+          {...listDefaults}
+          rows={[latte, train, byHand, queued, all]}
+          tags={householdTags}
+        />
+      </FormatContext.Provider>,
+    )
+    const meta = "Train to the airport · Wallet · You"
+    expect(description("transaction-t-latte")).toEqual(["Oat latte at the corner · Wallet · You"])
+    expect(description("transaction-t-train")).toEqual([meta, "-€18.50 in Wallet · converted"])
+    expect(description("transaction-t-hand")).toEqual(["Wallet · You", "-€18.50 in Wallet"])
+    expect(description("transaction-t-queued")).toEqual([meta, "Converted when back online"])
+    expect(description("transaction-t-all")).toEqual([
+      meta,
+      "Converted when back online",
+      "Trip",
+      "Its account was deleted while you were offline. Pick another account, or discard this transaction.",
+    ])
   })
 
   it("offers no Tag filter to a household without tags", async () => {

@@ -1,13 +1,10 @@
 import type { JSX } from "preact"
 import { useEffect } from "preact/hooks"
 import { IconDollar } from "@spy4x/preact-icons"
-import { AdminRatesScreen } from "@ui/admin/rates-screen.tsx"
+import { ADMIN_RATES_PATH, AdminRatesScreen } from "@ui/admin/rates-screen.tsx"
 import { useAdminText } from "@ui/shell/i18n.ts"
 import type { AdminContext, AdminModule } from "../types.ts"
 import { createRatesState, type RatesState } from "./state.ts"
-
-/** Where the Exchange rates page lives. */
-export const ADMIN_RATES_PATH = `/rates`
 
 /** One rates state per signed-in session. */
 const states = new WeakMap<AdminContext, RatesState>()
