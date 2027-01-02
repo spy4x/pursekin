@@ -23,7 +23,8 @@ export function createEntryReadOperations(
   return {
     "entry.read": {
       kind: "command",
-      // An idempotency key makes a retried send answer the first one's result, never send again.
+      // With an idempotency key, a resend of an answered request gets the same answer and calls no
+      // provider. A resend after a failure, or after the first run's claim lapses, may call it.
       handle: async ({ actor, requestId, payload, idempotencyKey }) =>
         await dependencies.read(
           new EntryReadCommand({

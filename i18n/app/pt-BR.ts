@@ -1072,29 +1072,18 @@ export default {
   "GroupMembers.removeFailed": "Não foi possível remover o membro",
   "GroupMembers.leaveFailed": "Não foi possível sair do grupo",
   "GroupMoveAll.explanation":
-    "Todas as notas e etiquetas de “<value>{name}</value>” vão para o grupo que você escolher, e os membros deste grupo deixam de vê-las. Os membros do outro grupo passam a vê-las na hora. Cada nota mantém seu histórico de edições. Se algo falhar, nada é movido.",
+    "Tudo o que está em “<value>{name}</value>” vai para o grupo que você escolher, incluindo contas, lançamentos, transferências, orçamentos, metas, lançamentos recorrentes, categorias e etiquetas. Os membros deste grupo deixam de ver tudo isso, e os do outro grupo passam a ver na hora. Lançamentos e transferências excluídos também vão e ainda podem ser restaurados lá. Se os dois grupos tiverem um orçamento para a mesma categoria e o mesmo mês, só fica o do outro grupo. Se algo falhar, nada é movido.",
   "GroupMoveAll.to": "Mover tudo para",
   "GroupMoveAll.cancel": "Cancelar",
   "GroupMoveAll.moving": "Movendo…",
   "GroupMoveAll.submit": "Mover tudo",
-  "GroupMoveAll.notes": {
-    "one": "{count} nota",
-    "many": "{count} de notas",
-    "other": "{count} notas",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} etiqueta",
-    "many": "{count} de etiquetas",
-    "other": "{count} etiquetas",
-  },
-  "GroupMoveAll.done":
-    "Movemos {notes} de “<value>{from}</value>” para “<value>{to}</value>”. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneWithTags":
-    "Movemos {notes} e {tags} de “<value>{from}</value>” para “<value>{to}</value>”. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneUnnamed":
-    "Movemos {notes} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "Movemos {notes} e {tags} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
+  "GroupMoveAll.done": "Movemos tudo de “<value>{from}</value>” para “<value>{to}</value>”.",
+  "GroupMoveAll.doneUnnamed": "Movemos tudo de “<value>{from}</value>” para o outro grupo.",
+  "GroupMoveAll.includes": "Isso inclui {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Os lançamentos e as transferências excluídos também foram movidos e entram na contagem.",
+  "GroupMoveAll.deletedNotes":
+    "As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
   "GroupMoveAll.categoriesMerged": {
     "one": "{count} categoria existia nos dois grupos e agora é uma só.",
     "many": "{count} de categorias existiam nos dois grupos e agora há só uma de cada.",
@@ -3080,11 +3069,11 @@ export default {
   "AccountDelete.checking": "Verificando sua conta de usuário…",
   "AccountDelete.explain": {
     "one":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
     "many":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} de dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} de dias. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
     "other":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
   },
   "AccountDelete.deleting": "Excluindo…",
   "AccountDelete.blocked": "Antes de excluir sua conta de usuário, resolva cada item abaixo.",

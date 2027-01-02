@@ -113,10 +113,10 @@ answers from the copy.
 - **Refusals.** A pull the server refuses (the person left, or the group is gone) deletes that
   group's copy. An unreachable server leaves the copy as it is.
 - **Lost groups.** After a complete groups list arrives over REST or the socket, the device
-  deletes the notes, tags and cursor of each missing group, including copies from earlier visits.
+  deletes the copied rows and cursor of each missing group, including copies from earlier visits.
   An empty list removes them all. A local list, failed read or page limit with more pages left
   removes none. A storage failure leaves the list usable and the next complete read tries again.
-  Both queues keep unsent writes, including conflicts. Members, invitations, activity, overview
+  Every queue keeps unsent writes, including conflicts. Members, invitations, activity, overview
   widgets and billing have separate saved reads. They stay until replaced, cleared on sign-out
   or deleted when the server refuses that particular cached read.
 - **Tabs.** One pull at a time across the browser's tabs (`navigator.locks`).

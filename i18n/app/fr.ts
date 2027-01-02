@@ -1104,29 +1104,20 @@ export default {
   "GroupMembers.removeFailed": "Impossible de retirer le membre",
   "GroupMembers.leaveFailed": "Impossible de quitter le groupe",
   "GroupMoveAll.explanation":
-    "Toutes les notes et étiquettes de « <value>{name}</value> » sont déplacées vers le groupe choisi, et les membres de ce groupe-ci ne les voient plus. Les membres de l’autre groupe les voient immédiatement. Chaque note conserve son historique de modifications. En cas d’échec, rien n’est déplacé.",
+    "Tout le contenu de « <value>{name}</value> » est déplacé vers le groupe choisi, y compris les comptes, opérations, virements, budgets, objectifs, opérations récurrentes, catégories et étiquettes. Les membres de ce groupe-ci ne le voient plus, ceux de l’autre groupe le voient immédiatement. Les opérations et virements supprimés sont aussi déplacés et peuvent encore y être restaurés. Si les deux groupes ont un budget pour la même catégorie et le même mois, seul celui de l’autre groupe est conservé. En cas d’échec, rien n’est déplacé.",
   "GroupMoveAll.to": "Tout déplacer vers",
   "GroupMoveAll.cancel": "Annuler",
   "GroupMoveAll.moving": "Déplacement…",
   "GroupMoveAll.submit": "Tout déplacer",
-  "GroupMoveAll.notes": {
-    "one": "{count} note",
-    "many": "{count} notes",
-    "other": "{count} notes",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} étiquette",
-    "many": "{count} étiquettes",
-    "other": "{count} étiquettes",
-  },
   "GroupMoveAll.done":
-    "Vous avez déplacé {notes} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
-  "GroupMoveAll.doneWithTags":
-    "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+    "Vous avez tout déplacé de « <value>{from}</value> » vers « <value>{to}</value> ».",
   "GroupMoveAll.doneUnnamed":
-    "Vous avez déplacé {notes} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+    "Vous avez tout déplacé de « <value>{from}</value> » vers l’autre groupe.",
+  "GroupMoveAll.includes": "Cela comprend {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Les opérations et virements supprimés ont aussi été déplacés et sont compris dans ce décompte.",
+  "GroupMoveAll.deletedNotes":
+    "Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
   "GroupMoveAll.categoriesMerged": {
     "one": "{count} catégorie existait dans les deux groupes : il n’en reste qu’une.",
     "many":
@@ -3183,11 +3174,11 @@ export default {
   "AccountDelete.checking": "Vérification de votre compte utilisateur…",
   "AccountDelete.explain": {
     "one":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jour. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jour. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
     "many":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
     "other":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
   },
   "AccountDelete.deleting": "Suppression…",
   "AccountDelete.blocked":

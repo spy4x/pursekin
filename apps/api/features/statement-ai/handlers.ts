@@ -105,9 +105,9 @@ function refusedWhole(error: unknown): never {
 }
 
 /**
- * `statement.aiSample`: the provider's name and the exact prompt `statement.aiSend` would send, or
- * `null` for none. Made by the same function as the send, with a model that answers nothing, so
- * it sends nothing and counts nothing.
+ * `statement.aiSample`: the provider's name, its target key and the exact prompt `statement.aiSend`
+ * would send, or `null` for no prompt. Made by the same function as the send, with a model that
+ * answers nothing, so it sends nothing and counts nothing.
  */
 export function createStatementAiSampleHandler(
   dependencies: StatementAiHandlerDependencies,
