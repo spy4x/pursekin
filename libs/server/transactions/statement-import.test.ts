@@ -8,6 +8,7 @@ import {
   type Counterpart,
   counterpartFits,
   createStatementImportKind,
+  MAPPING,
   SKIP_TRANSFER,
   statementImportKind,
   type StatementOptions,
@@ -57,18 +58,25 @@ async function rowsOf(text: string) {
 }
 
 function check(rows: readonly (readonly string[])[], options: StatementOptions = EUR) {
-  const mapping = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 }
-  return checkRows(statementImportKind, rows, mapping, options)
+  return checkRows(statementImportKind, rows, MAPPING, options)
 }
 
 Deno.test("statement read: a CSV of a built-in profile reads into the kind's fixed columns", async () => {
   const value = await rowsOf(
     `${SIGNED_HEADER}\n2026-01-02,Salary,2500.00,EUR,3500.00\n2026-01-03,Grocer,-84.37,EUR,3415.63\n`,
   )
-  expect(value.columns).toEqual([`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`])
+  expect(value.columns).toEqual([
+    `Date`,
+    `Amount`,
+    `Currency`,
+    `Payee`,
+    `Memo`,
+    `Reference`,
+    `Line`,
+  ])
   expect(value.rows).toEqual([
-    [`2026-01-02`, `2500.00`, `EUR`, ``, `Salary`, ``],
-    [`2026-01-03`, `-84.37`, `EUR`, ``, `Grocer`, ``],
+    [`2026-01-02`, `2500.00`, `EUR`, ``, `Salary`, ``, `2`],
+    [`2026-01-03`, `-84.37`, `EUR`, ``, `Grocer`, ``, `3`],
   ])
 })
 
@@ -80,15 +88,6 @@ Deno.test("statement read: balances that do not add up refuse the file, naming t
   if (result.ok) return
   expect(result.error).toContain(`do not add up on line 3`)
   expect(result.error).not.toContain(`Secret`)
-})
-
-Deno.test("statement read: a row that does not read refuses the file by its line, quoting nothing", async () => {
-  const result = await read(
-    `${SIGNED_HEADER}\n2026-01-02,Salary,Secret Payee,EUR,3500.00\n2026-01-03,Grocer,-84.37,EUR,3415.63\n`,
-  )
-  expect(result.ok).toBe(false)
-  if (result.ok) return
-  expect(result.error).toBe(`The statement could not be read on line 2.`)
 })
 
 Deno.test("statement read: a file without balances is read", async () => {
@@ -196,8 +195,8 @@ Deno.test("statement read: an answer naming this header's columns reads the rows
   const read = await answer(UNKNOWN, mapped(headerKey))
   if (`needsInput` in read || !read.ok) throw new Error(`not read`)
   expect(read.value.rows).toEqual([
-    [`2026-01-02`, `2500.00`, `EUR`, ``, `Gehalt`, ``],
-    [`2026-01-03`, `-84.37`, `EUR`, ``, `Laden`, ``],
+    [`2026-01-02`, `2500.00`, `EUR`, ``, `Gehalt`, ``, `2`],
+    [`2026-01-03`, `-84.37`, `EUR`, ``, `Laden`, ``, `3`],
   ])
 })
 
@@ -245,6 +244,156 @@ Deno.test("statement read: the question stays within the payload cap, trimming r
   if (`needsInput` in read || read.ok) throw new Error(`not refused`)
   expect(read.error).toContain(`header is too long`)
   expect(read.error).not.toContain(`xxx`)
+})
+
+/** The common header with its dates written day first, which the built-in layout does not read. */
+const DAY_FIRST = `${SIGNED_HEADER}\n05/03/2026,Salary,"2,500.00",EUR,"3,500.00"\n` +
+  `13/03/2026,Grocer,-84.37,EUR,"3,415.63"\n`
+
+/** The stored options of an answer naming the columns of {@link SIGNED_HEADER}. */
+function dayFirst(headerKey: string): StatementOptions {
+  return {
+    ...EUR,
+    columns: {
+      headerKey,
+      date: 0,
+      datePattern: `DD/MM/YYYY`,
+      amount: { column: 2 },
+      memo: 1,
+      balance: 4,
+    },
+  }
+}
+
+/** The rows a read answered; fails the test when it asks or refuses. */
+function rowsRead(read: Awaited<ReturnType<typeof answer>>) {
+  if (`needsInput` in read) throw new Error(`the read asked ${read.needsInput.reason}`)
+  if (!read.ok) throw new Error(read.error)
+  return read.value.rows
+}
+
+// spy4x/pursekin#968: ordinary CSV statements refused whole.
+Deno.test("statement read: a built-in layout's header over rows it cannot read asks for the columns, and the answer reads them", async () => {
+  const asked = await question(DAY_FIRST)
+  expect(asked.header).toEqual(SIGNED_HEADER.split(`,`))
+  expect(asked.guess).toMatchObject({ datePattern: `DD/MM/YYYY`, amountColumn: `2` })
+  expect(rowsRead(await answer(DAY_FIRST, dayFirst(asked.headerKey))).map((row) => row.slice(0, 3)))
+    .toEqual([[`2026-03-05`, `2500.00`, `EUR`], [`2026-03-13`, `-84.37`, `EUR`]])
+})
+
+Deno.test("statement read: a built-in layout's header over rows it cannot read goes through the household's saved format", async () => {
+  const { headerKey } = await question(DAY_FIRST)
+  const saved = statementFormat(dayFirst(headerKey).columns!, {
+    header: SIGNED_HEADER.split(`,`),
+    rows: [[`05/03/2026`, `Salary`, `2,500.00`, `EUR`, `3,500.00`]],
+    delimiter: `,`,
+    headerLine: 1,
+    encoding: `utf-8`,
+  }, `EUR`)
+  expect(rowsRead(await answer(DAY_FIRST, EUR, [saved]))).toHaveLength(2)
+})
+
+Deno.test("statement read: a built-in layout's currency column still counts once the person answers, so another currency is refused", async () => {
+  const text = DAY_FIRST.replaceAll(`EUR`, `USD`)
+  const { headerKey } = await question(text)
+  const rows = rowsRead(await answer(text, dayFirst(headerKey)))
+  expect(check(rows).result.rows[0].errors)
+    .toEqual([{ code: `accountCurrency`, values: { held: `EUR`, stated: `USD` } }])
+})
+
+/** {@link UNKNOWN} with `memo` in a first row and enough rows after it to pass the 64 KiB sample. */
+function long(header: string, memo: (index: number) => string, rows = 1_500): string {
+  return `${header}\n` +
+    Array.from({ length: rows }, (_, i) => `02.01.2026;${memo(i)};-1,00;${5_000 - i},00\n`).join(``)
+}
+
+Deno.test("statement read: a file past the sample asks the same question when the cut falls inside a Cyrillic letter", async () => {
+  const header = `Дата;Описание;Сумма;Остаток`
+  const short = await question(long(header, () => `Магазин`, 3))
+  const file = (pad: number) =>
+    long(header, (index) => index === 0 ? `x`.repeat(pad) : `Магазин у дома на углу`)
+  // UTF-8 continues a letter with bytes from 0x80 to 0xBF: pad the first memo until one is cut.
+  const pad = Array.from({ length: 80 }, (_, index) => index)
+    .find((index) => encode(file(index))[65_536] >> 6 === 0b10)
+  const text = file(pad!)
+  const asked = await question(text)
+  expect(asked.header).toEqual(header.split(`;`))
+  expect(asked.headerKey).toBe(short.headerKey)
+  expect(rowsRead(await answer(text, mapped(asked.headerKey)))).toHaveLength(1_500)
+})
+
+Deno.test("statement read: a file past the sample asks the same question when the cut falls inside a quoted cell with line breaks", async () => {
+  const header = `Datum;Text;Betrag;Saldo`
+  // Row 1,101 holds line breaks across character 65,536, however long the rows before it are.
+  const text = long(
+    header,
+    (index) => index === 1_100 ? `"${`Zeile\n`.repeat(1_600)}"` : `Laden im Zentrum der Stadt`,
+  )
+  const row = text.indexOf(`"`)
+  expect(row < 65_536 && text.indexOf(`"`, row + 1) > 65_536).toBe(true)
+  const asked = await question(text)
+  expect(asked.headerKey).toBe((await question(UNKNOWN)).headerKey)
+  expect(rowsRead(await answer(text, mapped(asked.headerKey)))).toHaveLength(1_500)
+})
+
+const TOTAL = `Total;;2.415,63 EUR;\n`
+
+Deno.test("statement read: a total line asks for the columns first, then is a refused row naming its line, and the other rows can be saved", async () => {
+  const { headerKey } = await question(UNKNOWN + TOTAL)
+  const { result, values } = check(
+    rowsRead(await answer(UNKNOWN + TOTAL, mapped(headerKey))),
+  )
+  expect(result).toMatchObject({ rowCount: 3, valid: 2, withErrors: 1 })
+  expect(result.rows).toEqual([{ row: 3, line: 4, errors: [{ code: `lineUnreadable` }] }])
+  expect(values).toHaveLength(2)
+})
+
+Deno.test("statement read: a total line under a built-in layout's header asks, with that layout as the guess", async () => {
+  const text = `${SIGNED_HEADER}\n2026-01-02,Salary,2500.00,EUR,3500.00\nTotal,,2500.00,,\n`
+  const { guess } = await question(text)
+  expect(guess).toMatchObject({
+    dateColumn: `0`,
+    datePattern: `YYYY-MM-DD`,
+    amountColumn: `2`,
+    memoColumn: `1`,
+    balanceColumn: `4`,
+  })
+})
+
+Deno.test("statement read: a total that is no number leaves the other amounts' digit groups readable", async () => {
+  const text = `Datum;Text;Betrag;Saldo\n02.01.2026;Gehalt;2.500,00;3.500,00\n` + TOTAL
+  const { headerKey } = await question(text)
+  expect(rowsRead(await answer(text, mapped(headerKey)))[0][1]).toBe(`2500.00`)
+})
+
+Deno.test("statement read: a line left out does not fail the balances around it, but a wrong balance elsewhere still does", async () => {
+  // The unread line moved the balance, so the rows before and after it do not add up across it.
+  const around = UNKNOWN + `offen;Kiosk;-15,63;3400,00\n04.01.2026;Kino;-12,00;3388,00\n`
+  const { headerKey } = await question(around)
+  expect(rowsRead(await answer(around, mapped(headerKey)))).toHaveLength(4)
+  const wrong = await answer(`${around}05.01.2026;Bar;-5,00;9999,00\n`, mapped(headerKey))
+  expect(wrong).toMatchObject({
+    ok: false,
+    error: expect.stringContaining(`do not add up on line 6`),
+  })
+})
+
+Deno.test("statement read: an answer that reads no line refuses the file, and a saved format with an unread line asks again", async () => {
+  const { headerKey } = await question(UNKNOWN)
+  const columns = { ...mapped(headerKey).columns!, datePattern: `YYYY-MM-DD` as const }
+  expect(await answer(UNKNOWN, { ...EUR, columns }))
+    .toEqual({ ok: false, error: `The statement could not be read on lines 2, 3.` })
+  const saved = statementFormat(mapped(headerKey).columns!, {
+    header: `Datum;Text;Betrag;Saldo`.split(`;`),
+    rows: [],
+    delimiter: `;`,
+    headerLine: 1,
+    encoding: `utf-8`,
+  }, `EUR`)
+  const again = await answer(UNKNOWN + TOTAL, EUR, [saved])
+  expect(again).toMatchObject({
+    needsInput: { payload: { problem: `The statement could not be read on line 4.` } },
+  })
 })
 
 Deno.test("statement read: a PDF, an unknown file and an empty statement are refused in words", async () => {
@@ -305,6 +454,7 @@ Deno.test("statement check: a QIF amount takes the account's decimals, and digit
   }])
   expect(yen.result.rows[0]).toEqual({
     row: 1,
+    line: 2,
     errors: [{ code: `amountInvalid`, values: { field: `amount`, currency: `JPY` } }],
   })
 })
