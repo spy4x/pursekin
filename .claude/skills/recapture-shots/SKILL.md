@@ -21,7 +21,7 @@ altered a screen the video shows significantly; its header names the shots.
 The website's three feature loops (live sync, offline entries, keyboard shortcuts) are a fourth,
 made by `apps/mpa/screenshots/loops.ts` (`deno task loops` in `apps/mpa`) and committed under
 `apps/mpa/media/video/` and `apps/mpa/static/video/` as `<name>-loop-<theme>.*`. The live sync
-loop, which the home page plays, is recorded in both themes; the other two only in light, which the
+loop, which the home page plays, is recorded in both themes; the other two only in dark, which the
 site shows in both. `capture.ts`, `loops.ts` and `docs/screenshots/record.ts` also need
 `SHOTS_DB_URL` (`apps/mpa/screenshots/README.md`). Re-record the loops in
 the same PR when the change altered the transactions list, the transaction editor, the budgets

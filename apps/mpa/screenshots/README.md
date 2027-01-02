@@ -80,7 +80,7 @@ is measured from the dialog, so only its height in `features-data.tsx` is writte
 `loops.ts` (`deno task loops`, or `deno task loops offline` for one) records the three silent
 loops `/features` and the live sync page play: realtime sync, offline editing and the keyboard
 shortcuts. The realtime loop, which the home page plays, is recorded in both themes; the others only
-in the light theme, which the site shows in both. It needs the same running stack and
+in the dark theme, which the site shows in both. It needs the same running stack and
 `SHOTS_DB_URL`, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
 
 - It signs up the same four people as `capture.ts`, seeds the same household with its accounts,

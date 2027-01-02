@@ -27,7 +27,7 @@ const LOOP_KEYS: Record<LoopName, { name: string; title: string; caption: string
 
 /**
  * A feature loop in a plain frame, with its caption under it. A loop recorded in both themes
- * follows the page's; the others show their light clip in both. `feature-tiers.tsx` draws the
+ * follows the page's; the others show their dark clip in both. `feature-tiers.tsx` draws the
  * loops beside the features they prove. The pause button sits under the clip, whose every corner
  * shows the app.
  */
@@ -41,21 +41,25 @@ export function FeatureLoop(
 ): JSX.Element {
   const { t } = useSite()
   const keys = LOOP_KEYS[loop]
-  const dark = loopThemes(loop).includes(`dark`)
+  const themes = loopThemes(loop)
+  const base = themes[0]
+  const hasDarkOverride = themes.length > 1 && themes.includes(`dark`)
   return (
     <div data-e2e={`loop-${loop}`}>
       <WindowFrame variant="plain" caption={caption ? inlineText(t.t(keys.caption)) : undefined}>
         <LoopClip
           poster={{
-            src: `/video/${loop}-loop-light-${LOOP_SIZE.width}.webp`,
+            src: `/video/${loop}-loop-${base}-${LOOP_SIZE.width}.webp`,
             srcset: loopPosterSrcset(loop),
             sizes,
             width: LOOP_SIZE.width,
             height: LOOP_SIZE.height,
-            dark: dark ? { srcset: loopPosterSrcset(loop, `dark`), media: DARK_MEDIA } : undefined,
+            dark: hasDarkOverride
+              ? { srcset: loopPosterSrcset(loop, `dark`), media: DARK_MEDIA }
+              : undefined,
           }}
           sources={loopSources(loop)}
-          darkSources={dark ? loopSources(loop, `dark`) : undefined}
+          darkSources={hasDarkOverride ? loopSources(loop, `dark`) : undefined}
           name={t.t(keys.name)}
           title={t.t(keys.title)}
           pauseLabel={t.t(`LoopVideo.pauseLabel`)}
