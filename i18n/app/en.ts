@@ -847,6 +847,12 @@ export default {
   "ImportStatement.transferUnknown": "Save as a transfer",
   "ImportStatement.describeColumns":
     "Pursekin doesn't know this bank's columns yet. Choose which column holds what. Your group keeps the choice, so the next file with these columns is read without asking.",
+  "ImportStatement.describeQifDateOrder":
+    "This file's dates can be read more than one way. Choose the date order your bank uses so every row is saved on the right day.",
+  "ImportStatement.qifDateOrderLegend": "Which date is {sample} in this file?",
+  "ImportStatement.qifOrderDayFirst": "Day first",
+  "ImportStatement.qifOrderMonthFirst": "Month first",
+  "ImportStatement.qifOrderYearFirst": "Year first",
   "ImportStatement.aiOffer":
     "Pursekin can ask {provider} which column holds what. You see exactly what is sent before anything leaves.",
   "ImportStatement.aiOfferButton": "Let AI read the format",

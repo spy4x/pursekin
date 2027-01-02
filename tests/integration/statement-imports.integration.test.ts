@@ -1128,11 +1128,8 @@ function statement(
   rows: readonly (readonly [string, string, number, string?])[],
 ): Uint8Array<ArrayBuffer> {
   const entries = rows.map(([date, payee, cents, reference]) => {
-    const [year, month, day] = date.split(`-`)
     const number = reference === undefined ? `` : `N${reference}\n`
-    return `D${month}/${day}'${year.slice(2)}\nT${
-      (cents / 100).toFixed(2)
-    }\n${number}P${payee}\n^\n`
+    return `D${date}\nT${(cents / 100).toFixed(2)}\n${number}P${payee}\n^\n`
   })
   return new TextEncoder().encode(`!Type:Bank\n${entries.join(``)}`)
 }
@@ -2012,3 +2009,68 @@ Deno.test("statement route: an account of another household answers not found, n
   })
 })
 // #endregion The route
+
+// #region QIF date order
+Deno.test("QIF date order: ambiguous file asks, DD/MM/YYYY saves 3 April, MM/DD/YYYY saves 4 March", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = new TextEncoder().encode(`!Type:Bank\nD03/04/2026\nT-10.00\nPCafe\n^\n`)
+
+    const first = await uploaded(sql, h, file)
+    expect(first.status).toBe(ImportStatus.NEEDS_INPUT)
+    expect(first.input).toEqual({
+      reason: `pick-date-order`,
+      payload: {
+        sample: `03/04/2026`,
+        candidates: [
+          { pattern: `DD/MM/YYYY`, date: `2026-04-03` },
+          { pattern: `MM/DD/YYYY`, date: `2026-03-04` },
+        ],
+      },
+    })
+
+    const dayFirst = await answered(sql, h, first.id, { ...h.options, datePattern: `DD/MM/YYYY` })
+    expect(dayFirst.status).toBe(ImportStatus.READY)
+    await handlers(sql).commit(
+      new ImportCommitCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: first.id,
+        mapping: MAPPING,
+      }),
+    )
+    await importCommitJob(sql, NO_BILLING)(job(first.id))
+    expect((await entries(sql, h.groupId)).map((entry) => entry.date)).toEqual([`2026-04-03`])
+
+    const second = await uploaded(sql, h, file)
+    expect(second.status).toBe(ImportStatus.NEEDS_INPUT)
+    const monthFirst = await answered(sql, h, second.id, {
+      ...h.options,
+      datePattern: `MM/DD/YYYY`,
+    })
+    expect(monthFirst.status).toBe(ImportStatus.READY)
+    await handlers(sql).commit(
+      new ImportCommitCommand({
+        actor: actor(h.editor),
+        groupId: h.groupId,
+        importId: second.id,
+        mapping: MAPPING,
+      }),
+    )
+    await importCommitJob(sql, NO_BILLING)(job(second.id))
+    expect((await entries(sql, h.groupId)).map((entry) => entry.date).sort()).toEqual([
+      `2026-03-04`,
+      `2026-04-03`,
+    ])
+  })
+})
+
+Deno.test("QIF date order: a file with a day above 12 is read without asking", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = new TextEncoder().encode(`!Type:Bank\nD15/04/2026\nT-10.00\nPCafe\n^\n`)
+    const read = await uploaded(sql, h, file)
+    expect(read.status).toBe(ImportStatus.READY)
+  })
+})
+// #endregion QIF date order

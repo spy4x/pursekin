@@ -1036,6 +1036,12 @@ export default {
   "ImportStatement.transferUnknown": "حفظ كتحويل",
   "ImportStatement.describeColumns":
     "لا يعرف Pursekin أعمدة هذا البنك بعد. اختر ما يحتويه كل عمود. تحتفظ مجموعتك بهذا الاختيار، فيُقرأ الملف التالي بهذه الأعمدة دون سؤال.",
+  "ImportStatement.describeQifDateOrder":
+    "يمكن قراءة التواريخ في هذا الملف بأكثر من طريقة. اختر ترتيب التاريخ الذي يستخدمه بنكك ليُحفظ كل صف في اليوم الصحيح.",
+  "ImportStatement.qifDateOrderLegend": "أي تاريخ يمثله {sample} في هذا الملف؟",
+  "ImportStatement.qifOrderDayFirst": "اليوم أولاً",
+  "ImportStatement.qifOrderMonthFirst": "الشهر أولاً",
+  "ImportStatement.qifOrderYearFirst": "السنة أولاً",
   "ImportStatement.aiOffer":
     "يمكن لـ Pursekin أن يسأل {provider} عمّا يحتويه كل عمود. سترى بالضبط ما سيُرسل قبل أن يغادر أي شيء.",
   "ImportStatement.aiOfferButton": "دع الذكاء الاصطناعي يقرأ التنسيق",

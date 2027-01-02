@@ -10,7 +10,13 @@
 import type postgres from "postgres"
 import { type } from "arktype"
 import { IMPORT_INPUT_PAYLOAD_MAX_BYTES, ImportError, ImportStatus } from "@domain/imports"
-import { BANK_STATEMENT_IMPORT_KIND, type ColumnQuestion, MAP_COLUMNS } from "@domain/transactions"
+import {
+  BANK_STATEMENT_IMPORT_KIND,
+  type ColumnQuestion,
+  MAP_COLUMNS,
+  PICK_QIF_DATE_ORDER,
+  type QifDateOrderQuestion,
+} from "@domain/transactions"
 import {
   type BalanceFailure,
   builtInProfiles,
@@ -37,7 +43,7 @@ import {
 import { detectNumberFormat, NEGATIVE_STYLES } from "@spy4x/platform/universal/money"
 import { err, ok, type Result } from "@spy4x/platform/universal/result"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { DATE_PATTERNS, type DatePattern } from "@spy4x/time/date"
+import { DATE_PATTERNS, type DatePattern, parseDateWithPattern } from "@spy4x/time/date"
 import { encodeHex } from "@std/encoding/hex"
 import {
   type ImportNeedsInput,
@@ -146,6 +152,7 @@ export async function readStatementFile(
     return err(`PDF statements cannot be imported yet. ${FORMATS}`)
   }
   if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
+  const options = context.options as StatementOptions | null
   let profile
   let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
   if (format === `csv`) {
@@ -162,6 +169,7 @@ export async function readStatementFile(
     statement = readStatement(bytes, {
       profile,
       currency: QIF_READ_CURRENCY,
+      datePattern: format === `qif` ? options?.datePattern : undefined,
       maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
       maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows,
     })
@@ -175,6 +183,10 @@ export async function readStatementFile(
     return askAgain ? askAgain(problem) : err(problem)
   }
   if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
+  if (format === `qif` && !options?.datePattern && (statement.datePatterns?.length ?? 0) > 1) {
+    const question = qifDateOrderQuestion(bytes, statement.datePatterns!)
+    if (question) return question
+  }
   return ok({ statement })
 }
 
@@ -499,6 +511,116 @@ export async function assertColumnsAsked(
     columnsOf(columns).some((column) => column >= asked.width)
   ) {
     throw new ImportError(`INVALID_REQUEST`, `A chosen column is not in the file`)
+  }
+}
+
+/**
+ * Orders `patterns` in {@link DATE_PATTERNS} order (day-first before month-first); any pattern not
+ * in {@link DATE_PATTERNS} is appended in input order.
+ */
+function orderDatePatterns(patterns: readonly DatePattern[]): DatePattern[] {
+  const rank = new Map<string, number>(DATE_PATTERNS.map((pattern, index) => [pattern, index]))
+  const known: DatePattern[] = []
+  const unknown: DatePattern[] = []
+  const seen = new Set<string>()
+  for (const pattern of patterns) {
+    if (seen.has(pattern)) continue
+    seen.add(pattern)
+    if (rank.has(pattern)) known.push(pattern)
+    else unknown.push(pattern)
+  }
+  known.sort((a, b) => rank.get(a)! - rank.get(b)!)
+  return [...known, ...unknown]
+}
+
+/**
+ * Collects the first trimmed `D` line of each transaction record in a QIF file, skipping
+ * `!Account` blocks until `^`.
+ */
+function qifRawDates(text: string): string[] {
+  const dates: string[] = []
+  let skipping = false
+  let currentDate: string | null = null
+  for (const raw of text.split(/\r\n|\r|\n/)) {
+    const line = raw.trim()
+    if (line === ``) continue
+    if (line.startsWith(`!`)) {
+      if (line.toLowerCase() === `!account`) skipping = true
+      continue
+    }
+    if (line === `^`) {
+      if (!skipping && currentDate) dates.push(currentDate)
+      skipping = false
+      currentDate = null
+      continue
+    }
+    if (skipping) continue
+    if (line[0] === `D` && currentDate === null) currentDate = line.slice(1).trim()
+  }
+  if (!skipping && currentDate) dates.push(currentDate)
+  return dates
+}
+
+/**
+ * Builds the {@link PICK_QIF_DATE_ORDER} question from a QIF file and the rival patterns returned
+ * by `parseQif`. Picks the first raw `D` line where every pattern produces a valid ISO date and at
+ * least two distinct dates (skipping symmetric dates like `04/04/2026`); falls back to the first
+ * raw line where at least two patterns parse to distinct dates.
+ */
+function qifDateOrderQuestion(
+  bytes: Uint8Array,
+  patterns: readonly DatePattern[],
+): ImportNeedsInput | null {
+  const ordered = orderDatePatterns(patterns)
+  const rawDates = qifRawDates(decodeTextFile(bytes).text)
+  let fallback: QifDateOrderQuestion | null = null
+  for (const sample of rawDates) {
+    const normalized = sample.replaceAll(`'`, `/`).replaceAll(` `, ``)
+    const parsed = ordered.map((pattern) => ({
+      pattern,
+      date: parseDateWithPattern(normalized, pattern),
+    }))
+    const valid = parsed.filter((
+      item,
+    ): item is { pattern: DatePattern; date: string } => item.date !== null)
+    const distinct = new Set(valid.map((item) => item.date)).size
+    if (valid.length === ordered.length && distinct >= 2) {
+      return needsInput(PICK_QIF_DATE_ORDER, { sample, candidates: valid })
+    }
+    if (fallback === null && distinct >= 2) {
+      fallback = { sample, candidates: valid }
+    }
+  }
+  return fallback ? needsInput(PICK_QIF_DATE_ORDER, fallback) : null
+}
+
+/**
+ * Refuses a QIF date order when no waiting import of the household asks for one, or when the
+ * chosen pattern is not among the candidates offered by any waiting import.
+ */
+export async function assertDateOrderAsked(
+  tx: postgres.TransactionSql,
+  groupId: string,
+  datePattern: DatePattern,
+): Promise<void> {
+  const candidate = JSON.stringify([{ pattern: datePattern }])
+  const rows = await tx<{ offered: boolean }[]>`
+    SELECT (input_payload->'candidates' @> ${candidate}::jsonb) AS offered
+    FROM imports
+    WHERE group_id = ${groupId} AND kind = ${BANK_STATEMENT_IMPORT_KIND.id}
+      AND status = ${ImportStatus.NEEDS_INPUT} AND input_reason = ${PICK_QIF_DATE_ORDER}
+  `
+  if (rows.length === 0) {
+    throw new ImportError(
+      `INVALID_REQUEST`,
+      `No statement of the household asks for a date order`,
+    )
+  }
+  if (!rows.some((row) => row.offered)) {
+    throw new ImportError(
+      `INVALID_REQUEST`,
+      `Choose one of the date orders offered for this file`,
+    )
   }
 }
 

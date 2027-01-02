@@ -444,6 +444,18 @@ from the bytes, never the file name.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.
+- **QIF date order.** When a QIF file has no explicit `datePattern` option and
+  `@spy4x/bank-statements` returns more than one rival pattern in `datePatterns` (for example, every
+  date has a day of 12 or lower), the read asks with reason `pick-date-order` and the payload
+  `{ sample, candidates }` (`qifDateOrderQuestionSchema` in `libs/domain/transactions`): `sample` is
+  the first raw `D` line (outside `!Account` blocks) that parses to at least two distinct ISO dates
+  under all rival patterns (falling back to the first line with at least two distinct valid dates),
+  and `candidates` lists `{ pattern, date }` in `DATE_PATTERNS` order (day-first before
+  month-first). Answering passes `datePattern` next to `accountId`, `expenseCategoryId` and
+  `incomeCategoryId`; `readOptions` refuses a `datePattern` unless a waiting `pick-date-order`
+  import of the same household offers it in `candidates`, and refuses mixing `datePattern` with
+  partial CSV column keys. Unlike CSV columns, a QIF date order is not saved to
+  `statement_formats`.
 - **Each row.** A statement in another currency than the account's is refused, and so is an
   amount with more decimals than the account's currency has (QIF names no currency, so its
   amounts are read in the account's). Money in becomes income, money out an expense. The payee

@@ -33,7 +33,7 @@ import {
 import { err, ok } from "@spy4x/platform/universal/result"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { UUID_PATTERN, uuidV7 } from "@spy4x/platform/universal/uuid"
-import { parseIsoDate } from "@spy4x/time/date"
+import { type DatePattern, parseIsoDate } from "@spy4x/time/date"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import {
   cellOf,
@@ -45,6 +45,7 @@ import { memoryKey, rememberedCategories, rememberPayees } from "./payee-memory.
 import { countPlanTransactions } from "./plan-count.ts"
 import {
   assertColumnsAsked,
+  assertDateOrderAsked,
   COLUMN_KEYS,
   COLUMN_OPTIONS,
   type ColumnMapping,
@@ -80,6 +81,8 @@ export interface StatementOptions {
   incomeCategoryId: string
   /** The person's answer to {@link MAP_COLUMNS}, absent until they give one. */
   columns?: ColumnMapping
+  /** The person's answer to {@link PICK_QIF_DATE_ORDER}, absent until they give one. */
+  datePattern?: DatePattern
 }
 
 /** One checked row, as `commit` writes it. */
@@ -170,14 +173,18 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
     async readOptions(tx, raw, context) {
       const parsed = optionsSchema(raw)
       if (parsed instanceof type.errors) {
-        throw new ImportError(
-          `INVALID_REQUEST`,
-          COLUMN_KEYS.some((key) => key in raw)
-            ? `Choose the account, the categories, and valid columns`
-            : `Choose the account and the categories for expenses and income`,
-        )
+        const message = COLUMN_KEYS.some((key) => key !== `datePattern` && key in raw)
+          ? `Choose the account, the categories, and valid columns`
+          : `datePattern` in raw
+          ? `Choose the account, the categories, and a valid date order`
+          : `Choose the account and the categories for expenses and income`
+        throw new ImportError(`INVALID_REQUEST`, message)
       }
-      const columns = columnMapping(parsed)
+      const hasOtherColumnKeys = COLUMN_KEYS.some((key) =>
+        key !== `datePattern` && parsed[key] !== undefined
+      )
+      const columns = hasOtherColumnKeys ? columnMapping(parsed) : null
+      const datePattern = !hasOtherColumnKeys ? parsed.datePattern : undefined
       const [account] = await tx<{ currency: string }[]>`
       SELECT currency FROM accounts
       WHERE id = ${parsed.accountId} AND group_id = ${context.groupId} AND deleted_at IS NULL
@@ -205,12 +212,16 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
         throw new ImportError(`INVALID_REQUEST`, `Income needs an income category`)
       }
       if (columns) await assertColumnsAsked(tx, context.groupId, columns)
+      else if (datePattern !== undefined) {
+        await assertDateOrderAsked(tx, context.groupId, datePattern)
+      }
       return {
         accountId: parsed.accountId,
         currency: account.currency,
         expenseCategoryId: parsed.expenseCategoryId,
         incomeCategoryId: parsed.incomeCategoryId,
         ...(columns ? { columns } : {}),
+        ...(datePattern !== undefined ? { datePattern } : {}),
       } satisfies StatementOptions
     },
     async review(tx, values, context) {
