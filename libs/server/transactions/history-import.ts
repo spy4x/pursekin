@@ -59,6 +59,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { cellOf, importKind, type ImportRow } from "@server/imports/import-kind.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
+import { oldestDateOf, tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import { countPlanTransactions } from "./plan-count.ts"
 import { Counter, isCalendarDate, oneLine, SKIP_SAVED_BEFORE } from "./statement-import.ts"
 
@@ -364,6 +365,8 @@ export const historyImportKind = importKind<HistoryValue>({
       const used = await countPlanTransactions(tx, context.groupId) - 1
       assertRoomFor(`maxTransactions`, maxTransactions, used, context.role)
     }
+    const oldest = oldestDateOf(values.map((value) => value.date))
+    if (oldest !== null) await tryRequestBackfillBefore(tx, oldest)
     return [
       ...entries.map((row) => row.id as string),
       ...transfers.map((row) => row.id as string),

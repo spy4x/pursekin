@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { canWrite } from "@domain/groups"
 import { DEFAULT_BASE_CURRENCY } from "@domain/money"
 import { GoalEditorScreen } from "@ui/goals/goal-editor-screen.tsx"
@@ -35,11 +36,27 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
   const t = useAppText()
   const store = goalsStore
   const groupId = selectionStore.groupId.value
+  const scope = groupId === null ? null : `${groupId}:${goalId ?? ``}`
   const [value, setValue] = useState<GoalEditorValue | null>(null)
   const [initial, setInitial] = useState<GoalEditorValue | null>(null)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null)
+  const [draftId, setDraftId] = useState(() => uuidV7())
   const [errors, setErrors] = useState<GoalEditorErrors>(NO_GOAL_ERRORS)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const active = loadedFor === scope
+  const currentValue = active ? value : null
+  const currentInitial = active ? initial : null
+  const currentVersion = active ? loadedVersion : null
+  useEffect(() => {
+    setValue(null)
+    setInitial(null)
+    setLoadedFor(null)
+    setLoadedVersion(null)
+    setErrors(NO_GOAL_ERRORS)
+    setDraftId(uuidV7())
+  }, [scope])
   useEffect(() => {
     if (!groupId) return
     void store.open(groupId)
@@ -61,45 +78,57 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
 
   /** Fills the fields once what they start from is read: the goal, or the main currency. */
   useEffect(() => {
-    if (value !== null || !membership) return
+    if (currentValue !== null || !membership) return
     const next = goalId === null ? (base ? newGoalValue(base) : null) : goal && goalValueOf(goal)
     if (!next) return
     setValue(next)
     setInitial(next)
+    setLoadedFor(scope)
+    setLoadedVersion(goal?.version ?? null)
     setErrors(NO_GOAL_ERRORS)
-  }, [goalId, membership?.id, goal, base])
+  }, [scope, goalId, membership?.id, goal, base])
 
-  const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
+  const dirty = currentValue !== null &&
+    JSON.stringify(currentValue) !== JSON.stringify(currentInitial)
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
-    (goalId === null ? value === null && writable : !goal && !goalsReady)
+    (goalId === null ? currentValue === null && writable : !goal && !goalsReady)
 
   async function save() {
-    if (!value || !groupId) return
-    const found = goalErrors(value)
+    if (!currentValue || !groupId) return
+    const found = goalErrors(currentValue)
     setErrors(found)
     if (hasGoalErrors(found)) return
     setSaving(true)
     try {
-      const fields = goalRequest(value)
-      if (goal) await store.update(goal, fields)
-      else await store.create({ ...fields, groupId })
-      setInitial(value)
-      navigate(GOAL_PATHS.list, { replace: goal === undefined })
+      const fields = goalRequest(currentValue)
+      if (goalId !== null) {
+        const version = currentVersion ?? goal?.version
+        if (version === undefined) return
+        const target = goal ? { ...goal, version } : { groupId, id: goalId, version }
+        await store.update(target as typeof goal & object, fields)
+      } else {
+        await store.create({ ...fields, groupId, id: draftId })
+        setDraftId(uuidV7())
+      }
+      setInitial(currentValue)
+      navigate(GOAL_PATHS.list, { replace: goalId === null })
       toasts.success({
-        title: goal ? t.t(`GoalToasts.savedTitle`) : t.t(`GoalToasts.createdTitle`),
+        title: goalId !== null ? t.t(`GoalToasts.savedTitle`) : t.t(`GoalToasts.createdTitle`),
         body: fields.name,
-        dataE2E: goal ? `goal-saved` : `goal-created`,
+        dataE2E: goalId !== null ? `goal-saved` : `goal-created`,
       })
     } catch (cause) {
       const refusal = goalRefusal(cause, GOAL_MESSAGES.save)
       setErrors(refusal)
-      if (!goal) return
+      if (goalId === null) return
       await store.refresh()
       // A conflict shows the other member's goal, so Save stays hidden until a change on top of it.
-      const latest = store.goals.value.find((item) => item.id === goal.id)
+      const latest = store.goals.value.find((item) => item.id === goalId)
       if (refusal.form === GOAL_MESSAGES.conflict && latest) {
-        setValue(goalValueOf(latest))
-        setInitial(goalValueOf(latest))
+        const next = goalValueOf(latest)
+        setValue(next)
+        setInitial(next)
+        setLoadedVersion(latest.version)
       }
     } finally {
       setSaving(false)
@@ -113,8 +142,10 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
         loading={loading}
         notFound={goalId !== null && !goal && goalsReady && !!membership}
         goal={goal ?? null}
-        value={value ?? (goal ? goalValueOf(goal) : newGoalValue(base ?? DEFAULT_BASE_CURRENCY))}
-        onChange={(next) => setValue((current) => current && { ...current, ...next })}
+        value={currentValue ??
+          (goal ? goalValueOf(goal) : newGoalValue(base ?? DEFAULT_BASE_CURRENCY))}
+        onChange={(next) =>
+          setValue((current) => active && current ? { ...current, ...next } : current)}
         errors={errors}
         saving={saving}
         dirty={dirty}
@@ -123,8 +154,9 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
           ? async () => {
             setDeleting(true)
             try {
-              await store.delete(goal)
-              setInitial(value)
+              const version = currentVersion ?? goal.version
+              await store.delete({ ...goal, version })
+              setInitial(currentValue)
               navigate(GOAL_PATHS.list)
               toasts.success({
                 title: t.t(`GoalToasts.deletedTitle`),
@@ -132,8 +164,16 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
                 dataE2E: `goal-deleted`,
               })
             } catch (cause) {
-              setErrors(goalRefusal(cause, GOAL_MESSAGES.delete))
-              void store.refresh()
+              const refusal = goalRefusal(cause, GOAL_MESSAGES.delete)
+              setErrors(refusal)
+              await store.refresh()
+              const latest = store.goals.value.find((item) => item.id === goal.id)
+              if (refusal.form === GOAL_MESSAGES.conflict && latest) {
+                const next = goalValueOf(latest)
+                setValue(next)
+                setInitial(next)
+                setLoadedVersion(latest.version)
+              }
             } finally {
               setDeleting(false)
             }
@@ -153,7 +193,7 @@ export function GoalEditorView({ goalId = null }: { goalId?: string | null }) {
           leave: t.t(`AccountsView.discardLeave`),
           stay: t.t(`AccountsView.discardStay`),
         }}
-        onDiscard={() => setValue(initial)}
+        onDiscard={() => setValue(currentInitial)}
       />
     </>
   )

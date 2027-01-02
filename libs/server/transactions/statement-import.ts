@@ -41,6 +41,7 @@ import {
   type ImportReview,
   type ImportRow,
 } from "@server/imports/import-kind.ts"
+import { oldestDateOf, tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import { memoryKey, rememberedCategories, rememberPayees } from "./payee-memory.ts"
 import { countPlanTransactions } from "./plan-count.ts"
 import {
@@ -348,6 +349,8 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
         const used = await countPlanTransactions(tx, context.groupId) - 1
         assertRoomFor(`maxTransactions`, cap, used, context.role)
       }
+      const oldest = oldestDateOf(values.map((value) => value.date))
+      if (oldest !== null) await tryRequestBackfillBefore(tx, oldest)
       return ids
     },
     async undo(tx, ids, context) {

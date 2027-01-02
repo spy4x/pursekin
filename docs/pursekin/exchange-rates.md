@@ -142,19 +142,25 @@ The admin accounts page counts positions with a stored price and without.
 
 ## Rates before the first day
 
-A server stores rates from the day it first ran. An import with older dates asks for the missing
-days (`requestBackfillBefore`); requests that overlap become one, and nothing before 1999-01-04,
-the ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
+A server stores rates from the day it first ran. Statement imports, app history imports, household
+imports, changing a household's main currency when it has live entries, and `NO_RATE` refusals on
+creating or updating an entry or transfer ask for the missing days (`tryRequestBackfillBefore` /
+`requestBackfillBefore`). Failure to queue a request never undoes an import or currency change, and
+never masks a `NO_RATE` error. Requests that overlap become one, and nothing before 1999-01-04, the
+ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
 
 The worker's `rates.backfill` job (**Past exchange rates** in Jobs) runs every hour at minute 41.
 It takes the open requests oldest first and asks Frankfurter for each one's ECB rates over the
 range, then for the blend of the currencies the ECB lacks (a long range takes several calls). It
 stores them, skipping any rate stored already, and deletes the request in the same transaction. A
-failed call is retried, and the request stays open until a call succeeds. The fallback is never
-asked for past days, so a backfill costs nothing.
+failed request is logged and stays open while the remaining requests are still tried; the job
+throws the first error afterwards so the worker retries it. The fallback is never asked for past
+days, so a backfill costs nothing.
 
-The daily job also opens a request for the stored days of ECB rates that have no blended rate on
-them or in the week before: what a server that held only the ECB's rates needs.
+The daily `rates.fetch` job also fills missed days after worker downtime by asking for the range
+from the day after the latest stored ECB date through today when that gap is more than one day.
+It also opens a request for the stored days of ECB rates that have no blended rate on them or in
+the week before: what a server that held only the ECB's rates needs.
 
 ## Checking it
 
