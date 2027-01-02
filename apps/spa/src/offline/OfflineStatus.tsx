@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { signal } from "@preact/signals"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
@@ -21,6 +22,25 @@ import { amountDecimals } from "@domain/money"
 import { TAGS_COLLECTION } from "./tags-collection.ts"
 import { isListChoice, type UnsentCounts } from "./unsent.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
+import { READ_KEYS } from "../state/read-keys.ts"
+import type { AccountItem } from "../state/accounts.ts"
+import type { CategoryItem } from "../state/categories.ts"
+import {
+  conflictCopyText,
+  type ConflictDiffRow,
+  type ConflictDiffValue,
+  type ConflictLookups,
+  listSeparator,
+  transactionDiffs,
+  transferCurrencies,
+  transferDiffs,
+} from "./conflict-diff.ts"
+
+const EMPTY_LOOKUPS: ConflictLookups = {
+  accounts: new Map(),
+  categories: new Map(),
+  tags: new Map(),
+}
 
 const network = createOnlineStatus()
 
@@ -47,6 +67,10 @@ interface ConflictView {
   message: Message | null
   mine: string
   theirs: string
+  /** Differing fields shown below the summary lines for transaction and transfer conflicts. */
+  diffs?: readonly ConflictDiffRow[]
+  /** Unmarked plain text copied by "Copy my text". */
+  copyText?: string
   /** The server's copy is not known (an edit it refused, or one saved by an older version). */
   theirsUnknown: boolean
   canKeepMine: boolean
@@ -111,8 +135,15 @@ function transactionView(
   t: Translator<string>,
   entry: TransactionEntry,
   locale: string,
+  lookups: ConflictLookups,
 ): ConflictView {
   const server = entry.conflict?.server
+  const mine = entry.kind === "delete"
+    ? t.t(`OfflineStatus.youDeletedTransaction`)
+    : entryLine(entry.payload, locale)
+  const diffs = entry.kind !== "delete" && server
+    ? transactionDiffs(t, entry.payload, server, lookups, locale)
+    : []
   return {
     kind: "transaction",
     seq: entry.seq!,
@@ -121,12 +152,12 @@ function transactionView(
       : t.t(`OfflineStatus.transaction`, { line: isolate(entryLine(entry.payload, locale)) }),
     reason: entry.conflict?.reason ?? "version",
     message: entry.conflict?.message ?? null,
-    mine: entry.kind === "delete"
-      ? t.t(`OfflineStatus.youDeletedTransaction`)
-      : entryLine(entry.payload, locale),
+    mine,
     theirs: server
       ? entryLine(server, locale)
       : theirsUnknown(t, entry.conflict?.reason, `OfflineStatus.transactionGone`),
+    diffs,
+    copyText: conflictCopyText(mine, diffs),
     theirsUnknown: !server && entry.conflict?.reason !== "gone",
     canKeepMine: Boolean(server),
   }
@@ -134,7 +165,7 @@ function transactionView(
 
 /**
  * A transfer as a line in a conflict: its date, sent amount and memo. The amount is in the from
- * account's currency as the device knew it when the write was queued; without one it is left out.
+ * account's currency; without one it is left out.
  */
 function transferLine(
   value: { date: string; sentAmount: number; memo: string },
@@ -151,25 +182,35 @@ function transferView(
   t: Translator<string>,
   entry: TransferEntry,
   locale: string,
+  lookups: ConflictLookups,
 ): ConflictView {
   const server = entry.conflict?.server
-  const currency = entry.payload.fromCurrency
+  const currencies = entry.kind !== "delete" && server
+    ? transferCurrencies(entry.payload, server, lookups)
+    : null
+  const mineLine = transferLine(
+    entry.payload,
+    currencies?.mineFrom ?? entry.payload.fromCurrency,
+    locale,
+  )
+  const mine = entry.kind === "delete" ? t.t(`OfflineStatus.youDeletedTransfer`) : mineLine
+  const diffs = entry.kind !== "delete" && server
+    ? transferDiffs(t, entry.payload, server, lookups, locale)
+    : []
   return {
     kind: "transfer",
     seq: entry.seq!,
     label: entry.kind === "delete"
       ? t.t(`OfflineStatus.deletedTransfer`)
-      : t.t(`OfflineStatus.transfer`, {
-        line: isolate(transferLine(entry.payload, currency, locale)),
-      }),
+      : t.t(`OfflineStatus.transfer`, { line: isolate(mineLine) }),
     reason: entry.conflict?.reason ?? "version",
     message: entry.conflict?.message ?? null,
-    mine: entry.kind === "delete"
-      ? t.t(`OfflineStatus.youDeletedTransfer`)
-      : transferLine(entry.payload, currency, locale),
+    mine,
     theirs: server
-      ? transferLine(server, currency, locale)
+      ? transferLine(server, currencies?.theirsFrom ?? "", locale)
       : theirsUnknown(t, entry.conflict?.reason, `OfflineStatus.transferGone`),
+    diffs,
+    copyText: conflictCopyText(mine, diffs),
     theirsUnknown: !server && entry.conflict?.reason !== "gone",
     canKeepMine: Boolean(server),
   }
@@ -200,6 +241,49 @@ function tagView(t: Translator<string>, entry: TagEntry): ConflictView {
     theirsUnknown: !server && entry.conflict?.reason !== "gone",
     canKeepMine: Boolean(server),
   }
+}
+
+const noTranslate = (el: HTMLElement | null) => {
+  el?.setAttribute("translate", "no")
+}
+
+function renderDiffValue(value: ConflictDiffValue, t: Translator<string>): ComponentChildren {
+  if (value.kind === "text") {
+    if (value.userText) return <bdi ref={noTranslate}>{value.text}</bdi>
+    return value.muted ? <span class="text-muted">{value.text}</span> : value.text
+  }
+  if (value.kind === "money") {
+    return <bdi class="tabular-nums whitespace-nowrap">{value.text}</bdi>
+  }
+  if (value.kind === "split") {
+    return (
+      <ul class="flex flex-col gap-1">
+        {value.parts.map((part, index) => (
+          <li key={index} class="flex items-baseline justify-between gap-2">
+            <span class={`min-w-0 break-words${part.unknownCategory ? " text-muted" : ""}`}>
+              {part.unknownCategory ? part.category : <bdi ref={noTranslate}>{part.category}</bdi>}
+            </span>
+            <bdi class="shrink-0 tabular-nums whitespace-nowrap">{part.amount}</bdi>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  const sep = listSeparator(t.language)
+  const nodes: ComponentChildren[] = []
+  value.names.forEach((name, index) => {
+    if (index > 0) nodes.push(sep)
+    nodes.push(<bdi key={`n-${index}`} ref={noTranslate}>{name}</bdi>)
+  })
+  if (value.unknownCount > 0) {
+    if (nodes.length > 0) nodes.push(sep)
+    nodes.push(
+      <span key="unknown" class="text-muted">
+        {t.t(`OfflineStatus.unknownTags`, { count: value.unknownCount })}
+      </span>,
+    )
+  }
+  return nodes
 }
 
 /**
@@ -236,6 +320,38 @@ function Sides({ view }: { view: ConflictView }) {
           {view.theirs}
         </p>
       </div>
+      {view.diffs && view.diffs.length > 0 && (
+        <dl
+          class="divide-y divide-subtle border-t border-subtle text-sm sm:col-span-2"
+          data-e2e="conflict-diffs"
+        >
+          {view.diffs.map((row) => (
+            <div
+              key={row.field}
+              class="grid gap-x-3 gap-y-1 py-2 sm:grid-cols-2"
+              data-e2e={`conflict-diff-${row.field}`}
+            >
+              <dt class="text-muted sm:col-span-2">{row.label}</dt>
+              <dd
+                class="min-w-0 font-medium text-foreground wrap-anywhere"
+                data-e2e="conflict-diff-mine"
+              >
+                <span class="font-normal text-muted sm:sr-only">{t.t(`OfflineStatus.mine`)}:</span>
+                {renderDiffValue(row.mine, t)}
+              </dd>
+              <dd
+                class="min-w-0 font-medium text-foreground wrap-anywhere"
+                data-e2e="conflict-diff-theirs"
+              >
+                <span class="font-normal text-muted sm:sr-only">
+                  {t.t(`OfflineStatus.theirs`)}:
+                </span>
+                {renderDiffValue(row.theirs, t)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button
           type="button"
@@ -245,7 +361,7 @@ function Sides({ view }: { view: ConflictView }) {
           data-e2e="conflict-copy"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(view.mine)
+              await navigator.clipboard.writeText(view.copyText ?? view.mine)
               setCopied(view.seq)
             } catch (_denied) {
               setCopied(-view.seq)
@@ -334,6 +450,53 @@ export function OfflineStatus(
   const [discarding, setDiscarding] = useState<
     { id: string; settle: (outcome: unknown) => void } | null
   >(null)
+  const [lookups, setLookups] = useState<ConflictLookups>(EMPTY_LOOKUPS)
+  const tagQueue = layer?.tagEntries.value
+  const needsLookups = layer !== null && (
+    layer.transactionEntries.value.some((entry) =>
+      entry.payload.groupId === groupId && entry.status === "conflict" &&
+      goneReference(entry) === null && entry.kind !== "delete" && entry.conflict?.server != null
+    ) ||
+    layer.transferEntries.value.some((entry) =>
+      entry.payload.groupId === groupId && entry.status === "conflict" &&
+      !goneAccount(entry) && entry.kind !== "delete" && entry.conflict?.server != null
+    )
+  )
+  useEffect(() => {
+    if (!layer || !needsLookups) {
+      setLookups(EMPTY_LOOKUPS)
+      return
+    }
+    let active = true
+    Promise.all([
+      layer.reads.get(READ_KEYS.accounts(groupId)),
+      layer.reads.get(READ_KEYS.categories(groupId)),
+      layer.tagsCache.read(groupId),
+    ]).then(([accountsEntry, categoriesEntry, cachedTags]) => {
+      if (!active) return
+      const accounts = new Map<string, { name: string; currency: string }>()
+      for (const item of (accountsEntry?.value as AccountItem[] | undefined) ?? []) {
+        accounts.set(item.id, { name: item.name, currency: item.currency })
+      }
+      const categories = new Map<string, string>()
+      for (const item of (categoriesEntry?.value as CategoryItem[] | undefined) ?? []) {
+        categories.set(item.id, item.name)
+      }
+      const tags = new Map<string, string>()
+      for (const item of cachedTags) tags.set(item.id, item.name)
+      for (const entry of tagQueue ?? []) {
+        if (
+          entry.payload.groupId === groupId && (entry.kind === "create" || entry.kind === "update")
+        ) {
+          tags.set(entry.entityId, entry.payload.name)
+        }
+      }
+      setLookups({ accounts, categories, tags })
+    }, () => {})
+    return () => {
+      active = false
+    }
+  }, [layer, groupId, needsLookups, tagQueue])
   const reviewing = layer !== null && conflictsToReview.value === groupId
   useEffect(() => {
     if (!reviewing) return
@@ -365,10 +528,10 @@ export function OfflineStatus(
     // offers another one and a confirmed Discard, so the strip leaves it out.
     ...transactionEntries.filter((entry) =>
       entry.status === "conflict" && goneReference(entry) === null
-    ).map((entry) => transactionView(t, entry, t.language)),
+    ).map((entry) => transactionView(t, entry, t.language, lookups)),
     // So does a transfer refused for a deleted account.
     ...transferEntries.filter((entry) => entry.status === "conflict" && !goneAccount(entry))
-      .map((entry) => transferView(t, entry, t.language)),
+      .map((entry) => transferView(t, entry, t.language, lookups)),
   ]
   // Notes of this group that wait for the person's choice about a tag they name. A held write is
   // still `pending` in its own queue, which is how its group is found.

@@ -2253,6 +2253,7 @@ OAuthNotice.kept	3ff3c99f10561aeb
 OAuthNotice.linkExists	a138338a4f0847af
 OAuthNotice.linkTaken	55949735f6da953d
 OAuthNotice.linked	56cbac21a5bf1d12
+OfflineStatus.convertedAtRate	05893dd618b05c8c
 OfflineStatus.copied	d249818eccabb507
 OfflineStatus.copy	9971236621a83f13
 OfflineStatus.copyFailed	dc08685a171d1f03
@@ -2267,6 +2268,8 @@ OfflineStatus.discardTitle	a0577b1b64e3c796
 OfflineStatus.dismiss	48845bff334a50a5
 OfflineStatus.held	07e61588db6db0c2
 OfflineStatus.mine	f06cf159ad184289
+OfflineStatus.noTags	147e6bba43829675
+OfflineStatus.notSplit	ac33ac82ea533211
 OfflineStatus.noteGone	dad11e9422f6b10c
 OfflineStatus.otherGroup	27e99da7886a1801
 OfflineStatus.review	6a47708f4e14c122
@@ -2283,6 +2286,10 @@ OfflineStatus.transaction	d4724b5b255e8c65
 OfflineStatus.transactionGone	7204de19650e30dc
 OfflineStatus.transfer	11ad18b6d5ee7226
 OfflineStatus.transferGone	42eee040f8619bf5
+OfflineStatus.unknownAccount	0ac22ebf2e4c548e
+OfflineStatus.unknownCategory	fec911f5bfea691e
+OfflineStatus.unknownCurrency	4d3dc365844ed913
+OfflineStatus.unknownTags	7b61a83f727d81a0
 OfflineStatus.untitledNote	e93736573a33ef40
 OfflineStatus.useServers	7cf081c8a3499410
 OfflineStatus.youDeletedNote	4de5dd4f6d9d7595

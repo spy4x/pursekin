@@ -2101,6 +2101,7 @@ export default {
   },
   "NoteWidgets.seriesLabel": "Notas ao longo do tempo. {summary}.",
   "NoteWidgets.seriesDay": "Dia",
+  "OfflineStatus.convertedAtRate": "Convertido pela taxa do dia",
   "OfflineStatus.copied": "Copiado.",
   "OfflineStatus.copy": "Copiar meu texto",
   "OfflineStatus.copyFailed":
@@ -2121,6 +2122,8 @@ export default {
       "{count} notas estão esperando você decidir sobre uma etiqueta abaixo. Nada foi perdido.",
   },
   "OfflineStatus.mine": "Sua versão",
+  "OfflineStatus.noTags": "Sem etiquetas",
+  "OfflineStatus.notSplit": "Sem divisão",
   "OfflineStatus.noteGone": "A nota não está mais neste grupo.",
   "OfflineStatus.otherGroup": {
     "one": "{count} alteração em {group} precisa da sua escolha.",
@@ -2151,6 +2154,14 @@ export default {
   },
   "OfflineStatus.theirs": "Versão do servidor",
   "OfflineStatus.theirsUnknown": "Indisponível no momento.",
+  "OfflineStatus.unknownAccount": "Conta desconhecida",
+  "OfflineStatus.unknownCategory": "Categoria desconhecida",
+  "OfflineStatus.unknownCurrency": "Moeda desconhecida",
+  "OfflineStatus.unknownTags": {
+    "one": "{count} etiqueta desconhecida",
+    "many": "{count} de etiquetas desconhecidas",
+    "other": "{count} etiquetas desconhecidas",
+  },
   "OfflineStatus.untitledNote": "Nota sem título",
   "OfflineStatus.useServers": "Usar a do servidor",
   "OfflineStatus.youDeletedNote": "Você excluiu esta nota.",
