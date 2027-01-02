@@ -676,7 +676,7 @@ export default {
     "Jede Zeile hat ein Problem. Korrigiere die Datei und lade sie noch einmal hoch.",
   "ImportReason.savedBefore": "Bereits gespeichert",
   "ImportReason.matchesTransfer": "Passt zu einer Umbuchung",
-  "ImportReason.matchesEntry": "Passt wahrscheinlich zu {entry} ({date})",
+  "ImportReason.matchesEntry": "Passt wahrscheinlich zu „{entry}“ ({date})",
   "ImportReason.noteTitleTaken": "Es gibt schon eine Notiz mit diesem Titel",
   "ImportReason.positionHeld": "Schon in diesem Konto",
   "ImportReason.listedTwice": "In dieser Datei doppelt",

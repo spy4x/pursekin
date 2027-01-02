@@ -16,14 +16,15 @@ export function skipMatchesEntry(entry: string, date: string): ImportReason {
 }
 
 /**
- * The label for a matched typed or repeating entry: its trimmed memo, or its category name when
- * the memo is empty, truncated cleanly by Unicode code points to at most 40 characters.
+ * The label for a matched typed or repeating entry: its memo with whitespace collapsed, or its
+ * category name when the memo is empty, truncated cleanly by Unicode code points to at most 40
+ * characters without a trailing space before the ellipsis.
  */
 export function entryLabel(memo: string, categoryName: string): string {
-  const raw = memo.trim() || categoryName
+  const raw = memo.replace(/\s+/g, ` `).trim() || categoryName.replace(/\s+/g, ` `).trim()
   const chars = Array.from(raw)
   return chars.length > ENTRY_LABEL_MAX_CHARS
-    ? `${chars.slice(0, ENTRY_LABEL_MAX_CHARS - 1).join(``)}…`
+    ? `${chars.slice(0, ENTRY_LABEL_MAX_CHARS - 1).join(``).trimEnd()}…`
     : raw
 }
 

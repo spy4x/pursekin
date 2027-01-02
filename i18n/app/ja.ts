@@ -594,7 +594,7 @@ export default {
     "すべての行に問題があります。ファイルを直して、もう一度アップロードしてください。",
   "ImportReason.savedBefore": "保存済み",
   "ImportReason.matchesTransfer": "振替と一致",
-  "ImportReason.matchesEntry": "{entry}（{date}）と一致する可能性があります",
+  "ImportReason.matchesEntry": "「{entry}」（{date}）と一致する可能性があります",
   "ImportReason.noteTitleTaken": "このタイトルのメモはすでにあります",
   "ImportReason.positionHeld": "この口座にすでにあります",
   "ImportReason.listedTwice": "このファイル内で重複しています",

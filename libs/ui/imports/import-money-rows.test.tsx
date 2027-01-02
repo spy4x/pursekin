@@ -416,7 +416,7 @@ describe("a row that is left out", () => {
     }
     await mount(<Page />)
     expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 0 transactions`)
-    expect(cell(`Status`, 0)).toBe(`Likely matches Morning coffee (10 Jan 2026) Import anyway`)
+    expect(cell(`Status`, 0)).toBe(`Likely matches “Morning coffee” (10 Jan 2026) Import anyway`)
     const box = find<HTMLElement>(`[data-e2e="import-keep"]`)
     await act(() => {
       box.click()

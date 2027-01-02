@@ -739,7 +739,7 @@ export default {
   "Import.noValidFixed": "В каждой строке есть проблема. Исправьте файл и загрузите его ещё раз.",
   "ImportReason.savedBefore": "Уже сохранено",
   "ImportReason.matchesTransfer": "Совпадает с переводом",
-  "ImportReason.matchesEntry": "Вероятно, совпадает с {entry} ({date})",
+  "ImportReason.matchesEntry": "Вероятно, совпадает с «{entry}» ({date})",
   "ImportReason.noteTitleTaken": "Заметка с таким заголовком уже есть",
   "ImportReason.positionHeld": "Уже есть на этом счёте",
   "ImportReason.listedTwice": "Повторяется в этом файле",

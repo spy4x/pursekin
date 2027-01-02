@@ -192,7 +192,7 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               </td>
             )}
             {columns.status && (
-              <td class={OWN_LINE}>
+              <td class={`${OWN_LINE} lg:min-w-44`}>
                 {review.skip !== null && (
                   <div class="flex flex-col gap-1">
                     <span

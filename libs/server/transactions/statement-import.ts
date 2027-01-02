@@ -55,7 +55,7 @@ import {
 } from "./statement-file.ts"
 import { Counter, entryLabel, skipMatchesEntry, transferMatcher } from "./statement-matching.ts"
 
-export { Counter, skipMatchesEntry }
+export { Counter }
 
 /** The columns every statement reads into, whatever its format, and the mapping they take. */
 export const COLUMNS = [`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`, `Line`]
@@ -470,11 +470,15 @@ async function categoryKinds(
  * a side of a live transfer of the account, the same amount within three days; each side matches
  * one row, and each row takes the nearest side still free. That skip is a guess, since an expense
  * may equal an unrelated transfer, so the review marks it overridable and the person may keep the
- * row; "Saved before" is final. A row left to save, or one the person may keep, gets the category
- * the household's payee memory holds for its payee as a suggestion, when that category fits the
- * row's sign. A row left to save also gets, as its `transfer`, the entry it is likely the other
- * side of: in another live account of the same currency, the opposite amount within three days,
- * each entry proposed for one row, each row taking the nearest still free.
+ * row; "Saved before" is final. A row still left is then checked in Pass 3 for a likely match
+ * against live typed or repeating entries in the same account with the same amount within three
+ * days, excluding entries already consumed by Pass 1; each entry matches one row, taking the
+ * nearest still free, and the review marks the skip overridable (`matchesEntry`). A row left to
+ * save, or one the person may keep, gets the category the household's payee memory holds for its
+ * payee as a suggestion, when that category fits the row's sign. A row left to save also gets, as
+ * its `transfer`, the entry it is likely the other side of: in another live account of the same
+ * currency, the opposite amount within three days, each entry proposed for one row, each row
+ * taking the nearest still free.
  */
 async function reviewStatement(
   tx: postgres.TransactionSql,
