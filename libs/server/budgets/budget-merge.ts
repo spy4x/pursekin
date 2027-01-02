@@ -1,7 +1,7 @@
 import type postgres from "postgres"
 import { BudgetMethod } from "@domain/budgets"
 import { equalCategories } from "@server/categories/category-merge.ts"
-import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
+import type { MoveAllContext } from "@server/groups/movable.ts"
 
 /**
  * Makes room for the source's budget rows in the categories the target has too
@@ -70,10 +70,4 @@ export async function makeRoomForBudgetRows(
     WHERE our_amount IS NOT NULL AND their_amount IS NOT NULL
   `
   return kept
-}
-
-/** Limits both households had in "move all of a group's data". See {@link makeRoomForBudgetRows}. */
-export const budgetMergeMovable: MovableAggregate = {
-  kind: "limitsKept",
-  moveAll: (transaction, context) => makeRoomForBudgetRows(transaction, context),
 }

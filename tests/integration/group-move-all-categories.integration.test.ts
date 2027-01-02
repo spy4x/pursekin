@@ -11,7 +11,7 @@ import { MOVABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { insertUser, withSchema } from "./group-team.ts"
 
 /**
- * Moving all of a household's data into one that has categories of the same name (#939): each pair
+ * Moving all of a household's data into one that has categories of the same name: each pair
  * becomes the target's category, and what named the source's names it. Needs `DB_*`
  * (`test:integration:throwaway`); it fails when they are missing.
  */

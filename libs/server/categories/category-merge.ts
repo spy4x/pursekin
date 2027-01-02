@@ -1,7 +1,7 @@
 import type postgres from "postgres"
 import { CATEGORY_ALIAS_MAX, parentsFirst, parseCategoryAliases } from "@domain/categories"
 import type { CategoryKind } from "@domain/categories"
-import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
+import type { MoveAllContext } from "@server/groups/movable.ts"
 import { fold } from "@spy4x/platform/universal/text"
 import { assertHouseholdCategoryRoom } from "./category-room.ts"
 
@@ -135,10 +135,4 @@ async function renameInWaitingImports(
       WHERE id = ${id}
     `
   }
-}
-
-/** Equal categories in "move all of a group's data". See {@link mergeEqualCategoryRows}. */
-export const categoryMergeMovable: MovableAggregate = {
-  kind: "categoriesMerged",
-  moveAll: (transaction, context) => mergeEqualCategoryRows(transaction, context),
 }

@@ -1,6 +1,6 @@
 import type postgres from "postgres"
 import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
-import { equalCategories } from "./category-merge.ts"
+import { equalCategories, mergeEqualCategoryRows } from "./category-merge.ts"
 import { assertHouseholdCategoryRoom } from "./category-room.ts"
 
 /**
@@ -48,4 +48,10 @@ export async function moveAllCategoryRows(
 export const categoryMovable: MovableAggregate = {
   kind: "categories",
   moveAll: (transaction, context) => moveAllCategoryRows(transaction, context),
+}
+
+/** Equal categories in "move all of a group's data". See {@link mergeEqualCategoryRows}. */
+export const categoryMergeMovable: MovableAggregate = {
+  kind: "categoriesMerged",
+  moveAll: (transaction, context) => mergeEqualCategoryRows(transaction, context),
 }

@@ -1,5 +1,6 @@
 import type postgres from "postgres"
 import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
+import { makeRoomForBudgetRows } from "./budget-merge.ts"
 
 /** What a budget move needs of the mover's context. */
 type BudgetMoveContext = Pick<
@@ -66,14 +67,12 @@ export async function moveAllBudgetMoveRows(
   return moved.count
 }
 
-/** Budget rows in "move all of a group's data". See {@link moveAllBudgetRows}. */
-export const budgetMovable: MovableAggregate = {
-  kind: "budgets",
-  moveAll: (transaction, context) => moveAllBudgetRows(transaction, context),
-}
-
-/** Envelope moves in "move all of a group's data". See {@link moveAllBudgetMoveRows}. */
-export const budgetMoveMovable: MovableAggregate = {
-  kind: "budgetMoves",
-  moveAll: (transaction, context) => moveAllBudgetMoveRows(transaction, context),
-}
+/**
+ * A household's budgets in "move all of a group's data", in the order they move: room is made for
+ * the budget rows first ({@link makeRoomForBudgetRows}), then the rows and the envelope moves go.
+ */
+export const BUDGET_MOVABLES: readonly MovableAggregate[] = [
+  { kind: "limitsKept", moveAll: makeRoomForBudgetRows },
+  { kind: "budgets", moveAll: moveAllBudgetRows },
+  { kind: "budgetMoves", moveAll: moveAllBudgetMoveRows },
+]

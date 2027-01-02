@@ -1107,8 +1107,8 @@ export default {
     "Se movieron {notes} y {tags} de «<value>{from}</value>» al otro grupo. Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
   "GroupMoveAll.categoriesMerged": {
     "one": "{count} categoría estaba en los dos grupos y ahora es una sola.",
-    "many": "{count} categorías estaban en los dos grupos y ahora cada una es una sola.",
-    "other": "{count} categorías estaban en los dos grupos y ahora cada una es una sola.",
+    "many": "{count} categorías estaban en los dos grupos y ahora hay una sola de cada una.",
+    "other": "{count} categorías estaban en los dos grupos y ahora hay una sola de cada una.",
   },
   "GroupMoveAll.limitsKept": {
     "one":

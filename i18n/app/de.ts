@@ -1049,7 +1049,7 @@ export default {
   "GroupMoveAll.doneWithTagsUnnamed":
     "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.categoriesMerged": {
-    "one": "{count} Kategorie gab es in beiden Gruppen, sie ist jetzt eine gemeinsame.",
+    "one": "{count} Kategorie gab es in beiden Gruppen, es gibt sie jetzt nur noch einmal.",
     "other": "{count} Kategorien gab es in beiden Gruppen, jede gibt es jetzt nur noch einmal.",
   },
   "GroupMoveAll.limitsKept": {

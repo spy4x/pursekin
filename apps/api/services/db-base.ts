@@ -35,15 +35,13 @@ import { recurringRuleMovable } from "@server/recurring/recurring-rule-movable.t
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
 import { PostgresBudgetMessageRepository } from "@server/budgets/postgres-budget-message-repository.ts"
-import { budgetMergeMovable } from "@server/budgets/budget-merge.ts"
-import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
+import { BUDGET_MOVABLES } from "@server/budgets/budget-movable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
 import { positionMovable } from "@server/positions/position-movable.ts"
 import { PostgresPositionRepository } from "@server/positions/postgres-position-repository.ts"
 import { goalChanges } from "@server/goals/goal-changes.ts"
 import { goalMovable } from "@server/goals/goal-movable.ts"
-import { categoryMergeMovable } from "@server/categories/category-merge.ts"
-import { categoryMovable } from "@server/categories/category-movable.ts"
+import { categoryMergeMovable, categoryMovable } from "@server/categories/category-movable.ts"
 import { transactionMovable } from "@server/transactions/transaction-movable.ts"
 import { transactionTagMovable } from "@server/transactions/transaction-tag-movable.ts"
 import { payeeMemoryMovable } from "@server/transactions/payee-memory-movable.ts"
@@ -125,10 +123,7 @@ export type { UserTotp }
  * `transfer-movable.ts`, `recurring-rule-movable.ts`, `budget-movable.ts`,
  * `payee-memory-movable.ts`). The entries' tag links come first of all: they point each link at
  * the target's tag of the same name before the tags' move deletes the source's tag, whose foreign
- * key would otherwise take the link with it (`transaction-tag-movable.ts`). Categories the target
- * has too are joined last of the finance data (`category-merge.ts`), once every row that names one
- * has moved; their budget rows make room for the target's before the budget rows move
- * (`budget-merge.ts`).
+ * key would otherwise take the link with it (`transaction-tag-movable.ts`).
  */
 export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   transactionTagMovable,
@@ -137,9 +132,7 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   transactionMovable,
   transferMovable,
   recurringRuleMovable,
-  budgetMergeMovable,
-  budgetMovable,
-  budgetMoveMovable,
+  ...BUDGET_MOVABLES,
   goalMovable,
   positionMovable,
   payeeMemoryMovable,
