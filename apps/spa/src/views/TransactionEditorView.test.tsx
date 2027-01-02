@@ -245,3 +245,110 @@ it("does not close the form or navigate when the user edits while save is in fli
     store.save = originalSave
   }
 })
+
+it("opens a new entry from device copies while accounts and transactions refresh", async () => {
+  accountsStore.loading.value = true
+  store.loading.value = true
+  store.loaded.value = false
+  await mount("")
+  expect(choices()).toEqual(ordinary)
+})
+
+it("keeps choices and draft edits when late server answers arrive after user edits", async () => {
+  accountsStore.loading.value = true
+  categoriesStore.loading.value = true
+  store.loading.value = true
+  store.loaded.value = false
+  await mount("")
+  expect(choices()).toEqual(ordinary)
+  await act(() => store.change({ memo: "Coffee", amount: 450 }))
+  await act(() => {
+    accountsStore.accounts.value = [
+      { ...wallet, isDefault: false },
+      { ...wallet, id: "bank", currency: "USD", isDefault: true },
+    ]
+    categoriesStore.categories.value = [
+      { ...salary, id: "food", kind: CategoryKind.EXPENSE, archivedAt: updatedAt },
+      salary,
+    ]
+    store.transactions.value = [{
+      ...store.transactions.value[0],
+      accountId: "bank",
+      currency: "USD",
+      categoryId: "salary",
+      kind: TransactionKind.INCOME,
+    }]
+    accountsStore.loading.value = false
+    categoriesStore.loading.value = false
+    store.loading.value = false
+    store.loaded.value = true
+  })
+  expect(choices()).toEqual(ordinary)
+  expect(store.form.value?.memo).toBe("Coffee")
+  expect(store.form.value?.amount).toBe(450)
+})
+
+it("opens immediately with active linked account and category from device copy while loading", async () => {
+  accountsStore.loading.value = true
+  categoriesStore.loading.value = true
+  store.loading.value = true
+  store.loaded.value = false
+  await mount("account=bank&category=salary")
+  expect(choices()).toEqual(["bank", "USD", "salary", TransactionKind.INCOME])
+  await act(() => store.change({ memo: "Paycheck" }))
+  await act(() => {
+    accountsStore.loading.value = false
+    categoriesStore.loading.value = false
+    store.loading.value = false
+    store.loaded.value = true
+  })
+  expect(choices()).toEqual(["bank", "USD", "salary", TransactionKind.INCOME])
+  expect(store.form.value?.memo).toBe("Paycheck")
+})
+
+it("waits for the server when a linked account is absent locally and selects it when it arrives", async () => {
+  accountsStore.loading.value = true
+  await mount("account=savings")
+  expect(choices()).toBeNull()
+  await act(() => {
+    accountsStore.accounts.value = [
+      ...accountsStore.accounts.value,
+      { ...wallet, id: "savings", currency: "GBP", isDefault: false },
+    ]
+    accountsStore.loading.value = false
+  })
+  expect(choices()).toEqual(["savings", "GBP", "food", TransactionKind.EXPENSE])
+})
+
+it("waits for the server when device accounts or device transactions are empty while loading", async () => {
+  accountsStore.accounts.value = []
+  accountsStore.loading.value = true
+  store.loading.value = true
+  store.loaded.value = false
+  await mount("")
+  expect(choices()).toBeNull()
+  await act(() => {
+    accountsStore.accounts.value = [wallet]
+    store.transactions.value = []
+  })
+  expect(choices()).toBeNull()
+  await act(() => {
+    accountsStore.loading.value = false
+    store.loading.value = false
+    store.loaded.value = true
+  })
+  expect(choices()).toEqual(["wallet", "EUR", null, TransactionKind.EXPENSE])
+})
+
+it("stays loading instead of showing not found while editing a missing entry with other device entries present", async () => {
+  store.loading.value = true
+  store.loaded.value = false
+  await mount("", "missing")
+  expect(root.querySelector("[data-e2e=transaction-not-found]") === null).toBe(true)
+  expect(root.querySelector("form") === null).toBe(true)
+  await act(() => {
+    store.loading.value = false
+    store.loaded.value = true
+  })
+  expect(root.querySelector("[data-e2e=transaction-not-found]") !== null).toBe(true)
+})
