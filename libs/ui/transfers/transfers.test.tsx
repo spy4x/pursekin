@@ -215,6 +215,16 @@ const savedAtm = {
 /** The row of transfer `id` in the list. */
 const rowOf = (id: string) => document.querySelector(`[data-e2e=transfer-${id}]`)
 
+/** What the link of transfer `id` is described by: the text of each element it names, in order. */
+function description(id: string): string[] | null {
+  const ids = rowOf(id)!.querySelector("a")!.getAttribute("aria-describedby")
+  return ids === null ? null : ids.split(" ").map((named) => {
+    const found = document.querySelectorAll(`[id="${named}"]`)
+    expect(found.length).toBe(1)
+    return text(found[0])
+  })
+}
+
 describe("filterTransactions with transfers", () => {
   const ids = (filters: Partial<typeof NO_FILTERS>) =>
     filterTransactions(listDefaults.rows, { ...NO_FILTERS, ...filters }).map((row) => row.id)
@@ -380,7 +390,7 @@ describe("TransactionsScreen with transfers", () => {
     expect(text(message)).toBe(
       "One of its accounts was deleted while you were offline. Pick another account, or discard this transfer.",
     )
-    expect(row.querySelector("a")!.getAttribute("aria-describedby")).toBe(message.id)
+    expect(description(topUp.id)).toEqual(["You", text(message)])
     expect(row.querySelector("[data-e2e=transaction-conflict-pick]")!.getAttribute("href"))
       .toBe("/transfers/tr-top-up")
     await click(row.querySelector("[data-e2e=transaction-conflict-discard]")!)
@@ -388,7 +398,28 @@ describe("TransactionsScreen with transfers", () => {
     expect(discarded).toEqual([topUp.id])
     // A transfer the server did not refuse shows no reason, link or Discard.
     expect(rowOf(atm.id)!.querySelector("[data-e2e=transaction-conflict]")).toBe(null)
-    expect(rowOf(atm.id)!.querySelector("a")!.hasAttribute("aria-describedby")).toBe(false)
+    expect(description(atm.id)).toEqual(["ATM at the station · You", "≈ €185.00 received"])
+  })
+
+  it("describes a transfer's row by its memo line, then the other side's amount and refusal", async () => {
+    const bare = { ...topUp, id: "tr-bare", author: "" }
+    const refused = { ...bare, id: "tr-gone", queued: true, gone: true }
+    const queued = { ...atm, id: "tr-queued", queued: true, receivedAmount: 0 }
+    const lost = { ...atm, id: "tr-lost", queued: true, gone: true, receivedAmount: 0 }
+    await mount(<TransactionsScreen {...listDefaults} rows={[atm, bare, refused, queued, lost]} />)
+    const meta = "ATM at the station · You"
+    const reason =
+      "One of its accounts was deleted while you were offline. Pick another account, or discard this transfer."
+    expect(description(atm.id)).toEqual([meta, "≈ €185.00 received"])
+    expect(description(bare.id)).toBe(null)
+    expect(description(refused.id)).toEqual([reason])
+    expect(description(queued.id)).toEqual([meta, "Converted when back online"])
+    expect(description(lost.id)).toEqual([meta, "Converted when back online", reason])
+
+    await mount(
+      <TransactionsScreen {...listDefaults} filters={{ ...NO_FILTERS, accountId: wallet.id }} />,
+    )
+    expect(description(atm.id)).toEqual([meta, "US$200.00 sent"])
   })
 
   it("lists a deleted transfer next to a deleted entry with both accounts, its amount and a named Restore", async () => {

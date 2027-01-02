@@ -12,10 +12,15 @@ export interface TransferPayload {
   /** What left the from account, above zero, in its currency's smallest unit. */
   sentAmount: number
   /**
-   * What arrived, when the person stated it (across currencies); `null` lets the server convert at
-   * the date's rate, or keep the amount it had.
+   * What arrived, when the person stated it (across currencies); `null` keeps the stored amount
+   * when unchanged (also how pre-deploy queued writes encode an omitted field).
    */
   receivedAmount: number | null
+  /**
+   * Set on an update that explicitly clears the manual rate so the server converts at the date's
+   * rate. Separate from `receivedAmount: null` so pre-deploy queued updates stay omitted.
+   */
+  clearReceivedAmount?: true
   memo: string
   date: string
   /**

@@ -230,6 +230,114 @@ describe("the transfers queue", () => {
     })
   })
 
+  it("keeps the manual received amount and converted false on an offline memo edit with receivedAmount omitted", async () => {
+    const { dependencies, state, cache } = harness()
+    await cache.put(transfer("tr-1", { receivedAmount: 18000, converted: false }))
+    state.online = false
+
+    const { transfer: edited } = await dependencies.update({
+      ...typed,
+      id: "tr-1",
+      date: "2026-11-10",
+      memo: "Cash for the market",
+      version: 1,
+    })
+
+    expect(edited).toMatchObject({
+      memo: "Cash for the market",
+      receivedAmount: 18000,
+      converted: false,
+    })
+  })
+
+  it("queues receivedAmount null as waiting for conversion offline and sends null on sync", async () => {
+    const { dependencies, state, cache, sent, transfers } = harness()
+    await cache.put(transfer("tr-1", { receivedAmount: 18000, converted: false }))
+    state.online = false
+
+    const { transfer: edited } = await dependencies.update({
+      ...typed,
+      id: "tr-1",
+      date: "2026-11-10",
+      memo: "Cash",
+      receivedAmount: null,
+      version: 1,
+    })
+
+    expect(edited).toMatchObject({ receivedAmount: 0, converted: true })
+
+    state.online = true
+    state.server = () => ({
+      transfer: transfer("tr-1", { receivedAmount: 18500, converted: true, version: 2 }),
+    })
+    await transfers.outbox.flush()
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].payload).toHaveProperty("receivedAmount", null)
+    const after = (await cache.read(groupId)).find((row) => row.id === "tr-1")
+    expect(after).toMatchObject({ receivedAmount: 18500, converted: true })
+  })
+
+  it("keeps stored receivedAmount and converted on a pre-deploy queued update with receivedAmount null", async () => {
+    const { transfers, dependencies, cache, state, sent } = harness()
+    await cache.put(transfer("tr-1", { receivedAmount: 18000, converted: false }))
+    state.online = false
+    const preDeploy: TransferPayload = {
+      groupId,
+      fromAccountId: "a-usd",
+      toAccountId: "a-eur",
+      sentAmount: 20000,
+      receivedAmount: null,
+      memo: "Cash",
+      date: "2026-11-10",
+      fromCurrency: "USD",
+      toCurrency: "EUR",
+    }
+
+    await transfers.outbox.submit({
+      kind: "update",
+      entityId: "tr-1",
+      payload: preDeploy,
+      version: 1,
+    })
+    const [shown] = await dependencies.fetchList(groupId)
+    state.online = true
+    await transfers.outbox.flush()
+
+    expect(shown).toMatchObject({ memo: "Cash", receivedAmount: 18000, converted: false })
+    expect(sent).toHaveLength(1)
+    expect("receivedAmount" in sent[0].payload).toBe(false)
+  })
+
+  it("omits receivedAmount on a queued create even when clearReceivedAmount is true", async () => {
+    const { transfers, state, sent } = harness()
+    state.online = false
+    const queuedCreate: TransferPayload = {
+      groupId,
+      fromAccountId: "a-usd",
+      toAccountId: "a-eur",
+      sentAmount: 20000,
+      receivedAmount: null,
+      clearReceivedAmount: true,
+      memo: "ATM",
+      date: "2026-11-12",
+      fromCurrency: "USD",
+      toCurrency: "EUR",
+    }
+
+    await transfers.outbox.submit({
+      kind: "create",
+      entityId: "tr-new",
+      payload: queuedCreate,
+    })
+    state.online = true
+    await transfers.outbox.flush()
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].name).toBe("transfer.create")
+    expect("receivedAmount" in sent[0].payload).toBe(false)
+  })
+
   it("says an offline edit of a saved transfer's amount across currencies is converted later", async () => {
     const { dependencies, state, cache } = harness()
     await cache.put(transfer("tr-1"))

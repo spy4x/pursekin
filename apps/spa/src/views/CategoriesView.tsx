@@ -1,10 +1,12 @@
 import { useEffect } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { canWrite } from "@domain/groups"
+import { canWrite, groupTimeZone } from "@domain/groups"
+import { currentPeriod, PeriodUnit } from "@spy4x/time/period"
 import { CategoriesScreen } from "@ui/categories/categories-screen.tsx"
 import type { CategoryRow } from "@ui/categories/category-parts.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { categoriesStore, type CategoryItem } from "../state/categories.ts"
+import { categoryMonthStore } from "../state/category-month.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
@@ -39,6 +41,14 @@ export function CategoriesView() {
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
   const writable = membership ? canWrite(membership.role) : false
+  // The month is the household's, so it is asked only once its time zone is known.
+  const known = membership !== undefined
+  const timeZone = groupTimeZone(membership ?? {})
+  const { from, to } = currentPeriod(PeriodUnit.Month, { now: new Date(), timeZone })
+  useEffect(() => {
+    if (known && groupId) void categoryMonthStore.open(groupId, { from, to })
+  }, [groupId, known, from, to])
+  useEffect(() => () => categoryMonthStore.reset(), [])
   return (
     <CategoriesScreen
       group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}
@@ -51,6 +61,7 @@ export function CategoriesView() {
       pendingId={store.pendingId.value}
       actions={writable ? categoryActions(t, store, toasts) : undefined}
       navigate={navigate}
+      month={categoryMonthStore.groupId.value === groupId ? categoryMonthStore.ledger.value : null}
     />
   )
 }

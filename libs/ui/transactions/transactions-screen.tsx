@@ -613,11 +613,20 @@ function Row(
   const meta = [row.memo, row.accountName, row.author].filter((part) => part)
   const problem = `transaction-problem-${row.id}`
   const tagged = `transaction-tags-${row.id}`
-  // The link's name is the row's summary; its tags' names (and a refusal) are read after it. The
-  // labels' own list is named "Tags", which a description would read instead of the names.
+  const details = `transaction-meta-${row.id}`
+  const converted = `transaction-account-amount-${row.id}`
+  const otherCurrency = row.currency !== row.accountCurrency
+  // The link's name is the row's summary; its memo line, the account's amount, its tags' names and
+  // a refusal are read after it. The labels' own list is named "Tags", which a description would
+  // read instead of the names.
   const tagNames = tags.filter((tag) => row.tagIds?.includes(tag.id)).map((tag) => tag.name)
   const shownTags = tagNames.length > 0
-  const describedBy = [shownTags && tagged, row.gone && problem].filter(Boolean).join(" ")
+  const describedBy = [
+    meta.length > 0 && details,
+    otherCurrency && converted,
+    shownTags && tagged,
+    row.gone && problem,
+  ].filter(Boolean).join(" ")
   return (
     <li data-e2e={`transaction-${row.id}`}>
       <Link
@@ -638,7 +647,11 @@ function Row(
             {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
           </span>
           {meta.length > 0 && (
-            <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transaction-meta">
+            <span
+              id={details}
+              class="line-clamp-2 break-words text-sm text-muted"
+              data-e2e="transaction-meta"
+            >
               {meta.map((part, index) => (
                 <Fragment key={index}>
                   {index > 0 && " · "}
@@ -660,8 +673,8 @@ function Row(
             currency={row.currency}
             class="font-medium"
           />
-          {row.currency !== row.accountCurrency && (
-            <span class="text-sm text-muted" data-e2e="transaction-account-amount">
+          {otherCurrency && (
+            <span id={converted} class="text-sm text-muted" data-e2e="transaction-account-amount">
               {row.queued && row.converted
                 ? t.t(`Transactions.convertLater`)
                 : t.t(row.converted ? `Transactions.convertedIn` : `Transactions.amountIn`, {

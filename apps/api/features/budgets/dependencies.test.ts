@@ -31,6 +31,7 @@ const ledger: Ledger = {
   spending: 0,
   net: 0,
   categories: [],
+  incomeCategories: [],
   leftOut: [],
   incomeLeftOut: [],
   spendingLeftOut: [],

@@ -72,19 +72,33 @@ export function TransactionEditorView(
   const writable = membership ? canWrite(membership.role) : false
   const youId = sessionState.value.user?.id ?? null
   const entry = transactionId === null ? undefined : store.byId.value.get(transactionId)
-  const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
-  // A link's choice waits for the read; without one, a copy already here will do to tell whether
-  // the last entry's category is archived.
+  const linkedAccount = accountId ? accountsStore.byId.value.get(accountId) : undefined
+  const usableAccount = linkedAccount && linkedAccount.groupId === groupId &&
+      !linkedAccount.archivedAt
+    ? linkedAccount
+    : undefined
+  const accountsReady = accountsStore.groupId.value === groupId &&
+    (!accountsStore.loading.value ||
+      (accountsStore.accounts.value.length > 0 && (!accountId || !!usableAccount)))
+  const linkedCategory = categoryId ? categoriesStore.byId.value.get(categoryId) : undefined
+  const usableCategory = linkedCategory && linkedCategory.groupId === groupId &&
+      !linkedCategory.archivedAt
+    ? linkedCategory
+    : undefined
+  // A device copy already here opens the form while the read refreshes; a link choice missing,
+  // archived or from another household still waits for the read.
   const categoriesReady = categoriesStore.groupId.value === groupId &&
     (!categoriesStore.loading.value ||
-      (!categoryId && categoriesStore.categories.value.length > 0))
+      (categoriesStore.categories.value.length > 0 && (!categoryId || !!usableCategory)))
   const entriesReady = store.groupId.value === groupId &&
     (store.loaded.value || !store.loading.value)
+  const createEntriesReady = entriesReady ||
+    (store.groupId.value === groupId && store.transactions.value.length > 0)
   const form = store.form.value
   // Apply link choices only to a fresh form. A refresh must never replace a draft.
   useEffect(() => {
     if (transactionId !== null || !membership || store.form.value?.id === null) return
-    if (!accountsReady || !categoriesReady || !entriesReady) return
+    if (!accountsReady || !categoriesReady || !createEntriesReady) return
     const initial = prefillEntry({
       transactions: store.transactions.value,
       accounts: accountsStore.accounts.value,
@@ -92,15 +106,13 @@ export function TransactionEditorView(
       userId: youId,
       today: todayInTz(groupTimeZone(membership)),
     })
-    const account = accountId && accountsStore.byId.value.get(accountId)
-    if (account && account.groupId === groupId && !account.archivedAt) {
-      initial.accountId = account.id
-      initial.currency = account.currency
+    if (usableAccount) {
+      initial.accountId = usableAccount.id
+      initial.currency = usableAccount.currency
     }
-    const category = categoryId && categoriesStore.byId.value.get(categoryId)
-    if (category && category.groupId === groupId && !category.archivedAt) {
-      initial.categoryId = category.id
-      initial.kind = category.kind === CategoryKind.INCOME
+    if (usableCategory) {
+      initial.categoryId = usableCategory.id
+      initial.kind = usableCategory.kind === CategoryKind.INCOME
         ? TransactionKind.INCOME
         : TransactionKind.EXPENSE
     }
@@ -110,7 +122,7 @@ export function TransactionEditorView(
     membership?.id,
     accountsReady,
     categoriesReady,
-    entriesReady,
+    createEntriesReady,
     accountId,
     categoryId,
   ])

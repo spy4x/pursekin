@@ -366,6 +366,7 @@ export const GROUPS: TestGroup[] = [
       `tests/pre-push-hook.test.ts`,
       `tests/pre-push-hook-install.test.ts`,
       `tests/pre-push-hook-rules.test.ts`,
+      `tests/pre-push-hook-github.test.ts`,
     ],
   },
   // The same fake push, and a real `deno check`.
@@ -451,6 +452,7 @@ export function ungrouped(files: string[]): string[] {
 export const RUN_ALL = [
   `deno.lock`,
   `package.json`,
+  `linked.txt`, // Pins the library commits that `deno.jsonc` links to.
   `.woodpecker`,
   `libs/server/db/migrations`,
   `libs/server/db/schema.sql`,

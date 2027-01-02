@@ -1,10 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import {
-  readAdminCoinPrices,
-  readAdminFallbackCap,
-  readAdminSecurityPrices,
-} from "./admin-rates.ts"
+import { readAdminFallbackCap, readAdminRateKeys } from "./admin-rates.ts"
 
 const env = (cap?: string) => ({
   get: (name: string) => name === `RATES_FALLBACK_MONTHLY_CAP` ? cap : undefined,
@@ -22,22 +18,24 @@ Deno.test("the admin page reads the fallback's cap as a whole number, and refuse
   expect(() => readAdminFallbackCap(env(`-1`))).toThrow(`RATES_FALLBACK_MONTHLY_CAP`)
 })
 
-Deno.test("the admin page reads coin prices as on only while compose says a key is set", () => {
-  const coins = (on?: string) =>
-    readAdminCoinPrices({
-      get: (name) => name === `RATES_COINGECKO_ON` ? on : undefined,
-    })
-  expect(coins(`on`)).toBe(true)
-  expect(coins()).toBe(false)
-  expect(coins(`  `)).toBe(false)
+Deno.test("the admin page reads which rate source keys compose says are set", () => {
+  const keys = (text?: string) =>
+    readAdminRateKeys({ get: (name) => name === `RATES_KEYS_SET` ? text : undefined })
+  const none = { fallback: false, coins: false, securities: false }
+  expect(keys(`known`)).toEqual(none)
+  expect(keys(`known,exchangerate`)).toEqual({ ...none, fallback: true })
+  expect(keys(`known,coingecko`)).toEqual({ ...none, coins: true })
+  expect(keys(`known,twelvedata`)).toEqual({ ...none, securities: true })
+  expect(keys(`known,exchangerate,coingecko,twelvedata`)).toEqual({
+    fallback: true,
+    coins: true,
+    securities: true,
+  })
+  expect(keys(`known,other`)).toEqual(none)
 })
 
-Deno.test("the admin page reads security prices as on only while compose says a key is set", () => {
-  const securities = (on?: string) =>
-    readAdminSecurityPrices({
-      get: (name) => name === `RATES_TWELVEDATA_ON` ? on : undefined,
-    })
-  expect(securities(`on`)).toBe(true)
-  expect(securities()).toBe(false)
-  expect(securities(`  `)).toBe(false)
+Deno.test("the admin page reads the rate keys as unknown unless compose told it", () => {
+  for (const text of [undefined, `coingecko`, `knownx,coingecko`, `on`]) {
+    expect(readAdminRateKeys({ get: () => text }), text).toBeNull()
+  }
 })

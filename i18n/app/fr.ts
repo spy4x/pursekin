@@ -943,6 +943,9 @@ export default {
   "ImportStatement.rowNoAmount": "Les sorties et les entrées sont toutes deux vides.",
   "ImportStatement.rowBothAmounts":
     "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
+  "ImportStatement.chooseDateOrder": "Choisir l’ordre des dates",
+  "ImportStatement.dateOrderAmbiguous": "Choisissez la lecture qui correspond à {value}.",
+  "ImportStatement.rowBadCurrency": "« {value} » n’est pas un code devise à 3 lettres, comme EUR.",
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
   "ImportHistory.exportFirefly": "son export des opérations en CSV",
@@ -2171,6 +2174,7 @@ export default {
   },
   "NoteWidgets.seriesLabel": "Évolution des notes. {summary}.",
   "NoteWidgets.seriesDay": "Jour",
+  "OfflineStatus.convertedAtRate": "Converti au taux du jour",
   "OfflineStatus.copied": "Copié.",
   "OfflineStatus.copy": "Copier mon texte",
   "OfflineStatus.copyFailed":
@@ -2192,6 +2196,8 @@ export default {
       "{count} notes attendent votre décision au sujet d’une étiquette ci-dessous. Rien n’est perdu.",
   },
   "OfflineStatus.mine": "Votre version",
+  "OfflineStatus.noTags": "Aucune étiquette",
+  "OfflineStatus.notSplit": "Non fractionnée",
   "OfflineStatus.noteGone": "La note ne fait plus partie de ce groupe.",
   "OfflineStatus.otherGroup": {
     "one": "{count} modification dans {group} attend votre choix.",
@@ -2222,6 +2228,14 @@ export default {
   },
   "OfflineStatus.theirs": "Version du serveur",
   "OfflineStatus.theirsUnknown": "Indisponible pour le moment.",
+  "OfflineStatus.unknownAccount": "Compte inconnu",
+  "OfflineStatus.unknownCategory": "Catégorie inconnue",
+  "OfflineStatus.unknownCurrency": "Devise inconnue",
+  "OfflineStatus.unknownTags": {
+    "one": "{count} étiquette inconnue",
+    "many": "{count} étiquettes inconnues",
+    "other": "{count} étiquettes inconnues",
+  },
   "OfflineStatus.untitledNote": "Note sans titre",
   "OfflineStatus.useServers": "Utiliser celle du serveur",
   "OfflineStatus.youDeletedNote": "Vous avez supprimé cette note.",

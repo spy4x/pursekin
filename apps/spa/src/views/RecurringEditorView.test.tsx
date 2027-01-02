@@ -154,6 +154,89 @@ describe("Repeat this", () => {
     await act(() => render(null, root))
     expect(await repeat({ ...shop, parts: [] })).toBe(null)
   })
+
+  it("opens from device source and accounts while offline reads refresh", async () => {
+    accountsStore.loading.value = true
+    transactionsStore.loading.value = true
+    transactionsStore.loaded.value = false
+    transactionsStore.transactions.value = [shop]
+    await act(() => render(<RecurringEditorView />, root))
+    const field = (name: string) =>
+      root.querySelector<HTMLInputElement>(`[data-e2e=recurring-${name}]`)?.value
+    expect([field("memo"), field("category")]).toEqual(["Shop", "food"])
+  })
+
+  it("keeps choices and draft edits when late server answers resolve", async () => {
+    accountsStore.loading.value = true
+    transactionsStore.loading.value = true
+    transactionsStore.loaded.value = false
+    transactionsStore.transactions.value = [shop]
+    await act(() => render(<RecurringEditorView />, root))
+    const memo = root.querySelector<HTMLInputElement>(`[data-e2e=recurring-memo]`)!
+    const category = root.querySelector<HTMLInputElement>(`[data-e2e=recurring-category]`)!
+    await act(() => {
+      memo.value = "Weekly shop"
+      memo.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
+    })
+    await act(() => {
+      accountsStore.accounts.value = [{
+        ...accountsStore.accounts.value[0],
+        id: "bank",
+        currency: "USD",
+      }]
+      transactionsStore.transactions.value = [{
+        ...shop,
+        memo: "Different memo",
+        categoryId: "household",
+      }]
+      accountsStore.loading.value = false
+      transactionsStore.loading.value = false
+      transactionsStore.loaded.value = true
+    })
+    expect([memo.value, category.value]).toEqual(["Weekly shop", "food"])
+  })
+
+  it("waits for the server when the source entry is absent locally while transactions refresh", async () => {
+    accountsStore.loading.value = true
+    transactionsStore.loading.value = true
+    transactionsStore.loaded.value = false
+    transactionsStore.transactions.value = []
+    await act(() => render(<RecurringEditorView />, root))
+    expect(root.querySelector("form")).toBeNull()
+    await act(() => {
+      transactionsStore.transactions.value = [shop]
+      transactionsStore.loading.value = false
+      transactionsStore.loaded.value = true
+    })
+    const field = (name: string) =>
+      root.querySelector<HTMLInputElement>(`[data-e2e=recurring-${name}]`)?.value
+    expect([field("memo"), field("category")]).toEqual(["Shop", "food"])
+  })
+
+  it("waits for the server when there are no device accounts while accounts refresh", async () => {
+    accountsStore.accounts.value = []
+    accountsStore.loading.value = true
+    transactionsStore.transactions.value = [shop]
+    await act(() => render(<RecurringEditorView />, root))
+    expect(root.querySelector("form")).toBeNull()
+    await act(() => {
+      accountsStore.accounts.value = [{
+        ...common,
+        id: "wallet",
+        name: "Wallet",
+        kind: AccountKind.CASH,
+        currency: "EUR",
+        startingBalance: 0,
+        balance: 0,
+        isDefault: true,
+        deletedAt: null,
+      }]
+      accountsStore.loading.value = false
+    })
+    const field = (name: string) =>
+      root.querySelector<HTMLInputElement>(`[data-e2e=recurring-${name}]`)?.value
+    expect([field("memo"), field("category")]).toEqual(["Shop", "food"])
+  })
 })
 
 describe("a saved rule in another currency than its account's", () => {

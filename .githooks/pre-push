@@ -3,13 +3,16 @@
 # Three modes, from the files the push changes against origin/main:
 # - format: internal Markdown only. Runs `deno task fmt:check`.
 # - scoped: any other change. Runs `deno install --frozen`, as CI does, then format and lint on the
-#   whole repository, a type check of the changed TypeScript files, the changed test files plus
-#   the test file next to each changed source file, and the tests directly under
-#   tests/ but a few slow ones. CI runs the rest.
+#   whole repository, a type check of the changed TypeScript files, and the changed test files plus
+#   the test file next to each changed source file. On any push but one to spy4x/pursekin it also
+#   runs the tests directly under tests/ but a few slow ones. CI runs the rest.
 # - full: `FULL_CHECK=1` in the push's environment, a change that runs every test in CI (`runsAll`
 #   in infra/scripts/test.ts) or a runner that cannot say, a path git quotes, or no diff against
 #   origin/main. Runs the install, then each part of `deno task check:all` in turn, in one heavy.sh
-#   slot, and records the tree when it passes.
+#   slot, and records the tree when it passes. On a push to spy4x/pursekin, where GitHub's `check`
+#   job runs every test again on the pull request, a change that would force it (`runsAll`) gets the
+#   scoped check with the whole repository's type check (`deno task ts:check`) instead, and records
+#   no tree.
 # Every mode checks the working tree, not the pushed commit. Install: `deno task hooks:install`.
 # Git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
 
@@ -154,16 +157,34 @@ if ! { $limit deno install --frozen || { sleep 10 && $limit deno install --froze
   exit 1
 fi
 
+# Set when this push goes to Pursekin's own repository. $2 is the URL, where the pull request and its
+# checks will be; GitHub's `check` job there runs the tests again. Only Pursekin's own URLs have
+# that job.
+own=
+case ${2%.git} in
+  git@github.com:spy4x/pursekin | ssh://git@github.com/spy4x/pursekin | \
+    https://github.com/spy4x/pursekin)
+    own=1
+    ;;
+esac
+
 # A change no test imports can still turn one red: infra/scripts/test.ts holds the list of those
 # paths, the one CI reads. A runner that cannot answer gives the full check.
+whole=
 if [ "$needed" = scoped ]; then
   if ! path=$(printf '%s' "$changed" | deno run --quiet infra/scripts/test.ts --runs-all); then
     needed=full
     echo "pre-push: infra/scripts/test.ts could not name the paths that run every test, so the" \
       "full check runs." >&2
   elif [ -n "$path" ]; then
-    needed=full
-    echo "pre-push: $path changed, so the full check runs." >&2
+    if [ -n "$own" ]; then
+      whole=1
+      echo "pre-push: $path changed. GitHub's \`check\` runs every test on the pull request, so" \
+        "here the scoped check runs, with a whole-repository type check." >&2
+    else
+      needed=full
+      echo "pre-push: $path changed, so the full check runs." >&2
+    fi
   fi
 fi
 
@@ -228,27 +249,36 @@ $changed
 EOF
   parts='fmt:check lint:check'
   for part in $parts; do run_part "$part" deno task "$part"; done
-  # Many tests under tests/ read the whole repository, so any file can turn one red. The excluded
-  # ones take most of the time and test a few scripts and CI files, this hook included: CI catches
-  # a script change that breaks them. CI and ts:check above cover types.
+  # Many tests under tests/ read the whole repository, so any file can turn one red. GitHub's
+  # `check` job runs them on a pull request to spy4x/pursekin, so only another destination runs them
+  # here. The excluded ones take most of the time and test a few scripts and CI files, this hook
+  # included: CI catches a script change that breaks them. CI and ts:check above cover types.
   rules=
-  for file in tests/*.test.ts; do
-    case $file in
-      tests/pre-push-hook*.test.ts | tests/db-reset-main.test.ts) continue ;;
-      tests/e2e-local-install.test.ts) continue ;;
-    esac
-    case "$nl$tests" in *"$nl$file$nl"*) continue ;; esac
-    [ -f "$file" ] && rules="$rules$file$nl"
-  done
+  if [ -z "$own" ]; then
+    for file in tests/*.test.ts; do
+      case $file in
+        tests/pre-push-hook*.test.ts | tests/db-reset-main.test.ts) continue ;;
+        tests/e2e-local-install.test.ts) continue ;;
+      esac
+      case "$nl$tests" in *"$nl$file$nl"*) continue ;; esac
+      [ -f "$file" ] && rules="$rules$file$nl"
+    done
+  fi
   # Split the lists on newlines only, and disable globbing so bracketed routes like `[code].ts`
   # stay literal.
   # scoped-types.d.ts gives a file checked alone the Deno and Vite types the whole repository has.
   set -f
   IFS=$nl
   # shellcheck disable=SC2046
-  [ -n "$ts" ] && parts="$parts ts:check" &&
+  if [ -n "$whole" ]; then
+    # A lockfile or config change can break files it did not touch.
+    parts="$parts ts:check"
+    run_part ts:check deno task ts:check
+  elif [ -n "$ts" ]; then
+    parts="$parts ts:check"
     run_part ts:check deno check --quiet infra/scripts/scoped-types.d.ts \
       $(printf '%s' "$ts" | LC_ALL=C sort -u)
+  fi
   # shellcheck disable=SC2046
   [ -n "$tests" ] && parts="$parts test" &&
     run_part test deno task test $(printf '%s' "$tests" | LC_ALL=C sort -u)

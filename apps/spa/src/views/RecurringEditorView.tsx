@@ -85,7 +85,8 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   const timeZone = groupTimeZone(membership ?? {})
   const today = todayInTz(timeZone)
   const rulesReady = store.groupId.value === groupId && !store.loading.value
-  const accountsReady = accountsStore.groupId.value === groupId && !accountsStore.loading.value
+  const accountsReady = accountsStore.groupId.value === groupId &&
+    (!accountsStore.loading.value || accountsStore.accounts.value.length > 0)
   const entriesReady = transactionsStore.groupId.value === groupId &&
     (transactionsStore.loaded.value || !transactionsStore.loading.value)
   const rule = ruleId === null ? undefined : store.rules.value.find((item) => item.id === ruleId)

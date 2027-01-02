@@ -42,7 +42,8 @@ A crypto account holds a listed coin (`COINS` in `libs/domain/money/+lib.ts`). W
 [CoinGecko](https://www.coingecko.com) for today's price in euros of each listed coin an account
 holds (a deleted account or group does not count, an archived account does). `RATES_COINGECKO_PLAN`
 is `demo` (the default) or `pro`. Without a key, the admin's Exchange rates page says coin prices
-are off; the API gets only `RATES_COINGECKO_ON`, set by compose, never the key.
+are off; the API gets only `RATES_KEYS_SET`, set by compose, which names the keys that are set,
+never a key.
 
 - **Only today's price is kept.** `coin_prices` holds one row per coin, replaced each day, never a
   history. A coin no account holds loses its row. CoinGecko's terms ask for stored prices to be
@@ -100,7 +101,7 @@ The admin accounts page counts positions with a stored price and without.
   the holdings whose last call failed, the 20 newest with the count of the rest. `failed_at` of
   `security_prices` is a holding's last failed call; its last call failed while `failed_at` is not
   before `attempted_at`. Only holdings a live position names count. Without a key the card says
-  security prices are off; the API gets only `RATES_TWELVEDATA_ON`, set by compose, never the key.
+  security prices are off; the API gets only `RATES_KEYS_SET`, as for coin prices, never the key.
 
 ## How a rate is chosen
 
@@ -125,12 +126,14 @@ The admin accounts page counts positions with a stored price and without.
   gets its account amount from the rate of its own date and is marked converted. A person who
   types both amounts sets a manual rate, and the entry is not marked. An edit that keeps the
   account, amount, currency and date keeps the stored account amount, so a later rate never
-  rewrites history. No rate for the date refuses the entry with `NO_RATE`.
+  rewrites history. Clearing a manual account amount (`null` on an update) drops it and converts
+  again at the entry's date. No rate for the date refuses the entry with `NO_RATE`.
 - **A transfer stores its received amount once, the same way.** Between two accounts in one
   currency the received amount is the sent amount. Across currencies the person states both, or
   the server fills the received amount at the rate of the transfer's date and marks it converted.
   An edit recomputes it when the sent amount, the date or an account changes and the edit does not
-  state it. No rate refuses the transfer with `NO_RATE`.
+  state it, or when the edit clears a manual received amount (`null` on an update). No rate
+  refuses the transfer with `NO_RATE`.
 - **A balance needs no rate.** It is the starting balance plus the account amounts of the live
   entries, minus the live transfers' sent amounts out of the account and plus their received
   amounts into it, dated on or before the day asked, all in the account's currency.
@@ -142,19 +145,25 @@ The admin accounts page counts positions with a stored price and without.
 
 ## Rates before the first day
 
-A server stores rates from the day it first ran. An import with older dates asks for the missing
-days (`requestBackfillBefore`); requests that overlap become one, and nothing before 1999-01-04,
-the ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
+A server stores rates from the day it first ran. Statement imports, app history imports, household
+imports, changing a household's main currency when it has live entries, and `NO_RATE` refusals on
+creating or updating an entry or transfer ask for the missing days (`tryRequestBackfillBefore` /
+`requestBackfillBefore`). Failure to queue a request never undoes an import or currency change, and
+never masks a `NO_RATE` error. Requests that overlap become one, and nothing before 1999-01-04, the
+ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
 
 The worker's `rates.backfill` job (**Past exchange rates** in Jobs) runs every hour at minute 41.
 It takes the open requests oldest first and asks Frankfurter for each one's ECB rates over the
 range, then for the blend of the currencies the ECB lacks (a long range takes several calls). It
 stores them, skipping any rate stored already, and deletes the request in the same transaction. A
-failed call is retried, and the request stays open until a call succeeds. The fallback is never
-asked for past days, so a backfill costs nothing.
+failed request is logged and stays open while the remaining requests are still tried; the job
+throws the first error afterwards so the worker retries it. The fallback is never asked for past
+days, so a backfill costs nothing.
 
-The daily job also opens a request for the stored days of ECB rates that have no blended rate on
-them or in the week before: what a server that held only the ECB's rates needs.
+The daily `rates.fetch` job also fills missed days after worker downtime by asking for the range
+from the day after the latest stored ECB date through today when that gap is more than one day.
+It also opens a request for the stored days of ECB rates that have no blended rate on them or in
+the week before: what a server that held only the ECB's rates needs.
 
 ## Checking it
 
@@ -165,5 +174,8 @@ panel's **Exchange rates** screen shows them: a price under 1 euro with 4 signif
 price from an earlier day marked "Not updated today", and CoinGecko's credit as a link to
 coingecko.com. The **Jobs** page shows each run of `rates.fetch`
 and `rates.backfill`; a failed ECB or blend call is retried there, a failed coin call is not.
+
+The **System** page shows which rate and price sources and which AI features are set up. It calls
+no provider.
 
 Settings: [settings.md](../settings.md), "Exchange rates".

@@ -43,7 +43,7 @@ create, edit and delete, which are queued).
 | 3. Offline-writable | transactions, transfers                                                                   |
 
 The overview's balances card keeps a saved copy of the household total, so that copy is
-offline-readable.
+offline-readable. So is the month of money behind the categories page's preview cards.
 
 Each section below names the file that proves its level.
 
@@ -101,6 +101,11 @@ same kind. It is archived, never deleted, so every past entry keeps it.
 - Offline level 2: `categories` in
   [`read-keys.ts`](../../apps/spa/src/state/read-keys.ts), read in
   [`categories.ts`](../../apps/spa/src/state/categories.ts).
+- A preview card's "This month" comes from the `transaction.ledger` operation, asked for the
+  current calendar month in the household's time zone:
+  [`category-month.ts`](../../apps/spa/src/state/category-month.ts). A parent's figure holds its
+  subcategories', and an expense category's is its spending less refunds. It is offline level 2
+  too (`categoryMonth` in `read-keys.ts`); a copy of another month is never shown.
 
 Rules:
 
@@ -133,9 +138,9 @@ entries. An entry keeps what was paid (`amount` in `currency`) next to what move
 
 Rules:
 
-- The sign follows the kind. A manual account amount is stored as stated. Otherwise the amount is
-  converted at the rate of the entry's date, and an edit that changes none of amount, account,
-  currency or date keeps the stored account amount:
+- The sign follows the kind. A manual account amount is stored as stated. Clearing it (`null` on
+  an update) converts again at the rate of the entry's date. Otherwise, omitting it on an edit
+  that changes none of amount, account, currency or date keeps the stored account amount:
   [`deriveAmounts`](../../libs/domain/transactions/+lib.ts).
 - In the editor of an entry or a repeating entry, a new amount or currency drops the saved manual
   account amount unless the person typed another one:
@@ -179,8 +184,9 @@ Rules:
   [`assertTransferReferences`](../../libs/domain/transfers/+lib.ts).
 - In one currency the received amount is the sent amount, so the total cannot drift:
   [`assertOneCurrencyAmounts`](../../libs/domain/transfers/+lib.ts).
-- Across currencies the received amount is as stated, or kept from an edit that changes none of
-  accounts, sent amount or date, or converted at the rate of the transfer's date, never today's:
+- Across currencies the received amount is as stated, kept when omitted on an edit that changes
+  none of accounts, sent amount or date, or converted at the rate of the transfer's date (never
+  today's) when cleared (`null` on an update) or when the money or date changes:
   [`deriveTransferAmounts`](../../libs/domain/transfers/+lib.ts).
 
 ## Budgets

@@ -771,6 +771,9 @@ export default {
   "ImportStatement.rowNoAmount": "出金と入金がどちらも空です。",
   "ImportStatement.rowBothAmounts":
     "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
+  "ImportStatement.chooseDateOrder": "日付の順序を選択",
+  "ImportStatement.dateOrderAmbiguous": "{value} に合う読み方を選択してください。",
+  "ImportStatement.rowBadCurrency": "「{value}」は EUR のような3文字の通貨コードではありません。",
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
   "ImportHistory.exportFirefly": "取引の CSV エクスポート",
@@ -1823,6 +1826,7 @@ export default {
   },
   "NoteWidgets.seriesLabel": "メモの推移。{summary}。",
   "NoteWidgets.seriesDay": "日",
+  "OfflineStatus.convertedAtRate": "その日のレートで換算",
   "OfflineStatus.copied": "コピーしました。",
   "OfflineStatus.copy": "自分のテキストをコピー",
   "OfflineStatus.copyFailed":
@@ -1838,6 +1842,8 @@ export default {
     "other": "メモ{count}件が、下のタグについての判断を待っています。データは失われていません。",
   },
   "OfflineStatus.mine": "自分のバージョン",
+  "OfflineStatus.noTags": "タグなし",
+  "OfflineStatus.notSplit": "分割なし",
   "OfflineStatus.noteGone": "このメモはもうこのグループにありません。",
   "OfflineStatus.otherGroup": {
     "other": "{group} の変更{count}件があなたの選択を待っています。",
@@ -1858,6 +1864,12 @@ export default {
   },
   "OfflineStatus.theirs": "サーバーのバージョン",
   "OfflineStatus.theirsUnknown": "現在は取得できません。",
+  "OfflineStatus.unknownAccount": "不明な口座",
+  "OfflineStatus.unknownCategory": "不明なカテゴリ",
+  "OfflineStatus.unknownCurrency": "不明な通貨",
+  "OfflineStatus.unknownTags": {
+    "other": "不明なタグ {count} 件",
+  },
   "OfflineStatus.untitledNote": "無題のメモ",
   "OfflineStatus.useServers": "サーバーの内容を使う",
   "OfflineStatus.youDeletedNote": "このメモは自分で削除しました。",
