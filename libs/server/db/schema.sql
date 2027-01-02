@@ -1849,12 +1849,21 @@ CREATE TABLE household_settings (
     -- 2027_02_10_0013_ai_provider_consent.sql.
     ai_review_provider TEXT,
     ai_review_host TEXT,
+    -- Whether the household lets Ask Pursekin send matching entries to the AI provider, and which
+    -- provider preset and custom origin it consented to; see 2027_02_10_0019_ai_ask.sql.
+    ai_ask BOOLEAN DEFAULT false NOT NULL,
+    ai_ask_provider TEXT,
+    ai_ask_host TEXT,
     CONSTRAINT household_settings_base_currency_check CHECK (base_currency ~ '^[A-Z]{3}$'),
     CONSTRAINT household_settings_version_check CHECK (version >= 1),
     CONSTRAINT household_settings_ai_review_provider_check
         CHECK (ai_review_provider IS NULL OR length(ai_review_provider) BETWEEN 1 AND 64),
     CONSTRAINT household_settings_ai_review_host_check
-        CHECK (ai_review_host IS NULL OR (ai_review_provider IS NOT NULL AND length(ai_review_host) BETWEEN 1 AND 300))
+        CHECK (ai_review_host IS NULL OR (ai_review_provider IS NOT NULL AND length(ai_review_host) BETWEEN 1 AND 300)),
+    CONSTRAINT household_settings_ai_ask_provider_check
+        CHECK (ai_ask_provider IS NULL OR length(ai_ask_provider) BETWEEN 1 AND 64),
+    CONSTRAINT household_settings_ai_ask_host_check
+        CHECK (ai_ask_host IS NULL OR (ai_ask_provider IS NOT NULL AND length(ai_ask_host) BETWEEN 1 AND 300))
 );
 
 CREATE INDEX idx_household_settings_updated_by ON household_settings (updated_by_user_id);
@@ -2625,6 +2634,26 @@ CREATE TABLE ai_clip_counts (
 );
 
 CREATE INDEX idx_ai_clip_counts_month ON ai_clip_counts (month);
+
+-- Ask Pursekin's monthly count per household (2027_02_10_0019_ai_ask.sql): counted before its
+-- first model call, never given back, no foreign key on `group_id`.
+CREATE TABLE ai_ask_counts (
+    group_id UUID NOT NULL,
+    month DATE NOT NULL,
+    questions INT4 DEFAULT 0 NOT NULL,
+    PRIMARY KEY (group_id, month),
+    CONSTRAINT ai_ask_counts_month_check CHECK (EXTRACT(DAY FROM month) = 1),
+    CONSTRAINT ai_ask_counts_questions_check CHECK (questions >= 0)
+);
+
+CREATE INDEX idx_ai_ask_counts_month ON ai_ask_counts (month);
+
+-- Daily total of Ask Pursekin questions across the server, naming no household.
+CREATE TABLE ai_ask_daily (
+    day DATE PRIMARY KEY,
+    questions INT4 DEFAULT 0 NOT NULL,
+    CONSTRAINT ai_ask_daily_questions_check CHECK (questions >= 0)
+);
 
 -- #1130: a blog post's video and Short, their uploads in progress, and the upload tokens. See
 -- migration 2027_01_04_0001_post_videos.sql.

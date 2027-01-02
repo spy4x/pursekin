@@ -35,7 +35,8 @@ const GIVES_NO_ACCESS = new Set(
   subscriber_send_failures subscriber_send_locks subscriber_send_recipients subscriber_sends
   subscriber_unsubscribes subscribers subscription_requests subscriptions tags telegram_messages
   user_billing_customers user_preferences user_settings user_subscriptions weekly_digests
-  account_positions accounts ai_clip_counts ai_import_counts ai_review_counts
+  account_positions accounts ai_ask_counts ai_ask_daily ai_clip_counts ai_import_counts
+  ai_review_counts
   bill_reminder_settings bill_reminders_sent bot_entries budget_message_settings
   budget_messages_sent budget_methods budget_moves budgets categories coin_prices exchange_rates
   goals household_settings payee_memory rate_backfill_requests rate_source_calls recurring_rules

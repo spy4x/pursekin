@@ -260,6 +260,7 @@ const NOT_AUTHORED = [
   `admin_billing_actions`,
   // Daily and monthly usage counters for the group.
   `api_calls_daily`,
+  `ai_ask_counts`,
   `ai_clip_counts`,
   `ai_import_counts`,
   `ai_review_counts`,
