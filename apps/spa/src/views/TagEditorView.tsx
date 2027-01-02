@@ -9,7 +9,7 @@ import { TagEditorScreen, tagMenuActions } from "@ui/notes/tag-editor-screen.tsx
 import { TAG_PATHS } from "@ui/shell/progressive.tsx"
 import { groupsStore } from "../state/groups.ts"
 import { leaveGuard } from "../state/leave.ts"
-import { reviewChanges } from "./review-changes.ts"
+import { reviewGroup } from "./review-entries.ts"
 import { notesStore } from "../state/notes.ts"
 import { selectionStore } from "../state/selection.ts"
 import { tagsStore } from "../state/tags.ts"
@@ -97,7 +97,7 @@ export function TagEditorView({ tagId = null }: { tagId?: string | null }) {
             groupId={groupId}
             groups={groupsStore.groups.value}
             onResolved={() => void store.refresh().catch(() => {})}
-            onReview={(id) => reviewChanges(id, navigate)}
+            onReview={(id, reviewAt) => reviewGroup(id, reviewAt, navigate)}
           />
         )}
         group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}

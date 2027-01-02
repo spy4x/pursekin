@@ -82,6 +82,12 @@ async function assertWriterNow(
   }
 }
 
+/** An account's currency and what still names the account: a live row, or only deleted ones. */
+interface AccountUsage {
+  currency: string
+  usedBy: "entries" | "rules" | "deleted" | null
+}
+
 /**
  * Accounts in Postgres. Every write runs in one transaction that checks the actor's role on the
  * locked membership row (`lockActorRole`), records the change on the group (`recordGroupChange`)
@@ -202,7 +208,7 @@ export class PostgresAccountRepository implements AccountRepository {
       // (R10). The refusal names no field: the currency is valid, the stored rows are what refuse
       // it.
       const current = await repository.usage(input)
-      if ((current?.hasEntries || current?.hasRules) && current.currency !== input.currency) {
+      if (current?.usedBy && current.currency !== input.currency) {
         throw new AccountError(
           "CURRENCY_LOCKED",
           "An account's currency is fixed once entries or repeating entries use it",
@@ -379,18 +385,25 @@ export class PostgresAccountRepository implements AccountRepository {
       await assertWriterNow(transaction, input.groupId, actorId)
       // An entry or a transfer, live or in the trash, keeps its account: the person archives it
       // instead. A purge could not remove the row anyway while either names it.
-      const usage = await repository.usage(input)
-      if (usage?.hasEntries) {
+      const usedBy = (await repository.usage(input))?.usedBy
+      if (usedBy === "entries") {
         throw new AccountError(
           "ACCOUNT_HAS_TRANSACTIONS",
           "The account has entries: archive it instead",
         )
       }
-      // So does a repeating entry's rule, live or in the trash, for the same reason.
-      if (usage?.hasRules) {
+      // So does a live repeating entry's rule. One in the trash is refused below, with the other
+      // deleted rows.
+      if (usedBy === "rules") {
         throw new AccountError(
           "ACCOUNT_HAS_RECURRING_RULES",
           "Repeating entries use the account: archive it instead",
+        )
+      }
+      if (usedBy === "deleted") {
+        throw new AccountError(
+          "ACCOUNT_HAS_DELETED_ITEMS",
+          "Deleted entries or repeating entries still use the account: archive it instead",
         )
       }
       // A deleted account cannot stay the default: the household is then left with none.
@@ -436,24 +449,37 @@ export class PostgresAccountRepository implements AccountRepository {
   }
 
   /**
-   * The live account a write names at the version it was edited at, and whether any entry,
-   * transfer (on either side) or repeating entry names it, live or in the trash; `null` otherwise,
-   * so the write itself answers not found or a version conflict.
+   * The live account a write names at the version it was edited at, and what names it: live entries
+   * or transfers (on either side), else live repeating entries, else only rows of these in the
+   * trash, else nothing. `null` for no such account, so the write itself answers not found or a
+   * version conflict.
    */
   private async usage(
     input: { groupId: string; id: string; expectedVersion: number },
-  ): Promise<{ currency: string; hasEntries: boolean; hasRules: boolean } | null> {
+  ): Promise<AccountUsage | null> {
     const row = (
-      await this.sql<{ currency: string; hasEntries: boolean; hasRules: boolean }[]>`
-        SELECT accounts.currency, (
-          EXISTS (SELECT 1 FROM transactions WHERE transactions.account_id = accounts.id) OR
-          EXISTS (
+      await this.sql<AccountUsage[]>`
+        SELECT accounts.currency, CASE
+          WHEN EXISTS (
+            SELECT 1 FROM transactions
+            WHERE transactions.account_id = accounts.id AND transactions.deleted_at IS NULL
+          ) OR EXISTS (
             SELECT 1 FROM transfers
-            WHERE transfers.from_account_id = accounts.id OR transfers.to_account_id = accounts.id
-          )
-        ) AS has_entries, EXISTS (
-          SELECT 1 FROM recurring_rules WHERE recurring_rules.account_id = accounts.id
-        ) AS has_rules
+            WHERE (transfers.from_account_id = accounts.id OR transfers.to_account_id = accounts.id)
+              AND transfers.deleted_at IS NULL
+          ) THEN 'entries'
+          WHEN EXISTS (
+            SELECT 1 FROM recurring_rules
+            WHERE recurring_rules.account_id = accounts.id AND recurring_rules.deleted_at IS NULL
+          ) THEN 'rules'
+          WHEN EXISTS (SELECT 1 FROM transactions WHERE transactions.account_id = accounts.id)
+            OR EXISTS (
+              SELECT 1 FROM transfers
+              WHERE transfers.from_account_id = accounts.id OR transfers.to_account_id = accounts.id
+            )
+            OR EXISTS (SELECT 1 FROM recurring_rules WHERE recurring_rules.account_id = accounts.id)
+            THEN 'deleted'
+        END AS used_by
         FROM accounts
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
           AND version = ${input.expectedVersion}

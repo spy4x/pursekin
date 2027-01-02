@@ -2795,6 +2795,12 @@ export default {
   "Accounts.valueAsOf": "截至 {date} 的估值",
   "Accounts.balanceAsOf": "截至 {date} 的余额",
   "Accounts.balanceTooLarge": "金额太大，无法显示",
+  "Accounts.savedCopyTitle": "账户的已保存副本",
+  "Accounts.savedCopyBody":
+    "无法连接服务器。正在显示此设备上保存的余额和净资产：{time}。此后的更改不在其中。",
+  "Accounts.waiting": {
+    "other": "{count} 项交易更改等待发送，尚未计入这些余额。",
+  },
   "Accounts.updateValue": "更新估值…",
   "Accounts.updateBalance": "更新余额…",
   "AccountEditor.valueSummary": "估值 {amount} · 截至 {date}",
@@ -3202,7 +3208,6 @@ export default {
   "AssignDialog.categoryRequired": "请选择一个分类。",
   "AssignDialog.amount": "{month}已分配",
   "AssignDialog.hint": "仅限{month}。剩下的会结转到下个月。",
-  "AssignDialog.parentHint": "给{name}的、任何子分类都未覆盖的钱。子分类有各自的信封。",
   "AssignDialog.amountRange": "请输入零或更大的金额。",
   "AssignDialog.availableNow": "当前可用{amount}",
   "AssignDialog.ready": "待分配{amount}",
@@ -3470,6 +3475,8 @@ export default {
   "Transactions.showDeleted": "显示已删除的交易",
   "Transactions.deletedTitle": "已删除的交易",
   "Transactions.deletedHint": "已删除的交易会在 {days} 天后永久移除。",
+  "Transactions.deletedFull":
+    "此列表只显示最近的 {transactions} 笔交易和 {transfers} 笔转账。要找回更大的导入，请重新导入原文件。",
   "Transactions.deletedEmpty": "没有已删除的交易",
   "Transactions.back": "返回交易",
   "Transactions.deletedOn": "删除于<date>{date}</date>",
@@ -3661,6 +3668,7 @@ export default {
   "RecurringEditor.loading": "正在加载定期交易…",
   "RecurringEditor.notFound": "找不到这笔定期交易",
   "RecurringEditor.notFoundHint": "它可能已被删除，或属于另一个家庭。",
+  "RecurringEditor.splitDropped": "定期交易不能拆分，因此未复制拆分。全部金额将计入下方的分类。",
   "RecurringEditor.accountAmountHint": "留空则每笔交易按其当天的汇率换算。",
   "RecurringEditor.repeat": "重复",
   "RecurringEditor.every": "每",

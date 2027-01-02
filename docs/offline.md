@@ -104,6 +104,7 @@ from these steps.
    export const discardGoneEntry = (_id: string) => Promise.resolve()
    export const goneTransfers = (_groupId: string): ReadonlySet<string> => new Set()
    export const discardGoneTransfer = (_id: string) => Promise.resolve()
+   export const waitingEntryCount = (_groupId: string) => 0
    export const offlineRecurring = <T>(online: T) => online
    export const deviceCopyChanged: ReadonlySignal<unknown> = signal(null)
    export const deviceEntries = (_groupId: string) => Promise.resolve({ transactions: [], tags: [] })
@@ -111,8 +112,10 @@ from these steps.
 
    The level 2 stores then read from the server and keep nothing, with no change to them or their
    tests. The `null` closes the benchmark page, which measures this layer. With no queue, no entry
-   or transfer is ever refused for a deleted account or category. With no device copy, the search
-   palette finds entries and tags only in the lists the stores hold.
+   or transfer is ever refused for a deleted account or category, and
+   `apps/spa/src/views/AccountsView.tsx` finds no change waiting. Delete the test about waiting
+   changes in `apps/spa/src/views/AccountsView.test.tsx`. With no device copy, the search palette
+   finds entries and tags only in the lists the stores hold.
 5. In `apps/spa/src/app.tsx`, change `bootstrapSession(recallUser)` to `bootstrapSession()`.
    In `apps/spa/src/app-session.ts`, drop `rememberUser` and set `cleanup` to the promise
    returned by `api.clearBrowserStorage()` where the app wipes the device on
@@ -144,16 +147,18 @@ from these steps.
      `watchUnsentChanges`, `UnsentWait` and `UnsentSignOut` imports.
 10. Delete `apps/spa/src/views/UnsentSignOut.tsx`, `apps/spa/src/views/UnsentSignOut.test.tsx`,
     `apps/spa/src/views/sign-out-check.ts` and `apps/spa/src/views/sign-out-check.test.ts`, the
-    `createSignOutCheck` and `reviewChanges` imports of `AppShell.tsx`, and the test about unsent
+    `createSignOutCheck` and `reviewUnsent` imports of `AppShell.tsx`, and the test about unsent
    changes in `apps/spa/src/views/AppShell-sign-out.test.tsx`.
 11. In `apps/spa/src/views/NotesView.tsx`, `apps/spa/src/views/NoteEditorView.tsx`,
     `apps/spa/src/views/TagsView.tsx` and `apps/spa/src/views/TagEditorView.tsx`, delete the
-    `OfflineStatus` import and element and the `reviewChanges` import. In
+    `OfflineStatus` import and element and the `reviewGroup` import. In
     `apps/spa/src/views/TransactionsView.tsx` and `apps/spa/src/views/GoalsView.tsx`, delete the
-    `OfflineStatus` and `reviewChanges` imports and the `intro` prop that renders it. In
+    `OfflineStatus` import, the `reviewEntries` or `reviewGroup` import and the `intro` prop that
+    renders it. In
     `NoteEditorView.tsx`, also delete the `watchNotesQueue` import and the effect that calls it.
-    Nothing then imports `apps/spa/src/views/review-changes.ts`. Delete it and
-    `apps/spa/src/views/review-changes.test.ts`. In `TagEditorView.tsx` and
+    Nothing then imports `apps/spa/src/views/review-entries.ts` and
+    `apps/spa/src/views/review-changes.ts`. Delete them and their tests, `review-entries.test.ts`
+    and `review-changes.test.ts`. In `TagEditorView.tsx` and
     `apps/spa/src/views/GroupEditorView.tsx`, delete the `currentLayer` import and make the check
     that calls it `false`. In `apps/spa/src/notes-off.test.tsx`, delete the test "gives the notes
     store no device copy or queue while it is off, and the tags store keeps its own" and the

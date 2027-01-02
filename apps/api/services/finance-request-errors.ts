@@ -209,6 +209,7 @@ const ACCOUNT_ERROR_CODES: Record<
   ACCOUNT_ARCHIVED: "conflict",
   ACCOUNT_HAS_TRANSACTIONS: "conflict",
   ACCOUNT_HAS_RECURRING_RULES: "conflict",
+  ACCOUNT_HAS_DELETED_ITEMS: "conflict",
   ACCOUNT_LIMIT_REACHED: "conflict",
   ACCOUNT_NOT_FOUND: "not_found",
   ACCOUNT_NOT_VALUED: "conflict",

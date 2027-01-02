@@ -2,6 +2,7 @@ import type { Context } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import { AccountError, type AccountErrorCode, AccountVersionConflictError } from "@domain/accounts"
 import { AccessError } from "@domain/identity"
+import { TRANSACTION_RESTORE_DAYS } from "@domain/transactions"
 import type { APIContext } from "../../_types.ts"
 import {
   codeForStatus,
@@ -37,11 +38,16 @@ const ERROR_DEFINITIONS: Record<AccountFeatureErrorCode, ErrorDefinition> = {
   ACCOUNT_ARCHIVED: { status: 409, message: "An archived account cannot be the default" },
   ACCOUNT_HAS_TRANSACTIONS: {
     status: 409,
-    message: "The account has entries: archive it instead, or delete its entries first",
+    message: "The account has entries: archive it instead",
   },
   ACCOUNT_HAS_RECURRING_RULES: {
     status: 409,
-    message: "Repeating entries use the account: archive it instead, or delete them first",
+    message: "Repeating entries use the account: archive it instead",
+  },
+  ACCOUNT_HAS_DELETED_ITEMS: {
+    status: 409,
+    message:
+      `Deleted entries or repeating entries still use the account: archive it instead, or delete it once they are removed for good, ${TRANSACTION_RESTORE_DAYS} days after their delete`,
   },
   ACCOUNT_LIMIT_REACHED: { status: 409, message: "The household cannot hold more accounts" },
   ACCOUNT_NOT_FOUND: { status: 404, message: "Account not found" },

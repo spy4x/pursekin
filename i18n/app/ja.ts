@@ -3086,6 +3086,12 @@ export default {
   "Accounts.valueAsOf": "{date}時点の評価額",
   "Accounts.balanceAsOf": "{date}時点の残高",
   "Accounts.balanceTooLarge": "大きすぎて表示できません",
+  "Accounts.savedCopyTitle": "口座の保存済みコピー",
+  "Accounts.savedCopyBody":
+    "サーバーに接続できません。このデバイスに保存された残高と純資産を表示しています：{time}。それ以降の変更は含まれていません。",
+  "Accounts.waiting": {
+    "other": "取引の変更{count}件が送信待ちのため、この残高にはまだ反映されていません。",
+  },
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
   "AccountEditor.valueSummary": "評価額 {amount} · {date}時点",
@@ -3513,8 +3519,6 @@ export default {
   "AssignDialog.categoryRequired": "カテゴリを選んでください。",
   "AssignDialog.amount": "{month}の割り当て額",
   "AssignDialog.hint": "{month}だけの分です。残った分は翌月に繰り越されます。",
-  "AssignDialog.parentHint":
-    "どのサブカテゴリにも含まれない{name}のお金です。サブカテゴリにはそれぞれの袋があります。",
   "AssignDialog.amountRange": "0以上の金額を入力してください。",
   "AssignDialog.availableNow": "いま使える額{amount}",
   "AssignDialog.ready": "割り当て可能{amount}",
@@ -3814,6 +3818,8 @@ export default {
   "Transactions.showDeleted": "削除した取引を表示",
   "Transactions.deletedTitle": "削除した取引",
   "Transactions.deletedHint": "削除した取引は{days}日後に完全に消去されます。",
+  "Transactions.deletedFull":
+    "この一覧に表示されるのは、最新の取引{transactions}件と振替{transfers}件だけです。それより大きなインポートを元に戻すには、ファイルをもう一度インポートしてください。",
   "Transactions.deletedEmpty": "削除した取引はありません",
   "Transactions.back": "取引に戻る",
   "Transactions.deletedOn": "<date>{date}</date>に削除",
@@ -4017,6 +4023,8 @@ export default {
   "RecurringEditor.loading": "定期取引を読み込んでいます…",
   "RecurringEditor.notFound": "定期取引が見つかりません",
   "RecurringEditor.notFoundHint": "削除されたか、別の世帯のものかもしれません。",
+  "RecurringEditor.splitDropped":
+    "定期取引は分割できないため、分割はコピーされていません。全額が下のカテゴリに入ります。",
   "RecurringEditor.accountAmountHint": "空欄にすると、取引ごとにその日付のレートで換算します。",
   "RecurringEditor.repeat": "繰り返し",
   "RecurringEditor.every": "間隔",

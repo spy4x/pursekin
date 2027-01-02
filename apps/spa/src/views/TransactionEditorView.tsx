@@ -114,6 +114,10 @@ export function TransactionEditorView(
     accountId,
     categoryId,
   ])
+  // A new entry left untouched is dropped, so the next one opens with that day's date.
+  useEffect(() => () => {
+    if (store.form.value?.id === null && !store.unsaved.value) store.closeForm()
+  }, [])
   useEffect(() => {
     if (transactionId !== null && entry) store.startEdit(entry.id)
   }, [transactionId, entry, form === null])
