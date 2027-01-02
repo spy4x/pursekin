@@ -13,7 +13,7 @@ import { recurringStore } from "../state/recurring.ts"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "../state/recurring-refusal.ts"
 import { toasts } from "../state/toasts.ts"
 import { useLinkedGroup } from "./linked-group.ts"
-import { useRecurringPlanStopped } from "./plan-refusals.ts"
+import { type PlanRefusalSources, useRecurringPlanStopped } from "./plan-refusals.ts"
 import { transactionAccounts, transactionCategories } from "./transaction-rows.ts"
 import { recurringScreenRows, recurringUndoText } from "./recurring-rows.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
@@ -27,16 +27,17 @@ const network = createOnlineStatus()
  * here, where the editor sends the person. `?group=` opens a household other than the selected one
  * (`useLinkedGroup`).
  */
-export function RecurringView() {
+export function RecurringView({ planSources }: { planSources?: PlanRefusalSources } = {}) {
   const [, navigate] = useLocation()
   const t = useAppText()
   const store = recurringStore
   // The Clipper and bill reminders name their household in the link (`?group=`), which may not be
   // the selected one.
   const groupId = useLinkedGroup()
-  const planStopped = useRecurringPlanStopped(groupId)
+  const planStopped = useRecurringPlanStopped(groupId, planSources)
   const [skipping, setSkipping] = useState<string | null>(null)
   const [skipError, setSkipError] = useState<Message | null>(null)
+  useEffect(() => network.watch(), [])
   useEffect(() => {
     if (!groupId) return
     void store.open(groupId)

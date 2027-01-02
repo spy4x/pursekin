@@ -331,8 +331,11 @@ describe("useRecurringPlanStopped", () => {
     expect(shown()).toEqual([`running`])
 
     const disabled = immediateBilling({ planId: TEST_FREE_PLAN.id, enabled: false })
+    await act(() => render(null, root!))
+    root = window.document.createElement("div") as unknown as HTMLElement
     await act(() => render(<StoppedPage groupId={HOME} billing={disabled.billing} />, root!))
     await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(disabled.reads).toEqual([HOME])
     expect(shown()).toEqual([`running`])
 
     const unlimited = immediateBilling({ planId: TEST_FREE_PLAN.id })

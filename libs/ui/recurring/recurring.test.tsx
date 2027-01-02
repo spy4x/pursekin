@@ -297,7 +297,7 @@ describe("RecurringScreen", () => {
   it("leaves out Billing action and ask-owner text when selling is off", async () => {
     await mount(
       <SellingContext.Provider value={false}>
-        <RecurringScreen {...screen} planStopped={{ canUpgrade: false }} />
+        <RecurringScreen {...screen} planStopped={{ canUpgrade: true }} />
       </SellingContext.Provider>,
     )
     expect(text("[data-e2e=recurring-plan-stopped]")).toContain("Home has no paid plan")
