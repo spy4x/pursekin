@@ -55,8 +55,11 @@ import {
 } from "./statement-file.ts"
 
 /** The columns every statement reads into, whatever its format, and the mapping they take. */
-export const COLUMNS = [`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`]
-export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 }
+export const COLUMNS = [`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`, `Line`]
+export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5, line: 6 }
+
+/** The date cell of a line the read could not read: the check refuses the row by its line. */
+const UNREADABLE = `unreadable`
 
 /** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
 const WRITE_BATCH = 1_000
@@ -114,6 +117,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       { key: `payee`, label: `Payee` },
       { key: `memo`, label: `Memo` },
       { key: `reference`, label: `Reference` },
+      { key: `line`, label: `Line` },
       { key: `category`, label: `Category`, choice: true },
       { key: `transfer`, label: `Transfer`, choice: true },
     ],
@@ -129,13 +133,19 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
         row.payee ?? ``,
         row.memo ?? ``,
         row.reference ?? ``,
+        String(row.line),
       ])
+      for (const { line } of statement.rowErrors) {
+        rows.push([UNREADABLE, ``, ``, ``, ``, ``, String(line)])
+      }
+      rows.sort((a, b) => Number(a[MAPPING.line]) - Number(b[MAPPING.line]))
       return ok({ columns: [...COLUMNS], rows, mapping: { ...MAPPING } })
     },
     check(row, mapping, options) {
       const { currency } = options as StatementOptions
       const problems: ImportReason[] = []
       const date = cellOf(row, mapping, `date`)
+      if (date === UNREADABLE) return err([{ code: `lineUnreadable` }])
       if (!isCalendarDate(date)) problems.push({ code: `dateInvalid` })
       const stated = cellOf(row, mapping, `currency`)
       let amount = 0
