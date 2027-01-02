@@ -531,6 +531,7 @@ export default {
   "Import.noValidFixed": "每一行都有问题。请修改文件后重新上传。",
   "ImportReason.savedBefore": "之前已保存",
   "ImportReason.matchesTransfer": "与一笔转账匹配",
+  "ImportReason.matchesEntry": "可能与 {entry}（{date}）匹配",
   "ImportReason.noteTitleTaken": "已有同名笔记",
   "ImportReason.positionHeld": "此账户中已有",
   "ImportReason.listedTwice": "在此文件中重复出现",

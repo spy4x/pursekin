@@ -16,7 +16,15 @@ const ENGLISH = translator(`en`)
 const words = historyImportView(NO_STATEMENT_DATA).words
 
 /** Every value any code's words name. */
-const VALUES = { field: `amount`, currency: `JPY`, held: `USD`, stated: `EUR`, max: 200 }
+const VALUES = {
+  field: `amount`,
+  currency: `JPY`,
+  held: `USD`,
+  stated: `EUR`,
+  max: 200,
+  entry: `Coffee`,
+  date: `2026-01-10`,
+}
 
 describe("why a row is refused or left out", () => {
   for (const [language, catalog] of Object.entries({ de, ru, ar })) {
@@ -41,5 +49,16 @@ describe("why a row is refused or left out", () => {
     const t = translator(`de`, de as Catalog)
     expect(reasonText(t, words(t), { code: `fieldEmpty`, values: { field: `amount` } }))
       .toBe(`Betrag: leer`)
+  })
+
+  it("names the matched entry and date for matchesEntry, formatting ISO dates when provided", () => {
+    const reason: ImportReason = {
+      code: `matchesEntry`,
+      values: { entry: `Morning coffee`, date: `2026-01-10` },
+    }
+    expect(reasonText(ENGLISH, words(ENGLISH), reason))
+      .toBe(`Likely matches Morning coffee (2026-01-10)`)
+    expect(reasonText(ENGLISH, words(ENGLISH), reason, () => `10 Jan 2026`))
+      .toBe(`Likely matches Morning coffee (10 Jan 2026)`)
   })
 })

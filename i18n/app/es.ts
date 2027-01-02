@@ -702,6 +702,7 @@ export default {
     "Todas las filas tienen un problema. Corrige el archivo y vuelve a subirlo.",
   "ImportReason.savedBefore": "Ya guardada",
   "ImportReason.matchesTransfer": "Coincide con una transferencia",
+  "ImportReason.matchesEntry": "Probablemente coincide con {entry} ({date})",
   "ImportReason.noteTitleTaken": "Ya existe una nota con este título",
   "ImportReason.positionHeld": "Ya está en esta cuenta",
   "ImportReason.listedTwice": "Aparece dos veces en este archivo",

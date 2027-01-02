@@ -479,9 +479,14 @@ from the bytes, never the file name.
   reference is set. A row with a reference matches by date, amount and memo only an entry without
   one, since another reference is another payment. Each stored entry matches one row, so two equal
   rows in one file are both saved the first time. A row is skipped as "Matches a transfer" when a
-  live transfer into or out of the account has its amount within 3 days. That skip is overridable,
-  since an expense may equal an unrelated transfer: a row the person keeps is saved as an entry,
-  with its payee memory's category as a suggestion. "Saved before" is final. A row left to save is
+  live transfer into or out of the account has its amount within 3 days. A row left after that is
+  skipped as likely matching a live typed or repeating entry in the same account (not one imported
+  from a bank statement or history) when it has the same amount within 3 days; each entry matches
+  at most one row (nearest date first, excluding entries already matched as "Saved before"), and
+  the skip names the matched entry (its memo, or its category name when the memo is empty, plus its
+  date). Both skips are overridable, since an expense may equal an unrelated transfer or another
+  entry: a row the person keeps with "Import anyway" is saved as an entry, with its payee memory's
+  category as a suggestion. "Saved before" is final. A row left to save is
   proposed as a transfer (its `transfer` suggestion is that entry's id) when another live account of
   the household in the same currency has a live entry of the opposite amount within 3 days, such as
   from this one, saved from that account's statement or typed by hand. Each entry is proposed for

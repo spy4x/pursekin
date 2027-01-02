@@ -2147,6 +2147,261 @@ Deno.test("statement transfers: Undo deletes only its own import's transfers, ev
 })
 // #endregion Transfers between the household's accounts
 
+// #region Likely matches against typed and repeating entries
+
+/** Inserts a live typed (or repeating, when `recurringRuleId` is set) entry in `accountId`. */
+async function manualEntry(
+  sql: postgres.Sql,
+  h: Household,
+  options: {
+    accountId?: string
+    amount: number
+    date: string
+    memo: string
+    categoryId?: string
+    recurring?: boolean
+    deleted?: boolean
+  },
+): Promise<string> {
+  const id = uuidV7()
+  const accountId = options.accountId ?? h.bank
+  const categoryId = options.categoryId ?? (options.amount < 0 ? h.groceries : h.salary)
+  await new PostgresTransactionRepository(sql).create(
+    {
+      groupId: h.groupId,
+      id,
+      accountId,
+      categoryId,
+      kind: options.amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME,
+      amount: Math.abs(options.amount),
+      currency: `EUR`,
+      memo: options.memo,
+      date: options.date,
+      allowance: null,
+    } as Parameters<PostgresTransactionRepository[`create`]>[0],
+    h.owner,
+  )
+  if (options.recurring) {
+    const ruleId = uuidV7()
+    await sql`
+      INSERT INTO recurring_rules (
+        id, group_id, account_id, category_id, kind, amount, currency,
+        memo, rrule, start_date, change_sequence, created_by_user_id, updated_by_user_id
+      ) VALUES (
+        ${ruleId}, ${h.groupId}, ${accountId}, ${categoryId},
+        ${options.amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME},
+        ${Math.abs(options.amount)}, 'EUR', ${options.memo}, 'FREQ=MONTHLY',
+        ${options.date}::date, 1, ${h.owner}, ${h.owner}
+      )
+    `
+    await sql`
+      UPDATE transactions SET recurring_rule_id = ${ruleId}, occurrence_date = ${options.date}::date
+      WHERE id = ${id}
+    `
+  }
+  if (options.deleted) {
+    await sql`UPDATE transactions SET deleted_at = CURRENT_TIMESTAMP WHERE id = ${id}`
+  }
+  return id
+}
+
+Deno.test("statement likely duplicates: flags typed and repeating entries with different memo within 3 days", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await manualEntry(sql, h, { amount: -450, date: `2026-01-10`, memo: `Morning coffee` })
+    await manualEntry(sql, h, {
+      amount: -1200,
+      date: `2026-01-12`,
+      memo: `Monthly music`,
+      recurring: true,
+    })
+    const read = await uploaded(
+      sql,
+      h,
+      statement([
+        [`2026-01-10`, `POS COFFEE SHOP`, -450],
+        [`2026-01-15`, `STREAMING BILL`, -1200],
+      ]),
+    )
+    const reviews = (await preview(sql, h, read.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([
+      { code: `matchesEntry`, values: { entry: `Morning coffee`, date: `2026-01-10` } },
+      { code: `matchesEntry`, values: { entry: `Monthly music`, date: `2026-01-12` } },
+    ])
+    expect(reviews.map((review) => review.overridable)).toEqual([true, true])
+  })
+})
+
+Deno.test("statement likely duplicates: falls back to category name for empty memo and truncates long memos to 40 code points", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const longMemo = `Supermarket purchase at the corner store on Elm Street`
+    await manualEntry(sql, h, {
+      amount: -450,
+      date: `2026-01-10`,
+      memo: `   `,
+      categoryId: h.groceries,
+    })
+    await manualEntry(sql, h, {
+      amount: -2500,
+      date: `2026-01-10`,
+      memo: longMemo,
+    })
+    const read = await uploaded(
+      sql,
+      h,
+      statement([
+        [`2026-01-10`, `CARD 1`, -450],
+        [`2026-01-10`, `CARD 2`, -2500],
+      ]),
+    )
+    const reviews = (await preview(sql, h, read.id)).reviews!
+    expect(reviews[0].skip).toEqual({
+      code: `matchesEntry`,
+      values: { entry: `Groceries`, date: `2026-01-10` },
+    })
+    const truncated = `${Array.from(longMemo).slice(0, 39).join(``)}…`
+    expect(Array.from(truncated)).toHaveLength(40)
+    expect(reviews[1].skip).toEqual({
+      code: `matchesEntry`,
+      values: { entry: truncated, date: `2026-01-10` },
+    })
+  })
+})
+
+Deno.test("statement likely duplicates: ignores entries past 3 days, other amounts, opposite sign, other accounts, deleted, or imported", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    // Past 3 days (4 days away)
+    await manualEntry(sql, h, { amount: -100, date: `2026-01-06`, memo: `Too old` })
+    // Opposite sign
+    await manualEntry(sql, h, { amount: 200, date: `2026-01-10`, memo: `Income` })
+    // Different amount
+    await manualEntry(sql, h, { amount: -301, date: `2026-01-10`, memo: `Off by cent` })
+    // Another account
+    await manualEntry(sql, h, {
+      accountId: h.savings,
+      amount: -400,
+      date: `2026-01-10`,
+      memo: `Other account`,
+    })
+    // Soft-deleted
+    await manualEntry(sql, h, {
+      amount: -500,
+      date: `2026-01-10`,
+      memo: `Deleted`,
+      deleted: true,
+    })
+    // Previously imported from a bank statement (different memo, 1 day off)
+    const prior = await uploaded(sql, h, statement([[`2026-01-09`, `Prior bank row`, -600]]))
+    await confirm(sql, h, prior.id)
+
+    const read = await uploaded(
+      sql,
+      h,
+      statement([
+        [`2026-01-10`, `Row 1`, -100],
+        [`2026-01-10`, `Row 2`, -200],
+        [`2026-01-10`, `Row 3`, -300],
+        [`2026-01-10`, `Row 4`, -400],
+        [`2026-01-10`, `Row 5`, -500],
+        [`2026-01-10`, `Row 6`, -600],
+      ]),
+    )
+    const reviews = (await preview(sql, h, read.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([null, null, null, null, null, null])
+  })
+})
+
+Deno.test("statement likely duplicates: savedBefore consumes its entry, matching is 1-to-1 nearest first, and matchesTransfer wins", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    // Exact match entry (should be consumed by Pass 1 savedBefore, leaving row 2 unskipped)
+    await manualEntry(sql, h, { amount: -700, date: `2026-01-10`, memo: `Bakery` })
+    // Single typed entry for two statement rows of same amount (nearest wins)
+    await manualEntry(sql, h, { amount: -800, date: `2026-01-10`, memo: `Lunch` })
+    // Both a transfer side and a typed entry (transfer wins)
+    await manualEntry(sql, h, { amount: -900, date: `2026-01-10`, memo: `Typed 9` })
+    await new PostgresTransferRepository(sql).create(
+      {
+        groupId: h.groupId,
+        id: uuidV7(),
+        fromAccountId: h.bank,
+        toAccountId: h.savings,
+        sentAmount: 900,
+        memo: ``,
+        date: `2026-01-10`,
+        allowance: null,
+      } as Parameters<PostgresTransferRepository[`create`]>[0],
+      h.owner,
+    )
+
+    const read = await uploaded(
+      sql,
+      h,
+      statement([
+        [`2026-01-10`, `Bakery`, -700],
+        [`2026-01-11`, `Bakery card`, -700],
+        [`2026-01-12`, `Far row`, -800],
+        [`2026-01-10`, `Near row`, -800],
+        [`2026-01-10`, `Transfer row`, -900],
+      ]),
+    )
+    const reviews = (await preview(sql, h, read.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([
+      SKIP_SAVED_BEFORE,
+      null,
+      null,
+      { code: `matchesEntry`, values: { entry: `Lunch`, date: `2026-01-10` } },
+      SKIP_TRANSFER,
+    ])
+    expect(reviews.map((review) => review.overridable)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+    ])
+  })
+})
+
+Deno.test("statement likely duplicates: keeping a matchesEntry row saves it with its remembered category; savedBefore stays skipped", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    // Remember Shopping for Cafe Nero from an earlier import
+    const earlier = await uploaded(sql, h, statement([[`2026-01-01`, `Cafe Nero`, -450]]))
+    await confirm(sql, h, earlier.id, { "1": { category: h.shopping } })
+
+    await manualEntry(sql, h, { amount: -450, date: `2026-01-10`, memo: `Espresso` })
+    await manualEntry(sql, h, { amount: -550, date: `2026-01-10`, memo: `Exact` })
+
+    const read = await uploaded(
+      sql,
+      h,
+      statement([
+        [`2026-01-11`, `Cafe Nero`, -450],
+        [`2026-01-10`, `Exact`, -550],
+      ]),
+    )
+    const reviews = (await preview(sql, h, read.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([
+      { code: `matchesEntry`, values: { entry: `Espresso`, date: `2026-01-10` } },
+      SKIP_SAVED_BEFORE,
+    ])
+    expect(reviews.map((review) => review.overridable)).toEqual([true, false])
+    expect(reviews[0].suggestions.category).toBe(h.shopping)
+
+    expect(await confirm(sql, h, read.id, undefined, NO_BILLING, [1, 2])).toMatchObject({
+      savedCount: 1,
+      skippedCount: 1,
+    })
+    const saved = (await entries(sql, h.groupId)).filter((row) => row.date === `2026-01-11`)
+    expect(saved).toMatchObject([{ amount: -450, categoryId: h.shopping }])
+  })
+})
+
+// #endregion Likely matches against typed and repeating entries
+
 // #region The route
 // Imports travel over HTTP only, never the socket or `/api/call`: a file is an upload
 // (`apps/api/routes/imports.ts`). These run the route on the real handlers and this database.

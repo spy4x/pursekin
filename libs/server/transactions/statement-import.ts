@@ -53,6 +53,9 @@ import {
   readStatementFile,
   saveFormat,
 } from "./statement-file.ts"
+import { Counter, entryLabel, skipMatchesEntry, transferMatcher } from "./statement-matching.ts"
+
+export { Counter, skipMatchesEntry }
 
 /** The columns every statement reads into, whatever its format, and the mapping they take. */
 export const COLUMNS = [`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Reference`, `Line`]
@@ -485,8 +488,9 @@ async function reviewStatement(
   const references = [
     ...new Set(values.flatMap((value) => value.reference === null ? [] : [value.reference])),
   ]
-  const entries = await tx<{ key: string; reference: string | null }[]>`
+  const entries = await tx<{ id: string; key: string; reference: string | null }[]>`
     SELECT
+      id,
       CASE WHEN bank_account_id IS NOT NULL
         THEN to_char(bank_date, 'YYYY-MM-DD') || '|' || bank_amount::text || '|' || bank_memo
         ELSE to_char(date, 'YYYY-MM-DD') || '|' || account_amount::text || '|' || memo
@@ -506,16 +510,25 @@ async function reviewStatement(
   // Entries with a reference, keyed by it, and the date-amount-memo keys of the rest of each kind.
   const keysOfReference = new Map<string, string[]>()
   const referenced = new Counter()
-  const unreferenced = new Counter()
+  const unreferenced = new Map<string, string[]>()
+  const matchedIds = new Set<string>()
   for (const entry of entries) {
     if (entry.reference === null) {
-      unreferenced.add(entry.key)
+      const ids = unreferenced.get(entry.key) ?? []
+      ids.push(entry.id)
+      unreferenced.set(entry.key, ids)
       continue
     }
     referenced.add(entry.key)
     const keys = keysOfReference.get(entry.reference) ?? []
     keys.push(entry.key)
     keysOfReference.set(entry.reference, keys)
+  }
+  const takeUnreferenced = (key: string): boolean => {
+    const id = unreferenced.get(key)?.pop()
+    if (id === undefined) return false
+    matchedIds.add(id)
+    return true
   }
   const skips: (ImportReason | null)[] = values.map((value) => {
     if (value.reference === null) return null
@@ -531,8 +544,8 @@ async function reviewStatement(
     // A row with a reference never matches an entry with another one: that is another payment.
     // It may match an entry without one, typed by hand or brought back from an export.
     const saved = value.reference === null
-      ? referenced.take(key) || unreferenced.take(key)
-      : unreferenced.take(key)
+      ? referenced.take(key) || takeUnreferenced(key)
+      : takeUnreferenced(key)
     if (saved) skips[index] = SKIP_SAVED_BEFORE
   })
   const sides = await tx<{ day: number; amount: string }[]>`
@@ -551,6 +564,53 @@ async function reviewStatement(
     const side = takeSide(String(value.amount), dayOf(value.date))
     if (side) skips[index] = SKIP_TRANSFER
   })
+  // Pass 3: flag remaining rows likely matching a live typed or repeating entry in the same
+  // account (not imported from a bank statement or history) with the same amount within 3 days.
+  const unskippedAmounts = [
+    ...new Set(
+      values.flatMap((value, index) => skips[index] === null ? [String(value.amount)] : []),
+    ),
+  ]
+  if (unskippedAmounts.length > 0) {
+    const manual = await tx<{
+      id: string
+      day: number
+      date: string
+      amount: string
+      memo: string
+      category: string
+    }[]>`
+      SELECT transactions.id,
+        (transactions.date - DATE '1970-01-01') AS day,
+        to_char(transactions.date, 'YYYY-MM-DD') AS date,
+        transactions.account_amount::text AS amount,
+        transactions.memo,
+        categories.name AS category
+      FROM transactions
+      JOIN categories ON categories.id = transactions.category_id
+        AND categories.group_id = transactions.group_id
+      WHERE transactions.group_id = ${groupId}
+        AND transactions.account_id = ${options.accountId}
+        AND transactions.deleted_at IS NULL
+        AND transactions.import_batch_id IS NULL
+        AND transactions.bank_account_id IS NULL
+        AND transactions.bank_reference IS NULL
+        AND transactions.account_amount = ANY(${unskippedAmounts}::bigint[])
+        AND transactions.date BETWEEN ${from}::date - ${TRANSFER_MATCH_DAYS}::int
+          AND ${to}::date + ${TRANSFER_MATCH_DAYS}::int
+      ORDER BY transactions.date, transactions.id
+    `
+    const takeManual = transferMatcher(manual.filter((entry) => !matchedIds.has(entry.id)))
+    for (let distance = 0; distance <= TRANSFER_MATCH_DAYS; distance++) {
+      values.forEach((value, index) => {
+        if (skips[index] !== null) return
+        const match = takeManual(String(value.amount), dayOf(value.date), distance)
+        if (match) {
+          skips[index] = skipMatchesEntry(entryLabel(match.memo, match.category), match.date)
+        }
+      })
+    }
+  }
   // A row left is proposed as a transfer when another live account of the household in the same
   // currency has a live entry of the opposite amount within three days: the other side, which that
   // account's statement or a person saved as an entry. Give every amount a turn before repeats,
@@ -584,7 +644,7 @@ async function reviewStatement(
   return skips.map((skip, index) => {
     const category = memory.get(keys[index])
     const kind = values[index].amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME
-    const overridable = skip === SKIP_TRANSFER
+    const overridable = skip?.code === `matchesTransfer` || skip?.code === `matchesEntry`
     const suggestions: Record<string, string> = {}
     if ((skip === null || overridable) && category && categoryFitsKind(kind, category.kind)) {
       suggestions.category = category.id
@@ -598,34 +658,6 @@ async function reviewStatement(
 /** A date like 2026-01-31 as days since 1970-01-01, as the review's queries answer them. */
 function dayOf(date: string): number {
   return parseIsoDate(date) / 86_400_000
-}
-
-/**
- * Index input positions by amount and day. Each call consumes the nearest free item, breaking
- * ties by input order. Only the head of each day's queue within the match window can win.
- */
-function transferMatcher<T extends { amount: string; day: number }>(items: readonly T[]) {
-  const amounts = new Map<string, Map<number, number[]>>()
-  // Build backwards so pop() takes the first item without moving the rest.
-  for (let index = items.length - 1; index >= 0; index--) {
-    const { amount, day } = items[index]
-    const days = amounts.get(amount) ?? new Map<number, number[]>()
-    amounts.set(amount, days)
-    const positions = days.get(day) ?? []
-    positions.push(index)
-    days.set(day, positions)
-  }
-  return (amount: string, day: number): T | undefined => {
-    const days = amounts.get(amount)
-    if (!days) return undefined
-    for (let distance = 0; distance <= TRANSFER_MATCH_DAYS; distance++) {
-      const before = days.get(day - distance)
-      const after = days.get(day + distance)
-      const queue = (before?.at(-1) ?? Infinity) < (after?.at(-1) ?? Infinity) ? before : after
-      const index = queue?.pop()
-      if (index !== undefined) return items[index]
-    }
-  }
 }
 
 /** An entry of another account chosen as a row's other side, as the save reads it. */
@@ -726,21 +758,4 @@ async function chosenCounterparts(
 /** A row's date, amount and memo, as the review's query keys a stored entry. */
 function keyOf(value: StatementValue): string {
   return `${value.date}|${value.amount}|${value.memo}`
-}
-
-/** How many of each key are left to match. */
-export class Counter {
-  private readonly counts = new Map<string, number>()
-
-  add(key: string): void {
-    this.counts.set(key, (this.counts.get(key) ?? 0) + 1)
-  }
-
-  /** Takes one `key`, answering whether one was left. */
-  take(key: string): boolean {
-    const count = this.counts.get(key) ?? 0
-    if (count === 0) return false
-    this.counts.set(key, count - 1)
-    return true
-  }
 }

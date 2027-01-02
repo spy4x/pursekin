@@ -204,7 +204,7 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
                       {MISFITS.includes(review.skip.code) && (
                         <IconExclamationCircle class="h-5 w-4 shrink-0" />
                       )}
-                      <span>{reasonText(t, words, review.skip)}</span>
+                      <span class="wrap-anywhere">{reasonText(t, words, review.skip, dateOf)}</span>
                     </span>{" "}
                     <KeepRow props={props} review={review} />
                   </div>

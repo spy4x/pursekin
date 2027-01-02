@@ -793,6 +793,7 @@ export default {
   "Import.noValidFixed": "في كل صف مشكلة. أصلِح الملف وارفعه مرة أخرى.",
   "ImportReason.savedBefore": "محفوظ من قبل",
   "ImportReason.matchesTransfer": "يطابق تحويلًا",
+  "ImportReason.matchesEntry": "يطابق على الأرجح {entry} ({date})",
   "ImportReason.noteTitleTaken": "توجد ملاحظة بهذا العنوان",
   "ImportReason.positionHeld": "موجود بالفعل في هذا الحساب",
   "ImportReason.listedTwice": "مكرر في هذا الملف",

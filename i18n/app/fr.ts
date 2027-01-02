@@ -719,6 +719,7 @@ export default {
     "Chaque ligne a un problème. Corrigez le fichier et importez-le de nouveau.",
   "ImportReason.savedBefore": "Déjà enregistrée",
   "ImportReason.matchesTransfer": "Correspond à un virement",
+  "ImportReason.matchesEntry": "Correspond probablement à {entry} ({date})",
   "ImportReason.noteTitleTaken": "Une note porte déjà ce titre",
   "ImportReason.positionHeld": "Déjà dans ce compte",
   "ImportReason.listedTwice": "Deux fois dans ce fichier",

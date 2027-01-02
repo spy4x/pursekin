@@ -573,7 +573,7 @@ async function reviewTransfers(
   candidates: { id: string; day: number; amount: string }[],
   sides: { day: number; amount: string }[] = [],
 ) {
-  const results = [[], sides, candidates]
+  const results = [[], sides, [], candidates]
   const tx = (() => Promise.resolve(results.shift())) as unknown as ImportReadContext[`tx`]
   return await statementImportKind.review!(tx, rows, {
     ...CONTEXT,
