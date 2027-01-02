@@ -1493,6 +1493,7 @@ GroupMembers.unnamed	aab150636b979b37
 GroupMembers.waitingForDeletion	385a8a4059d7ed20
 GroupMembers.you	bb0347a468d97e98
 GroupMoveAll.cancel	19766ed6ccb2f4a3
+GroupMoveAll.categoriesMerged	2f9560d12c58c0e9
 GroupMoveAll.delete	8d5b62380e32ac40
 GroupMoveAll.done	ff1caa349f47d5c6
 GroupMoveAll.doneUnnamed	89914279d82f5bc2
@@ -1501,6 +1502,7 @@ GroupMoveAll.doneWithTagsUnnamed	7446763d049bc2b4
 GroupMoveAll.explanation	e30ebad6ebc6b59a
 GroupMoveAll.failed	f1a31e4f3deeba0f
 GroupMoveAll.keep	16f54bc6b425e208
+GroupMoveAll.limitsKept	52b915854e7e18f9
 GroupMoveAll.moving	d6b618622216993e
 GroupMoveAll.notes	5919666aa1168829
 GroupMoveAll.submit	1ce303a3b27f481a

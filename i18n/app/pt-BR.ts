@@ -1094,6 +1094,19 @@ export default {
     "Movemos {notes} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Movemos {notes} e {tags} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} categoria existia nos dois grupos e agora é uma só.",
+    "many": "{count} de categorias existiam nos dois grupos e agora cada uma é uma só.",
+    "other": "{count} categorias existiam nos dois grupos e agora cada uma é uma só.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Em {count} categoria, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "many":
+      "Em {count} de categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "other":
+      "Em {count} categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+  },
   "GroupMoveAll.keep": "Manter o grupo",
   "GroupMoveAll.delete": "Excluir “{name}”…",
   "GroupMoveAll.failed": "Não foi possível mover os dados",

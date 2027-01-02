@@ -12,8 +12,8 @@ type BudgetMoveContext = Pick<
  * returns how many moved. Each keeps its id, its category, its month, its amount and currency, and
  * its author; its version grows by one and it is stamped with the target's change.
  *
- * A row goes wherever its category goes, and the categories' move takes all of them with their ids,
- * so a row never meets a target row of the same category and month
+ * A row goes wherever its category goes. A category the target has too becomes the target's, and
+ * `budget-merge.ts` ran first, so a row never meets a target row of the same category and month
  * (`budgets_group_category_month_key`). Rows and categories move in separate statements, so this
  * one defers the rows' category key to the move's commit (migration `2026_12_22_0001`) and must
  * run before the categories move.

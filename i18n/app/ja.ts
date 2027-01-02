@@ -927,6 +927,13 @@ export default {
     "{notes}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
   "GroupMoveAll.doneWithTagsUnnamed":
     "{notes}と{tags}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "両方のグループにあったカテゴリ{count}件を、それぞれ1つにまとめました。",
+  },
+  "GroupMoveAll.limitsKept": {
+    "other":
+      "カテゴリ{count}件では、両方のグループに同じ月の予算がありました。その月は移動先のグループの予算が残ります。",
+  },
   "GroupMoveAll.keep": "グループを残す",
   "GroupMoveAll.delete": "「{name}」を削除…",
   "GroupMoveAll.failed": "データを移動できませんでした",
