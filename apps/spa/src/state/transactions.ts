@@ -16,6 +16,7 @@ import type { Message } from "@ui/shell/message.ts"
 import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
+import { fetchOnlineTransactions } from "./transactions-changes.ts"
 import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
 import { fieldsOf, sameFields } from "./transaction-fields.ts"
 import { sentVersion } from "./sent-version.ts"
@@ -765,51 +766,9 @@ export function createTransactionsStore(
   }
 }
 
-/** One page of `group.changes`, as far as the entries go. */
-interface ChangesPage {
-  status: string
-  through?: number
-  more?: boolean
-  upserts?: { transactions?: TransactionItem[] }
-  tombstones?: { kind: string; id: string }[]
-}
-
-const FULL_READ_ATTEMPTS = 2
-
 /** Without a device copy the changes pull supplies the whole list. There is no list query. */
 export const onlineTransactions: TransactionsDependencies = {
-  async fetchList(groupId) {
-    const rows = new Map<string, TransactionItem>()
-    let after = 0
-    let attempts = 1
-    for (;;) {
-      const page = await callQuery<ChangesPage>("group.changes", { groupId, after })
-      if (page.status === "too-old") {
-        if (after > 0 && attempts < FULL_READ_ATTEMPTS) {
-          rows.clear()
-          after = 0
-          attempts++
-          continue
-        }
-        throw new Error("group.changes cursor expired")
-      }
-      if (page.status !== "changes") {
-        throw new Error(`unexpected group.changes status: ${page.status}`)
-      }
-      for (const tombstone of page.tombstones ?? []) {
-        if (tombstone.kind === "transactions") rows.delete(tombstone.id)
-      }
-      for (const item of page.upserts?.transactions ?? []) {
-        rows.set(item.id, item)
-      }
-      if (!page.more) break
-      if (page.through === undefined || page.through <= after) {
-        throw new Error("group.changes cursor did not advance")
-      }
-      after = page.through
-    }
-    return [...rows.values()].sort(byDate)
-  },
+  fetchList: fetchOnlineTransactions,
   async fetchDeleted(groupId) {
     const { transactions } = await callQuery<{ transactions: TransactionItem[] }>(
       "transaction.listDeleted",
