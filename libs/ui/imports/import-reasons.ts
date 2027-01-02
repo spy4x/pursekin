@@ -17,6 +17,7 @@ export function reasonText(
   }
   const texts: Record<ImportReasonCode, () => string> = {
     savedBefore: () => t.t(`ImportReason.savedBefore`),
+    deletedBefore: () => t.t(`ImportReason.deletedBefore`),
     matchesTransfer: () => t.t(`ImportReason.matchesTransfer`),
     noteTitleTaken: () => t.t(`ImportReason.noteTitleTaken`),
     positionHeld: () => t.t(`ImportReason.positionHeld`),

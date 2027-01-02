@@ -1973,6 +1973,8 @@ CREATE TABLE transactions (
     import_batch_id UUID,
     -- #344: the statement import that replaced this entry with a transfer; see the migration.
     replaced_by_import_id UUID,
+    -- The original key of a row saved by an app history import, so edits and deletions still match.
+    history_import_key TEXT,
     CONSTRAINT transactions_account_fkey FOREIGN KEY (group_id, account_id)
         REFERENCES accounts (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT transactions_category_fkey FOREIGN KEY (group_id, category_id)
@@ -1995,7 +1997,9 @@ CREATE TABLE transactions (
     CONSTRAINT transactions_occurrence_check
         CHECK ((recurring_rule_id IS NULL) = (occurrence_date IS NULL)),
     CONSTRAINT transactions_bank_reference_check
-        CHECK (bank_reference IS NULL OR char_length(bank_reference) BETWEEN 1 AND 255)
+        CHECK (bank_reference IS NULL OR char_length(bank_reference) BETWEEN 1 AND 255),
+    CONSTRAINT transactions_history_import_key_check
+        CHECK (history_import_key IS NULL OR char_length(history_import_key) BETWEEN 1 AND 700)
 );
 
 -- An account's balance on a day, and whether it has entries (the currency lock, the delete check).
@@ -2135,6 +2139,8 @@ ALTER TABLE transactions ADD CONSTRAINT transactions_replaced_by_import_fkey
     FOREIGN KEY (replaced_by_import_id) REFERENCES imports(id) ON DELETE SET NULL;
 CREATE INDEX idx_transactions_replaced_by_import
     ON transactions (replaced_by_import_id) WHERE replaced_by_import_id IS NOT NULL;
+CREATE INDEX idx_transactions_group_history_import_key
+    ON transactions (group_id, history_import_key) WHERE history_import_key IS NOT NULL;
 
 -- Budgets: a household's monthly limit on an expense category (docs/aggregates.md). A row holds one
 -- category's amount from one month on, and a month's limit is the latest row at or before it, so
@@ -2391,6 +2397,8 @@ CREATE TABLE transfers (
     deleted_at TIMESTAMPTZ(3),
     -- #344: the statement import that saved the transfer; see the migration.
     import_batch_id UUID,
+    -- The original key of a row saved by an app history import, so edits and deletions still match.
+    history_import_key TEXT,
     CONSTRAINT transfers_from_account_fkey FOREIGN KEY (group_id, from_account_id)
         REFERENCES accounts (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT transfers_to_account_fkey FOREIGN KEY (group_id, to_account_id)
@@ -2401,7 +2409,9 @@ CREATE TABLE transfers (
         CHECK (received_amount BETWEEN 1 AND 9007199254740991),
     CONSTRAINT transfers_memo_check CHECK (char_length(memo) <= 500),
     CONSTRAINT transfers_version_check CHECK (version >= 1),
-    CONSTRAINT transfers_change_sequence_check CHECK (change_sequence >= 1)
+    CONSTRAINT transfers_change_sequence_check CHECK (change_sequence >= 1),
+    CONSTRAINT transfers_history_import_key_check
+        CHECK (history_import_key IS NULL OR char_length(history_import_key) BETWEEN 1 AND 700)
 );
 
 -- An account's balance on a day, and whether a transfer names it (the currency lock, the delete
@@ -2418,6 +2428,8 @@ ALTER TABLE transfers ADD CONSTRAINT transfers_import_batch_fkey
     FOREIGN KEY (import_batch_id) REFERENCES imports(id) ON DELETE SET NULL;
 CREATE INDEX idx_transfers_import_batch
     ON transfers (import_batch_id) WHERE import_batch_id IS NOT NULL;
+CREATE INDEX idx_transfers_group_history_import_key
+    ON transfers (group_id, history_import_key) WHERE history_import_key IS NOT NULL;
 
 -- Payee memory: the category a household last chose for a payee when it saved a bank statement
 -- (docs/imports.md, "Payee memory"). The next statement's preview suggests it for that payee's rows.

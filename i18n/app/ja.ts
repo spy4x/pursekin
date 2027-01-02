@@ -593,6 +593,7 @@ export default {
   "Import.noValidFixed":
     "すべての行に問題があります。ファイルを直して、もう一度アップロードしてください。",
   "ImportReason.savedBefore": "保存済み",
+  "ImportReason.deletedBefore": "削除済み",
   "ImportReason.matchesTransfer": "振替と一致",
   "ImportReason.noteTitleTaken": "このタイトルのメモはすでにあります",
   "ImportReason.positionHeld": "この口座にすでにあります",

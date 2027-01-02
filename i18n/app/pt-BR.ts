@@ -689,6 +689,7 @@ export default {
   "Import.outdated": "Esta prévia está desatualizada. Envie o arquivo de novo.",
   "Import.noValidFixed": "Todas as linhas têm um problema. Corrija o arquivo e envie de novo.",
   "ImportReason.savedBefore": "Já salva",
+  "ImportReason.deletedBefore": "Já excluída",
   "ImportReason.matchesTransfer": "Corresponde a uma transferência",
   "ImportReason.noteTitleTaken": "Já existe uma nota com este título",
   "ImportReason.positionHeld": "Já está nesta conta",

@@ -738,6 +738,7 @@ export default {
   "Import.outdated": "Этот предпросмотр устарел. Загрузите файл ещё раз.",
   "Import.noValidFixed": "В каждой строке есть проблема. Исправьте файл и загрузите его ещё раз.",
   "ImportReason.savedBefore": "Уже сохранено",
+  "ImportReason.deletedBefore": "Уже удалено",
   "ImportReason.matchesTransfer": "Совпадает с переводом",
   "ImportReason.noteTitleTaken": "Заметка с таким заголовком уже есть",
   "ImportReason.positionHeld": "Уже есть на этом счёте",

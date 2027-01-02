@@ -1821,6 +1821,7 @@ ImportReason.amountInvalid	e20bcab9a0fb3be5
 ImportReason.amountZero	7ae9d6da86b111af
 ImportReason.currencyMissing	97476fc2e65646e1
 ImportReason.dateInvalid	8fae3690cd472d2d
+ImportReason.deletedBefore	1a6c9e0e83ea0d0b
 ImportReason.fieldEmpty	b779ffdc02c31810
 ImportReason.fieldInvalid	1d09c48a95bde10b
 ImportReason.fieldTooLong	d7f5641ed2c1be43

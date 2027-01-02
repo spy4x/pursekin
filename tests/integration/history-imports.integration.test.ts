@@ -111,8 +111,8 @@ Deno.test("history imports: the amounts, IBAN and foreign amount of a Firefly II
     await confirm(sql, h, read.id)
     const after = await snapshot(sql, h.groupId)
     expect(after.accounts).toEqual([
-      { name: `Checking`, currency: `EUR`, aliases: [`DE00123456780000000001`] },
-      { name: `Savings`, currency: `EUR`, aliases: [] },
+      { name: `Checking`, currency: `EUR`, aliases: [`DE00123456780000000001`, `Checking`] },
+      { name: `Savings`, currency: `EUR`, aliases: [`Savings`] },
     ])
     expect(after.entries).toEqual([
       { date: `2024-03-01`, amount: -1234, currency: `EUR`, memo: `Cafe · Lunch` },
