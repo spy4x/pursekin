@@ -4532,7 +4532,15 @@ export default {
   "RecurringParts.pausedAuthor": "En pausa: su autor ya no puede añadir movimientos",
   "RecurringParts.pausedAccount": "En pausa: la cuenta está archivada",
   "RecurringParts.pausedCategory": "En pausa: la categoría está archivada",
+  "RecurringParts.pausedNoRate": "En pausa: sin tipo de cambio",
+  "RecurringParts.pausedAmount": "En pausa: importe convertido fuera de rango",
   "RecurringEditor.title": "Movimiento recurrente",
+  "RecurringEditor.accountAmountRequiredHint":
+    "Todavía no hay tipo de cambio de {currency} a {accountCurrency}. Escribe el importe en {accountCurrency} o elige otra divisa.",
+  "RecurringEditor.pausedNoRateHint":
+    "Escribe el importe en {accountCurrency} o elige otra divisa y guarda. Si no, se reanudará cuando haya un tipo de cambio.",
+  "RecurringEditor.pausedAmountHint":
+    "El importe convertido es demasiado pequeño o demasiado grande para {accountCurrency}. Escribe el importe en {accountCurrency}, cambia el importe o usa la divisa de la cuenta y guarda.",
   "RecurringEditor.new": "Nuevo movimiento recurrente",
   "RecurringEditor.back": "Movimientos recurrentes",
   "RecurringEditor.loading": "Cargando el movimiento recurrente…",
@@ -4573,6 +4581,8 @@ export default {
   "RecurringEditor.delete": "Eliminar movimiento recurrente",
   "RecurringEditor.discard": "Se perderán tus cambios en este movimiento recurrente.",
   "RecurringMessages.amount": "Escribe un importe mayor que cero.",
+  "RecurringMessages.noRate":
+    "Todavía no hay tipo de cambio de {currency} a {accountCurrency}. Escribe el importe en {accountCurrency}.",
   "RecurringMessages.interval": "Escribe un número entero del 1 al {max}.",
   "RecurringMessages.weekdays": "Elige al menos un día.",
   "RecurringMessages.startDate": "Elige una fecha de inicio.",

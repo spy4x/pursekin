@@ -35,6 +35,7 @@ import {
   categoryLabel,
   clearedAmountHint,
   EntryAmount,
+  rateText,
   type TransactionAccount,
   type TransactionCategory,
   type TransactionRow,
@@ -215,19 +216,6 @@ export function categoryGroups(
     listed.filter((category) => category.kind === kindOf).map(({ id, label }) => ({ id, label }))
   if (kind === TransactionKind.EXPENSE) return { own: of(CategoryKind.EXPENSE), refund: [] }
   return { own: of(CategoryKind.INCOME), refund: of(CategoryKind.EXPENSE) }
-}
-
-/** "1 EUR = 1.0842 USD", from the two amounts: the rate is never stored. */
-function rateText(
-  amount: number,
-  currency: string,
-  accountAmount: number,
-  accountCurrency: string,
-  locale: string,
-): string {
-  const rate = (Math.abs(accountAmount) / 10 ** amountDecimals(accountCurrency)) /
-    (Math.abs(amount) / 10 ** amountDecimals(currency))
-  return new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 }).format(rate)
 }
 
 function Editor(props: Shown): JSX.Element {

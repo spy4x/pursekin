@@ -4021,6 +4021,8 @@ export default {
   "RecurringParts.pausedAuthor": "一時停止中：作成者が取引を追加できなくなりました",
   "RecurringParts.pausedAccount": "一時停止中：口座がアーカイブ済みです",
   "RecurringParts.pausedCategory": "一時停止中：カテゴリがアーカイブ済みです",
+  "RecurringParts.pausedNoRate": "一時停止中：為替レートがありません",
+  "RecurringParts.pausedAmount": "一時停止中：換算後の金額が範囲外です",
   "RecurringEditor.title": "定期取引",
   "RecurringEditor.new": "定期取引を追加",
   "RecurringEditor.back": "定期取引",
@@ -4030,6 +4032,12 @@ export default {
   "RecurringEditor.splitDropped":
     "定期取引は分割できないため、分割はコピーされていません。全額が下のカテゴリに入ります。",
   "RecurringEditor.accountAmountHint": "空欄にすると、取引ごとにその日付のレートで換算します。",
+  "RecurringEditor.accountAmountRequiredHint":
+    "{currency}から{accountCurrency}へのレートがまだありません。{accountCurrency}での金額を入力するか、別の通貨を選んでください。",
+  "RecurringEditor.pausedNoRateHint":
+    "{accountCurrency}での金額を入力するか、別の通貨を選んで保存してください。そのままにすると、レートが取得でき次第再開します。",
+  "RecurringEditor.pausedAmountHint":
+    "換算後の金額が{accountCurrency}に対して小さすぎるか大きすぎます。{accountCurrency}での金額を入力するか、金額を変えるか、口座の通貨に合わせて保存してください。",
   "RecurringEditor.repeat": "繰り返し",
   "RecurringEditor.every": "間隔",
   "RecurringEditor.unit": "単位",
@@ -4061,6 +4069,8 @@ export default {
   "RecurringEditor.delete": "定期取引を削除",
   "RecurringEditor.discard": "この定期取引への変更は失われます。",
   "RecurringMessages.amount": "0より大きい金額を入力してください。",
+  "RecurringMessages.noRate":
+    "{currency}から{accountCurrency}への為替レートがまだありません。{accountCurrency}での金額を入力してください。",
   "RecurringMessages.interval": "1から{max}までの整数を入力してください。",
   "RecurringMessages.weekdays": "曜日を1つ以上選んでください。",
   "RecurringMessages.startDate": "開始日を選んでください。",

@@ -259,6 +259,19 @@ export function byDay<Row extends { date: string }>(
   return days
 }
 
+/** "1 EUR = 1.0842 USD", from the two amounts: the rate is never stored. */
+export function rateText(
+  amount: number,
+  currency: string,
+  accountAmount: number,
+  accountCurrency: string,
+  locale: string,
+): string {
+  const rate = (Math.abs(accountAmount) / 10 ** amountDecimals(accountCurrency)) /
+    (Math.abs(amount) / 10 ** amountDecimals(currency))
+  return new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 }).format(rate)
+}
+
 /**
  * An entry's amount: an income with "+" in the success colour, an expense with "−" in the ink,
  * in tabular figures.

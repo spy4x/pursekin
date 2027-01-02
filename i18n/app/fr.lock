@@ -2754,6 +2754,7 @@ Recurring.title	b4a66eabacd5ae2c
 Recurring.upcoming	c9c44b4c71f3cd3e
 Recurring.upcomingEmpty	a93bdffb1748ac20
 RecurringEditor.accountAmountHint	e09622aa78fce004
+RecurringEditor.accountAmountRequiredHint	ebf1fe0ad30a1257
 RecurringEditor.back	b4a66eabacd5ae2c
 RecurringEditor.chooseDays	56f423871f48777c
 RecurringEditor.count	e794899ff93fbe98
@@ -2777,6 +2778,8 @@ RecurringEditor.notFound	8118e8ee610105f6
 RecurringEditor.notFoundHint	da943e9322947ec9
 RecurringEditor.onDay	16da33894818c619
 RecurringEditor.onDays	130011756125313c
+RecurringEditor.pausedAmountHint	f588c94f451ecf82
+RecurringEditor.pausedNoRateHint	aaf1dba9bf03a49d
 RecurringEditor.repeat	b6b7a0065808a62e
 RecurringEditor.save	1509f561f2416598
 RecurringEditor.saveAndTakeOver	c22f03eabc3960e3
@@ -2800,6 +2803,7 @@ RecurringMessages.gone	ee89e00b1dcd6009
 RecurringMessages.interval	221d640652c64106
 RecurringMessages.leapDay	3bba770837ac6498
 RecurringMessages.load	68fbcdb8d8f4a548
+RecurringMessages.noRate	3cc55cb7ab1b599b
 RecurringMessages.offline	438df4a3169321ea
 RecurringMessages.restore	c4e9f56802bb22aa
 RecurringMessages.save	717ff3ce61a49a56
@@ -2808,8 +2812,10 @@ RecurringMessages.startDate	f827710c5e9237bd
 RecurringMessages.startTooOld	b37d23fe4beefab8
 RecurringMessages.weekdays	56f423871f48777c
 RecurringParts.pausedAccount	caff19027a24cf0b
+RecurringParts.pausedAmount	9cffa48333f87776
 RecurringParts.pausedAuthor	551b2b8622eb1dea
 RecurringParts.pausedCategory	e2563c0820a4b341
+RecurringParts.pausedNoRate	0bec35faa7714889
 RecurringToasts.createdTitle	f3e5d599162978f1
 RecurringToasts.deleted	a5fd08810f4cbf4f
 RecurringToasts.deletedTitle	fbaa365994818392

@@ -18,6 +18,7 @@ import { isUuid } from "@spy4x/platform/universal/uuid"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
+import { householdSettingsStore } from "../state/household-settings.ts"
 import { type RecurringRuleItem, recurringStore } from "../state/recurring.ts"
 import { selectionStore } from "../state/selection.ts"
 import { type TransactionItem, transactionsStore } from "../state/transactions.ts"
@@ -72,7 +73,13 @@ const shop: TransactionItem = {
   createdByUserId: 1,
   updatedByUserId: 1,
 }
-const stores = [accountsStore, categoriesStore, transactionsStore, recurringStore]
+const stores = [
+  accountsStore,
+  categoriesStore,
+  transactionsStore,
+  recurringStore,
+  householdSettingsStore,
+]
 const opens = stores.map((store) => {
   const open = store.open
   return () => {
@@ -423,5 +430,127 @@ describe("concurrent edits, retries and household switch on RecurringEditorView"
     })
     expect(isUuid(sent[1].id, 7)).toBe(true)
     expect(sent[1].id).not.toBe(sent[0].id)
+  })
+})
+
+describe("missing exchange rate checks on RecurringEditorView", () => {
+  const input = (name: string) => root.querySelector<HTMLInputElement>(`#recurring-${name}`)!
+  const rule: RecurringRuleItem = {
+    ...common,
+    id: "fx",
+    accountId: "wallet",
+    categoryId: "food",
+    kind: TransactionKind.EXPENSE,
+    amount: 10000,
+    currency: "JPY",
+    accountAmount: null,
+    memo: "Tokyo",
+    rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
+    startDate: "2026-11-01",
+    endDate: null,
+    count: null,
+    madeThrough: null,
+    skippedDates: [],
+    pausedReason: null,
+    createdByUserId: null,
+    updatedByUserId: null,
+    deletedAt: null,
+  }
+
+  async function submit() {
+    const form = root.querySelector("form")!
+    await act(async () => {
+      form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }) as never)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+  }
+
+  async function typeMemo(text: string) {
+    const el = root.querySelector<HTMLInputElement>(`[data-e2e=recurring-memo]`)!
+    await act(() => {
+      el.value = text
+      el.dispatchEvent(new window.Event("input", { bubbles: true }) as unknown as Event)
+    })
+  }
+
+  function setRated(ratedCurrencies: string[] | null) {
+    householdSettingsStore.view.value = ratedCurrencies === null ? null : {
+      settings: {
+        groupId,
+        baseCurrency: "EUR",
+        version: 1,
+        chosen: true,
+        aiReview: false,
+        updatedAt: null,
+      },
+      rates: [],
+      coinPrices: [],
+      aiAvailable: false,
+      aiProvider: null,
+      aiProviderChanged: false,
+      ratedCurrencies,
+    }
+  }
+
+  it("blocks saving an unrated fiat pair without accountAmount and clears the error on account switch", async () => {
+    const saves: unknown[] = []
+    recurringStore.update = (body) => {
+      saves.push(body)
+      return Promise.resolve({ ...rule, ...body } as never)
+    }
+    setRated(["EUR", "USD"])
+    accountsStore.accounts.value = [
+      ...accountsStore.accounts.value,
+      {
+        ...common,
+        id: "jpy-wallet",
+        name: "JPY Wallet",
+        kind: AccountKind.CASH,
+        currency: "JPY",
+        startingBalance: 0,
+        balance: 0,
+        isDefault: false,
+        deletedAt: null,
+      },
+    ]
+    recurringStore.rules.value = [rule]
+    await act(() => render(<RecurringEditorView ruleId="fx" />, root))
+    await typeMemo("Tokyo trip")
+    await submit()
+
+    expect(saves).toHaveLength(0)
+    expect(input("account-amount").getAttribute("aria-invalid")).toBe("true")
+    expect(root.textContent).toContain("There's no exchange rate for")
+
+    await act(() => {
+      const account = root.querySelector<HTMLSelectElement>(`[data-e2e=recurring-account]`)!
+      account.value = "jpy-wallet"
+      account.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event)
+    })
+    // Now on JPY account (same currency as JPY rule), accountAmount is hidden and error cleared.
+    expect(input("account-amount")).toBeNull()
+    expect(root.textContent).not.toContain("There's no exchange rate for")
+  })
+
+  it("allows saving a rated pair and allows saving when settings are still loading", async () => {
+    const saves: unknown[] = []
+    recurringStore.update = (body) => {
+      saves.push(body)
+      return Promise.resolve({ ...rule, ...body } as never)
+    }
+    setRated(["EUR", "JPY"])
+    recurringStore.rules.value = [rule]
+    await act(() => render(<RecurringEditorView ruleId="fx" />, root))
+    await typeMemo("Rated")
+    await submit()
+    expect(saves).toHaveLength(1)
+
+    await act(() => render(null, root))
+    setRated(null)
+    recurringStore.rules.value = [{ ...rule, currency: "BTC" }]
+    await act(() => render(<RecurringEditorView ruleId="fx" />, root))
+    await typeMemo("Loading settings")
+    await submit()
+    expect(saves).toHaveLength(2)
   })
 })

@@ -11,6 +11,7 @@ import {
   hasRecurringErrors,
   newRecurringValue,
   NO_RECURRING_ERRORS,
+  pairHasRate,
   type RecurringEditorErrors,
   type RecurringEditorValue,
   recurringErrors,
@@ -24,6 +25,7 @@ import { useAppText } from "@ui/shell/i18n.ts"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
+import { householdSettingsStore } from "../state/household-settings.ts"
 import { recurringStore } from "../state/recurring.ts"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "../state/recurring-refusal.ts"
 import { selectionStore } from "../state/selection.ts"
@@ -76,6 +78,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
     void store.open(groupId)
     void accountsStore.open(groupId)
     void categoriesStore.open(groupId)
+    void householdSettingsStore.open(groupId)
     if (fromId) void transactionsStore.open(groupId)
   }, [groupId])
   const membership = groupId
@@ -124,6 +127,13 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
 
   const accounts = transactionAccounts(accountsStore.accounts.value)
   const categories = transactionCategories(categoriesStore.categories.value)
+  const ratedCurrencies = householdSettingsStore.groupId.value === groupId
+    ? (householdSettingsStore.view.value?.ratedCurrencies ?? null)
+    : null
+  const accountCurrency = accounts.find((candidate) => candidate.id === currentValue?.accountId)
+    ?.currency ?? null
+  const accountAmountRequired =
+    pairHasRate(currentValue?.currency ?? null, accountCurrency, ratedCurrencies) === false
   const references: EntryFormReferences = {
     accountCurrency: (id) => accounts.find((account) => account.id === id)?.currency,
     categoryKind: (id) => categories.find((category) => category.id === id)?.kind,
@@ -139,6 +149,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
     const found = recurringErrors(currentValue, { accounts, categories }, {
       today: todayInTz(timeZone),
       existingStartDate: rule?.startDate,
+      accountAmountRequired,
     })
     setErrors(found)
     setPlan(null)
@@ -193,13 +204,20 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
           : null}
         value={currentValue ??
           (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
-        onChange={(next) =>
+        onChange={(next) => {
           setValue((current) =>
             active && current
               ? entryChange(current, next, references, currentInitial ?? undefined)
               : current
-          )}
+          )
+          if (`currency` in next || `accountId` in next) {
+            setErrors((current) =>
+              current.noRate ? { ...current, noRate: false, accountAmount: null } : current
+            )
+          }
+        }}
         splitDropped={currentSplitDropped}
+        accountAmountRequired={accountAmountRequired}
         errors={errors}
         plan={plan}
         accounts={accounts}

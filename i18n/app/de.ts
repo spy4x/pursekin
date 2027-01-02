@@ -4394,7 +4394,15 @@ export default {
     "Pausiert: die Person, die sie angelegt hat, darf nicht mehr buchen",
   "RecurringParts.pausedAccount": "Pausiert: das Konto ist archiviert",
   "RecurringParts.pausedCategory": "Pausiert: die Kategorie ist archiviert",
+  "RecurringParts.pausedNoRate": "Pausiert: kein Wechselkurs",
+  "RecurringParts.pausedAmount": "Pausiert: umgerechneter Betrag außerhalb des Bereichs",
   "RecurringEditor.title": "Wiederkehrende Buchung",
+  "RecurringEditor.accountAmountRequiredHint":
+    "Noch kein Kurs von {currency} zu {accountCurrency}. Gib den Betrag in {accountCurrency} ein oder wähle eine andere Währung.",
+  "RecurringEditor.pausedNoRateHint":
+    "Gib den Betrag in {accountCurrency} ein oder wähle eine andere Währung und speichere dann. Andernfalls läuft sie weiter, sobald ein Kurs vorliegt.",
+  "RecurringEditor.pausedAmountHint":
+    "Der umgerechnete Betrag ist zu klein oder zu groß für {accountCurrency}. Gib den Betrag in {accountCurrency} ein, ändere den Betrag oder wähle die Kontowährung und speichere dann.",
   "RecurringEditor.new": "Neue wiederkehrende Buchung",
   "RecurringEditor.back": "Wiederkehrende Buchungen",
   "RecurringEditor.loading": "Wiederkehrende Buchung wird geladen …",
@@ -4436,6 +4444,8 @@ export default {
   "RecurringEditor.delete": "Wiederkehrende Buchung löschen",
   "RecurringEditor.discard": "Deine Änderungen an dieser wiederkehrenden Buchung gehen verloren.",
   "RecurringMessages.amount": "Gib einen Betrag über null ein.",
+  "RecurringMessages.noRate":
+    "Es gibt noch keinen Wechselkurs von {currency} zu {accountCurrency}. Gib den Betrag in {accountCurrency} ein.",
   "RecurringMessages.interval": "Gib eine ganze Zahl von 1 bis {max} ein.",
   "RecurringMessages.weekdays": "Wähle mindestens einen Tag.",
   "RecurringMessages.startDate": "Wähle ein Startdatum.",

@@ -4,9 +4,11 @@ import type { GroupRole } from "@domain/groups"
 import {
   countUsedUp,
   dueOccurrences,
+  entryPauseReason,
   pauseReasonOf,
   RECURRING_MAKE_MAX,
   RECURRING_RULE_EVENTS,
+  RecurringPauseReason,
   RecurringRuleError,
 } from "@domain/recurring"
 import { TransactionError, type TransactionKind } from "@domain/transactions"
@@ -18,6 +20,7 @@ import {
   lockActorRole,
   recordGroupChange,
 } from "../groups/group-change-log.ts"
+import { tryRequestBackfillBefore } from "../money/rate-backfill.ts"
 import { PostgresTransactionRepository } from "../transactions/postgres-transaction-repository.ts"
 import type { JobHandler } from "./jobs.ts"
 
@@ -152,42 +155,63 @@ export async function makeRecurringEntries(
   }
 
   /** One occurrence of `rule` on `date`, in its own transaction. */
-  const makeOne = async (rule: DueRule, date: string, allowance: number | null) =>
-    await sql.begin(async (tx: postgres.TransactionSql): Promise<Outcome> => {
-      const checked = await checkRule(tx, rule)
-      if (checked.outcome !== null) return checked.outcome
-      if (checked.madeThrough !== null && checked.madeThrough >= date) return `stale`
-      const entry = await new PostgresTransactionRepository(tx).writeNew(
-        {
-          groupId: rule.groupId,
-          id: uuidV7(),
-          accountId: rule.accountId,
-          categoryId: rule.categoryId,
-          kind: rule.kind,
-          amount: rule.amount,
-          currency: rule.currency,
-          accountAmount: rule.accountAmount ?? undefined,
-          memo: rule.memo,
-          date,
-          allowance,
-        },
-        rule.createdByUserId!,
-        checked.role,
-        { ruleId: rule.id, date },
-      )
-      // The entry's change carries the rule's new `made_through` and cleared pause too. An entry
-      // that existed already brings no change, so the rule records one of its own.
-      const [moved] = await tx`
-        UPDATE recurring_rules
-        SET made_through = ${date}::date, paused_reason = NULL,
-            change_sequence = COALESCE(${entry?.changeSequence ?? null}::bigint, change_sequence)
-        WHERE id = ${rule.id} AND group_id = ${rule.groupId}
-          AND (made_through IS NULL OR made_through < ${date}::date)
-        RETURNING id
-      `
-      if (entry === null && moved) await stampRule(tx, rule, ruleEvent(checked.pausedReason))
-      return entry === null ? `existed` : `made`
-    })
+  const makeOne = async (rule: DueRule, date: string, allowance: number | null) => {
+    const result = await sql.begin(
+      async (tx: postgres.TransactionSql): Promise<{ outcome: Outcome; backfill?: boolean }> => {
+        const checked = await checkRule(tx, rule)
+        if (checked.outcome !== null) return { outcome: checked.outcome }
+        if (checked.madeThrough !== null && checked.madeThrough >= date) {
+          return { outcome: `stale` }
+        }
+        let entry: Awaited<ReturnType<PostgresTransactionRepository[`writeNew`]>>
+        try {
+          entry = await new PostgresTransactionRepository(tx).writeNew(
+            {
+              groupId: rule.groupId,
+              id: uuidV7(),
+              accountId: rule.accountId,
+              categoryId: rule.categoryId,
+              kind: rule.kind,
+              amount: rule.amount,
+              currency: rule.currency,
+              accountAmount: rule.accountAmount ?? undefined,
+              memo: rule.memo,
+              date,
+              allowance,
+            },
+            rule.createdByUserId!,
+            checked.role,
+            { ruleId: rule.id, date },
+          )
+        } catch (error) {
+          const reason = entryPauseReason(error)
+          if (reason === null) throw error
+          if (checked.pausedReason !== reason) {
+            await tx`
+              UPDATE recurring_rules SET paused_reason = ${reason}
+              WHERE id = ${rule.id} AND group_id = ${rule.groupId}
+            `
+            await stampRule(tx, rule, RECURRING_RULE_EVENTS.paused)
+          }
+          return { outcome: `paused`, backfill: reason === RecurringPauseReason.NO_RATE }
+        }
+        // The entry's change carries the rule's new `made_through` and cleared pause too. An entry
+        // that existed already brings no change, so the rule records one of its own.
+        const [moved] = await tx`
+          UPDATE recurring_rules
+          SET made_through = ${date}::date, paused_reason = NULL,
+              change_sequence = COALESCE(${entry?.changeSequence ?? null}::bigint, change_sequence)
+          WHERE id = ${rule.id} AND group_id = ${rule.groupId}
+            AND (made_through IS NULL OR made_through < ${date}::date)
+          RETURNING id
+        `
+        if (entry === null && moved) await stampRule(tx, rule, ruleEvent(checked.pausedReason))
+        return { outcome: entry === null ? `existed` : `made` }
+      },
+    )
+    if (result.backfill) await tryRequestBackfillBefore(sql, date)
+    return result.outcome
+  }
 
   /**
    * Moves `made_through` to `through` once every date before it is made. A rule that was not paused
