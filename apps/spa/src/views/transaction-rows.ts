@@ -118,7 +118,10 @@ export function transactionRow(entry: TransactionItem, context: RowContext): Tra
     categoryKinds:
       (entry.parts?.length ? entry.parts.map((part) => part.categoryId) : [entry.categoryId])
         .flatMap((id) => byId.get(id)?.kind ?? []),
-    queued: entry.version === 0,
+    // A create the server has not saved has version 0. A queued edit keeps the server's version, so
+    // one that waits for the server's rate is known by its account amount: `0`, which the server
+    // refuses to save (`queuedAmounts`).
+    queued: entry.version === 0 || (entry.converted && entry.accountAmount === 0),
     createdAt: entry.createdAt,
     deletedAt: entry.deletedAt ?? null,
   }

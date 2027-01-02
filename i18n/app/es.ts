@@ -1105,6 +1105,19 @@ export default {
     "Se movieron {notes} de «<value>{from}</value>» al otro grupo. Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Se movieron {notes} y {tags} de «<value>{from}</value>» al otro grupo. Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} categoría estaba en los dos grupos y ahora es una sola.",
+    "many": "{count} categorías estaban en los dos grupos y ahora hay una sola de cada una.",
+    "other": "{count} categorías estaban en los dos grupos y ahora hay una sola de cada una.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "En {count} categoría, los dos grupos tenían un presupuesto para el mismo mes. En esos meses se queda el del otro grupo.",
+    "many":
+      "En {count} categorías, los dos grupos tenían un presupuesto para el mismo mes. En esos meses se queda el del otro grupo.",
+    "other":
+      "En {count} categorías, los dos grupos tenían un presupuesto para el mismo mes. En esos meses se queda el del otro grupo.",
+  },
   "GroupMoveAll.keep": "Conservar el grupo",
   "GroupMoveAll.delete": "Eliminar «{name}»…",
   "GroupMoveAll.failed": "No se pudieron mover los datos",
@@ -3464,6 +3477,17 @@ export default {
   "Accounts.valueAsOf": "Valor al {date}",
   "Accounts.balanceAsOf": "Saldo al {date}",
   "Accounts.balanceTooLarge": "Demasiado grande",
+  "Accounts.savedCopyTitle": "Copia guardada de tus cuentas",
+  "Accounts.savedCopyBody":
+    "No se puede conectar con el servidor. Se muestran los saldos y el patrimonio neto guardados en este dispositivo: {time}. Faltan los cambios hechos desde entonces.",
+  "Accounts.waiting": {
+    "one":
+      "{count} cambio en tus movimientos está pendiente de envío, así que aún no se refleja en estos saldos.",
+    "many":
+      "{count} de cambios en tus movimientos están pendientes de envío, así que aún no se reflejan en estos saldos.",
+    "other":
+      "{count} cambios en tus movimientos están pendientes de envío, así que aún no se reflejan en estos saldos.",
+  },
   "Accounts.updateValue": "Actualizar valor…",
   "Accounts.updateBalance": "Actualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · al {date}",
@@ -3949,8 +3973,6 @@ export default {
   "AssignDialog.categoryRequired": "Elige una categoría.",
   "AssignDialog.amount": "Asignado en {month}",
   "AssignDialog.hint": "Solo para {month}. Lo que sobre pasa al mes siguiente.",
-  "AssignDialog.parentHint":
-    "Dinero para {name} que no cubre ninguna subcategoría. Las subcategorías tienen sus propios sobres.",
   "AssignDialog.amountRange": "Escribe un importe de cero o más.",
   "AssignDialog.availableNow": "Disponible ahora {amount}",
   "AssignDialog.ready": "Listo para asignar {amount}",
@@ -4313,6 +4335,8 @@ export default {
   "Transactions.deletedTitle": "Movimientos eliminados",
   "Transactions.deletedHint":
     "Los movimientos eliminados se borran definitivamente a los {days} días.",
+  "Transactions.deletedFull":
+    "Esta lista muestra solo los últimos {transactions} movimientos y las últimas {transfers} transferencias. Para recuperar una importación más grande, vuelve a importar su archivo.",
   "Transactions.deletedEmpty": "No hay movimientos eliminados",
   "Transactions.back": "Volver a movimientos",
   "Transactions.deletedOn": "Eliminado <date>{date}</date>",
@@ -4522,6 +4546,8 @@ export default {
   "RecurringEditor.loading": "Cargando el movimiento recurrente…",
   "RecurringEditor.notFound": "No se encontró el movimiento recurrente",
   "RecurringEditor.notFoundHint": "Puede que se haya eliminado o que sea de otro hogar.",
+  "RecurringEditor.splitDropped":
+    "La división no se ha copiado, porque un movimiento recurrente no se puede dividir. Todo el importe va a la categoría de abajo.",
   "RecurringEditor.accountAmountHint":
     "Déjalo vacío para convertir cada movimiento al tipo de cambio de su fecha.",
   "RecurringEditor.repeat": "Repetición",

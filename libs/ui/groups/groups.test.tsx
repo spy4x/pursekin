@@ -783,6 +783,32 @@ describe("GroupEditorScreen header", () => {
       )
     })
 
+    it("says how many categories joined the other group's, and where its limit stayed (#939)", async () => {
+      const screen = (props: Partial<GroupEditorScreenProps>) => (
+        <GroupEditorScreen {...mover} onMoveAll={() => {}} {...props} />
+      )
+      const said = () =>
+        [...find("[data-e2e=group-move-all-done]").querySelectorAll("p")]
+          .slice(1).map((line) => line.textContent)
+      await mount(screen({}))
+      await click("[data-e2e=group-move-all-open]")
+      await rerender(
+        screen({
+          moveAllResult: { count: 0, categoriesMerged: 12, limitsKept: 1, toName: "Archive" },
+        }),
+      )
+      expect(said()).toEqual([
+        "12 categories were in both groups, and each is now one.",
+        "In 1 category, both groups had a budget for the same month. The other group's budget stays for those months.",
+      ])
+      await rerender(
+        screen({
+          moveAllResult: { count: 0, categoriesMerged: 1, limitsKept: 0, toName: "Archive" },
+        }),
+      )
+      expect(said()).toEqual(["1 category was in both groups, and is now one."])
+    })
+
     it("says the other group without quotes when the target group's name is unknown", async () => {
       const screen = (props: Partial<GroupEditorScreenProps>) => (
         <GroupEditorScreen {...mover} onMoveAll={() => {}} {...props} />

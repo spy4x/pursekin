@@ -1126,6 +1126,21 @@ export default {
     "Vous avez déplacé {notes} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} catégorie existait dans les deux groupes : il n’en reste qu’une.",
+    "many":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+    "other":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Pour {count} catégorie, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "many":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "other":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+  },
   "GroupMoveAll.keep": "Garder le groupe",
   "GroupMoveAll.delete": "Supprimer « {name} »…",
   "GroupMoveAll.failed": "Impossible de déplacer les données",
@@ -3556,6 +3571,17 @@ export default {
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
   "Accounts.balanceTooLarge": "Trop élevé",
+  "Accounts.savedCopyTitle": "Copie enregistrée de vos comptes",
+  "Accounts.savedCopyBody":
+    "Impossible de joindre le serveur. Voici les soldes et le patrimoine net enregistrés sur cet appareil : {time}. Les modifications faites depuis n’y figurent pas.",
+  "Accounts.waiting": {
+    "one":
+      "{count} modification de vos opérations est en attente d’envoi et ne figure pas encore dans ces soldes.",
+    "many":
+      "{count} de modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+    "other":
+      "{count} modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+  },
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",
@@ -4056,8 +4082,6 @@ export default {
   "AssignDialog.categoryRequired": "Choisissez une catégorie.",
   "AssignDialog.amount": "Affecté en {month}",
   "AssignDialog.hint": "Pour {month} seulement. Ce qui reste est reporté au mois suivant.",
-  "AssignDialog.parentHint":
-    "L’argent pour {name} qu’aucune sous-catégorie ne couvre. Les sous-catégories ont leurs propres enveloppes.",
   "AssignDialog.amountRange": "Saisissez un montant de zéro ou plus.",
   "AssignDialog.availableNow": "Disponible maintenant {amount}",
   "AssignDialog.ready": "À affecter {amount}",
@@ -4430,6 +4454,8 @@ export default {
   "Transactions.deletedTitle": "Opérations supprimées",
   "Transactions.deletedHint":
     "Les opérations supprimées sont effacées définitivement après {days} jours.",
+  "Transactions.deletedFull":
+    "Cette liste n’affiche que les {transactions} dernières opérations et les {transfers} derniers virements. Pour récupérer un import plus volumineux, importez à nouveau son fichier.",
   "Transactions.deletedEmpty": "Aucune opération supprimée",
   "Transactions.back": "Retour aux opérations",
   "Transactions.deletedOn": "Supprimée <date>{date}</date>",
@@ -4645,6 +4671,8 @@ export default {
   "RecurringEditor.notFound": "Opération récurrente introuvable",
   "RecurringEditor.notFoundHint":
     "Elle a peut-être été supprimée, ou elle appartient à un autre foyer.",
+  "RecurringEditor.splitDropped":
+    "La répartition n'a pas été copiée, car une opération récurrente ne peut pas être répartie. Le montant entier va dans la catégorie ci-dessous.",
   "RecurringEditor.accountAmountHint":
     "Laissez vide pour convertir chaque opération au taux de sa propre date.",
   "RecurringEditor.repeat": "Répétition",

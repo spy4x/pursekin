@@ -1048,6 +1048,16 @@ export default {
     "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} Kategorie gab es in beiden Gruppen, es gibt sie jetzt nur noch einmal.",
+    "other": "{count} Kategorien gab es in beiden Gruppen, jede gibt es jetzt nur noch einmal.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Bei {count} Kategorie hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+    "other":
+      "Bei {count} Kategorien hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+  },
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",
@@ -3371,6 +3381,15 @@ export default {
   "Accounts.valueAsOf": "Wert vom {date}",
   "Accounts.balanceAsOf": "Saldo vom {date}",
   "Accounts.balanceTooLarge": "Zu groß zum Anzeigen",
+  "Accounts.savedCopyTitle": "Gespeicherte Kopie deiner Konten",
+  "Accounts.savedCopyBody":
+    "Der Server ist nicht erreichbar. Angezeigt werden die auf diesem Gerät gespeicherten Kontostände und das Nettovermögen: {time}. Seitdem vorgenommene Änderungen fehlen.",
+  "Accounts.waiting": {
+    "one":
+      "{count} Änderung an deinen Buchungen wartet auf den Versand und fehlt deshalb noch in diesen Kontoständen.",
+    "other":
+      "{count} Änderungen an deinen Buchungen warten auf den Versand und fehlen deshalb noch in diesen Kontoständen.",
+  },
   "Accounts.updateValue": "Wert aktualisieren…",
   "Accounts.updateBalance": "Saldo aktualisieren…",
   "AccountEditor.valueSummary": "Wert {amount} · Stand {date}",
@@ -3839,8 +3858,6 @@ export default {
   "AssignDialog.categoryRequired": "Wähle eine Kategorie.",
   "AssignDialog.amount": "Zugewiesen im {month}",
   "AssignDialog.hint": "Nur für {month}. Was übrig bleibt, wird in den nächsten Monat übertragen.",
-  "AssignDialog.parentHint":
-    "Geld für {name}, das keine Unterkategorie abdeckt. Unterkategorien haben eigene Umschläge.",
   "AssignDialog.amountRange": "Gib einen Betrag von null oder mehr ein.",
   "AssignDialog.availableNow": "Jetzt verfügbar {amount}",
   "AssignDialog.ready": "Bereit zum Zuweisen {amount}",
@@ -4174,6 +4191,8 @@ export default {
   "Transactions.showDeleted": "Gelöschte Buchungen anzeigen",
   "Transactions.deletedTitle": "Gelöschte Buchungen",
   "Transactions.deletedHint": "Gelöschte Buchungen werden nach {days} Tagen endgültig entfernt.",
+  "Transactions.deletedFull":
+    "Diese Liste zeigt nur die letzten {transactions} Buchungen und {transfers} Umbuchungen. Um einen größeren Import zurückzuholen, importiere seine Datei erneut.",
   "Transactions.deletedEmpty": "Keine gelöschten Buchungen",
   "Transactions.back": "Zurück zu den Buchungen",
   "Transactions.deletedOn": "Gelöscht <date>{date}</date>",
@@ -4386,6 +4405,8 @@ export default {
   "RecurringEditor.notFound": "Wiederkehrende Buchung nicht gefunden",
   "RecurringEditor.notFoundHint":
     "Vielleicht wurde sie gelöscht, oder sie gehört zu einem anderen Haushalt.",
+  "RecurringEditor.splitDropped":
+    "Die Aufteilung wurde nicht übernommen, weil eine wiederkehrende Buchung nicht aufgeteilt werden kann. Der ganze Betrag geht in die Kategorie unten.",
   "RecurringEditor.accountAmountHint":
     "Leer lassen, damit jede Buchung zum Kurs ihres Tages umgerechnet wird.",
   "RecurringEditor.repeat": "Wiederholung",

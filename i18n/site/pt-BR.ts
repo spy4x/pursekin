@@ -925,7 +925,7 @@ export default {
     "Não. Uma linha é pulada quando a conta já tem um lançamento com a mesma referência do banco ou, na falta dela, com a mesma data, valor e descrição.",
   "FeaturePageImport.undoQuestion": "Posso desfazer uma importação?",
   "FeaturePageImport.undoAnswer":
-    "Sim. Desfazer a importação move todos os lançamentos e transferências dela para os lançamentos excluídos, onde podem ser restaurados por 30 dias, e traz de volta qualquer lançamento que a importação transformou em transferência.",
+    "Sim. Desfazer a importação move todos os lançamentos e transferências dela para os lançamentos excluídos, onde podem ser restaurados por 30 dias, e traz de volta qualquer lançamento que a importação transformou em transferência. A lista de lançamentos excluídos mostra só os últimos 200 lançamentos e as últimas 200 transferências; se você desfez uma importação maior, importe o arquivo dela de novo.",
   "FeaturePageImport.categoriesQuestion": "O Pursekin adivinha a categoria de cada linha?",
   "FeaturePageImport.categoriesAnswer":
     "Sim. Ele lembra a categoria que você escolheu para cada favorecido e sugere essa mesma na próxima vez. Você pode mudar a categoria de qualquer linha antes de importar.",

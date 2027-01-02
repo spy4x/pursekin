@@ -15,12 +15,16 @@ import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { Isolated } from "@spy4x/preact-ui/bdi"
 
-/** What a finished move tells the person: how many notes and tags went, and where. */
+/** What a finished move tells the person: what went, where, and what joined what was there. */
 export interface MoveAllResult {
   /** Notes moved. */
   count: number
   /** Tags moved; left out or 0, the message names notes only. */
   tags?: number
+  /** Categories that joined one of the same name in the target. */
+  categoriesMerged?: number
+  /** Of those, the ones where both groups had a budget limit for the same month. */
+  limitsKept?: number
   /** The target group's name, or `null` when the list no longer holds it. */
   toName?: string | null
 }
@@ -179,12 +183,24 @@ function Done(
   return (
     <div ref={box}>
       <Stack gap="lg">
-        <p class="text-sm" role="status" data-e2e="group-move-all-done">
-          <Rich
-            parts={parts}
-            tags={{ value: (name) => <bdi translate={false}>{name}</bdi> }}
-          />
-        </p>
+        <div role="status" data-e2e="group-move-all-done">
+          <Stack gap="sm">
+            <p class="text-sm">
+              <Rich
+                parts={parts}
+                tags={{ value: (name) => <bdi translate={false}>{name}</bdi> }}
+              />
+            </p>
+            {!!result.categoriesMerged && (
+              <p class="text-sm">
+                {t.t(`GroupMoveAll.categoriesMerged`, { count: result.categoriesMerged })}
+              </p>
+            )}
+            {!!result.limitsKept && (
+              <p class="text-sm">{t.t(`GroupMoveAll.limitsKept`, { count: result.limitsKept })}</p>
+            )}
+          </Stack>
+        </div>
         <DialogActions>
           <Button
             type="button"

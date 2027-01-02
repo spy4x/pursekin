@@ -1056,6 +1056,16 @@ export default {
     'Moved {notes} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
   "GroupMoveAll.doneWithTagsUnnamed":
     'Moved {notes} and {tags} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} category was in both groups, and is now one.",
+    "other": "{count} categories were in both groups, and each is now one.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "In {count} category, both groups had a budget for the same month. The other group's budget stays for those months.",
+    "other":
+      "In {count} categories, both groups had a budget for the same month. The other group's budget stays for those months.",
+  },
   "GroupMoveAll.keep": "Keep the group",
   "GroupMoveAll.delete": 'Delete "{name}"…',
   "GroupMoveAll.failed": "Could not move the data",
@@ -2586,6 +2596,15 @@ export default {
   "Accounts.valueAsOf": "Value as of {date}",
   "Accounts.balanceAsOf": "Balance as of {date}",
   "Accounts.balanceTooLarge": "Too large to show",
+  "Accounts.savedCopyTitle": "Saved copy of your accounts",
+  "Accounts.savedCopyBody":
+    "Can't reach the server. Showing the balances and net worth saved on this device: {time}. Changes made since then are missing.",
+  "Accounts.waiting": {
+    "one":
+      "{count} change to your entries is waiting to be sent, so it isn't in these balances yet.",
+    "other":
+      "{count} changes to your entries are waiting to be sent, so they aren't in these balances yet.",
+  },
   "Accounts.updateValue": "Update value…",
   "Accounts.updateBalance": "Update balance…",
   "AccountEditor.valueSummary": "Value {amount} · as of {date}",
@@ -3623,8 +3642,6 @@ export default {
   "AssignDialog.categoryRequired": "Choose a category.",
   "AssignDialog.amount": "Assigned in {month}",
   "AssignDialog.hint": "For {month} only. What's left carries over to next month.",
-  "AssignDialog.parentHint":
-    "Money for {name} that no subcategory covers. Subcategories have their own envelopes.",
   "AssignDialog.amountRange": "Type an amount of zero or more.",
   "AssignDialog.availableNow": "Available now {amount}",
   "AssignDialog.ready": "Ready to assign {amount}",
@@ -3944,6 +3961,8 @@ export default {
   "Transactions.showDeleted": "Show deleted transactions",
   "Transactions.deletedTitle": "Deleted transactions",
   "Transactions.deletedHint": "Deleted transactions are removed for good after {days} days.",
+  "Transactions.deletedFull":
+    "This list shows only the latest {transactions} transactions and {transfers} transfers. To bring back a larger import, import its file again.",
   "Transactions.deletedEmpty": "No deleted transactions",
   "Transactions.back": "Back to transactions",
   "Transactions.deletedOn": "Deleted <date>{date}</date>",
@@ -4147,6 +4166,8 @@ export default {
   "RecurringEditor.loading": "Loading the repeating entry…",
   "RecurringEditor.notFound": "Repeating entry not found",
   "RecurringEditor.notFoundHint": "It may have been deleted, or it belongs to another household.",
+  "RecurringEditor.splitDropped":
+    "The split wasn't copied, because a repeating entry can't be split. The whole amount goes to the category below.",
   "RecurringEditor.accountAmountHint":
     "Leave empty to convert each entry at the rate of its own date.",
   "RecurringEditor.repeat": "Repeat",

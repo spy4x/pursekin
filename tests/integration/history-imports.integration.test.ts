@@ -1,8 +1,6 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import { Hono } from "hono"
 import type postgres from "postgres"
-import type { OutboxEvent } from "@spy4x/server/outbox"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { ACCOUNT_MAX_PER_GROUP, ACCOUNT_RESTORE_DAYS, AccountKind } from "@domain/accounts"
 import {
@@ -13,24 +11,12 @@ import {
 } from "@domain/categories"
 import { UNLIMITED } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
-import type { Actor } from "@domain/identity"
 import { TransactionKind } from "@domain/transactions"
-import {
-  ImportCheckQuery,
-  ImportCommitCommand,
-  ImportCreateCommand,
-  ImportGetQuery,
-  ImportStatus,
-  ImportUndoCommand,
-  importUpload,
-} from "@domain/imports"
+import { ImportStatus } from "@domain/imports"
 import { accountBalance } from "@server/accounts/account-balance.ts"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { purgeDeletedAccounts } from "@server/accounts/purge-deleted-accounts.ts"
 import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover.ts"
-import { importCommitJob, type ImportJobSetup, importReadJob } from "@server/imports/import-jobs.ts"
-import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
-import { starterDataJob } from "@server/jobs/starter-data.ts"
 import { SKIP_SAVED_BEFORE } from "@server/transactions/statement-import.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
 import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
@@ -41,19 +27,18 @@ import {
   PHONE_APP_EXPORTS,
   ynabZip,
 } from "@server/transactions/history-fixtures.ts"
-import { historyImportKind, NEW_RECORD } from "@server/transactions/history-import.ts"
-import {
-  createImportCheckHandler,
-  createImportCommitHandler,
-  createImportCreateHandler,
-  createImportGetHandler,
-  createImportUndoHandler,
-  importReadLimit,
-} from "../../apps/api/features/imports/handlers.ts"
-import type { APIContext } from "../../apps/api/_types.ts"
-import { AppDbBase, MOVABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
-import { createSignIn } from "../../apps/api/services/sign-in.ts"
+import { NEW_RECORD } from "@server/transactions/history-import.ts"
+import { MOVABLE_AGGREGATES } from "../../apps/api/services/db-base.ts"
 import { withSchema } from "./group-team.ts"
+import {
+  confirm,
+  type Household,
+  household,
+  preview,
+  snapshot,
+  undo,
+  uploaded,
+} from "./history-import-setup.ts"
 
 /**
  * The app history import against a real Postgres built from schema.sql, in a household made by the
@@ -64,134 +49,6 @@ import { withSchema } from "./group-team.ts"
  * synthetic (`libs/server/transactions/history-fixtures.ts`). Needs "DB_HOST", "DB_USER",
  * "DB_PASS" and "DB_NAME" (recipe in docs/handoff.md); it fails when they are missing.
  */
-
-const KINDS = [historyImportKind]
-const NO_BILLING: ImportJobSetup = { kinds: KINDS, billingEnabled: false, graceDays: 0 }
-const MAPPING = Object.fromEntries(
-  historyImportKind.fields.map((field, index) => [field.key, index]),
-)
-// Test-only secrets, long enough for the package's 32-character minimum.
-const PEPPER = `integration-test-only-pepper-0123456789`
-const COOKIE_SECRET = `integration-test-only-cookie-secret-0123456789`
-
-const job = (id: string) => ({ id: uuidV7(), aggregateId: id }) as OutboxEvent
-
-/** A person signed up through the API's sign-up, with the starter data job run: their household. */
-async function household(sql: postgres.Sql) {
-  const signIn = createSignIn({
-    db: new AppDbBase({ sql }),
-    pepper: PEPPER,
-    cookieSecret: COOKIE_SECRET,
-    secureCookie: false,
-    sessionMinutes: 60,
-    totpIssuer: `example.test`,
-  })
-  const app = new Hono<APIContext>()
-  app.use(signIn.auth.parseAuth)
-  app.post(`/sign-up`, async (c) => {
-    const result = await signIn.signUp(c, `history-${uuidV7()}@example.com`, `Passw0rd!`)
-    return result ? c.json(result.user) : c.json({ error: `refused` }, 401)
-  })
-  const response = await app.request(`http://local/sign-up`, { method: `POST` })
-  expect(response.status).toBe(200)
-  const userId = ((await response.json()) as { id: number }).id
-  const [request] = await sql<{ id: string }[]>`
-    SELECT id FROM starter_data_requests WHERE user_id = ${userId}
-  `
-  await starterDataJob(sql)(job(request.id))
-  const [group] = await sql<{ id: string }[]>`
-    SELECT group_id AS id FROM group_members WHERE user_id = ${userId}
-  `
-  return { userId, groupId: group.id, actor: { userId } as Actor }
-}
-
-type Household = Awaited<ReturnType<typeof household>>
-
-function handlers(sql: postgres.Sql) {
-  const dependencies = {
-    roleOf: async (groupId: string, userId: number) =>
-      (await sql<{ role: GroupRole }[]>`
-        SELECT role FROM group_members WHERE group_id = ${groupId} AND user_id = ${userId}
-      `)[0]?.role ?? null,
-    imports: new PostgresImportRepository(sql, KINDS, NO_BILLING),
-    kinds: KINDS,
-    readLimit: importReadLimit(),
-  }
-  return {
-    create: createImportCreateHandler(dependencies),
-    get: createImportGetHandler(dependencies),
-    check: createImportCheckHandler(dependencies),
-    commit: createImportCommitHandler(dependencies),
-    undo: createImportUndoHandler(dependencies),
-  }
-}
-
-/** Uploads `file` under a name that says nothing of its format, and runs the read job. */
-async function uploaded(sql: postgres.Sql, h: Household, file: Uint8Array, currency = `USD`) {
-  const api = handlers(sql)
-  const created = await api.create(
-    new ImportCreateCommand({
-      actor: h.actor,
-      groupId: h.groupId,
-      kind: `app-history`,
-      fileName: `export.csv`,
-      file: await importUpload(file),
-      options: { currency },
-    }),
-  )
-  await importReadJob(sql, KINDS)(job(created.id))
-  return await api.get(
-    new ImportGetQuery({ actor: h.actor, groupId: h.groupId, importId: created.id }),
-  )
-}
-
-async function preview(sql: postgres.Sql, h: Household, importId: string) {
-  return await handlers(sql).check(
-    new ImportCheckQuery({ actor: h.actor, groupId: h.groupId, importId, mapping: MAPPING }),
-  )
-}
-
-/** Confirms the import and runs the save job: the import, after it. */
-async function confirm(sql: postgres.Sql, h: Household, importId: string) {
-  const api = handlers(sql)
-  await api.commit(
-    new ImportCommitCommand({ actor: h.actor, groupId: h.groupId, importId, mapping: MAPPING }),
-  )
-  await importCommitJob(sql, NO_BILLING)(job(importId))
-  return await api.get(new ImportGetQuery({ actor: h.actor, groupId: h.groupId, importId }))
-}
-
-async function undo(sql: postgres.Sql, h: Household, importId: string) {
-  return await handlers(sql).undo(
-    new ImportUndoCommand({ actor: h.actor, groupId: h.groupId, importId }),
-  )
-}
-
-/** What a person sees in the household: live accounts, live categories, entries and transfers. */
-async function snapshot(sql: postgres.Sql, groupId: string) {
-  const accounts = await sql<{ name: string; currency: string; aliases: string[] }[]>`
-    SELECT name, currency, aliases FROM accounts
-    WHERE group_id = ${groupId} AND deleted_at IS NULL ORDER BY name
-  `
-  const categories = await sql<{ name: string }[]>`
-    SELECT name FROM categories WHERE group_id = ${groupId} AND archived_at IS NULL ORDER BY name
-  `
-  const entries = await sql<{ date: string; amount: number; currency: string; memo: string }[]>`
-    SELECT to_char(date, 'YYYY-MM-DD') AS date, amount::int AS amount, currency, memo
-    FROM transactions WHERE group_id = ${groupId} AND deleted_at IS NULL ORDER BY date, amount
-  `
-  const transfers = await sql<{ date: string; sent: number; received: number }[]>`
-    SELECT to_char(date, 'YYYY-MM-DD') AS date, sent_amount::int AS sent,
-      received_amount::int AS received
-    FROM transfers WHERE group_id = ${groupId} AND deleted_at IS NULL ORDER BY date
-  `
-  return {
-    accounts,
-    categories: categories.map((row) => row.name),
-    entries,
-    transfers,
-  }
-}
 
 for (
   const [app, file, currency, saved] of [
@@ -465,6 +322,30 @@ Deno.test("history imports: undo keeps an account the household has used since, 
   })
 })
 
+Deno.test("history imports: undo keeps a category used only by a split part outside the batch", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const first = await importAgain(sql, h)
+    const { checking, starter, rent } = await actualRecords(sql, h.groupId)
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: checking,
+      categoryId: starter,
+      parts: [{ categoryId: starter, amount: 300 }, { categoryId: rent, amount: 200 }],
+      kind: TransactionKind.EXPENSE,
+      amount: 500,
+      currency: `USD`,
+      memo: ``,
+      date: `2024-04-01`,
+      allowance: null,
+    }, h.userId)
+
+    expect((await undo(sql, h, first.id)).status).toBe(ImportStatus.UNDONE)
+    expect((await snapshot(sql, h.groupId)).categories).toContain(`Rent`)
+  })
+})
+
 Deno.test("history imports: an export whose new accounts pass the household's cap is refused before it writes", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
@@ -710,12 +591,15 @@ Deno.test("history imports: importing again after an undo uses the category the 
 })
 
 /**
- * Archives a category as a person would, `minutes` from now, or brings it back. Never at the very
- * millisecond of the undo, which a test is fast enough to hit and a person is not.
+ * Archives a category as a person would, `minutes` from now, or brings it back: either is its last
+ * update too. Never at the very millisecond of the undo, which a test is fast enough to hit and a
+ * person is not.
  */
 const setArchived = (sql: postgres.Sql, id: string, minutes: number | null) =>
   sql`
-    UPDATE categories SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes})
+    UPDATE categories
+    SET archived_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes}),
+        updated_at = CURRENT_TIMESTAMP + make_interval(mins => ${minutes ?? 0})
     WHERE id = ${id}
   `
 
@@ -733,6 +617,15 @@ for (
         await setArchived(sql, r.rent, null)
         await setArchived(sql, r.rent, 1)
       },
+    ],
+    [
+      `a person edited after the undo`,
+      () => Promise.resolve(),
+      (sql: postgres.Sql, r: Records) =>
+        sql`
+          UPDATE categories SET color = '#123456', updated_at = archived_at + INTERVAL '1 minute'
+          WHERE id = ${r.rent}
+        `,
     ],
     [
       `of a parent a person archived`,
