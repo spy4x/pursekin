@@ -376,9 +376,7 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
           value: pattern,
           label: sampleCell === null
             ? datePatternLabel(pattern)
-            : `${utc.date(`${parseDateWithPattern(sampleCell, pattern)!}T00:00:00Z`, `long`)} (${
-              isolated(sampleCell)
-            })`,
+            : utc.date(`${parseDateWithPattern(sampleCell, pattern)!}T00:00:00Z`, `long`),
         })),
       ],
       ...(!value.datePattern

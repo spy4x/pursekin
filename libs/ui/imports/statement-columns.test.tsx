@@ -416,10 +416,8 @@ describe(`the currency column and ambiguous date order`, () => {
     expect(select.value).toBe(``)
     const labels = [...select.options].map((option) => option.textContent!)
     expect(labels[0]).toBe(`Choose date order`)
-    expect(labels[1]).toContain(`3 May 2026`)
-    expect(labels[1]).toContain(`03/05/2026`)
-    expect(labels[2]).toContain(`5 March 2026`)
-    expect(labels[2]).toContain(`03/05/2026`)
+    expect(labels[1]).toBe(`3 May 2026`)
+    expect(labels[2]).toBe(`5 March 2026`)
     expect(find(`[data-e2e=statement-columns]`).textContent)
       .toContain(`Choose which reading matches ⁨03/05/2026⁩.`)
 
