@@ -143,7 +143,7 @@ export function datePatternLabel(pattern: DatePattern): string {
 /**
  * The amounts' number format, as `statementFormat` on the server picks it: the first format
  * `detectNumberFormat` finds in the amount and balance cells with the chosen decimal mark, else
- * that mark with no grouping.
+ * that mark with no grouping. A cell that is no amount, as in a total line, does not count.
  */
 function numberFormatOf(question: ColumnQuestion, value: ImportOptions): NumberFormatGuess {
   const decimal = value.decimalMark === `,` ? `,` : `.`
@@ -152,6 +152,7 @@ function numberFormatOf(question: ColumnQuestion, value: ImportOptions): NumberF
     .filter((column) => column !== undefined)
     .map(Number)
   const cells = columns.flatMap((column) => question.rows.map((row) => row[column] ?? ``))
+    .filter((cell) => detectNumberFormat([cell]).length > 0)
   return detectNumberFormat(cells).find((format) => format.decimal === decimal) ??
     { decimal, group: `` }
 }

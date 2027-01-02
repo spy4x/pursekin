@@ -13,6 +13,7 @@ import {
   TransactionKind,
 } from "@domain/transactions"
 import type { Message } from "@ui/shell/message.ts"
+import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
 import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
@@ -416,7 +417,7 @@ export function createTransactionsStore(
   /**
    * Takes what the person changed, kept consistent by {@link entryChange}: the category, the
    * currency and the stated account amount follow the kind, the account and the amount. A new
-   * account, currency or date drops the rate prompt.
+   * account, currency or date drops the rate prompt, and a changed field drops its error.
    */
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
@@ -426,6 +427,7 @@ export function createTransactionsStore(
       ...changed,
       parts: clearUnfitParts(changed.parts, changed.kind, references.categoryKind),
     }
+    formErrors.value = errorsAfterChange(formErrors.value, current, form.value)
     if (
       (next.accountId !== undefined && next.accountId !== current.accountId) ||
       (next.currency !== undefined && next.currency !== current.currency) ||
