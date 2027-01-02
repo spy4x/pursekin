@@ -15,10 +15,10 @@ export interface TransactionPayload {
   amount: number
   currency: string
   /**
-   * What moved in the account, positive, when the person stated it (a manual rate); `null` lets the
-   * server convert at the date's rate, or keep the amount it had.
+   * What moved in the account, positive, when the person stated it (a manual rate); omitted keeps
+   * the stored amount when unchanged, and `null` clears it so the server converts at the date's rate.
    */
-  accountAmount: number | null
+  accountAmount?: number | null
   memo: string
   date: string
   /**

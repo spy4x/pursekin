@@ -106,6 +106,14 @@ describe("parsing a transaction request", () => {
     expect(() => parseTransactionRequest(transactionUpdatePayloadSchema, noDate)).toThrow("date")
   })
 
+  it("accepts null accountAmount on an update to clear an own rate, and refuses it on create", () => {
+    const edit = { ...base, memo: "Lunch", date: "2026-11-05", version: 1, accountAmount: null }
+    expect(parseTransactionRequest(transactionUpdatePayloadSchema, edit).accountAmount).toBe(null)
+    expect(() =>
+      parseTransactionRequest(transactionCreatePayloadSchema, { ...base, accountAmount: null })
+    ).toThrow("accountAmount")
+  })
+
   it("takes a listed coin as the currency paid, and refuses a coin that is not listed", () => {
     for (const currency of ["BTC", "ETH"]) {
       expect(

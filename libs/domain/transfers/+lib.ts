@@ -149,6 +149,7 @@ export const transferUpdatePayloadSchema = type({
   ...groupIdField,
   ...idField,
   ...transferFields,
+  "receivedAmount?": `${positiveAmount} | null`,
   memo: "string",
   date: calendarDate,
   ...versionField,
@@ -230,8 +231,8 @@ export interface TransferFields {
   toAccountId: string
   /** What left the from account, above zero. */
   sentAmount: number
-  /** What arrived, above zero, for a stated rate; left out, the server sets it. */
-  receivedAmount?: number
+  /** What arrived, above zero, for a stated rate; left out keeps it, `null` converts. */
+  receivedAmount?: number | null
   memo: string
   date: string
 }
@@ -283,10 +284,11 @@ export function assertTransferReferences(
 
 /**
  * Refuses a received amount that differs from the sent one between two accounts of one currency,
- * so the household's total cannot drift (R5). Left out, the received amount is the sent one.
+ * so the household's total cannot drift (R5). Left out or `null`, the received amount is the sent
+ * one.
  */
-export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: number): void {
-  if (receivedAmount !== undefined && receivedAmount !== sentAmount) {
+export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: number | null): void {
+  if (typeof receivedAmount === "number" && receivedAmount !== sentAmount) {
     throw new TransferError(
       "INVALID_REQUEST",
       "In one currency, the received amount is the sent amount",
@@ -296,19 +298,60 @@ export function assertOneCurrencyAmounts(sentAmount: number, receivedAmount?: nu
 }
 
 /**
+ * The transfer amounts known without looking up a rate: the sent amount in one currency, a stated
+ * manual received amount, or the stored amount when `receivedAmount` is omitted (`undefined`) and
+ * nothing that decides it changed. Returns `null` when conversion is needed (`null` explicitly
+ * clears a manual rate, or the accounts, amount or date changed, or there is no `previous`).
+ */
+export function knownTransferAmounts(
+  fields: Pick<
+    TransferFields,
+    "fromAccountId" | "toAccountId" | "sentAmount" | "receivedAmount" | "date"
+  >,
+  fromCurrency: string,
+  toCurrency: string,
+  previous:
+    | Pick<
+      Transfer,
+      "fromAccountId" | "toAccountId" | "sentAmount" | "date" | "receivedAmount" | "converted"
+    >
+    | null,
+): DerivedTransferAmounts | null {
+  const sentAmount = fields.sentAmount
+  if (fromCurrency === toCurrency) {
+    assertOneCurrencyAmounts(sentAmount, fields.receivedAmount)
+    return { sentAmount, receivedAmount: sentAmount, converted: false }
+  }
+  if (typeof fields.receivedAmount === "number") {
+    return { sentAmount, receivedAmount: fields.receivedAmount, converted: false }
+  }
+  if (
+    fields.receivedAmount === undefined && previous !== null &&
+    previous.fromAccountId === fields.fromAccountId &&
+    previous.toAccountId === fields.toAccountId && previous.sentAmount === sentAmount &&
+    previous.date === fields.date
+  ) {
+    return { sentAmount, receivedAmount: previous.receivedAmount, converted: previous.converted }
+  }
+  return null
+}
+
+/**
  * The amounts the server stores (R4, R5, R6, R18).
  *
  * - Both accounts in one currency: what arrived is what was sent; a different stated received
  *   amount is refused, so the household's total cannot drift.
  * - A received amount stated: the rate the bank charged, stored as stated, not converted.
- * - None stated, and `previous` is the same transfer with the same accounts, sent amount and date:
- *   the stored received amount is kept, so an edit of the memo never reruns a rate.
+ * - None stated (`undefined`), and `previous` is the same transfer with the same accounts, sent
+ *   amount and date: the stored received amount is kept, so an edit of the memo never reruns a
+ *   rate.
+ * - `receivedAmount: null` clears a manual rate and converts again at the transfer's date.
  * - Otherwise the sent amount is converted at the rate of the transfer's date, never today's (R6),
  *   and marked converted; no rate answers `NO_RATE`, so the form asks for the received amount.
  *   So doubling the sent dollars of a USD to JPY transfer recomputes the yen at that date's rate,
  *   and never stores the dollars as yen (legacy §4 item 6).
- * - With `convert` off (an API token's write), no rate is looked up: a missing received amount is
- *   refused instead, so a token never learns a rate from what it stores.
+ * - With `convert` off (an API token's write), no rate is looked up: a missing or cleared received
+ *   amount is refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveTransferAmounts(
   fields: TransferFields,
@@ -323,21 +366,9 @@ export async function deriveTransferAmounts(
   lookupRate: EntryRateLookup,
   convert = true,
 ): Promise<DerivedTransferAmounts> {
+  const known = knownTransferAmounts(fields, fromCurrency, toCurrency, previous)
+  if (known !== null) return known
   const sentAmount = fields.sentAmount
-  if (fromCurrency === toCurrency) {
-    assertOneCurrencyAmounts(sentAmount, fields.receivedAmount)
-    return { sentAmount, receivedAmount: sentAmount, converted: false }
-  }
-  if (fields.receivedAmount !== undefined) {
-    return { sentAmount, receivedAmount: fields.receivedAmount, converted: false }
-  }
-  if (
-    previous !== null && previous.fromAccountId === fields.fromAccountId &&
-    previous.toAccountId === fields.toAccountId && previous.sentAmount === sentAmount &&
-    previous.date === fields.date
-  ) {
-    return { sentAmount, receivedAmount: previous.receivedAmount, converted: previous.converted }
-  }
   if (!convert) {
     throw new TransferError(
       `INVALID_REQUEST`,

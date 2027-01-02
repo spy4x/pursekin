@@ -305,6 +305,55 @@ describe("the entries queue", () => {
     expect(transaction).toMatchObject({ memo: "Espresso", accountAmount: -488, converted: true })
   })
 
+  it("keeps the manual account amount and converted false on an offline memo edit with accountAmount omitted", async () => {
+    const { dependencies, state, cache } = harness()
+    await cache.put(entry("t-1", { accountAmount: -500, converted: false }))
+    state.online = false
+
+    const { transaction } = await dependencies.update({
+      ...typed,
+      id: "t-1",
+      date: "2026-11-10",
+      memo: "Espresso",
+      version: 1,
+    })
+
+    expect(transaction).toMatchObject({ memo: "Espresso", accountAmount: -500, converted: false })
+  })
+
+  it("queues accountAmount null as waiting for conversion offline and sends null on sync", async () => {
+    const { dependencies, state, cache, sent, transactions } = harness()
+    await cache.put(entry("t-1", { accountAmount: -500, converted: false }))
+    state.online = false
+
+    const { transaction } = await dependencies.update({
+      ...typed,
+      id: "t-1",
+      date: "2026-11-10",
+      memo: "Coffee",
+      accountAmount: null,
+      version: 1,
+    })
+
+    expect(transaction).toMatchObject({ accountAmount: 0, converted: true })
+
+    state.online = true
+    state.server = (call) => ({
+      transaction: entry("t-1", {
+        accountAmount: -488,
+        converted: true,
+        version: 2,
+        memo: String((call.payload as { memo: string }).memo),
+      }),
+    })
+    await transactions.outbox.flush()
+
+    expect(sent).toHaveLength(1)
+    expect(sent[0].payload).toHaveProperty("accountAmount", null)
+    const after = (await cache.read(groupId)).find((row) => row.id === "t-1")
+    expect(after).toMatchObject({ accountAmount: -488, converted: true })
+  })
+
   it("answers a refused write with the server's code and queues nothing", async () => {
     const { dependencies, state, transactions } = harness()
     state.server = () => {

@@ -359,6 +359,28 @@ for (const [via, open] of TRANSPORTS) {
       as.shutdown()
     })
 
+    it("clears a manual account amount when update sends null and converts at the entry's date", async () => {
+      const s = stack()
+      const as = open(s, EDITOR)
+
+      const created = await as.command(
+        "transaction.create",
+        lunch({ amount: 5000, currency: "JPY", accountAmount: 3300 }),
+      )
+      const id = (payloadOf(created) as { transaction: { id: string } }).transaction.id
+
+      const cleared = await as.command("transaction.update", {
+        ...lunch({ id, amount: 5000, currency: "JPY", accountAmount: null }),
+        memo: "Lunch",
+        version: 1,
+      })
+
+      expect(payloadOf(cleared)).toMatchObject({
+        transaction: { amount: -5000, currency: "JPY", accountAmount: -3321, converted: true },
+      })
+      as.shutdown()
+    })
+
     it("answers NO_RATE for a currency with no rate on the date, and stores nothing (R8)", async () => {
       const s = stack()
       const as = open(s, EDITOR)

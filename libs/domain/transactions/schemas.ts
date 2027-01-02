@@ -80,6 +80,7 @@ export const transactionUpdatePayloadSchema = type({
   ...groupIdField,
   ...idField,
   ...entryFields,
+  "accountAmount?": `${positiveAmount} | null`,
   memo: "string",
   date: calendarDate,
   ...tagIdsField,

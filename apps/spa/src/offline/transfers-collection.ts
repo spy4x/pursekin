@@ -4,6 +4,7 @@ import {
   type CollectionDefinition,
 } from "@spy4x/realtime/collections"
 import type { OutboxStore, SendFailure } from "@spy4x/realtime/outbox"
+import { knownTransferAmounts } from "@domain/transfers"
 import type { TransferFields, TransferItem, TransfersDependencies } from "../state/transfers.ts"
 import {
   type TransferEntry,
@@ -82,16 +83,15 @@ export function queuedReceived(
   payload: TransferPayload,
   previous?: TransferItem,
 ): Pick<TransferItem, "receivedAmount" | "converted"> {
-  if (payload.fromCurrency === payload.toCurrency) {
-    return { receivedAmount: payload.sentAmount, converted: false }
-  }
-  if (payload.receivedAmount !== null) {
-    return { receivedAmount: payload.receivedAmount, converted: false }
-  }
-  const unchanged = previous && previous.fromAccountId === payload.fromAccountId &&
-    previous.toAccountId === payload.toAccountId && previous.sentAmount === payload.sentAmount &&
-    previous.date === payload.date
-  return { receivedAmount: unchanged ? previous.receivedAmount : 0, converted: true }
+  const known = knownTransferAmounts(
+    payload,
+    payload.fromCurrency,
+    payload.toCurrency,
+    previous ?? null,
+  )
+  return known
+    ? { receivedAmount: known.receivedAmount, converted: known.converted }
+    : { receivedAmount: 0, converted: true }
 }
 
 /**
@@ -109,11 +109,17 @@ export function transfersCollection(
     database: transfersQueueDatabase(userId),
     command: "transfer",
     // The currencies are the device's own note; the server reads them from the accounts.
-    fields: (payload) => ({
+    fields: (payload, kind) => ({
       fromAccountId: payload.fromAccountId,
       toAccountId: payload.toAccountId,
       sentAmount: payload.sentAmount,
-      ...(payload.receivedAmount === null ? {} : { receivedAmount: payload.receivedAmount }),
+      ...(kind === "create"
+        ? typeof payload.receivedAmount === "number"
+          ? { receivedAmount: payload.receivedAmount }
+          : {}
+        : payload.receivedAmount !== undefined
+        ? { receivedAmount: payload.receivedAmount }
+        : {}),
       memo: payload.memo,
       date: payload.date,
     }),
@@ -175,7 +181,7 @@ export function offlineTransfers(
       fromAccountId: fields.fromAccountId,
       toAccountId: fields.toAccountId,
       sentAmount: fields.sentAmount,
-      receivedAmount: fields.receivedAmount ?? null,
+      receivedAmount: fields.receivedAmount,
       memo: fields.memo,
       date: fields.date,
       fromCurrency: accountCurrency(fields.fromAccountId) ?? ``,
@@ -197,7 +203,7 @@ export function offlineTransfers(
       fromAccountId: known?.fromAccountId ?? ``,
       toAccountId: known?.toAccountId ?? ``,
       sentAmount: known?.sentAmount ?? 0,
-      receivedAmount: null,
+      receivedAmount: undefined,
       memo: known?.memo ?? ``,
       date: known?.date ?? ``,
       // The conflict screen shows the deleted transfer's amount in its currency.
