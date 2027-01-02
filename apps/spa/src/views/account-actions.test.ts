@@ -79,6 +79,35 @@ describe("accountActions", () => {
     await actions.onDelete(wallet.id)
     expect(toasts.list.value.map((toast) => toast.dataE2E)).toEqual(["account-undo-toast"])
   })
+
+  it("restores into the deleted account's original household and shows an error toast on failure", async () => {
+    const calls: { id: string; groupId?: string }[] = []
+    let fail = false
+    const store = {
+      archive: () => Promise.resolve(wallet),
+      setDefault: () => Promise.resolve(wallet),
+      remove: () => Promise.resolve(wallet),
+      restore: (id: string, targetGroupId?: string) => {
+        calls.push({ id, groupId: targetGroupId })
+        return Promise.resolve(fail ? null : wallet)
+      },
+      groupId: { value: wallet.groupId },
+      listError: { value: null },
+    } as unknown as typeof accountsStore
+    const toasts = createToastStore()
+    const actions = accountActions(t, store, toasts)
+    await actions.onDelete(wallet.id)
+    const undo = toasts.list.value[0].action!.onAction
+
+    await undo()
+    expect(calls).toEqual([{ id: wallet.id, groupId: wallet.groupId }])
+
+    store.groupId.value = "other-group"
+    store.listError.value = "AccountMessages.gone"
+    fail = true
+    await undo()
+    expect(toasts.list.value.some((toast) => toast.body === "AccountMessages.change")).toBe(true)
+  })
 })
 
 describe("updateAccountValue", () => {

@@ -164,7 +164,16 @@ The full check runs when the push sets `FULL_CHECK=1` (`FULL_CHECK=1 git push`),
 runs every test in CI (any `deno.json` or `deno.jsonc`, and `RUN_ALL` in `infra/scripts/test.ts`:
 `deno.lock`, `package.json`, the migrations and the like), changes a path git quotes, or has no
 history shared with `origin/main`. It also runs when the hook cannot ask `infra/scripts/test.ts`
-about the paths. It runs `deno install --frozen` with CI's three attempts (after 10 and 30 seconds;
+about the paths.
+
+One exception, on a push to `spy4x/pursekin` itself, told by the URL the push goes to (ssh or https,
+with or without `.git`). GitHub's `check` job runs every test again on the pull request there, so a
+change to a path from the list above gets the scoped check instead, with `deno task ts:check` on the
+whole repository: a lockfile or config change can break files it did not touch. It records no tree.
+`FULL_CHECK=1`, a path git quotes, a runner that cannot answer and no shared history with
+`origin/main` still run the full check. Any other destination keeps the full check.
+
+The full check runs `deno install --frozen` with CI's three attempts (after 10 and 30 seconds;
 each stops after five minutes where the host has `timeout`), and then each task `check:all` runs,
 one after another, in CI's locale (`en_US.UTF-8`) on the working tree, all in one `heavy.sh`
 slot when the machine has one (above). It refuses the push when any fails, so a stale `deno.lock`

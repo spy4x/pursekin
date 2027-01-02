@@ -115,9 +115,11 @@ export function createGoalsStore(
     open,
     refresh,
     reset,
-    /** Adds a goal with a new id; returns it as the server saved it. */
-    async create(input: { groupId: string } & GoalFields): Promise<GoalItem> {
-      return show((await dependencies.create({ ...input, id: dependencies.newId() })).goal)
+    /** Adds a goal with a new id (or the caller's retry id); returns it as the server saved it. */
+    async create(input: { groupId: string; id?: string } & GoalFields): Promise<GoalItem> {
+      return show(
+        (await dependencies.create({ ...input, id: input.id ?? dependencies.newId() })).goal,
+      )
     },
     /** Saves `fields` over `goal` at the version it was read at. */
     async update(goal: GoalItem, fields: GoalFields): Promise<GoalItem> {

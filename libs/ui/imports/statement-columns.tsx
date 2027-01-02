@@ -1,9 +1,9 @@
 /**
  * The bank statement kind's answer to the question {@link MAP_COLUMNS} (`docs/imports.md`, "The
  * bank statement kind"): which column of an unknown CSV holds the date, the amount or money out and
- * money in, the payee, the memo and the balance, with the file's date order and number format, and
- * a preview of the first rows read the way the server will read them. The page around it, with
- * "Read again", is the generic one (`NeedsInput` in `import-screen.tsx`).
+ * money in, the currency, the payee, the memo and the balance, with the file's date order and
+ * number format, and a preview of the first rows read the way the server will read them. The page
+ * around it, with "Read again", is the generic one (`NeedsInput` in `import-screen.tsx`).
  *
  * @module
  */
@@ -22,6 +22,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import {
   detectNumberFormat,
   formatMoney,
+  isCurrencyCode,
   NEGATIVE_STYLES,
   type NumberFormatGuess,
   parseAmount,
@@ -54,6 +55,7 @@ const ANSWER_KEYS = [
   `amountColumn`,
   `debitColumn`,
   `creditColumn`,
+  `currencyColumn`,
   `payeeColumn`,
   `memoColumn`,
   `balanceColumn`,
@@ -66,6 +68,7 @@ const COLUMN_FIELDS = [
   `amountColumn`,
   `debitColumn`,
   `creditColumn`,
+  `currencyColumn`,
   `payeeColumn`,
   `memoColumn`,
   `balanceColumn`,
@@ -106,6 +109,12 @@ export function columnsInitial(saved: unknown, reason: string, payload: unknown)
   for (const key of ANSWER_KEYS) {
     const guessed = question.guess?.[key]
     if (guessed !== undefined) value[key] = guessed
+  }
+  if (
+    (question.datePatterns && question.datePatterns.length > 1) ||
+    (question.guess?.dateColumn !== undefined && question.guess.datePattern === undefined)
+  ) {
+    value.datePattern = ``
   }
   value.headerKey = question.headerKey
   return value
@@ -196,9 +205,13 @@ export function previewRows(
     for (const key of [`payeeColumn`, `memoColumn`]) values[key] = cell(key)
     if (value.dateColumn !== undefined) {
       const text = cell(`dateColumn`)
-      const day = parseDateWithPattern(text, (value.datePattern ?? DATE_PATTERNS[0]) as DatePattern)
-      values.dateColumn = day ? format.day(day) : text
-      if (!day) errors.push(t.t(`ImportStatement.rowBadDate`, { value: isolated(text) }))
+      if (!value.datePattern) {
+        values.dateColumn = text
+      } else {
+        const day = parseDateWithPattern(text, value.datePattern as DatePattern)
+        values.dateColumn = day ? format.day(day) : text
+        if (!day) errors.push(t.t(`ImportStatement.rowBadDate`, { value: isolated(text) }))
+      }
     }
     if (value.amountColumn !== undefined) {
       const text = cell(`amountColumn`)
@@ -221,6 +234,22 @@ export function previewRows(
         errors.push(t.t(`ImportStatement.rowBothAmounts`))
       }
     }
+    if (value.currencyColumn !== undefined) {
+      const text = cell(`currencyColumn`)
+      values.currencyColumn = text
+      if (text !== ``) {
+        if (!isCurrencyCode(text)) {
+          errors.push(t.t(`ImportStatement.rowBadCurrency`, { value: isolated(text) }))
+        } else if (currency !== null && text !== currency) {
+          errors.push(
+            t.t(`ImportReason.accountCurrency`, {
+              held: isolated(currency),
+              stated: isolated(text),
+            }),
+          )
+        }
+      }
+    }
     if (value.balanceColumn !== undefined) {
       const text = cell(`balanceColumn`)
       const balance = text ? read(text) : null
@@ -230,6 +259,33 @@ export function previewRows(
     rows.push({ line: headerLine + index + 1, values, errors })
   }
   return rows
+}
+
+/** Date patterns fitting non-empty cells in `column`, one per distinct reading sequence. */
+function rivalDatePatterns(rows: readonly (readonly string[])[], column: number): DatePattern[] {
+  const cells = rows.map((row) => (row[column] ?? ``).trim()).filter((cell) => cell !== ``)
+  const seen = new Set<string>()
+  const rivals: DatePattern[] = []
+  for (const pattern of detectDatePatterns(cells)) {
+    const reading = cells.map((cell) => parseDateWithPattern(cell, pattern)).join(`|`)
+    if (seen.has(reading)) continue
+    seen.add(reading)
+    rivals.push(pattern)
+  }
+  return rivals
+}
+
+/** First non-empty cell in `column` read differently by `rivals`, or `null` if none does. */
+function distinguishingDateCell(
+  rows: readonly (readonly string[])[],
+  column: number,
+  rivals: readonly DatePattern[],
+): string | null {
+  const cells = rows.map((row) => (row[column] ?? ``).trim()).filter((cell) => cell !== ``)
+  return cells.find((cell) => {
+    const parsed = rivals.map((pattern) => parseDateWithPattern(cell, pattern))
+    return parsed.every((day) => day !== null) && new Set(parsed).size > 1
+  }) ?? null
 }
 
 /** The currency of the import's account: the account's own, else the one the server stored. */
@@ -286,6 +342,7 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
           numeric: true,
         },
       ]),
+    { key: `currencyColumn`, label: t.t(`ImportStatement.fieldCurrency`) },
     { key: `payeeColumn`, label: t.t(`ImportStatement.fieldPayee`) },
     { key: `memoColumn`, label: t.t(`ImportStatement.fieldMemo`) },
     { key: `balanceColumn`, label: t.t(`ImportStatement.fieldBalance`), numeric: true },
@@ -295,6 +352,50 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
       field,
     ) => [field.key, value[field.key] === undefined ? null : Number(value[field.key])]),
   )
+  const dateRivals: DatePattern[] = value.dateColumn === undefined
+    ? []
+    : question.datePatterns && question.datePatterns.length > 1 &&
+        value.dateColumn === question.guess?.dateColumn
+    ? question.datePatterns
+    : rivalDatePatterns(question.rows, Number(value.dateColumn))
+  const ambiguous = dateRivals.length > 1 && value.dateColumn !== undefined &&
+    (!value.datePattern || dateRivals.includes(value.datePattern as DatePattern))
+  const sampleCell = ambiguous
+    ? distinguishingDateCell(question.rows, Number(value.dateColumn), dateRivals)
+    : null
+  const datePatternSetting: ImportSetting = ambiguous
+    ? {
+      key: `datePattern`,
+      label: t.t(`ImportStatement.dateOrder`),
+      value: value.datePattern ?? ``,
+      options: [
+        ...(!value.datePattern
+          ? [{ value: ``, label: t.t(`ImportStatement.chooseDateOrder`) }]
+          : []),
+        ...dateRivals.map((pattern) => ({
+          value: pattern,
+          label: sampleCell === null
+            ? datePatternLabel(pattern)
+            : utc.date(`${parseDateWithPattern(sampleCell, pattern)!}T00:00:00Z`, `long`),
+        })),
+      ],
+      ...(!value.datePattern
+        ? {
+          error: sampleCell === null
+            ? t.t(`ImportStatement.chooseDateOrder`)
+            : t.t(`ImportStatement.dateOrderAmbiguous`, { value: isolated(sampleCell) }),
+        }
+        : {}),
+    }
+    : {
+      key: `datePattern`,
+      label: t.t(`ImportStatement.dateOrder`),
+      value: value.datePattern || DATE_PATTERNS[0],
+      options: DATE_PATTERNS.map((pattern) => ({
+        value: pattern,
+        label: datePatternLabel(pattern),
+      })),
+    }
   const settings: ImportSetting[] = [
     {
       key: `amounts`,
@@ -305,15 +406,7 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
         { value: `two`, label: t.t(`ImportStatement.amountsTwo`) },
       ],
     },
-    {
-      key: `datePattern`,
-      label: t.t(`ImportStatement.dateOrder`),
-      value: value.datePattern ?? DATE_PATTERNS[0],
-      options: DATE_PATTERNS.map((pattern) => ({
-        value: pattern,
-        label: datePatternLabel(pattern),
-      })),
-    },
+    datePatternSetting,
     {
       key: `decimalMark`,
       label: t.t(`ImportStatement.numberFormat`),
@@ -330,11 +423,19 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
     const next = { ...value }
     if (column === null) delete next[key]
     else next[key] = String(column)
-    // A date column the chosen order cannot read takes the first order that reads it.
-    if (key === `dateColumn` && column !== null) {
-      const fits = detectDatePatterns(question.rows.map((row) => row[column] ?? ``))
-      if (fits.length > 0 && !fits.includes(next.datePattern as DatePattern)) {
-        next.datePattern = fits[0]
+    // A date column with rival readings requires picking one; otherwise take the only fit.
+    if (key === `dateColumn`) {
+      if (column === null) {
+        if (!next.datePattern) next.datePattern = DATE_PATTERNS[0]
+      } else {
+        const rivals = rivalDatePatterns(question.rows, column)
+        if (rivals.length > 1) {
+          next.datePattern = ``
+        } else if (rivals.length === 1 && !rivals.includes(next.datePattern as DatePattern)) {
+          next.datePattern = rivals[0]
+        } else if (rivals.length === 0 && !next.datePattern) {
+          next.datePattern = DATE_PATTERNS[0]
+        }
       }
     }
     onChange(next)
@@ -384,8 +485,17 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
 function ColumnsStep(props: ColumnsFormProps): JSX.Element {
   const { data, question, onChange, disabled } = props
   const [drawn, setDrawn] = useState(0)
+  const [override, setOverride] = useState<{ base: ColumnQuestion; active: ColumnQuestion } | null>(
+    null,
+  )
+  const activeQuestion = override?.base === question ? override.active : question
   const guess = (guess: Record<string, string>) => {
-    onChange(columnsInitial(data.saved, MAP_COLUMNS, { ...question, guess }))
+    const nextQuestion = { ...question, guess }
+    if (guess.dateColumn !== question.guess?.dateColumn || guess.datePattern !== undefined) {
+      delete nextQuestion.datePatterns
+    }
+    setOverride({ base: question, active: nextQuestion })
+    onChange(columnsInitial(data.saved, MAP_COLUMNS, nextQuestion))
     setDrawn((count) => count + 1)
   }
   return (
@@ -398,7 +508,7 @@ function ColumnsStep(props: ColumnsFormProps): JSX.Element {
           onGuess={guess}
         />
       )}
-      <ColumnsForm key={drawn} {...props} />
+      <ColumnsForm key={drawn} {...props} question={activeQuestion} />
     </>
   )
 }

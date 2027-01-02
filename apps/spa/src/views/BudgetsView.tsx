@@ -152,7 +152,7 @@ export function BudgetsView() {
         decimals: amountDecimals(form.currency),
       })
       const saved = await store.save()
-      if (saved) {
+      if (saved && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-saved`,
           title: t.t(`BudgetsView.savedTitle`),
@@ -170,7 +170,7 @@ export function BudgetsView() {
       const form = store.form.value
       const at = store.month.value
       const removed = await store.remove()
-      if (removed && form && at) {
+      if (removed && form && at && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-removed`,
           title: t.t(`BudgetsView.removedTitle`),
@@ -189,8 +189,11 @@ export function BudgetsView() {
     onCancel: store.closeAssign,
     async onSave() {
       const categoryId = store.assignForm.value?.categoryId
+      const at = store.month.value
       const assigned = await store.assign()
-      const after = store.budgets.value
+      const after = store.groupId.value === groupId && store.month.value === at
+        ? store.budgets.value
+        : null
       if (assigned && categoryId && after) {
         // The category's own balance, as the dialog showed it.
         const available = ownFigures(after, "available").get(categoryId)
@@ -214,8 +217,11 @@ export function BudgetsView() {
     },
     async onAssignSame() {
       const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const at = store.month.value
       const count = await store.assignSame()
-      if (count === null || !last) return
+      if (count === null || !last || store.groupId.value !== groupId || store.month.value !== at) {
+        return
+      }
       if (count === 0) {
         toasts.info({
           id: `budget-assigned-same`,
@@ -245,7 +251,12 @@ export function BudgetsView() {
    * The toast that says a move happened; `back` adds its Move it back, which a move back lacks, as
    * does a move out of an archived envelope: the month's rows hold only those money can go into.
    */
-  const movedToast = (moved: BudgetMoved, currency: string, back: boolean): unknown => {
+  const movedToast = (
+    moved: BudgetMoved,
+    currency: string,
+    back: boolean,
+    names = { from: nameOf(moved.fromCategoryId), to: nameOf(moved.toCategoryId) },
+  ): unknown => {
     const undo = back &&
       store.budgets.value?.rows.some((row) => row.categoryId === moved.fromCategoryId)
     return toasts.success({
@@ -254,8 +265,8 @@ export function BudgetsView() {
         amount: isolate(formatMoney(moved.amount, currency, format.locale, {
           decimals: amountDecimals(currency),
         })),
-        from: nameOf(moved.fromCategoryId),
-        to: nameOf(moved.toCategoryId),
+        from: names.from,
+        to: names.to,
       }),
       dataE2E: back ? "budget-moved" : "budget-moved-back",
       ...(undo && {
@@ -278,6 +289,7 @@ export function BudgetsView() {
                 },
                 currency,
                 false,
+                { from: names.to, to: names.from },
               )
             }
           },
@@ -290,9 +302,12 @@ export function BudgetsView() {
     onChange: store.changeMove,
     onCancel: store.closeMove,
     async onSave() {
+      const at = store.month.value
       const currency = store.budgets.value?.baseCurrency
       const moved = await store.move()
-      if (moved && currency) movedToast(moved, currency, true)
+      if (moved && currency && store.groupId.value === groupId && store.month.value === at) {
+        movedToast(moved, currency, true)
+      }
       return moved !== null
     },
   }

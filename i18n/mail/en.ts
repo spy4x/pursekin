@@ -180,6 +180,26 @@ export default {
   "WeeklyDigestMail.intro":
     "Here's what others did in your groups at {host} since your last digest.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.entriesAdded": {
+    "one": "{count} new entry",
+    "other": "{count} new entries",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "one": "{count} entry edited",
+    "other": "{count} entries edited",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "one": "{count} new transfer",
+    "other": "{count} new transfers",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "one": "{count} transfer edited",
+    "other": "{count} transfers edited",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "one": "{count} budget change",
+    "other": "{count} budget changes",
+  },
   "WeeklyDigestMail.created": {
     "one": "{count} new note",
     "other": "{count} new notes",

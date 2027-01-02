@@ -734,7 +734,7 @@ describe("GroupEditorScreen header", () => {
       expect(has("[data-e2e=plan-refusal]")).toBe(false)
     })
 
-    it("says how many notes moved and offers to delete the group or keep it", async () => {
+    it("says how much moved and offers to delete the group or keep it", async () => {
       const closed = spy<[]>()
       const remove = spy<[]>()
       const screen = (props: Partial<GroupEditorScreenProps>) => (
@@ -748,9 +748,9 @@ describe("GroupEditorScreen header", () => {
       )
       await mount(screen({}))
       await click("[data-e2e=group-move-all-open]")
-      await rerender(screen({ moveAllResult: { count: 3, toName: "Archive" } }))
+      await rerender(screen({ moveAllResult: { counts: { accounts: 3 }, toName: "Archive" } }))
       expect(find("[data-e2e=group-move-all-done]").textContent).toContain(
-        `Moved 3 notes from "Team" to "Archive"`,
+        `Moved everything from "Team" to "Archive".`,
       )
       expect(focused()).toBe("group-move-all-keep")
       // The name keeps its own direction in a right-to-left sentence, and the button's name stays
@@ -767,20 +767,51 @@ describe("GroupEditorScreen header", () => {
       expect(remove.calls).toHaveLength(0)
     })
 
-    it("names the tags a move took along, in the singular for one", async () => {
+    // https://github.com/spy4x/pursekin/issues/917
+    it("names the accounts and entries before the move, and says deleted entries go too", async () => {
+      await mount(<GroupEditorScreen {...mover} onMoveAll={() => {}} />)
+      await click("[data-e2e=group-move-all-open]")
+      const explanation = find("[data-e2e=group-move-all-explanation]").textContent
+      expect(explanation).toContain("accounts, entries, transfers, budgets, goals")
+      expect(explanation).toContain("Deleted entries and transfers move too")
+      expect(explanation).toContain("same category and month, only the other group's stays")
+    })
+
+    it("counts what moved by kind and says what happened to what was deleted", async () => {
       const screen = (props: Partial<GroupEditorScreenProps>) => (
         <GroupEditorScreen {...mover} onMoveAll={() => {}} {...props} />
       )
+      const moved = (counts: Record<string, number>) => ({ counts, toName: "Archive" })
+      const done = () => texts("[data-e2e=group-move-all-done] p")
       await mount(screen({}))
       await click("[data-e2e=group-move-all-open]")
-      await rerender(screen({ moveAllResult: { count: 3, tags: 2, toName: "Archive" } }))
-      expect(find("[data-e2e=group-move-all-done]").textContent).toContain(
-        `Moved 3 notes and 2 tags from "Team" to "Archive"`,
-      )
-      await rerender(screen({ moveAllResult: { count: 0, tags: 1, toName: "Archive" } }))
-      expect(find("[data-e2e=group-move-all-done]").textContent).toContain(
-        `Moved 0 notes and 1 tag from "Team"`,
-      )
+      const ledger = { tags: 0, transactions: 120, transfers: 1, budgets: 4, accounts: 3 }
+      await rerender(screen({ moveAllResult: moved(ledger) }))
+      expect(done()).toEqual([
+        `Moved everything from "Team" to "Archive".`,
+        `That includes 3 accounts, 120 entries, and 1 transfer.`,
+        `Deleted entries and transfers moved too and are part of the count.`,
+      ])
+      // Categories that joined the target's are told apart from the ones that moved.
+      const merged = { ...ledger, categories: 2, categoriesMerged: 12, limitsKept: 1 }
+      await rerender(screen({ moveAllResult: moved(merged) }))
+      expect(done()).toEqual([
+        `Moved everything from "Team" to "Archive".`,
+        `That includes 3 accounts, 120 entries, 1 transfer, and 2 categories.`,
+        `Deleted entries and transfers moved too and are part of the count.`,
+        `12 categories were in both groups, and each is now one.`,
+        `In 1 category, both groups had a budget for the same month. The other group's budget stays for those months.`,
+      ])
+      // Nothing a deleted row could be part of, and no kind this app names.
+      await rerender(screen({ moveAllResult: moved({ budgets: 4 }) }))
+      expect(done()).toEqual([`Moved everything from "Team" to "Archive".`])
+      // A server with the notes on counts them, 0 included.
+      await rerender(screen({ moveAllResult: moved({ notes: 0, tags: 1 }) }))
+      expect(done()).toEqual([
+        `Moved everything from "Team" to "Archive".`,
+        `That includes 1 tag.`,
+        `Deleted notes stay in this group and go with it if you delete it.`,
+      ])
     })
 
     it("says how many categories joined the other group's, and where its limit stayed (#939)", async () => {
@@ -794,7 +825,7 @@ describe("GroupEditorScreen header", () => {
       await click("[data-e2e=group-move-all-open]")
       await rerender(
         screen({
-          moveAllResult: { count: 0, categoriesMerged: 12, limitsKept: 1, toName: "Archive" },
+          moveAllResult: { counts: { categoriesMerged: 12, limitsKept: 1 }, toName: "Archive" },
         }),
       )
       expect(said()).toEqual([
@@ -803,7 +834,7 @@ describe("GroupEditorScreen header", () => {
       ])
       await rerender(
         screen({
-          moveAllResult: { count: 0, categoriesMerged: 1, limitsKept: 0, toName: "Archive" },
+          moveAllResult: { counts: { categoriesMerged: 1, limitsKept: 0 }, toName: "Archive" },
         }),
       )
       expect(said()).toEqual(["1 category was in both groups, and is now one."])
@@ -815,23 +846,16 @@ describe("GroupEditorScreen header", () => {
       )
       await mount(screen({}))
       await click("[data-e2e=group-move-all-open]")
-      await rerender(screen({ moveAllResult: { count: 3, toName: null } }))
+      await rerender(screen({ moveAllResult: { counts: { accounts: 3 }, toName: null } }))
       const done = find("[data-e2e=group-move-all-done]")
-      expect(done.textContent).toContain(`Moved 3 notes from "Team" to the other group.`)
-      expect(done.textContent).not.toContain(`"the other group"`)
-      expect([...done.querySelectorAll("bdi")].map((node) => node.textContent)).toEqual([`Team`])
-
-      await rerender(screen({ moveAllResult: { count: 3, tags: 2, toName: null } }))
-      expect(done.textContent).toContain(
-        `Moved 3 notes and 2 tags from "Team" to the other group.`,
-      )
+      expect(done.textContent).toContain(`Moved everything from "Team" to the other group.`)
       expect(done.textContent).not.toContain(`"the other group"`)
       expect([...done.querySelectorAll("bdi")].map((node) => node.textContent)).toEqual([`Team`])
     })
 
     it("offers no delete after the move when the group cannot be deleted, and keeping the group closes", async () => {
       const closed = spy<[]>()
-      const result = { count: 1, toName: "Archive" }
+      const result = { counts: { accounts: 1 }, toName: "Archive" }
       await mount(
         <GroupEditorScreen
           {...mover}
@@ -851,7 +875,7 @@ describe("GroupEditorScreen header", () => {
         />,
       )
       expect(has("[data-e2e=group-move-all-delete]")).toBe(false)
-      expect(find("[data-e2e=group-move-all-done]").textContent).toContain("Moved 1 note ")
+      expect(find("[data-e2e=group-move-all-done]").textContent).toContain("1 account.")
       await click("[data-e2e=group-move-all-keep]")
       expect(closed.calls).toHaveLength(1)
       expect(has("[data-e2e=group-move-all-dialog]")).toBe(false)
@@ -2896,7 +2920,7 @@ describe("the group screens in the en-XA pseudo-language", () => {
       <GroupMoveAllForm
         groupName="Team"
         targets={[{ id: `g-2`, name: `Family` }]}
-        result={{ count: 3, tags: 1, toName: `Family` }}
+        result={{ counts: { notes: 3, transactions: 1 }, toName: `Family` }}
         onDelete={() => {}}
       />,
       [`GroupMoveAll.keep`],
@@ -2905,7 +2929,7 @@ describe("the group screens in the en-XA pseudo-language", () => {
       <GroupMoveAllForm
         groupName="Team"
         targets={[{ id: `g-2`, name: `Family` }]}
-        result={{ count: 3, toName: null }}
+        result={{ counts: { transfers: 3 }, toName: null }}
         onDelete={() => {}}
       />,
       [`GroupMoveAll.keep`],

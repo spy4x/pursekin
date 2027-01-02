@@ -392,15 +392,19 @@ from the bytes, never the file name.
   when that layout reads every line. Any other CSV is read through the person's answer when it names
   the file's header key, else through the household's saved format for that header, when there is
   one. Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
-  header, rows, guess }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
-  the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header is the
-  line the library's guess names, or line 1 when it has none, and `headerLine` is that line, counted
+  header, rows, guess, datePatterns? }` (`columnQuestionSchema` in `libs/domain/transactions`): the
+  header key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the
+  header is the line the library's guess names, or line 1 when it has none, and `headerLine` is that
+  line, counted
   from 1, so a page can name each row's line in the file; `rows` are as many of the first rows as
   keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
   layout whose header the file has, or `null`. The header, the rows and the guess come from the
   file's first 65,536 characters, cut at the end of a whole row, and the encoding from the whole
-  file. An answer for a built-in layout's header keeps that layout's currency, so a row in another
-  currency than the account's is refused. `aiProvider`, the server's AI provider's name,
+  file. An answer for a built-in layout's header keeps that layout's currency unless the answer
+  names a currency column, so a row in another currency than the account's is refused.
+  `datePatterns` is set when two or more date orders fit the sample's dates with different
+  readings; `guess` then omits `datePattern` so the person must pick one. `aiProvider`, the
+  server's AI provider's name,
   is there only when `AI_PROVIDER` is set, so the page offers the AI read below; the worker builds
   the question, so it gets that name and nothing else of the AI settings. A header too long to fit
   the payload alone fails the import in words. A saved format whose read has rows it cannot read or
@@ -408,8 +412,9 @@ from the bytes, never the file name.
   holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
-  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`,
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `currencyColumn`,
+  `payeeColumn`, `memoColumn`, `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit
+  grouping: empty for none, `,`,
   `.`, a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a
   tab or `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it
   only labels the household's own format). The AI read sets `delimiter` and `group` to the
@@ -432,10 +437,13 @@ from the bytes, never the file name.
   as the server will read them, with a sentence for each row that would not read. It starts on the
   guess, without its `headerLine`, since it answers on the asked line, and always carries the
   upload's account and categories, since the answer replaces the stored options. "Read again" stays
-  off until the date and the amount columns are chosen, each column once.
+  off until the date and the amount columns are chosen, each column once, and until an ambiguous
+  date order is chosen.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it and makes its saver the format's author. A saved format reads the header on the line
+  replaces it and makes its saver the format's author. A format saved with `currencyColumn` keeps
+  checking each row's currency rather than using the account's currency. A saved format reads the
+  header on the line
   where this file has the key's header, unless its answer named another line; then it keeps that
   line. Only the household's own formats are read. They go into a household's export file
   (`statementFormats`, each imported with a new id and the importer as author), move with "move all

@@ -29,6 +29,11 @@ export const insightsDependencies: InsightsHandlerDependencies = {
   ledgerMonths: (groupId, currency, from, to) =>
     db.transaction.ledgerMonths(groupId, currency, from, to),
   budgetMonth: (query) => budgetMonthHandler(query),
+  firstEntryDate: (groupId) => db.transaction.firstDate(groupId),
+  rate: async (base, quote, date) => {
+    const lookup = await db.rates.lookup(base, quote, date)
+    return lookup.found ? lookup.rate : null
+  },
   timeZoneOf: (groupId) => db.budget.timeZoneOf(groupId),
   language: async (userId) =>
     preferencesDefinition.resolve(await db.preferences.store.read(String(userId))).value.language,

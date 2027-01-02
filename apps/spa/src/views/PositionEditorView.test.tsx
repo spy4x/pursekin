@@ -9,6 +9,7 @@ import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import { RealtimeRequestError } from "@spy4x/realtime"
+import { isUuid } from "@spy4x/platform/universal/uuid"
 import { AccountKind } from "@domain/accounts"
 import { GroupRole } from "@domain/groups"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
@@ -175,6 +176,9 @@ describe("PositionEditorView", () => {
     await submit()
 
     expect(sent).toEqual([{
+      id: expect.stringMatching(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      ),
       ticker: "AAPL",
       exchange: null,
       quantity: "3",
@@ -320,5 +324,118 @@ describe("PositionEditorView", () => {
     await mount(vwrl.id)
 
     expect(root!.querySelector("[data-e2e=position-not-found]")).not.toBe(null)
+  })
+
+  it("sends the loaded version on save and delete after the store bumps it in the background", async () => {
+    const updated: number[] = []
+    const deleted: number[] = []
+    positionsStore.update = (position, fields) => {
+      updated.push(position.version)
+      return Promise.resolve({ ...position, ...fields })
+    }
+    positionsStore.delete = (position) => {
+      deleted.push(position.version)
+      return Promise.resolve()
+    }
+    await mount(vwrl.id)
+    await act(() => {
+      positionsStore.positions.value = [theirs]
+    })
+    await typeInto("quantity", "13")
+    await submit()
+    expect(updated).toEqual([1])
+
+    const click = (selector: string) =>
+      act(() => {
+        root!.querySelector<HTMLElement>(selector)!.dispatchEvent(
+          new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }) as never,
+        )
+      })
+    await click("[data-e2e=position-editor-menu]")
+    await click("[data-e2e=position-delete]")
+    await click("[data-e2e=position-delete-confirm]")
+    expect(deleted).toEqual([1])
+  })
+
+  it("sends v2 when saving an edit on top of a conflict refill", async () => {
+    const versions: number[] = []
+    positionsStore.update = (position, fields) => {
+      versions.push(position.version)
+      if (versions.length === 1) {
+        return Promise.reject(
+          new RealtimeRequestError(`conflict`, `Refused`, { code: `VERSION_CONFLICT` }),
+        )
+      }
+      return Promise.resolve({ ...position, ...fields, version: 3 })
+    }
+    positionsStore.refresh = () => {
+      positionsStore.positions.value = [theirs]
+      return Promise.resolve()
+    }
+    await mount(vwrl.id)
+    await typeInto("quantity", "13")
+    await submit()
+    expect(input("quantity").value).toBe("20")
+
+    await typeInto("quantity", "21")
+    await submit()
+    expect(versions).toEqual([1, 2])
+  })
+
+  it("reuses the same UUID v7 id when retrying a failed new position save", async () => {
+    const ids: string[] = []
+    positionsStore.create = (input) => {
+      ids.push(input.id ?? "")
+      if (ids.length === 1) return Promise.reject(new Error("lost answer"))
+      return Promise.resolve({ ...vwrl, ...input, id: input.id ?? "x" })
+    }
+    window.history.replaceState(null, ``, `/accounts/${accountId}/positions/new`)
+    await mount(null)
+    await typeInto("ticker", "AAPL")
+    await typeInto("quantity", "3")
+    await submit()
+    await submit()
+
+    expect(ids).toHaveLength(2)
+    expect(isUuid(ids[0], 7)).toBe(true)
+    expect(ids[1]).toBe(ids[0])
+  })
+
+  it("resets form and draftId when accountId changes on a new position", async () => {
+    const sent: { accountId: string; currency: string; id?: string }[] = []
+    positionsStore.create = (input) => {
+      sent.push({ accountId: input.accountId, currency: input.currency, id: input.id })
+      if (sent.length === 1) return Promise.reject(new Error("lost answer"))
+      return Promise.resolve({ ...vwrl, ...input, id: input.id ?? "x" })
+    }
+    const otherAccountId = "019a0000-0000-7000-8000-0000000000f9"
+    accountsStore.accounts.value = [
+      broker,
+      { ...broker, id: otherAccountId, name: "US Broker", currency: "USD" },
+    ]
+    window.history.replaceState(null, ``, `/accounts/${accountId}/positions/new`)
+    await mount(null)
+    await typeInto("ticker", "AAPL")
+    await typeInto("quantity", "3")
+    await submit()
+
+    await act(() => {
+      positionsStore.accountId.value = otherAccountId
+      render(<PositionEditorView accountId={otherAccountId} positionId={null} />, root!)
+    })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    expect(input("ticker").value).toBe("")
+    await typeInto("ticker", "MSFT")
+    await typeInto("quantity", "2")
+    await submit()
+
+    expect(sent).toHaveLength(2)
+    expect(sent[0]).toMatchObject({ accountId, currency: "EUR" })
+    expect(sent[1]).toMatchObject({ accountId: otherAccountId, currency: "USD" })
+    expect(isUuid(sent[1].id, 7)).toBe(true)
+    expect(sent[1].id).not.toBe(sent[0].id)
   })
 })
