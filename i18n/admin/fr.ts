@@ -2156,9 +2156,9 @@ export default {
   "AdminGroup.openUploader": "Voir le compte de la personne qui a ajouté le fichier",
   "AdminGroup.fileInNote": "{uploader} · {date} · dans « {title} »",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · dans « {title} » (dans la corbeille)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · dans une note sans titre",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · dans un élément sans titre",
   "AdminGroup.fileInUntitledTrash":
-    "{uploader} · {date} · dans une note sans titre (dans la corbeille)",
+    "{uploader} · {date} · dans un élément sans titre (dans la corbeille)",
   "AdminGroup.filesTotal": {
     "one": "{count} fichier",
     "many": "{count} fichiers",
@@ -2208,7 +2208,7 @@ export default {
   "AdminGroup.removeFileTitle": "Retirer « {name} » ?",
   "AdminGroup.removeFileTitleUnknown": "Retirer ce fichier ?",
   "AdminGroup.removeFileText":
-    "Les membres de <group>{group}</group> ne le verront plus. Sa note reste, et l’activité du groupe indique que le support l’a retiré.",
+    "Les membres de <group>{group}</group> ne le verront plus. L’élément auquel il était joint reste, et l’activité du groupe indique que le support l’a retiré.",
   "AdminGroup.transferTitle": "Transférer {group}",
   "AdminGroup.transferText":
     "Le membre choisi devient propriétaire et en est informé. <name>{name}</name> reste dans le groupe comme administrateur.",

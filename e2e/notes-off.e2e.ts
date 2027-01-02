@@ -1,6 +1,22 @@
 import type { APIRequestContext, Page } from "@playwright/test"
+import { Client } from "@modelcontextprotocol/sdk/client/index.js"
+import {
+  type OAuthClientProvider,
+  UnauthorizedError,
+} from "@modelcontextprotocol/sdk/client/auth.js"
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
+import type {
+  OAuthClientInformationMixed,
+  OAuthTokens,
+} from "@modelcontextprotocol/sdk/shared/auth.js"
 import { expect, test } from "./fixtures/stack.ts"
 import { apiNotesOff, gotoApp, spaNotesOff } from "./fixtures/app.ts"
+import {
+  newAccount,
+  newGroup,
+  password as approvalPassword,
+  removeAccount,
+} from "./fixtures/approval.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 import { signUpInPage } from "./fixtures/sign-up.ts"
 
@@ -14,7 +30,32 @@ import { signUpInPage } from "./fixtures/sign-up.ts"
  */
 
 const appBase = "http://app.localhost"
+const mcpEndpoint = `${appBase}/api/v1/mcp`
 const password = "Passw0rd!"
+
+/** What an OAuth client keeps between its steps, and the address it would open in the browser. */
+function oauthClient(redirectUrl: string, state: string, client: OAuthClientInformationMixed) {
+  const kept: { tokens?: OAuthTokens; verifier?: string; opens?: URL } = {}
+  const oauth: OAuthClientProvider = {
+    redirectUrl,
+    clientMetadata: { redirect_uris: [redirectUrl] },
+    state: () => state,
+    clientInformation: () => client,
+    tokens: () => kept.tokens,
+    saveTokens: (tokens: OAuthTokens) => void (kept.tokens = tokens),
+    redirectToAuthorization: (url: URL) => void (kept.opens = url),
+    saveCodeVerifier: (verifier: string) => void (kept.verifier = verifier),
+    codeVerifier: () => kept.verifier ?? "",
+    invalidateCredentials: () => void (kept.tokens = undefined),
+  }
+  return { kept, oauth }
+}
+
+function connectMcp(oauth: OAuthClientProvider) {
+  const transport = new StreamableHTTPClientTransport(new URL(mcpEndpoint), { authProvider: oauth })
+  const client = new Client({ name: "e2e", version: "1.0.0" })
+  return { client, transport, connected: client.connect(transport) }
+}
 
 /** A link to the notes, anywhere on the page. */
 const NOTES_LINK = `a[href^="/notes"], a[href*="/notes/"]`
@@ -103,6 +144,7 @@ test.describe("the notes switched off", () => {
       expect(listed.filter((row) => NOTES_ROW.test(row))).toEqual([])
       expect(listed.some((row) => /^Tags\b/.test(row))).toBe(true)
       expect(listed.some((row) => row.startsWith(`New tag`))).toBe(true)
+      expect(listed.some((row) => row.startsWith(`Connect an app`))).toBe(true)
     } finally {
       await cleanup(request, email)
     }
@@ -128,9 +170,8 @@ test.describe("the notes switched off", () => {
         const tokens = page.locator(`[data-e2e=api-tokens]`)
         await gotoApp(page, `${appBase}/profile/api-tokens`, tokens)
         await expect(page.locator(`[data-e2e=api-token-create-open]`)).toBeVisible()
-        // The MCP server's only tools are the notes', so no app is offered or can be approved.
-        await expect(page.locator(`[data-e2e=app-connect-open]`)).toHaveCount(0)
-        expect((await request.get(`${appBase}/authorize`)).status()).toBe(404)
+        await expect(page.locator(`[data-e2e=app-connect-open]`)).toBeVisible()
+        expect((await request.get(`${appBase}/authorize`)).status()).not.toBe(404)
         await expect(page.locator(docsLink).first()).toBeVisible()
 
         await gotoApp(page, `${appBase}/tokens/new`, page.locator(`[data-e2e=api-token-name]`))
@@ -165,6 +206,95 @@ test.describe("the notes switched off", () => {
       await expect(page.getByRole(`menu`).locator(`a[href="/tags"]`)).toBeVisible()
     } finally {
       await cleanup(request, email)
+    }
+  })
+
+  test("a signed-out approval link signs in, approves for one household with finance hints, and calls list_accounts", async ({ page, browser, playwright, context }) => {
+    test.setTimeout(120_000)
+    const email = `e2e-notes-off-mcp-${uuidV7().slice(-8)}@example.com`
+    const redirectUrl = "https://assistant.invalid/oauth/callback"
+    const state = uuidV7()
+    const api = await playwright.request.newContext()
+    const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: appBase })
+    const copied = async (button: string) => {
+      await page.getByRole("button", { name: button }).click()
+      return page.evaluate(() => navigator.clipboard.readText())
+    }
+    await removeAccount(api, appBase, email)
+    try {
+      await newAccount(api, appBase, email)
+      await newGroup(api, appBase, "Second household")
+
+      await gotoApp(page, `${appBase}/sign-in`, page.locator(`[data-e2e=auth-form-login]`))
+      await page.locator(`[data-e2e=auth-form-login]`).fill(email)
+      await page.locator(`[data-e2e=auth-form-password]`).fill(approvalPassword)
+      await page.locator(`[data-e2e=auth-form-submit]`).click()
+      await expect(page).not.toHaveURL((url) => url.pathname === `/sign-in`)
+
+      await gotoApp(page, `${appBase}/profile/api-tokens`, page.locator(`[data-e2e=api-tokens]`))
+      await page.getByRole("link", { name: "Connect an app" }).click()
+      await expect(page.locator(`[data-e2e=app-new-title]`)).toBeFocused()
+      expect(await copied("Copy address")).toBe(mcpEndpoint)
+      await page.locator(`[data-e2e=app-name]`).fill("Assistant")
+      await page.locator(`[data-e2e=app-redirect]`).fill(redirectUrl)
+      await page.locator(`[data-e2e=app-password]`).fill(approvalPassword)
+      await page.locator(`[data-e2e=app-create]`).click()
+      const client = {
+        client_id: await copied("Copy client ID"),
+        client_secret: await copied("Copy client secret"),
+        token_endpoint_auth_method: "client_secret_post",
+      }
+      await page.locator(`[data-e2e=app-done]`).click()
+      await expect(page.getByRole("button", { name: "Delete Assistant" })).toBeVisible()
+
+      const { kept, oauth } = oauthClient(redirectUrl, state, client)
+      const first = connectMcp(oauth)
+      await expect(first.connected).rejects.toThrow(UnauthorizedError)
+      const approval = String(kept.opens)
+      expect(approval.startsWith(`${appBase}/authorize?`), approval).toBe(true)
+
+      const approvalPage = await visitor.newPage()
+      await approvalPage.goto(approval)
+      await expect(approvalPage).toHaveURL((url) => url.pathname === `/sign-in`)
+      await expect(approvalPage.getByText("Sign in to continue connecting the app.")).toBeVisible()
+      await approvalPage.locator(`[data-e2e=auth-form-login]`).fill(email)
+      await approvalPage.locator(`[data-e2e=auth-form-password]`).fill(approvalPassword)
+      await approvalPage.locator(`[data-e2e=auth-form-submit]`).click()
+      await expect(approvalPage).toHaveURL(approval)
+      await expect(approvalPage.getByRole("heading", { level: 1 })).toContainText("Assistant")
+      await expect(approvalPage.getByText(
+        "It can read accounts, categories, entries and transfers. It can't change anything.",
+      )).toBeVisible()
+      await expect(approvalPage.getByText(
+        "It can also add entries and transfers. It can't change or delete them.",
+      )).toBeVisible()
+      const overflow = await approvalPage.evaluate(() =>
+        document.documentElement.scrollWidth > innerWidth
+      )
+      expect(overflow).toBe(false)
+
+      await approvalPage.getByText("Second household", { exact: true }).click()
+      await approvalPage.getByText("Read and write", { exact: true }).click()
+      await approvalPage.locator(`[data-e2e=approval-password]`).fill(approvalPassword)
+      const sentBack = approvalPage.waitForRequest((request) =>
+        request.url().startsWith(redirectUrl)
+      )
+      await approvalPage.locator(`[data-e2e=approval-approve]`).click()
+      const answer = new URL((await sentBack).url())
+      expect(answer.searchParams.get("state")).toBe(state)
+      await first.transport.finishAuth(answer.searchParams.get("code") ?? "")
+
+      const second = connectMcp(oauth)
+      await second.connected
+      const listed = await second.client.callTool({ name: "list_accounts", arguments: {} })
+      expect(listed.isError, JSON.stringify(listed)).toBeFalsy()
+      expect(JSON.stringify(listed)).toContain("accounts")
+      expect(JSON.stringify(listed)).toContain("notice")
+    } finally {
+      await visitor.close()
+      await removeAccount(api, appBase, email, true)
+      await api.dispose()
     }
   })
 })

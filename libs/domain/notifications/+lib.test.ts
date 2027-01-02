@@ -173,6 +173,47 @@ describe("notificationMessage", () => {
     }
   })
 
+  it("reads a recurring catch-up for a single day or a range of dates", () => {
+    expect(
+      notificationMessage({
+        kind: NotificationKind.RecurringCaughtUp,
+        payload: { groupName: "Family", count: 1, from: "2027-01-01", to: "2027-01-01" },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.recurringCaughtUpDay",
+      group: "Family",
+      caughtUp: { count: 1, from: "2027-01-01", to: "2027-01-01" },
+    })
+    expect(
+      notificationMessage({
+        kind: NotificationKind.RecurringCaughtUp,
+        payload: { groupName: "Family", count: 3, from: "2027-01-01", to: "2027-01-03" },
+      }),
+    ).toEqual({
+      key: "NotificationsScreen.recurringCaughtUpRange",
+      group: "Family",
+      caughtUp: { count: 3, from: "2027-01-01", to: "2027-01-03" },
+    })
+  })
+
+  it("reads a malformed recurring catch-up payload as a neutral line", () => {
+    const invalid: NotificationPayload[] = [
+      {},
+      { groupName: " ", count: 1, from: "2027-01-01", to: "2027-01-01" },
+      { groupName: "Family", count: 0, from: "2027-01-01", to: "2027-01-01" },
+      { groupName: "Family", count: 1.5, from: "2027-01-01", to: "2027-01-01" },
+      { groupName: "Family", count: "2", from: "2027-01-01", to: "2027-01-01" },
+      { groupName: "Family", count: 2, from: "2027-02-31", to: "2027-03-01" },
+      { groupName: "Family", count: 2, from: "2027-01-03", to: "2027-01-01" },
+      { groupName: "Family", count: 2, from: "not-a-date", to: "2027-01-01" },
+      { groupName: "Family", count: 2, from: "2027-01-01" },
+    ]
+    for (const payload of invalid) {
+      expect(notificationMessage({ kind: NotificationKind.RecurringCaughtUp, payload }))
+        .toEqual({ key: "NotificationsScreen.unknown" })
+    }
+  })
+
   it("reads a kind it does not know as a neutral line", () => {
     expect(notificationMessage({ kind: "from.the.future", payload: {} }))
       .toEqual({ key: "NotificationsScreen.unknown" })

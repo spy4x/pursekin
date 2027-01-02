@@ -17,6 +17,7 @@ import { transactionRateField } from "./manual-rate.ts"
 import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
+import { fetchOnlineTransactions } from "./transactions-changes.ts"
 import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
 import { fieldsOf, sameFields } from "./transaction-fields.ts"
 import { sentVersion } from "./sent-version.ts"
@@ -100,7 +101,11 @@ interface Versioned {
 /** What the transactions store needs from the outside. Injected so tests need no network. */
 export interface TransactionsDependencies {
   /** Live entries, newest first. A device can publish its copy before the pull finishes. */
-  fetchList(id: string, publish?: (rows: TransactionItem[]) => void): Promise<TransactionItem[]>
+  fetchList(
+    id: string,
+    publish?: (rows: TransactionItem[]) => void,
+    onUnavailable?: () => void,
+  ): Promise<TransactionItem[]>
   /** A household's deleted entries, the latest deleted first. Online only. */
   fetchDeleted(groupId: string): Promise<TransactionItem[]>
   create(
@@ -286,6 +291,8 @@ export function createTransactionsStore(
   const transactions = signal<readonly TransactionItem[]>([])
   /** Whether the list has been read for the open household at least once. */
   const loaded = signal(false)
+  /** The open household has no saved copy on this device and the server could not be reached. */
+  const offlineUnavailable = signal(false)
   /** The deleted entries while that view is shown, else `null`. */
   const deleted = signal<readonly TransactionItem[] | null>(null)
   /** The last read of `deleted` came back at the server's limit, so older ones may be left out. */
@@ -325,14 +332,22 @@ export function createTransactionsStore(
       if (current() && transactions.value === shown) transactions.value = shown = saved
     }
     loading.value = true
+    let unavailable = false
     try {
-      const rows = await dependencies.fetchList(id, shown.length ? undefined : publish)
+      const rows = await dependencies.fetchList(
+        id,
+        shown.length ? undefined : publish,
+        () => {
+          unavailable = true
+        },
+      )
       livePending = false
       if (!current()) return
       // A write overtook this read. Read again with the new queue applied.
       if (transactions.value !== shown) return refresh()
       transactions.value = rows
-      loaded.value = true
+      offlineUnavailable.value = unavailable
+      loaded.value = !unavailable
       listError.value = null
       if (deleted.value !== null) await readDeleted(id)
     } catch (cause) {
@@ -443,6 +458,7 @@ export function createTransactionsStore(
   }
 
   function keep(entry: TransactionItem): TransactionItem {
+    offlineUnavailable.value = false
     transactions.value = [entry, ...transactions.value.filter((other) => other.id !== entry.id)]
       .sort(byDate)
     return entry
@@ -702,6 +718,7 @@ export function createTransactionsStore(
     groupId.value = null
     transactions.value = []
     loaded.value = false
+    offlineUnavailable.value = false
     deleted.value = null
     deletedFull.value = false
     loading.value = false
@@ -718,6 +735,7 @@ export function createTransactionsStore(
     groupId,
     transactions,
     loaded,
+    offlineUnavailable,
     deleted,
     deletedFull,
     byId,
@@ -747,27 +765,9 @@ export function createTransactionsStore(
   }
 }
 
-/** One page of `group.changes`, as far as the entries go. */
-interface ChangesPage {
-  status: string
-  through?: number
-  more?: boolean
-  upserts?: { transactions?: TransactionItem[] }
-}
-
 /** Without a device copy the changes pull supplies the whole list. There is no list query. */
 export const onlineTransactions: TransactionsDependencies = {
-  async fetchList(groupId) {
-    const rows: TransactionItem[] = []
-    let after = 0
-    for (;;) {
-      const page = await callQuery<ChangesPage>("group.changes", { groupId, after })
-      rows.push(...(page.upserts?.transactions ?? []))
-      if (page.status !== "changes" || !page.more || page.through === undefined) break
-      after = page.through
-    }
-    return rows.sort(byDate)
-  },
+  fetchList: fetchOnlineTransactions,
   async fetchDeleted(groupId) {
     const { transactions } = await callQuery<{ transactions: TransactionItem[] }>(
       "transaction.listDeleted",

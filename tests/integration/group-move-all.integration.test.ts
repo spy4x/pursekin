@@ -211,10 +211,10 @@ async function insertRule(
   await sql`
     INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount, currency, memo,
       rrule, start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id,
-      deleted_at)
+      deleted_at, progress)
     VALUES (${id}, ${groupId}, ${refs.accountId}, ${refs.categoryId}, 1, 1330, 'EUR', 'Rent',
       'FREQ=MONTHLY;BYMONTHDAY=1', '2026-11-01', '{2026-12-01}', 1, ${userId}, ${userId},
-      ${deleted ? new Date() : null})
+      ${deleted ? new Date() : null}, ${sql.json({ through: "2026-11-01", used: 1 })})
   `
   return id
 }
@@ -225,7 +225,7 @@ async function rulesOf(sql: postgres.Sql, groupId: string) {
     ...await sql`
       SELECT id, account_id, category_id, amount::text AS amount, currency, rrule,
         skipped_dates::text[] AS skipped_dates, created_by_user_id, updated_by_user_id,
-        deleted_at IS NOT NULL AS deleted, version
+        deleted_at IS NOT NULL AS deleted, version, progress
       FROM recurring_rules WHERE group_id = ${groupId} ORDER BY id
     `,
   ]
@@ -702,6 +702,71 @@ Deno.test("moving all of a group's data", async (t) => {
         expect(fits.counts).toMatchObject({ tags: 1, notes: 1, imports: 0 })
         expect(await attachments.usage(to)).toEqual({ files: 2, bytes: 250 })
         expect(await attachments.usage(from)).toEqual({ files: 0, bytes: 0 })
+      },
+    )
+
+    await t.step(
+      "refuses moving entries when their receipts would take the target over its file or byte cap",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const { owner, editor, from, to } = await seed(sql, [])
+        const entryIn = async (groupId: string, deleted = false) => {
+          const refs = {
+            accountId: await insertAccount(sql, groupId, `Bank ${uuidV7()}`, owner),
+            categoryId: await insertCategory(sql, groupId, `Food ${uuidV7()}`, owner),
+          }
+          return await insertEntry(sql, groupId, refs, editor, deleted)
+        }
+        const receipt = (entry: string, size: number) =>
+          sql`
+            INSERT INTO transaction_attachments (id, transaction_id, object_key, name,
+              content_type, size_bytes)
+            VALUES (uuidv7(), ${entry}, ${uuidV7()}, 'bill.pdf', 'application/pdf', ${size})
+          `
+        // A deleted entry keeps its receipt and takes it along, so it needs room too.
+        await receipt(await entryIn(from, true), 150)
+        await receipt(await entryIn(to), 100)
+        const input = { fromGroupId: from, toGroupId: to }
+
+        const overFiles = await refusal(
+          app.moveAll(input, editor, { maxNotes: null, maxAttachments: 1, storageBytes: null }),
+        )
+        expect(overFiles).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "maxAttachments",
+          limit: 1,
+        })
+        const overBytes = await refusal(
+          app.moveAll(input, editor, { maxNotes: null, maxAttachments: null, storageBytes: 249 }),
+        )
+        expect(overBytes).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "storageBytes",
+          limit: 249,
+        })
+        expect(await entriesOf(sql, from)).toHaveLength(1)
+
+        await app.moveAll(input, editor, {
+          maxNotes: null,
+          maxAttachments: 2,
+          storageBytes: 250,
+        })
+        expect(await entriesOf(sql, to)).toHaveLength(2)
+
+        // Entries without receipts move whatever the target already keeps.
+        const bare = uuidV7()
+        await new PostgresGroupRepository(sql).create({ id: bare, name: "Bare" }, owner)
+        await sql`
+          INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+          VALUES (${bare}, ${editor}, ${GroupRole.EDITOR}, ${owner})
+        `
+        await entryIn(bare)
+        await app.moveAll({ fromGroupId: bare, toGroupId: to }, editor, {
+          maxNotes: null,
+          maxAttachments: 0,
+          storageBytes: 0,
+        })
+        expect(await entriesOf(sql, to)).toHaveLength(3)
       },
     )
 
@@ -1376,6 +1441,7 @@ Deno.test("moving all of a group's data", async (t) => {
           ...refs,
           amount: "1330",
           currency: "EUR",
+          progress: { through: "2026-11-01", used: 1 },
           rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
           skippedDates: ["2026-12-01"],
           createdByUserId: owner,

@@ -240,3 +240,43 @@ Deno.test(`an operator's repeated file read under one request id writes one audi
     expect(await count(`note.attachment.removed`)).toBe(2)
   })
 })
+
+Deno.test(`an operator sees a receipt under its entry's memo and removes it`, async () => {
+  await withSchema(async (sql) => {
+    const { groupId, editor } = await team(sql)
+    const operator = { id: await operatorUser(sql, UserRole.OPERATOR), role: UserRole.OPERATOR }
+    const [accountId, categoryId, entryId, receipt] = [uuidV7(), uuidV7(), uuidV7(), uuidV7()]
+    await sql`
+      INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence)
+      VALUES (${categoryId}, ${groupId}, 'Food', 1, 'wallet', '#15803d', 1)
+    `
+    await sql`
+      INSERT INTO accounts (id, group_id, name, kind, currency, change_sequence)
+      VALUES (${accountId}, ${groupId}, 'Cash', 1, 'EUR', 1)
+    `
+    await sql`
+      INSERT INTO transactions (
+        id, group_id, account_id, category_id, kind, account_amount, amount, currency, memo, date,
+        change_sequence
+      ) VALUES (${entryId}, ${groupId}, ${accountId}, ${categoryId}, 1, -500, -500, 'EUR', 'Supermarket',
+        '2026-11-02', 1)
+    `
+    await sql`
+      INSERT INTO transaction_attachments (
+        id, transaction_id, object_key, name, content_type, size_bytes, created_by_user_id
+      ) VALUES (${receipt}, ${entryId}, ${`receipts/${receipt}`}, 'till.pdf', 'application/pdf',
+        700, ${editor})
+    `
+    const rows = adminGroupRows(sql)
+
+    const files = await rows.files(groupId, { query: ``, page: 1 }, 25)
+    expect(files?.files.map((file) => [file.kind, file.name, file.recordTitle])).toEqual([
+      [`transaction`, `till.pdf`, `Supermarket`],
+    ])
+    expect(await rows.removeFile(operator, groupId, receipt)).toBe(AdminGroupActOutcome.Done)
+    const queued = await sql`
+      SELECT 1 FROM file_deletions WHERE object_key = ${`receipts/${receipt}`}
+    `
+    expect(queued).toHaveLength(1)
+  })
+})

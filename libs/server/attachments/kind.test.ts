@@ -46,10 +46,10 @@ describe(`attachmentKind`, () => {
 })
 
 describe(`attachmentKinds`, () => {
-  it(`serves the notes' kind under attachment.* only while the notes are on`, () => {
-    expect(attachmentKinds(NOTES_ON).map((kind) => [kind.name, kind.prefix])).toEqual([
-      [`note`, `attachment`],
-    ])
-    expect(attachmentKinds(NOTES_OFF)).toEqual([])
+  it(`serves receipt.* always, and the notes' attachment.* only while the notes are on`, () => {
+    const served = (notes: typeof NOTES_ON) =>
+      attachmentKinds(notes).map((kind) => [kind.name, kind.prefix])
+    expect(served(NOTES_ON)).toEqual([[`note`, `attachment`], [`transaction`, `receipt`]])
+    expect(served(NOTES_OFF)).toEqual([[`transaction`, `receipt`]])
   })
 })

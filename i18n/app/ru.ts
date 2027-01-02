@@ -195,16 +195,16 @@ export default {
   "GroupActivity.notesMovedInUncounted":
     "<who>{who}</who> переместил(а) сюда несколько заметок из другой группы",
   "GroupActivity.fileAdded":
-    "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>» к заметке «<value>{title}</value>»",
+    "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>» к записи «<value>{title}</value>»",
   "GroupActivity.fileAddedNoNote": "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>»",
   "GroupActivity.fileAddedUnnamed":
-    "<who>{who}</who> прикрепил(а) файл к заметке «<value>{title}</value>»",
+    "<who>{who}</who> прикрепил(а) файл к записи «<value>{title}</value>»",
   "GroupActivity.fileAddedUnnamedNoNote": "<who>{who}</who> прикрепил(а) файл",
   "GroupActivity.fileRemoved":
-    "<who>{who}</who> убрал(а) файл «<value>{name}</value>» из заметки «<value>{title}</value>»",
+    "<who>{who}</who> убрал(а) файл «<value>{name}</value>» из записи «<value>{title}</value>»",
   "GroupActivity.fileRemovedNoNote": "<who>{who}</who> убрал(а) файл «<value>{name}</value>»",
   "GroupActivity.fileRemovedUnnamed":
-    "<who>{who}</who> убрал(а) файл из заметки «<value>{title}</value>»",
+    "<who>{who}</who> убрал(а) файл из записи «<value>{title}</value>»",
   "GroupActivity.fileRemovedUnnamedNoNote": "<who>{who}</who> убрал(а) файл",
   "GroupActivity.tagCreated": "<who>{who}</who> добавил(а) метку «<value>{name}</value>»",
   "GroupActivity.tagCreatedUnnamed": "<who>{who}</who> добавил(а) метку",
@@ -1565,6 +1565,18 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}: срок платежа сегодня в «<group>{group}</group>».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "За {date} добавлена {count} регулярная операция в «<group>{group}</group>».",
+    "few": "За {date} добавлено {count} регулярные операции в «<group>{group}</group>».",
+    "many": "За {date} добавлено {count} регулярных операций в «<group>{group}</group>».",
+    "other": "За {date} добавлено {count} регулярной операции в «<group>{group}</group>».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one": "С {from} по {to} добавлена {count} регулярная операция в «<group>{group}</group>».",
+    "few": "С {from} по {to} добавлено {count} регулярные операции в «<group>{group}</group>».",
+    "many": "С {from} по {to} добавлено {count} регулярных операций в «<group>{group}</group>».",
+    "other": "С {from} по {to} добавлено {count} регулярной операции в «<group>{group}</group>».",
+  },
   "NotificationsScreen.budgetLeft":
     "В «<group>{group}</group>» на этот месяц осталось потратить {amount}.",
   "NotificationsScreen.budgetOver":
@@ -3283,8 +3295,9 @@ export default {
   "ApprovalPage.readWriteHint":
     "Ещё оно может добавлять и изменять заметки, но не может их удалять.",
   "ApprovalPage.readOnlyDataHint":
-    "Приложение может читать данные группы, но ничего не может изменить.",
-  "ApprovalPage.readWriteDataHint": "Ещё оно может добавлять и изменять данные группы.",
+    "Приложение может читать счета, категории, операции и переводы, но ничего не может изменить.",
+  "ApprovalPage.readWriteDataHint":
+    "Ещё оно может добавлять операции и переводы, но не может их изменять или удалять.",
   "ApprovalPage.cannot":
     "Приложение никогда не получит ваш пароль, профиль и доступ к другим вашим группам.",
   "ApprovalPage.data":
@@ -4698,6 +4711,9 @@ export default {
   "Recurring.emptyHint":
     "Аренда, зарплата, подписки: добавьте их один раз, и Pursekin сам будет добавлять операцию в каждую дату.",
   "Recurring.readOnly": "Вы можете смотреть регулярные операции. Менять их могут только редакторы.",
+  "Recurring.planStoppedBody":
+    "Регулярные операции сейчас не добавляются. Пропущенные даты будут добавлены, когда у группы появится платный тариф.",
+  "Recurring.planStoppedEmptyBody": "Без платного тарифа регулярные операции не добавляются.",
   "Recurring.upcoming": "Ближайшие 30 дней",
   "Recurring.upcomingEmpty": "В ближайшие 30 дней ничего не запланировано.",
   "Recurring.rules": "Все регулярные операции",

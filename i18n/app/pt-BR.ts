@@ -1459,6 +1459,21 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, vence hoje em “<group>{group}</group>”.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "{count} lançamento recorrente foi adicionado para {date} em “<group>{group}</group>”.",
+    "many":
+      "{count} lançamentos recorrentes foram adicionados para {date} em “<group>{group}</group>”.",
+    "other":
+      "{count} lançamentos recorrentes foram adicionados para {date} em “<group>{group}</group>”.",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} lançamento recorrente foi adicionado de {from} a {to} em “<group>{group}</group>”.",
+    "many":
+      "{count} lançamentos recorrentes foram adicionados de {from} a {to} em “<group>{group}</group>”.",
+    "other":
+      "{count} lançamentos recorrentes foram adicionados de {from} a {to} em “<group>{group}</group>”.",
+  },
   "NotificationsScreen.budgetLeft":
     "Você ainda pode gastar {amount} este mês em “<group>{group}</group>”.",
   "NotificationsScreen.budgetOver":
@@ -3116,8 +3131,10 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
   "ApprovalPage.readOnlyHint": "O app pode ler as notas do grupo. Não pode mudar nada.",
   "ApprovalPage.readWriteHint": "Ele também pode adicionar e editar notas. Não pode excluí-las.",
-  "ApprovalPage.readOnlyDataHint": "O app pode ler os dados do grupo. Não pode mudar nada.",
-  "ApprovalPage.readWriteDataHint": "Ele também pode adicionar e editar os dados do grupo.",
+  "ApprovalPage.readOnlyDataHint":
+    "O app pode ler contas, categorias, lançamentos e transferências. Não pode mudar nada.",
+  "ApprovalPage.readWriteDataHint":
+    "Ele também pode adicionar lançamentos e transferências. Não pode mudá-los nem excluí-los.",
   "ApprovalPage.cannot": "O app nunca recebe sua senha, seu perfil nem seus outros grupos.",
   "ApprovalPage.data":
     "O que {app} lê é enviado à empresa responsável pelo app e tratado conforme os termos dela. Revogar o acesso impede novas leituras, mas não apaga o que já foi enviado.",
@@ -4497,6 +4514,10 @@ export default {
     "Aluguel, salário, assinaturas: cadastre uma vez e o Pursekin lança em cada data.",
   "Recurring.readOnly":
     "Você pode ver os lançamentos recorrentes, mas só editores podem alterá-los.",
+  "Recurring.planStoppedBody":
+    "Os lançamentos recorrentes não estão sendo adicionados agora. As datas perdidas serão adicionadas quando o grupo tiver um plano pago.",
+  "Recurring.planStoppedEmptyBody":
+    "Lançamentos recorrentes não são adicionados sem um plano pago.",
   "Recurring.upcoming": "Próximos 30 dias",
   "Recurring.upcomingEmpty": "Nada previsto para os próximos 30 dias.",
   "Recurring.rules": "Todos os lançamentos recorrentes",

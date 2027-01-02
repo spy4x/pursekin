@@ -9,14 +9,7 @@
  */
 import { useEffect, useState } from "preact/hooks"
 import { GUEST_PATHS } from "@ui/auth/guest-keep-screens.tsx"
-import {
-  checkedNext,
-  homePath,
-  isApprovalPath,
-  NEXT_PARAM,
-  readNext,
-} from "@ui/shell/progressive.tsx"
-import { notesOn } from "../modules.ts"
+import { isApprovalPath, readNext } from "@ui/shell/progressive.tsx"
 
 const WENT_ON_KEY = `sign-in:went-on-to`
 
@@ -29,27 +22,6 @@ export function approvalIn(next: string | null): string | null {
     ? readNext(new URLSearchParams(next.slice(GUEST_PATHS.keep.length)))
     : next
   return isApprovalPath(inner) ? inner : null
-}
-
-/**
- * `value` as the page to return to, checked (`checkedNext`). With the notes off no app can be
- * connected and `/authorize` answers 404 (docs/mcp.md), so an approval is left out: `null` for one
- * itself, and a guest's `/keep?…` without the one it carries.
- */
-export function checkedAppNext(value: string): string | null {
-  const next = checkedNext(value, homePath(notesOn()))
-  const approval = notesOn() ? null : approvalIn(next)
-  if (approval === null) return next
-  if (approval === next) return null
-  const query = new URLSearchParams(next.slice(GUEST_PATHS.keep.length))
-  query.delete(NEXT_PARAM)
-  return `${GUEST_PATHS.keep}?${query}`
-}
-
-/** The page to return to that an address's query names, by {@link checkedAppNext}. */
-export function readAppNext(query: URLSearchParams): string | null {
-  const value = query.get(NEXT_PARAM)
-  return value ? checkedAppNext(value) : null
 }
 
 /**

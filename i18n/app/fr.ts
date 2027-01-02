@@ -1509,6 +1509,22 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, est à payer aujourd’hui dans « <group>{group}</group> ».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one":
+      "{count} opération récurrente a été ajoutée pour le {date} dans « <group>{group}</group> ».",
+    "many":
+      "{count} opérations récurrentes ont été ajoutées pour le {date} dans « <group>{group}</group> ».",
+    "other":
+      "{count} opérations récurrentes ont été ajoutées pour le {date} dans « <group>{group}</group> ».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} opération récurrente a été ajoutée du {from} au {to} dans « <group>{group}</group> ».",
+    "many":
+      "{count} opérations récurrentes ont été ajoutées du {from} au {to} dans « <group>{group}</group> ».",
+    "other":
+      "{count} opérations récurrentes ont été ajoutées du {from} au {to} dans « <group>{group}</group> ».",
+  },
   "NotificationsScreen.budgetLeft":
     "Il vous reste {amount} à dépenser ce mois-ci dans « <group>{group}</group> ».",
   "NotificationsScreen.budgetOver":
@@ -3226,8 +3242,9 @@ export default {
   "ApprovalPage.readWriteHint":
     "Elle peut aussi ajouter et modifier des notes. Elle ne peut pas les supprimer.",
   "ApprovalPage.readOnlyDataHint":
-    "Elle peut lire les données du groupe. Elle ne peut rien modifier.",
-  "ApprovalPage.readWriteDataHint": "Elle peut aussi ajouter et modifier les données du groupe.",
+    "Elle peut lire les comptes, les catégories, les opérations et les virements. Elle ne peut rien modifier.",
+  "ApprovalPage.readWriteDataHint":
+    "Elle peut aussi ajouter des opérations et des virements. Elle ne peut ni les modifier ni les supprimer.",
   "ApprovalPage.cannot":
     "Elle ne reçoit jamais votre mot de passe, votre profil ni vos autres groupes.",
   "ApprovalPage.data":
@@ -4654,6 +4671,10 @@ export default {
     "Loyer, salaire, abonnements : ajoutez-les une fois, et Pursekin ajoute l’opération à chaque date.",
   "Recurring.readOnly":
     "Vous pouvez consulter les opérations récurrentes. Seuls les éditeurs peuvent les modifier.",
+  "Recurring.planStoppedBody":
+    "Les opérations récurrentes ne sont pas ajoutées pour le moment. Les dates manquées seront ajoutées dès que le groupe aura un forfait payant.",
+  "Recurring.planStoppedEmptyBody":
+    "Les opérations récurrentes ne sont pas ajoutées sans forfait payant.",
   "Recurring.upcoming": "30 prochains jours",
   "Recurring.upcomingEmpty": "Rien de prévu dans les 30 prochains jours.",
   "Recurring.rules": "Toutes les opérations récurrentes",

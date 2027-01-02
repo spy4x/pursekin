@@ -88,7 +88,7 @@ export async function mayWipeForDemo(sql: postgres.Sql): Promise<boolean> {
  * the nightly cleanup is scheduled again. A failure part-way is tried again on the next check. The
  * last step writes the `demo_seeds` row of the date's data seed, so a worker that restarts in
  * between finds no row and seeds again at once ({@link isDemoSeeded}). With `notes` off
- * (`NOTES=false`), the seed writes no notes, tags or attachments; on by default.
+ * (`NOTES=false`), the seed writes no notes, tags or note files; on by default.
  */
 export async function resetDemo(
   sql: postgres.Sql,

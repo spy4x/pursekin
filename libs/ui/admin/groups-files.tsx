@@ -58,7 +58,7 @@ export function clipped(text: string): string {
 
 /**
  * Where a file sits and who put it there, after its kind and size: "Ada Lovelace · 3 Oct 2026 ·
- * in “Trip receipts”", "(in trash)" after a note in the trash.
+ * in “Trip receipts”", "(in trash)" after a record in the trash.
  */
 export function fileDetail(t: Translator<string>, file: AdminGroupFile, date: string): string {
   const uploader = file.uploader

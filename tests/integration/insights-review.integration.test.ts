@@ -5,6 +5,7 @@ import { AccountKind } from "@domain/accounts"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { type Actor, UserMFAStatus } from "@domain/identity"
 import { InsightFactKind, type InsightFinding, InsightsReviewQuery } from "@domain/insights"
+import { upcomingDates } from "@domain/recurring"
 import { TransactionKind } from "@domain/transactions"
 import { SecondFactorStatus } from "@spy4x/server/sign-in"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
@@ -177,6 +178,29 @@ async function household(sql: postgres.Sql) {
   )
   return { ...members, food, rent }
 }
+
+Deno.test(`AI review: a repeating expense carries its progress into the upcoming dates`, async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const rules = new PostgresRecurringRuleRepository(sql, () => new Date(`2026-12-01`))
+    const [rule] = await rules.list(h.groupId)
+    await sql`UPDATE recurring_rules SET count = 3, made_through = '2027-01-01'
+      WHERE id = ${rule.id}`
+    await rules.update({
+      ...rule,
+      count: 3,
+      rrule: `FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`,
+      endDate: null,
+      expectedVersion: 1,
+      allowance: null,
+    } as never, h.owner)
+
+    const [read] = await new PostgresInsightsSource(sql).recurringExpenses(h.groupId)
+
+    expect(read.progress).toEqual({ through: `2027-01-01`, used: 2 })
+    expect(upcomingDates(read, `2027-01-02`, 366, `2027-12-31`)).toEqual([`2027-01-07`])
+  })
+})
 
 Deno.test(`AI review: the facts come from the household's figures, and the request carries no memo, bank reference, payee or account name`, async () => {
   await withSchema(async (sql) => {

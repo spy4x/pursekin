@@ -2,6 +2,7 @@
 // English at every language's address, as the cloud's privacy page is.
 import { Fragment } from "preact"
 import { TldrBox } from "@spy4x/preact-ui/tldr-box"
+import { PRIVACY_HEAD } from "../routes/[[lang]]/privacy.tsx"
 import {
   CookiesSection,
   GROUP,
@@ -9,9 +10,8 @@ import {
   LINK,
   OperatorCounts,
   PersonalExport,
-  PRIVACY_HEAD,
   StoredData,
-} from "../routes/[[lang]]/privacy.tsx"
+} from "./privacy-sections.tsx"
 import { LegalPage, REPOSITORY_URL } from "../site.tsx"
 import type { State } from "../utils.ts"
 

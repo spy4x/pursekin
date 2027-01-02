@@ -1,8 +1,10 @@
 import type postgres from "postgres"
+import { entitlementsOf, groupPlanId, type Plan } from "@domain/billing"
 import { budgetLeft, type BudgetMonth } from "@domain/budgets"
 import type { EntryRateLookup } from "@domain/transactions"
 import { NotificationKind } from "@domain/notifications"
 import { isoDateInTz } from "@spy4x/time/tz"
+import { PostgresBillingRepository } from "../billing/postgres-billing-repository.ts"
 import { createNotification } from "../notifications/create-notification.ts"
 import type { JobHandler } from "./jobs.ts"
 
@@ -25,6 +27,13 @@ export interface BudgetReader {
 /** What the job needs. */
 export interface BudgetMessagesDeps extends BudgetReader {
   sql: postgres.Sql
+  /** Whether billing is on, and the grace period: what decides if a household has budgets. */
+  billing: {
+    billingEnabled: boolean
+    graceDays: number
+    /** The plan catalog, `PLANS` unless a test passes its own. */
+    plans?: readonly Plan[]
+  }
   /** Told about each household skipped and the run's total; never a name or an amount. */
   log: (line: string) => void
   /** The clock; tests pass a fixed one. */
@@ -81,7 +90,10 @@ export async function sendBudgetMessages(
   deps: BudgetMessagesDeps,
 ): Promise<{ sent: number; skipped: number }> {
   const { sql, log, readMonth, rate, now = () => new Date(), batch = BATCH } = deps
-  const clock = await zoneClock(sql, now(), log)
+  const at = now()
+  const clock = await zoneClock(sql, at, log)
+  const billing = new PostgresBillingRepository(sql)
+  const hasBudgets = new Map<string, boolean>()
   let sent = 0
   let skipped = 0
   let after: { groupId: string; userId: number } | null = null
@@ -89,6 +101,18 @@ export async function sendBudgetMessages(
     const settings: Setting[] = await readSettings(sql, clock, after, batch)
     for (const setting of settings) {
       const { groupId, userId } = setting
+      if (!hasBudgets.has(groupId)) {
+        const allowed = !deps.billing.billingEnabled ? true : entitlementsOf(
+          await groupPlanId(billing, groupId, at, deps.billing.graceDays, deps.billing.plans),
+          true,
+          deps.billing.plans,
+        ).features.budgets
+        hasBudgets.set(groupId, allowed)
+      }
+      if (!hasBudgets.get(groupId)) {
+        skipped++
+        continue
+      }
       let message: { amount: number; currency: string } | null
       try {
         const month = await readMonth(groupId, userId)

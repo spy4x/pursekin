@@ -1,11 +1,13 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { ConfirmDialog } from "@spy4x/preact-ui/confirm-dialog"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import { useFormat } from "@spy4x/preact-ui/format"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { Link } from "@spy4x/preact-ui/link"
+import { Notice } from "@spy4x/preact-ui/notice"
 import { PageAction, PageHeader, TOUCH_TARGET } from "@spy4x/preact-ui/page-header"
 import { IconPlus } from "@spy4x/preact-icons"
 import { dayLabel, relativeDayLabel } from "@spy4x/time/locale"
@@ -13,10 +15,11 @@ import type { PlanRefusal } from "@domain/billing"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
 import { PausedBadge, type RecurringRuleRow, type UpcomingRow } from "./recurring-parts.tsx"
 import { EntryAmount } from "../transactions/transaction-parts.tsx"
-import { type Navigate, RECURRING_PATHS } from "../shell/progressive.tsx"
+import { GROUP_PATHS, type Navigate, RECURRING_PATHS } from "../shell/progressive.tsx"
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
+import { useSelling } from "../billing/selling.ts"
 
 export interface RecurringScreenProps {
   /** `null` while the group is not known yet (loading), or when the person is not a member. */
@@ -30,6 +33,10 @@ export interface RecurringScreenProps {
   listError: Message | null
   /** The plan refused a restore. */
   listPlan?: PlanRefusal | null
+  /** Set when the household's plan stops repeating entries (`maxTransactions === 0`). */
+  planStopped?: { canUpgrade: boolean } | null
+  /** The device has no network, so the Billing tab cannot be opened: its button is left out. */
+  offline?: boolean
   /** Skips one upcoming date, after the person confirms. Left out, nothing offers a skip. */
   onSkip?: (ruleId: string, date: string) => void
   /** `ruleId:date` of the skip in flight. */
@@ -48,6 +55,7 @@ export interface RecurringScreenProps {
 export function RecurringScreen(props: RecurringScreenProps): JSX.Element {
   const { group, navigate } = props
   const t = useAppText()
+  const selling = useSelling()
   const { locale } = useFormat()
   const [asking, setAsking] = useState<UpcomingRow | null>(null)
   if (!group) {
@@ -60,6 +68,7 @@ export function RecurringScreen(props: RecurringScreenProps): JSX.Element {
     )
   }
   const canWrite = group.canWrite
+  const showPlanStopped = Boolean(props.planStopped) && !(props.loading && props.rules.length === 0)
   return (
     <Stack gap="xl">
       <PageHeader
@@ -84,8 +93,60 @@ export function RecurringScreen(props: RecurringScreenProps): JSX.Element {
           </p>
         )}
         {props.listPlan
-          ? <PlanRefusalNotice groupId={group.id} refusal={props.listPlan} navigate={navigate} />
-          : <ErrorState message={messageText(t, props.listError)} />}
+          ? (
+            <PlanRefusalNotice
+              groupId={group.id}
+              groupName={group.name}
+              refusal={props.listPlan}
+              offline={props.offline}
+              navigate={navigate}
+            />
+          )
+          : (
+            <>
+              <ErrorState message={messageText(t, props.listError)} />
+              <Notice
+                tone="warning"
+                keepRegion
+                title={showPlanStopped
+                  ? (group.name
+                    ? t.t(`PlanRefusalNotice.noPlanTitle`, { group: isolate(group.name) })
+                    : t.t(`PlanRefusalNotice.noPlanTitleUnnamed`))
+                  : undefined}
+                action={showPlanStopped && selling && props.planStopped!.canUpgrade &&
+                    !props.offline
+                  ? (
+                    <Button
+                      href={GROUP_PATHS.billing(group.id)}
+                      navigate={navigate}
+                      variant="secondary"
+                      size="sm"
+                      class="max-sm:min-h-11"
+                    >
+                      {t.t(`PlanRefusalNotice.openBilling`)}
+                    </Button>
+                  )
+                  : undefined}
+                data-e2e="recurring-plan-stopped"
+              >
+                {showPlanStopped && (
+                  <>
+                    {props.rules.length > 0
+                      ? t.t(`Recurring.planStoppedBody`)
+                      : t.t(`Recurring.planStoppedEmptyBody`)}
+                    {selling && !props.planStopped!.canUpgrade && (
+                      <>
+                        {` `}
+                        <span data-e2e="recurring-plan-stopped-ask-owner">
+                          {t.t(`PlanRefusalNotice.askOwner`)}
+                        </span>
+                      </>
+                    )}
+                  </>
+                )}
+              </Notice>
+            </>
+          )}
         {props.rules.length === 0
           ? (
             <ListEmpty

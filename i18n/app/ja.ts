@@ -1248,6 +1248,13 @@ export default {
   },
   "NotificationsScreen.billToday":
     "「<group>{group}</group>」の<title>{title}</title>（{amount}）の期限は今日です。",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "other": "「<group>{group}</group>」に {date} 分の定期取引が {count} 件追加されました。",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "other":
+      "「<group>{group}</group>」に {from} から {to} までの定期取引が {count} 件追加されました。",
+  },
   "NotificationsScreen.budgetLeft":
     "「<group>{group}</group>」で今月使えるのは、あと{amount}です。",
   "NotificationsScreen.budgetOver":
@@ -2773,8 +2780,8 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}。</label>{text}",
   "ApprovalPage.readOnlyHint": "グループのメモを閲覧できます。変更はできません。",
   "ApprovalPage.readWriteHint": "メモの追加と編集もできます。削除はできません。",
-  "ApprovalPage.readOnlyDataHint": "グループのデータを閲覧できます。変更はできません。",
-  "ApprovalPage.readWriteDataHint": "グループのデータの追加と編集もできます。",
+  "ApprovalPage.readOnlyDataHint": "口座、カテゴリ、取引、振替を閲覧できます。変更はできません。",
+  "ApprovalPage.readWriteDataHint": "取引と振替の追加もできます。変更や削除はできません。",
   "ApprovalPage.cannot":
     "パスワード、プロフィール、ほかのグループの情報がアプリに渡ることはありません。",
   "ApprovalPage.data":
@@ -4015,6 +4022,9 @@ export default {
   "Recurring.emptyHint":
     "家賃、給料、サブスク：一度登録すれば、Pursekinが毎回の日付に取引を追加します。",
   "Recurring.readOnly": "定期取引は見られますが、変更できるのは編集者だけです。",
+  "Recurring.planStoppedBody":
+    "定期取引は現在追加されていません。グループが有料プランになると、未処理の日付分が追加されます。",
+  "Recurring.planStoppedEmptyBody": "有料プランがないと定期取引は追加されません。",
   "Recurring.upcoming": "今後30日間",
   "Recurring.upcomingEmpty": "今後30日間の予定はありません。",
   "Recurring.rules": "すべての定期取引",

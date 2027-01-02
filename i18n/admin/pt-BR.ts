@@ -2124,8 +2124,8 @@ export default {
   "AdminGroup.openUploader": "Abrir a conta de quem enviou o arquivo",
   "AdminGroup.fileInNote": "{uploader} · {date} · em “{title}”",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · em “{title}” (na lixeira)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · em uma nota sem título",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · em uma nota sem título (na lixeira)",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · em um registro sem título",
+  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · em um registro sem título (na lixeira)",
   "AdminGroup.filesTotal": {
     "one": "{count} arquivo",
     "many": "{count} arquivos",
@@ -2175,7 +2175,7 @@ export default {
   "AdminGroup.removeFileTitle": "Remover “{name}”?",
   "AdminGroup.removeFileTitleUnknown": "Remover este arquivo?",
   "AdminGroup.removeFileText":
-    "Os membros de <group>{group}</group> deixam de ver o arquivo. A nota continua, e a atividade do grupo mostra que o suporte o removeu.",
+    "Os membros de <group>{group}</group> deixam de ver o arquivo. O registro ao qual ele estava anexado continua, e a atividade do grupo mostra que o suporte o removeu.",
   "AdminGroup.transferTitle": "Passar {group} para outro dono",
   "AdminGroup.transferText":
     "O membro escolhido vira o dono e recebe um aviso. <name>{name}</name> continua no grupo como administrador.",

@@ -1,12 +1,14 @@
 import type postgres from "postgres"
 import { entitlementsOf, groupPlanId, type Plan, PlanError, UNLIMITED } from "@domain/billing"
 import type { GroupRole } from "@domain/groups"
+import { NotificationKind } from "@domain/notifications"
 import {
   countUsedUp,
   dueOccurrences,
   pauseReasonOf,
   RECURRING_MAKE_MAX,
   RECURRING_RULE_EVENTS,
+  type RecurringRule,
   RecurringRuleError,
 } from "@domain/recurring"
 import { TransactionError, type TransactionKind } from "@domain/transactions"
@@ -19,6 +21,7 @@ import {
   recordGroupChange,
 } from "../groups/group-change-log.ts"
 import { PostgresTransactionRepository } from "../transactions/postgres-transaction-repository.ts"
+import { createNotification } from "../notifications/create-notification.ts"
 import type { JobHandler } from "./jobs.ts"
 
 /** The hourly job that makes the entries of repeating rules (docs/jobs.md, "Repeat a job"). */
@@ -84,6 +87,7 @@ interface DueRule {
   startDate: string
   endDate: string | null
   count: number | null
+  progress: RecurringRule[`progress`]
   skippedDates: string[]
   madeThrough: string | null
   pausedReason: number | null
@@ -143,6 +147,8 @@ export async function makeRecurringEntries(
   const remaining = new Map<string, number>()
   /** Households that may write nothing more this run. */
   const blocked = new Set<string>()
+  /** Entries written per household during this run, for catch-up notices. */
+  const caughtUp = new Map<string, CaughtUpRun>()
   const report: RecurringEntriesReport = {
     made: 0,
     paused: 0,
@@ -246,6 +252,14 @@ export async function makeRecurringEntries(
       if (outcome === `made`) {
         report.made++
         remaining.set(rule.groupId, --left)
+        const seen = caughtUp.get(rule.groupId)
+        if (!seen) {
+          caughtUp.set(rule.groupId, { count: 1, from: date, to: date, today: rule.today })
+        } else {
+          seen.count++
+          if (date < seen.from) seen.from = date
+          if (date > seen.to) seen.to = date
+        }
       }
       if (outcome !== `made` && outcome !== `existed`) return outcome
     }
@@ -285,7 +299,10 @@ export async function makeRecurringEntries(
         )
       }
     }
-    if (rules.length < batch) return report
+    if (rules.length < batch) {
+      await notifyCaughtUp(sql, caughtUp)
+      return report
+    }
     after = rules[rules.length - 1].id
   }
 }
@@ -474,7 +491,7 @@ async function readDueRules(
       rules.id, rules.group_id, rules.account_id, rules.category_id, rules.kind,
       rules.amount::text AS amount, rules.account_amount::text AS account_amount, rules.currency,
       rules.memo, rules.rrule, to_char(rules.start_date, 'YYYY-MM-DD') AS start_date,
-      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count,
+      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count, rules.progress,
       ARRAY(
         SELECT to_char(skipped, 'YYYY-MM-DD') FROM unnest(rules.skipped_dates) AS skipped
         ORDER BY skipped
@@ -499,4 +516,49 @@ async function readDueRules(
     amount: Number(row.amount),
     accountAmount: row.accountAmount === null ? null : Number(row.accountAmount),
   }))
+}
+
+interface CaughtUpRun {
+  count: number
+  from: string
+  to: string
+  today: string
+}
+
+/**
+ * Sends one `recurring.caught_up` notification per live household member for each household where
+ * the run wrote at least one entry dated before the household's today.
+ */
+async function notifyCaughtUp(
+  sql: postgres.Sql,
+  caughtUp: Map<string, CaughtUpRun>,
+): Promise<void> {
+  for (const [groupId, entry] of caughtUp) {
+    if (entry.from >= entry.today) continue
+    const members = await sql<{ userId: number; groupName: string }[]>`
+      SELECT members.user_id, groups.name AS group_name
+      FROM group_members AS members
+      INNER JOIN groups ON groups.id = members.group_id AND groups.deleted_at IS NULL
+      INNER JOIN users ON users.id = members.user_id AND users.deleted_at IS NULL
+      WHERE members.group_id = ${groupId}
+    `
+    if (members.length === 0) continue
+    const link = `/transactions?group=${groupId}&from=${entry.from}&to=${entry.to}`
+    const payload = {
+      groupName: members[0].groupName,
+      count: entry.count,
+      from: entry.from,
+      to: entry.to,
+    }
+    await sql.begin(async (tx) => {
+      for (const member of members) {
+        await createNotification(tx, {
+          userId: member.userId,
+          kind: NotificationKind.RecurringCaughtUp,
+          payload,
+          link,
+        }, { push: true })
+      }
+    })
+  }
 }

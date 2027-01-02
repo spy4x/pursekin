@@ -1405,6 +1405,18 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, ist heute in „<group>{group}</group>“ fällig.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one":
+      "{count} wiederkehrende Buchung wurde für {date} in „<group>{group}</group>“ hinzugefügt.",
+    "other":
+      "{count} wiederkehrende Buchungen wurden für {date} in „<group>{group}</group>“ hinzugefügt.",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} wiederkehrende Buchung wurde von {from} bis {to} in „<group>{group}</group>“ hinzugefügt.",
+    "other":
+      "{count} wiederkehrende Buchungen wurden von {from} bis {to} in „<group>{group}</group>“ hinzugefügt.",
+  },
   "NotificationsScreen.budgetLeft":
     "In „<group>{group}</group>“ bleiben diesen Monat noch {amount} zum Ausgeben.",
   "NotificationsScreen.budgetOver":
@@ -3040,8 +3052,10 @@ export default {
   "ApprovalPage.readOnlyHint": "Die App kann die Notizen der Gruppe lesen, aber nichts ändern.",
   "ApprovalPage.readWriteHint":
     "Sie kann außerdem Notizen hinzufügen und bearbeiten, aber nicht löschen.",
-  "ApprovalPage.readOnlyDataHint": "Die App kann die Daten der Gruppe lesen, aber nichts ändern.",
-  "ApprovalPage.readWriteDataHint": "Sie kann außerdem Daten der Gruppe hinzufügen und bearbeiten.",
+  "ApprovalPage.readOnlyDataHint":
+    "Die App kann Konten, Kategorien, Buchungen und Umbuchungen lesen, aber nichts ändern.",
+  "ApprovalPage.readWriteDataHint":
+    "Sie kann außerdem Buchungen und Umbuchungen hinzufügen, aber nicht ändern oder löschen.",
   "ApprovalPage.cannot": "Dein Passwort, dein Profil und deine anderen Gruppen bekommt sie nie.",
   "ApprovalPage.data":
     "Was {app} liest, wird an das Unternehmen gesendet, das hinter der App steht, und nach dessen Bedingungen verarbeitet. Widerrufst du den Zugriff, liest die App nichts Neues mehr. Bereits Gesendetes wird dadurch nicht gelöscht.",
@@ -4388,6 +4402,10 @@ export default {
     "Miete, Gehalt, Abos: einmal anlegen, und Pursekin bucht an jedem Termin automatisch.",
   "Recurring.readOnly":
     "Du kannst wiederkehrende Buchungen ansehen. Nur Bearbeiter können sie ändern.",
+  "Recurring.planStoppedBody":
+    "Wiederkehrende Buchungen werden derzeit nicht hinzugefügt. Verpasste Daten werden nachgetragen, sobald die Gruppe einen kostenpflichtigen Tarif hat.",
+  "Recurring.planStoppedEmptyBody":
+    "Ohne kostenpflichtigen Tarif werden keine wiederkehrenden Buchungen hinzugefügt.",
   "Recurring.upcoming": "Nächste 30 Tage",
   "Recurring.upcomingEmpty": "In den nächsten 30 Tagen steht nichts an.",
   "Recurring.rules": "Alle wiederkehrenden Buchungen",

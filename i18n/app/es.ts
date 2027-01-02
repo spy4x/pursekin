@@ -1470,6 +1470,21 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, vence hoy en «<group>{group}</group>».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "Se añadió {count} movimiento recurrente para el {date} en «<group>{group}</group>».",
+    "many":
+      "Se añadieron {count} movimientos recurrentes para el {date} en «<group>{group}</group>».",
+    "other":
+      "Se añadieron {count} movimientos recurrentes para el {date} en «<group>{group}</group>».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "Se añadió {count} movimiento recurrente del {from} al {to} en «<group>{group}</group>».",
+    "many":
+      "Se añadieron {count} movimientos recurrentes del {from} al {to} en «<group>{group}</group>».",
+    "other":
+      "Se añadieron {count} movimientos recurrentes del {from} al {to} en «<group>{group}</group>».",
+  },
   "NotificationsScreen.budgetLeft":
     "Te quedan {amount} para gastar este mes en «<group>{group}</group>».",
   "NotificationsScreen.budgetOver":
@@ -3139,8 +3154,10 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
   "ApprovalPage.readOnlyHint": "Puede leer las notas del grupo. No puede cambiar nada.",
   "ApprovalPage.readWriteHint": "También puede añadir y editar notas. No puede eliminarlas.",
-  "ApprovalPage.readOnlyDataHint": "Puede leer los datos del grupo. No puede cambiar nada.",
-  "ApprovalPage.readWriteDataHint": "También puede añadir y editar los datos del grupo.",
+  "ApprovalPage.readOnlyDataHint":
+    "Puede leer cuentas, categorías, movimientos y transferencias. No puede cambiar nada.",
+  "ApprovalPage.readWriteDataHint":
+    "También puede añadir movimientos y transferencias. No puede cambiarlos ni eliminarlos.",
   "ApprovalPage.cannot": "Nunca recibe tu contraseña, tu perfil ni tus otros grupos.",
   "ApprovalPage.data":
     "Lo que lee {app} se envía a la empresa responsable de la app y se trata según las condiciones de esa empresa. Si revocas el acceso, deja de leer, pero no se elimina lo que ya se envió.",
@@ -4528,6 +4545,9 @@ export default {
     "Alquiler, sueldo, suscripciones: añádelos una vez y Pursekin añadirá el movimiento en cada fecha.",
   "Recurring.readOnly":
     "Puedes ver los movimientos recurrentes. Solo los editores pueden cambiarlos.",
+  "Recurring.planStoppedBody":
+    "Ahora mismo no se añaden movimientos recurrentes. Las fechas omitidas se añadirán cuando el grupo tenga un plan de pago.",
+  "Recurring.planStoppedEmptyBody": "Sin un plan de pago no se añaden movimientos recurrentes.",
   "Recurring.upcoming": "Próximos 30 días",
   "Recurring.upcomingEmpty": "No hay nada previsto en los próximos 30 días.",
   "Recurring.rules": "Todos los movimientos recurrentes",

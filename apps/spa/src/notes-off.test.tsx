@@ -178,7 +178,7 @@ describe("the SPA with the notes off", () => {
     ])
   })
 
-  it("offers the token page and commands, but no app to connect: the MCP server has no tools", () => {
+  it("offers the token page, the connect-app page and both commands with the notes off", () => {
     const settings = (notes?: boolean) =>
       paletteCommands({
         t: ENGLISH,
@@ -202,20 +202,16 @@ describe("the SPA with the notes off", () => {
       palette: settings(notes ? undefined : false).length,
     })
 
-    // The token API stays on with the notes off: a product serves its own routes there.
-    const tokens = { signIn: true, section: true }
-    expect(offers(true)).toEqual({
-      ...tokens,
+    // The token API and app approval stay on with the notes off: a product serves its own tools.
+    const expected = {
+      signIn: true,
+      section: true,
       routes: [`/tokens/new`, `/apps/new`],
       connect: true,
       palette: 2,
-    })
-    expect(offers(false)).toEqual({
-      ...tokens,
-      routes: [`/tokens/new`],
-      connect: false,
-      palette: 1,
-    })
+    }
+    expect(offers(true)).toEqual(expected)
+    expect(offers(false)).toEqual(expected)
   })
 
   it("lands every signed-in person on the overview, never the notes", () => {

@@ -246,6 +246,40 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
       expect((await inbox(h.viewer)).map((row) => row.payload.days)).toEqual([1, 3, 4])
     })
 
+    await step(`follows the count left after the schedule of a counted rule changed`, async () => {
+      const h = await household()
+      // Weekly of 3 with two made turns monthly: 1 April is the last.
+      const start = { count: 3, startDate: `2027-03-01` }
+      const rule = await h.rule({ ...start, rrule: `FREQ=WEEKLY;INTERVAL=1;BYDAY=TH` })
+      await sql`UPDATE recurring_rules SET made_through = '2027-03-11' WHERE id = ${rule.id}`
+      await rules.update(
+        { ...h.fields, ...start, id: rule.id, expectedVersion: 1 },
+        h.owner,
+      )
+      await choose(h, h.viewer, 0)
+
+      expect(await run(`2027-05-01T12:00:00Z`)).toEqual({ sent: 0 })
+      expect(await run(`2027-04-01T12:00:00Z`)).toEqual({ sent: 1 })
+    })
+
+    await step(`reminds of a date that only the count left puts on the new schedule`, async () => {
+      const h = await household()
+      // Monthly of 3 with two made turns weekly: Thursday 8 April is the last.
+      const start = { count: 3, startDate: `2027-03-01` }
+      const rule = await h.rule(start)
+      await sql`UPDATE recurring_rules SET made_through = '2027-04-01' WHERE id = ${rule.id}`
+      await rules.update({
+        ...h.fields,
+        ...start,
+        id: rule.id,
+        rrule: `FREQ=WEEKLY;INTERVAL=1;BYDAY=TH`,
+        expectedVersion: 1,
+      }, h.owner)
+      await choose(h, h.viewer, 0)
+
+      expect(await run(`2027-04-08T12:00:00Z`)).toEqual({ sent: 1 })
+    })
+
     await step(
       `reminds on the day itself, even when the entry for that day was made already`,
       async () => {

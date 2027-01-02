@@ -1132,6 +1132,12 @@ export default {
   },
   "NotificationsScreen.billToday":
     "“<group>{group}</group>”中的<title>{title}</title>（{amount}）今天到期。",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "other": "已为“<group>{group}</group>”补记 {count} 笔 {date} 的定期交易。",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "other": "已为“<group>{group}</group>”补记 {count} 笔 {from} 至 {to} 的定期交易。",
+  },
   "NotificationsScreen.budgetLeft": "本月“<group>{group}</group>”还可以花 {amount}。",
   "NotificationsScreen.budgetOver": "本月“<group>{group}</group>”已超出预算 {amount}。",
   "NotificationsScreen.title": "通知",
@@ -2504,8 +2510,8 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}。</label>{text}",
   "ApprovalPage.readOnlyHint": "它可以读取群组的笔记，但不能更改任何内容。",
   "ApprovalPage.readWriteHint": "它还可以添加和编辑笔记，但不能删除。",
-  "ApprovalPage.readOnlyDataHint": "它可以读取群组的数据，但不能更改任何内容。",
-  "ApprovalPage.readWriteDataHint": "它还可以添加和编辑群组的数据。",
+  "ApprovalPage.readOnlyDataHint": "它可以读取账户、分类、交易和转账，但不能更改任何内容。",
+  "ApprovalPage.readWriteDataHint": "它还可以添加交易和转账，但不能更改或删除。",
   "ApprovalPage.cannot": "它绝不会得到你的密码、个人资料或其他群组。",
   "ApprovalPage.data":
     "{app} 读取的内容会发送给提供该应用的公司，并按该公司的条款处理。撤销访问权限后，它不能再读取新内容，但已经发送的内容不会被删除。",
@@ -3657,6 +3663,8 @@ export default {
   "Recurring.empty": "还没有定期交易",
   "Recurring.emptyHint": "房租、工资、订阅：添加一次，Pursekin 会在每个日期自动记一笔。",
   "Recurring.readOnly": "你可以查看定期交易，但只有编辑者可以更改。",
+  "Recurring.planStoppedBody": "定期交易目前暂停添加。群组开通付费方案后，错过的日期会自动补记。",
+  "Recurring.planStoppedEmptyBody": "没有付费方案时不会添加定期交易。",
   "Recurring.upcoming": "未来 30 天",
   "Recurring.upcomingEmpty": "未来 30 天内没有待记的交易。",
   "Recurring.rules": "全部定期交易",

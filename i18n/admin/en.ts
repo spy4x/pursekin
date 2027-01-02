@@ -2041,8 +2041,8 @@ export default {
   "AdminGroup.openUploader": "Open uploader",
   "AdminGroup.fileInNote": "{uploader} · {date} · in “{title}”",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · in “{title}” (in trash)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · in an untitled note",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · in an untitled note (in trash)",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · in an untitled record",
+  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · in an untitled record (in trash)",
   "AdminGroup.filesTotal": {
     "one": "{count} file",
     "other": "{count} files",
@@ -2089,7 +2089,7 @@ export default {
   "AdminGroup.removeFileTitle": "Remove “{name}”?",
   "AdminGroup.removeFileTitleUnknown": "Remove this file?",
   "AdminGroup.removeFileText":
-    "Members of <group>{group}</group> won't see it anymore. Its note stays, and the group's activity shows that support removed it.",
+    "Members of <group>{group}</group> won't see it anymore. The record it was attached to stays, and the group's activity shows that support removed it.",
   "AdminGroup.transferTitle": "Transfer {group}",
   "AdminGroup.transferText":
     "The member you pick becomes the owner and is notified. <name>{name}</name> stays in the group as an admin.",
