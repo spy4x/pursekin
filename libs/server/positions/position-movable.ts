@@ -10,9 +10,9 @@ import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts
  * account that stays behind stay with it.
  *
  * Positions and accounts move in separate statements, so this one defers the positions' account
- * key to the move's commit (`account_positions_account_fkey`) and may run before or after the
- * accounts move. No cap is checked: a position stays on its own account, which keeps its live
- * count, and the account cap is the accounts' own check.
+ * key to the move's commit (`account_positions_account_fkey`). It must run before the accounts
+ * move, since it finds the accounts in the source household. No cap is checked: a position stays on
+ * its own account, which keeps its live count, and the account cap is the accounts' own check.
  */
 export async function moveAllPositionRows(
   transaction: postgres.TransactionSql,

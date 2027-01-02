@@ -35,6 +35,7 @@ import {
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { MAP_COLUMNS } from "@server/transactions/statement-file.ts"
 import {
+  MAPPING,
   SKIP_SAVED_BEFORE,
   SKIP_TRANSFER,
   statementImportKind,
@@ -72,7 +73,6 @@ import { holdMemberChange, stillWaiting, team, withSchema } from "./group-team.t
 
 const KINDS = [statementImportKind]
 const NO_BILLING: ImportJobSetup = { kinds: KINDS, billingEnabled: false, graceDays: 0 }
-const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 }
 const FIXTURES = new URL(`./statements/`, import.meta.url)
 
 const actor = (userId: number) => ({ userId }) as Actor
@@ -987,6 +987,24 @@ Deno.test("column choice: a valid answer for the header reads the rows, and the 
     expect((await confirm(sql, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     expect((await entries(sql, h.groupId)).map((row) => [row.date, row.amount, row.memo]))
       .toEqual([[`2026-01-02`, 250_000, `Example Gehalt`], [`2026-01-03`, -8437, `Example Laden`]])
+  })
+})
+
+// spy4x/pursekin#968: a total line at the end refused the whole file.
+Deno.test("column choice: a total line is named before the save, and the save adds the other rows and counts it left out", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const total = encode(`Total;;2.415,63 EUR;\n`)
+    const read = await uploaded(sql, h, new Uint8Array([...UNKNOWN, ...total]))
+    const done = await answered(sql, h, read.id, columns(h, asked(read).headerKey))
+    expect(done.status).toBe(ImportStatus.READY)
+    const checked = await preview(sql, h, read.id)
+    expect(checked).toMatchObject({ rowCount: 3, valid: 2, withErrors: 1 })
+    expect(checked.rows).toEqual([{ row: 3, line: 4, errors: [{ code: `lineUnreadable` }] }])
+    expect(await entries(sql, h.groupId)).toEqual([])
+    expect(await confirm(sql, h, read.id))
+      .toMatchObject({ status: ImportStatus.COMMITTED, savedCount: 2, errorCount: 1 })
+    expect((await entries(sql, h.groupId)).map((row) => row.amount)).toEqual([250_000, -8437])
   })
 })
 

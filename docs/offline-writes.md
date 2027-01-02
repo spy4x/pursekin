@@ -1,7 +1,7 @@
 # How offline writes sync
 
-This page explains how a note, tag or transaction written with no network reaches the server, and
-what the person sees when the server refuses it.
+This page explains how a note, tag, transaction or transfer written with no network reaches the
+server, and what the person sees when the server refuses it.
 
 ## Writes: the outbox
 
@@ -10,7 +10,9 @@ once when the server can be reached, over the socket or HTTP. Otherwise it waits
 the change with a "waiting to sync" line.
 
 The queue and its rules come from `@spy4x/realtime/outbox`. The SPA keeps one queue per user and
-aggregate: `offline:user:<id>:outbox` for notes and `offline:user:<id>:tags-outbox` for tags.
+aggregate: `offline:user:<id>:outbox` for notes, `offline:user:<id>:tags-outbox` for tags,
+`offline:user:<id>:transactions-outbox` for entries and `offline:user:<id>:transfers-outbox` for
+transfers.
 
 The queue is sent:
 
