@@ -204,6 +204,7 @@ export function TransactionsView() {
       loading={store.loading.value || groupsStore.loading.value || groupId === null}
       loaded={store.loaded.value}
       offline={!network.online.value}
+      offlineUnavailable={store.offlineUnavailable.value}
       listError={store.listError.value ?? transfersStore.listError.value}
       listPlan={store.listPlan.value ?? transfersStore.listPlan.value}
       filters={filters}
