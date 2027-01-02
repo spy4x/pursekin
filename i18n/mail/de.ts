@@ -197,6 +197,26 @@ export default {
   "WeeklyDigestMail.intro":
     "Das haben andere in deinen Gruppen bei {host} seit deiner letzten Zusammenfassung gemacht.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.entriesAdded": {
+    "one": "{count} neue Buchung",
+    "other": "{count} neue Buchungen",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "one": "{count} Buchung bearbeitet",
+    "other": "{count} Buchungen bearbeitet",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "one": "{count} neue Umbuchung",
+    "other": "{count} neue Umbuchungen",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "one": "{count} Umbuchung bearbeitet",
+    "other": "{count} Umbuchungen bearbeitet",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "one": "{count} Änderung an Budgets",
+    "other": "{count} Änderungen an Budgets",
+  },
   "WeeklyDigestMail.created": {
     "one": "{count} neue Notiz",
     "other": "{count} neue Notizen",

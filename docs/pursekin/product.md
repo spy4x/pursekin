@@ -40,11 +40,13 @@ with positions, is in (https://github.com/spy4x/pursekin/issues/118).
 - Recurring transactions, and the Telegram bot for quick entry and balances.
 - A personal API token that reads accounts, categories, entries and transfers and creates entries,
   transfers and repeating entries ([token API](../token-api.md)).
+- MCP tools for an AI assistant with a personal API token: list accounts, categories, entries and
+  transfers, and add an expense, an income or a transfer ([Connect an AI assistant](../mcp.md)).
 - Android and iOS apps, built and with their store listings prepared.
 - CSV export of everything, billing, the admin panel and the public website in nine languages.
 
 Later, not in the first version: bank sync, debts, receipts, net worth over time,
-natural-language entry, and MCP tools for Pursekin's own records
+natural-language entry, month sums through MCP and connecting an assistant by approval
 (https://github.com/spy4x/pursekin/issues/503).
 
 ## Money rules

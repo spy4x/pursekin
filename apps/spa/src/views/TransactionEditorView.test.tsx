@@ -270,3 +270,31 @@ it("keeps text handed over by the search palette as an unsaved draft", async () 
   expect(store.form.value?.memo).toBe("coffee")
   expect(choices()).toEqual(ordinary)
 })
+it("does not close the form or navigate when the user edits while save is in flight", async () => {
+  const originalSave = store.save
+  let saveCalls = 0
+  const answer = Promise.withResolvers<typeof store.transactions.value[0] | null>()
+  store.save = () => {
+    saveCalls++
+    return answer.promise
+  }
+  try {
+    await mount("")
+    await act(() => store.change({ amount: 500, memo: "First" }))
+    const form = root.querySelector("form")!
+    await act(() => {
+      form.dispatchEvent(
+        new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+      )
+    })
+    expect(saveCalls).toBe(1)
+    await act(() => store.change({ memo: "Second" }))
+    answer.resolve({ ...store.transactions.value[0], id: "saved-1", memo: "First" })
+    await act(() => Promise.resolve())
+    await act(() => Promise.resolve())
+    expect(store.form.value?.memo).toBe("Second")
+    expect(location.pathname).toBe("/transactions/new")
+  } finally {
+    store.save = originalSave
+  }
+})

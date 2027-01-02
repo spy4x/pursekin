@@ -934,7 +934,7 @@ export default {
     "No. Una fila se salta cuando la cuenta ya tiene un movimiento con su referencia bancaria o, si no la hay, con la misma fecha, importe y concepto.",
   "FeaturePageImport.undoQuestion": "¿Puedo deshacer una importación?",
   "FeaturePageImport.undoAnswer":
-    "Sí. Deshacer la importación lleva todos sus movimientos y transferencias a los movimientos eliminados, donde puedes restaurarlos durante 30 días, y recupera cualquier movimiento que la importación convirtió en transferencia.",
+    "Sí. Deshacer la importación lleva todos sus movimientos y transferencias a los movimientos eliminados, donde puedes restaurarlos durante 30 días, y recupera cualquier movimiento que la importación convirtió en transferencia. La lista de movimientos eliminados muestra solo los últimos 200 movimientos y las últimas 200 transferencias; si deshiciste una importación más grande, vuelve a importar su archivo.",
   "FeaturePageImport.categoriesQuestion": "¿Pursekin adivina la categoría de cada fila?",
   "FeaturePageImport.categoriesAnswer":
     "Sí. Recuerda la categoría que elegiste para cada beneficiario y te la sugiere la próxima vez que aparezca. Puedes cambiar la categoría de cualquier fila antes de importar.",

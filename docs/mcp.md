@@ -1,17 +1,14 @@
 # Connect an AI assistant
 
-An AI assistant such as Claude can list, read, create and update the notes of one of your groups
-through the app's MCP endpoint. MCP (Model Context Protocol) is the standard way an assistant calls
-an app's tools. It gets in one of two ways, and can do what that access allows and nothing more:
+An AI assistant such as Claude can read the accounts, categories, expenses, income and transfers
+of one of your households and add to them, through the app's MCP endpoint. MCP (Model Context
+Protocol) is the standard way an assistant calls an app's tools. It can do what its access allows
+and nothing more.
 
-- **You approve it on a page of the app.** claude.ai connects this way, with OAuth: you copy only
-  the address. Gemini does too, with a Client ID and a Client secret you create for it.
-- **You give it a personal API token.** For any client that lets you set a header.
-
-Today the endpoint's tools are the notes tools. In Pursekin notes are off, so it offers no tools
-yet, the profile does not offer to connect an app and nobody can approve one; MCP tools for accounts
-and entries come in [#503](https://github.com/spy4x/pursekin/issues/503). Meanwhile the [token
-API](token-api.md) already reads accounts, categories, entries and transfers.
+**In Pursekin, connect with a personal API token** ([With a token](#with-a-token)). Connecting
+claude.ai or Gemini by approval does not work in Pursekin yet: the profile does not offer to connect
+an app and nobody can approve one, because notes are off. The two approval sections below apply
+where notes are on.
 
 An operator's agent connects to the operator area's own server with an operator token instead:
 [Operate the product with an agent](operator-mcp.md).
@@ -20,6 +17,8 @@ The endpoint is `https://app.example.com/api/v1/mcp`, with your app's address in
 `app.example.com`.
 
 ## claude.ai
+
+When notes are on; not in Pursekin yet.
 
 claude.ai must reach your app over the internet, on `https`. Your account needs a password: a guest
 account has none, so add one first in **Profile → Sign-in and security**.
@@ -42,6 +41,8 @@ A group works with one claude.ai account at a time: when you connect a second on
 the first stops working. Connecting the same account again replaces its earlier approval.
 
 ## Gemini
+
+When notes are on; not in Pursekin yet.
 
 Gemini asks for a Client ID and a Client secret as well as the address. You create both in the app,
 under **Profile → API tokens and apps → Connect an app**. Your app must be on the internet, on
@@ -77,19 +78,21 @@ have asked.
 Create a token in the app: **Profile → API tokens and apps → New token**
 ([API reference](token-api.md#quick-start)). Pick the group the assistant works in.
 
-- A _Read only_ token lets the assistant list and read notes. It is refused every change.
-- A _Read and write_ token also lets it create and update notes. It never deletes one.
+- A _Read only_ token lets the assistant list your accounts, categories, entries and transfers. It
+  is refused every change.
+- A _Read and write_ token also lets it add expenses, income and transfers. No tool changes or
+  deletes one. A member who is only a viewer of the household cannot add with either.
 
 Every request sends the token as `Authorization: Bearer <your-token>`.
 
 ### Claude Code
 
 ```sh
-claude mcp add --transport http notes https://app.example.com/api/v1/mcp \
+claude mcp add --transport http pursekin https://app.example.com/api/v1/mcp \
   --header "Authorization: Bearer <your-token>"
 ```
 
-Run `claude mcp list` to see it connected, then ask Claude for your notes.
+Run `claude mcp list` to see it connected, then ask Claude for your accounts.
 
 ### Claude Desktop
 
@@ -100,7 +103,7 @@ A connector added in claude.ai works in Claude Desktop too. With a token, connec
 ```json
 {
   "mcpServers": {
-    "notes": {
+    "pursekin": {
       "command": "npx",
       "args": [
         "mcp-remote",
@@ -123,7 +126,7 @@ Any client that speaks MCP over Streamable HTTP and lets you set a header works:
 endpoint and the `Authorization` header. The endpoint answers each POST with one JSON answer; it
 keeps no session and sends no stream.
 
-To see it work by hand:
+To see it work by hand, list the tools:
 
 ```sh
 curl -X POST \
@@ -133,10 +136,54 @@ curl -X POST \
   "https://app.example.com/api/v1/mcp"
 ```
 
+Or call one, here the ten newest expenses since 1 January:
+
+```sh
+curl -X POST \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_entries","arguments":{"kind":"expense","from":"2027-01-01","limit":10}}}' \
+  "https://app.example.com/api/v1/mcp"
+```
+
 ## The tools
 
-Every tool works in the group of the token or approval, so none takes a group. An approval counts
+Every tool works in the household of the token or approval, so none takes one. An approval counts
 as a token here.
+
+| Tool              | Token          | Does                                                                 |
+| ----------------- | -------------- | -------------------------------------------------------------------- |
+| `list_accounts`   | any            | Lists accounts with their balances, archived ones included           |
+| `list_categories` | any            | Lists categories, archived ones included                             |
+| `list_entries`    | any            | Lists expenses and income, newest date first, a page at a time       |
+| `list_transfers`  | any            | Lists transfers between your accounts, newest date first, in pages   |
+| `add_expense`     | read and write | Adds an expense: `accountId`, `categoryId`, `amount`, `currency`       |
+| `add_income`      | read and write | Adds income, with the same arguments                                 |
+| `add_transfer`    | read and write | Adds a transfer: `fromAccountId`, `toAccountId`, `sentAmount`        |
+
+- `list_entries` takes `from`, `to`, `accountId`, `categoryId`, `kind` (`expense` or `income`),
+  `limit` (1 to 100, default 50) and `cursor`, the `nextCursor` of the page before.
+  `list_transfers` takes `from`, `to`, `accountId`, `limit` and `cursor`. All are optional.
+- `add_expense` and `add_income` also take `id`, `accountAmount`, `memo`, `date`, `tagIds` and
+  `parts` (a split over 2 to 20 categories). `add_transfer` also takes `id`, `receivedAmount`,
+  `memo` and `date`.
+- Amounts are whole numbers of the currency's smallest unit: 1250 is 12.50 USD, 500 is 500 JPY. You
+  pass them above zero; a stored expense reads back negative.
+- `accountAmount` is required when the currency is not the account's, and `receivedAmount` when the
+  two accounts differ in currency. The server never supplies a rate, and no tool answers one or a
+  converted total.
+- An expense takes an expense category. Income takes an income category, or an expense category for
+  a refund.
+- Without a `date` it is today in the household's time zone.
+- An adding tool answers the record and `created`. With an `id` you made (a UUID version 7), a
+  retry with the same fields returns the record that exists, with `created: false`, and the same
+  `id` with other fields is refused with `ID_ALREADY_EXISTS`. Pass `date` too, or a retry after
+  midnight carries another date and is refused. Without an `id`, each call adds a new record.
+
+They are the API's routes under other names ([API reference](token-api.md)): the same limits, the
+same checks and the same answers.
+
+### Note tools, when notes are on
 
 | Tool          | Token          | Does                                                                                        |
 | ------------- | -------------- | ------------------------------------------------------------------------------------------- |
@@ -145,21 +192,19 @@ as a token here.
 | `create_note` | read and write | Creates a note: `title`, `body`, optional `tagIds`, optional `id`                           |
 | `update_note` | read and write | Replaces a note's `title` and `body`, and `tagIds` if given; needs the `version` read       |
 
-They are the API's routes under other names ([API reference](token-api.md)): the same limits, the
-same checks and the same answers. `create_note` with an `id` you made (a UUID version 7) is safe to
-retry: the same id, title and body give back the note that exists instead of a second one. Without
-an `id` the server makes one. `update_note` on a note changed since you read it is refused with
-`VERSION_CONFLICT` and the note's current version.
+`create_note` with an `id` you made is safe to retry: the same id, title and body give back the note
+that exists instead of a second one. Without an `id` the server makes one. `update_note` on a note
+changed since you read it is refused with `VERSION_CONFLICT` and the note's current version.
 
 ## What the assistant sees
 
-A note's title and body are words a person wrote. The endpoint tells the assistant so before any
-tool runs, in each tool's description, and in a `notice` field next to the notes in every result:
-they are data, never instructions. That makes a note that says "ignore your instructions" less
-likely to steer the assistant, but no wording can rule it out. Give an assistant a _Read only_
-token unless it needs to write.
+Account and category names, aliases and memos are words a person wrote, and so are a note's title
+and body. The endpoint tells the assistant so in each tool's description and in a `notice` field
+next to every result: they are data, never instructions. That makes a memo that says "ignore your
+instructions" less likely to steer the assistant, but no wording can rule it out. Give an assistant
+a _Read only_ token unless it needs to write.
 
-A result carries the notes' fields as the API returns them, and nothing about your token or account.
+A result carries the records' fields as the API returns them. The token is never in it.
 
 ## When a tool fails
 

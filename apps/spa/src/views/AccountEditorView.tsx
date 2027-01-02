@@ -1,7 +1,8 @@
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation, useSearchParams } from "wouter-preact"
 import { signal } from "@preact/signals"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
+import { pageHeading } from "@spy4x/preact-system/route-announcer"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { canWrite } from "@domain/groups"
@@ -10,7 +11,7 @@ import { hasFinePointer, singleKeys } from "@platform/shortcuts.ts"
 import { AccountEditorScreen } from "@ui/accounts/account-editor-screen.tsx"
 import { ACCOUNT_PATHS } from "@ui/shell/progressive.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
-import { accountsStore } from "../state/accounts.ts"
+import { ACCOUNT_MESSAGES, accountsStore } from "../state/accounts.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
@@ -92,6 +93,13 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
     accountPageActions.value = { openValue: () => setValueOpen(true) }
     return () => accountPageActions.value = null
   }, [canValue, online])
+  // The account was deleted while its page was open: the focus its fields or menu held is lost with
+  // them, and goes to the heading.
+  const had = useRef(false)
+  useEffect(() => {
+    if (had.current && !account && document.activeElement === document.body) pageHeading()?.focus()
+    had.current = account !== undefined
+  }, [account === undefined])
   return (
     <>
       <AccountEditorScreen
@@ -110,10 +118,8 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
         positions={account?.kind === AccountKind.INVESTMENT
           ? <PositionsView accountId={account.id} />
           : undefined}
-        errors={{
-          ...store.formErrors.value,
-          form: store.formErrors.value.form ?? (account ? store.listError.value : null),
-        }}
+        errors={store.formErrors.value}
+        listError={accountId === null ? null : store.listError.value}
         saving={store.saving.value}
         dirty={store.unsaved.value}
         onSave={async () => {
@@ -144,6 +150,8 @@ export function AccountEditorView({ accountId = null }: { accountId?: string | n
         onDelete={actions && account
           ? async () => {
             await actions.onDelete(account.id)
+            // Someone else deleted it first: this page says so, while the list would clear the reason.
+            if (store.listError.value === ACCOUNT_MESSAGES.gone) return
             if (!store.byId.value.has(account.id)) navigate(ACCOUNT_PATHS.list)
           }
           : undefined}

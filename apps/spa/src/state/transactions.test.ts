@@ -2,7 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
 import { CategoryKind } from "@domain/categories"
-import { TransactionKind } from "@domain/transactions"
+import { TRANSACTION_DELETED_LIST_MAX, TransactionKind } from "@domain/transactions"
 import { entry } from "./transaction-fixtures.ts"
 import {
   createTransactionsStore,
@@ -119,6 +119,14 @@ describe("text typed in the search palette", () => {
     expect(fields(usd)).toEqual({ memo: "coffee", amount: 450, currency: "USD" })
     // The yen has no decimals, so `4,50` is no amount in it and stays in the memo.
     expect(fields(jpy)).toEqual({ memo: "coffee 4,50", amount: null, currency: "JPY" })
+  })
+
+  it("counts the typed text as unsaved", () => {
+    const { store } = harness()
+    store.fillTyped("coffee 4.50", groupId)
+    store.startCreate(blank)
+
+    expect(store.unsaved.value).toBe(true)
   })
 
   it("fills only the memo when the text has no amount", () => {
@@ -329,6 +337,23 @@ describe("the transaction editor", () => {
     expect(calls).toEqual([])
   })
 
+  it("drops what was said about a field once it changes, and keeps the rest", async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startCreate({ ...blank, categoryId: null, accountId: null, currency: null })
+    await store.save()
+
+    store.change({ amount: 450 })
+    expect(store.formErrors.value).toMatchObject({
+      amount: null,
+      category: TRANSACTION_MESSAGES.categoryRequired,
+      account: TRANSACTION_MESSAGES.accountRequired,
+      currency: TRANSACTION_MESSAGES.currencyRequired,
+    })
+    store.change({ memo: "x" })
+    expect(store.formErrors.value.account).toBe(TRANSACTION_MESSAGES.accountRequired)
+  })
+
   it("asks for an account and a category, and sends nothing, when the entry's ones were deleted", async () => {
     const { store, calls } = harness()
     await store.open(groupId)
@@ -450,6 +475,24 @@ describe("the transaction editor", () => {
     expect(calls[0].input).not.toHaveProperty("accountAmount")
   })
 
+  it("sends no old account amount with a corrected amount, and keeps it when the amount is put back", async () => {
+    const { store, calls } = harness({}, [
+      entry("t-1", { currency: "EUR", amount: -10000, accountAmount: -10800, converted: false }),
+    ])
+    await store.open(groupId)
+    store.startEdit("t-1")
+    store.change({ amount: 5000 })
+    store.change({ amount: 10000 })
+    expect(store.unsaved.value).toBe(false)
+    expect(store.form.value?.accountAmount).toBe(10800)
+
+    store.change({ amount: 5000 })
+    await store.save()
+
+    expect(calls[0].input).toMatchObject({ amount: 5000, currency: "EUR" })
+    expect(calls[0].input).not.toHaveProperty("accountAmount")
+  })
+
   it("opens an entry with the person's own rate with that account amount", async () => {
     const { store } = harness({}, [
       entry("t-1", { currency: "EUR", amount: -450, accountAmount: -500, converted: false }),
@@ -562,6 +605,34 @@ describe("deleting an entry", () => {
     await store.restore("t-1")
 
     expect(store.listError.value).toBe(TRANSACTION_MESSAGES.restoreGone)
+  })
+})
+
+describe("a full deleted list", () => {
+  const gone = (count: number) => Array.from({ length: count }, (_, at) => entry(`gone-${at}`))
+
+  it("is full at the server's limit, stays so after a restore, and is not once hidden", async () => {
+    const { store } = harness({
+      fetchDeleted: () => Promise.resolve(gone(TRANSACTION_DELETED_LIST_MAX)),
+    })
+    await store.open(groupId)
+    await store.showDeleted(true)
+    expect(store.deletedFull.value).toBe(true)
+
+    await store.restore("gone-0")
+    expect(store.deletedFull.value).toBe(true)
+
+    await store.showDeleted(false)
+    expect(store.deletedFull.value).toBe(false)
+  })
+
+  it("is not full one entry below the limit", async () => {
+    const { store } = harness({
+      fetchDeleted: () => Promise.resolve(gone(TRANSACTION_DELETED_LIST_MAX - 1)),
+    })
+    await store.open(groupId)
+    await store.showDeleted(true)
+    expect(store.deletedFull.value).toBe(false)
   })
 })
 

@@ -123,11 +123,14 @@ export function createRecurringStore(dependencies: RecurringDependencies) {
     open,
     refresh,
     reset,
-    /** Adds a rule with a new id; returns it as the server saved it. */
+    /** Adds a rule with a new id (or the caller's retry id); returns it as the server saved it. */
     async create(
-      input: { groupId: string } & RecurringRuleRequestFields,
+      input: { groupId: string; id?: string } & RecurringRuleRequestFields,
     ): Promise<RecurringRuleItem> {
-      const { rule } = await dependencies.create({ ...input, id: dependencies.newId() })
+      const { rule } = await dependencies.create({
+        ...input,
+        id: input.id ?? dependencies.newId(),
+      })
       return show(rule)
     },
     async update(

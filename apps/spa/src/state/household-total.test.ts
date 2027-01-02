@@ -89,6 +89,29 @@ describe("the household total store", () => {
     expect(store.failed.value).toBe(false)
   })
 
+  it("says when the device's copy was saved, until the server answers again or the total is reset", async () => {
+    const device = memoryReads(() => 1_000)
+    let online = true
+    const store = createHouseholdTotalStore({
+      read: () => online ? Promise.resolve(totalOf(100)) : unreachable(),
+    }, device)
+    await store.open(HOME)
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    expect(store.savedAt.value).toBe(1_000)
+
+    online = true
+    await store.refresh()
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    store.reset()
+    expect(store.savedAt.value).toBeNull()
+  })
+
   it("paints the device's copy before the server answers", async () => {
     const device = memoryReads()
     await createHouseholdTotalStore({ read: () => Promise.resolve(totalOf(100)) }, device).open(

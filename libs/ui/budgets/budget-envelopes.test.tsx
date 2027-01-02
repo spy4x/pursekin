@@ -411,6 +411,40 @@ describe("BudgetsScreen in envelope mode", () => {
     expect(count("[data-e2e=assign-over]")).toBe(0)
   })
 
+  it("shows a parent's own balance, now and after, and says it leaves out subcategories (#1026)", async () => {
+    const hint = "These amounts leave out subcategories, which have their own envelopes."
+    const described = () =>
+      document.querySelector("#assign-amount")!.getAttribute("aria-describedby")!.split(" ")
+        .map((id) => text(`#${id}`)).join(" ")
+    // Food's €50.00 on the page holds Market's -€10.00, so Food itself has €60.00.
+    await mount({ assignForm: assignForm({ categoryId: "food", amount: 11_000, base: 10_000 }) })
+    expect(text("[data-e2e=assign-figures]")).toContain("Available now €60.00")
+    expect(text("[data-e2e=assign-after]")).toBe(
+      "After this: Food €70.00 available, €190.00 left to assign.",
+    )
+    expect(described()).toContain(hint)
+
+    await mount({ assignForm: assignForm({ categoryId: "market", amount: 6_000, base: 5_000 }) })
+    expect(text("[data-e2e=assign-figures]")).toContain("Available now -\u2060€10.00")
+    expect(described()).not.toContain(hint)
+  })
+
+  it("leaves out an archived subcategory's money too, and says so (#1026)", async () => {
+    await mount({
+      budgets: month({
+        rows: [row("food", envelope(5_000, 0, 5_000))],
+        archivedEnvelopes: [{
+          categoryId: "snacks",
+          parentId: "food",
+          envelope: envelope(3_000, 0, 3_000),
+        }],
+      }),
+      assignForm: assignForm({ categoryId: "food", amount: 2_000, base: 2_000 }),
+    })
+    expect(text("[data-e2e=assign-figures]")).toContain("Available now €20.00")
+    expect(text("[data-e2e=assign-amount]")).toContain("These amounts leave out subcategories")
+  })
+
   it("says when someone else changed the amount, and why a save failed", async () => {
     await mount({ assignForm: assignForm({ amount: 6_000, base: 6_000, conflict: true }) })
     expect(text("[data-e2e=assign-conflict]")).toBe(

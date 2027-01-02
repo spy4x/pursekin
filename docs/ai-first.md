@@ -158,7 +158,7 @@ Measured on 2026-12-02.
 | Guard tests                | a failure names the rule, its doc and the fix, then the offending list (since 2026-12-08)            |
 | Red pipelines              | 17 of the last 21 list the service containers as failed next to the real step (Woodpecker's view)    |
 | Operating                  | `/api/health`; operator MCP reads, retries failed jobs and sends password resets |
-| MCP                        | notes tools on `/api/v1/mcp` with a personal token (`docs/mcp.md`); operator tools on `/api/admin/mcp` (`docs/operator-mcp.md`) |
+| MCP                        | finance tools (and notes tools when notes are on) on `/api/v1/mcp` with a personal token (`docs/mcp.md`); operator tools on `/api/admin/mcp` (`docs/operator-mcp.md`) |
 
 Strong already: one check command with quiet output, the docs map and its test, recipes for the
 common shapes, the error body, the `.ignore` for search, and a local stack per browser test.

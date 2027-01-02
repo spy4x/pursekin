@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { entitlementsOf } from "@domain/billing"
-import { BudgetMethod } from "@domain/budgets"
+import { BudgetMethod, ownFigures } from "@domain/budgets"
 import { canRename, canWrite, groupTimeZone } from "@domain/groups"
 import { amountDecimals } from "@domain/money"
 import { isolate } from "@spy4x/preact-ui/bdi"
@@ -40,6 +40,9 @@ const online = createOnlineStatus()
 /** Whether the budgets page shows its month stepper, which binds `[`, `]` and `.`. */
 export const budgetsMonthKeys = signal(false)
 
+/** When the page last followed the clock: a month that was current then gives way to today's. */
+let followedAt = new Date()
+
 /**
  * Wires the budgets page to its store for `/budgets`: one month of the selected household's
  * expense categories, the current month in the household's time zone first. Whoever may write
@@ -51,14 +54,16 @@ export const budgetsMonthKeys = signal(false)
  * that month once and leaves the address. Opened before
  * the households load, it reads the current month in UTC, then moves to the household's current
  * month once its time zone is known, unless the person stepped to another month meanwhile
- * (`zonedMonth`). The method in the current month comes from the method store, so a past month
- * under the other method says so.
+ * (`zonedMonth`). A page on the current month moves to the new one when that month ends, whether it
+ * stayed open or is opened again; a month the person stepped to stays. The method in the current
+ * month comes from the method store, so a past month under the other method says so.
  */
 export function BudgetsView() {
   const [, navigate] = useLocation()
   const t = useAppText()
   const format = useFormat()
   const store = budgetsStore
+  useEffect(() => online.watch(), [])
   const groupId = useLinkedGroup()
   // A month the overview's budgets card names: the household's first read below asks for it.
   const linked = useLinkedMonth(groupId, (group, at) => void store.open(group, at))
@@ -66,10 +71,14 @@ export function BudgetsView() {
     ? groupsStore.groups.value.find((group) => group.id === groupId)
     : undefined
   const timeZone = groupTimeZone(membership ?? {})
-  const [now] = useState(() => new Date())
-  const thisMonth = currentPeriod(PeriodUnit.Month, { now, timeZone }).from.slice(0, 7)
-  const month = linked ??
-    (store.groupId.value === groupId && store.month.value ? store.month.value : thisMonth)
+  const [now, setNow] = useState(() => new Date())
+  const monthAt = (at: Date) =>
+    currentPeriod(PeriodUnit.Month, { now: at, timeZone }).from.slice(0, 7)
+  const thisMonth = monthAt(now)
+  const shown = store.groupId.value === groupId ? store.month.value : null
+  /** The new current month, when the one on screen was current until it ended. */
+  const followed = linked ? null : zonedMonth(monthAt(followedAt), shown, thisMonth)
+  const month = linked ?? shown ?? thisMonth
   /** The month the first read guessed before the household's time zone was known, if it did. */
   const guessed = useRef<string | null>(null)
   // Once per household: a step to another month reads only that month, in `onMonth`.
@@ -81,6 +90,27 @@ export function BudgetsView() {
     void budgetMethodStore.open(groupId)
     if (billingStore.current.value?.groupId !== groupId) void billingStore.load(groupId)
   }, [groupId])
+  useEffect(() => {
+    followedAt = now
+    if (groupId && followed !== null) void store.open(groupId, followed)
+  }, [now])
+  // Every minute, and when a suspended app, whose timers stood still, is shown again.
+  useEffect(() => {
+    const tick = () => {
+      // The month's end never closes a dialog someone is filling in: a later minute moves on.
+      if (store.form.value ?? store.assignForm.value ?? store.moveForm.value) return
+      setNow((last) => {
+        const next = new Date()
+        return monthAt(next) === monthAt(last) ? last : next
+      })
+    }
+    const timer = setInterval(tick, 60_000)
+    document.addEventListener(`visibilitychange`, tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener(`visibilitychange`, tick)
+    }
+  }, [timeZone])
   const interrupted = store.interrupted.value
   useEffect(() => announceInterruption(store.interrupted, t, toasts), [interrupted])
   useEffect(() => {
@@ -122,7 +152,7 @@ export function BudgetsView() {
         decimals: amountDecimals(form.currency),
       })
       const saved = await store.save()
-      if (saved) {
+      if (saved && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-saved`,
           title: t.t(`BudgetsView.savedTitle`),
@@ -140,7 +170,7 @@ export function BudgetsView() {
       const form = store.form.value
       const at = store.month.value
       const removed = await store.remove()
-      if (removed && form && at) {
+      if (removed && form && at && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-removed`,
           title: t.t(`BudgetsView.removedTitle`),
@@ -159,11 +189,14 @@ export function BudgetsView() {
     onCancel: store.closeAssign,
     async onSave() {
       const categoryId = store.assignForm.value?.categoryId
+      const at = store.month.value
       const assigned = await store.assign()
-      const after = store.budgets.value
-      const available = after?.rows.find((row) => row.categoryId === categoryId)?.envelope
-        ?.available
+      const after = store.groupId.value === groupId && store.month.value === at
+        ? store.budgets.value
+        : null
       if (assigned && categoryId && after) {
+        // The category's own balance, as the dialog showed it.
+        const available = ownFigures(after, "available").get(categoryId)
         const money = (amount: number | null | undefined) =>
           typeof amount === "number"
             ? isolate(formatMoney(amount, after.baseCurrency, format.locale, {
@@ -184,8 +217,11 @@ export function BudgetsView() {
     },
     async onAssignSame() {
       const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const at = store.month.value
       const count = await store.assignSame()
-      if (count === null || !last) return
+      if (count === null || !last || store.groupId.value !== groupId || store.month.value !== at) {
+        return
+      }
       if (count === 0) {
         toasts.info({
           id: `budget-assigned-same`,
@@ -208,13 +244,19 @@ export function BudgetsView() {
     month,
     thisMonth,
     saved: store.savedAt.value !== null,
-    online: online.online.value,
+    // A drop never closes a dialog someone is filling in.
+    online: online.online.value || store.moveForm.value !== null,
   })
   /**
    * The toast that says a move happened; `back` adds its Move it back, which a move back lacks, as
    * does a move out of an archived envelope: the month's rows hold only those money can go into.
    */
-  const movedToast = (moved: BudgetMoved, currency: string, back: boolean): unknown => {
+  const movedToast = (
+    moved: BudgetMoved,
+    currency: string,
+    back: boolean,
+    names = { from: nameOf(moved.fromCategoryId), to: nameOf(moved.toCategoryId) },
+  ): unknown => {
     const undo = back &&
       store.budgets.value?.rows.some((row) => row.categoryId === moved.fromCategoryId)
     return toasts.success({
@@ -223,8 +265,8 @@ export function BudgetsView() {
         amount: isolate(formatMoney(moved.amount, currency, format.locale, {
           decimals: amountDecimals(currency),
         })),
-        from: nameOf(moved.fromCategoryId),
-        to: nameOf(moved.toCategoryId),
+        from: names.from,
+        to: names.to,
       }),
       dataE2E: back ? "budget-moved" : "budget-moved-back",
       ...(undo && {
@@ -247,6 +289,7 @@ export function BudgetsView() {
                 },
                 currency,
                 false,
+                { from: names.to, to: names.from },
               )
             }
           },
@@ -259,9 +302,12 @@ export function BudgetsView() {
     onChange: store.changeMove,
     onCancel: store.closeMove,
     async onSave() {
+      const at = store.month.value
       const currency = store.budgets.value?.baseCurrency
       const moved = await store.move()
-      if (moved && currency) movedToast(moved, currency, true)
+      if (moved && currency && store.groupId.value === groupId && store.month.value === at) {
+        movedToast(moved, currency, true)
+      }
       return moved !== null
     },
   }
@@ -306,7 +352,9 @@ export function BudgetsView() {
       saving={store.saving.value}
       actions={writable ? actions : undefined}
       assignForm={store.assignForm.value}
-      assignActions={writable && online.online.value ? assignActions : undefined}
+      assignActions={writable && (online.online.value || store.assignForm.value !== null)
+        ? assignActions
+        : undefined}
       assignSameFailure={store.sameFailure.value}
       moveForm={store.moveForm.value}
       moveActions={movable ? moveActions : undefined}

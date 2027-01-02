@@ -10,6 +10,7 @@ import {
 import { portable } from "@server/groups/portable.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
+import { oldestDateOf, tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import { amountCell } from "@server/money/spreadsheet-amount.ts"
 import { type CsvDecimal, csvDecimal } from "@spy4x/platform/universal/csv"
 import { allocate, crossRate, type ExchangeRate } from "@spy4x/platform/universal/money"
@@ -462,6 +463,8 @@ export const transactionPortable = portable<TransactionExportEntry, TransactionS
     for (let start = 0; start < parts.length; start += WRITE_BATCH) {
       await sql`INSERT INTO transaction_parts ${sql(parts.slice(start, start + WRITE_BATCH))}`
     }
+    const oldest = oldestDateOf(entries.map((entry) => entry.date))
+    if (oldest !== null) await tryRequestBackfillBefore(sql, oldest)
     return ids
   },
 })

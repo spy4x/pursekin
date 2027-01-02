@@ -3,10 +3,11 @@ import { ConnectionLostError, describeError, RealtimeRequestError } from "@spy4x
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
-import { TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
+import { TRANSFER_DELETED_LIST_MAX, TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { sentVersion } from "./sent-version.ts"
+import { sameFields as sameEntryFields } from "./transaction-fields.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
 import type { TransactionForm, TransactionFormValue } from "./transactions.ts"
@@ -198,6 +199,8 @@ export function createTransfersStore(
   const loaded = signal(false)
   /** The deleted transfers while that view is shown, else `null`. */
   const deleted = signal<readonly TransferItem[] | null>(null)
+  /** The last read of `deleted` came back at the server's limit, so older ones may be left out. */
+  const deletedFull = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
   const listPlan = signal<PlanRefusal | null>(null)
@@ -207,11 +210,16 @@ export function createTransfersStore(
   const pendingId = signal<string | null>(null)
   const undo = signal<TransferUndoOffer | null>(null)
   const byId = computed(() => new Map(transfers.value.map((item) => [item.id, item])))
+  /** Also true while the entry set aside holds changes: this form may have no field for them. */
   const unsaved = computed(() => {
     const current = form.value
-    return current !== null && !sameFields(current, current.base)
+    if (current === null) return false
+    const { entry } = current
+    return !sameFields(current, current.base) ||
+      entry !== undefined && !sameEntryFields(entry, entry.base)
   })
   let reads = 0
+  let saves = 0
   /** The id of the new transfer in the editor: every Save of that draft sends it. */
   let draftId = ""
   const currency = (id: string | null) => id === null ? undefined : references.accountCurrency(id)
@@ -252,13 +260,19 @@ export function createTransfersStore(
 
   async function readDeleted(id: string): Promise<void> {
     const rows = await dependencies.fetchDeleted(id)
-    if (groupId.value === id && deleted.value !== null) deleted.value = rows
+    if (groupId.value !== id || deleted.value === null) return
+    deleted.value = rows
+    deletedFull.value = rows.length >= TRANSFER_DELETED_LIST_MAX
   }
 
   /** Shows or hides the deleted transfers; showing them reads them from the server. */
   async function showDeleted(show: boolean): Promise<void> {
     const id = groupId.value
-    if (!show || id === null) return void (deleted.value = null)
+    if (!show || id === null) {
+      deleted.value = null
+      deletedFull.value = false
+      return
+    }
     if (deleted.value === null) deleted.value = []
     listError.value = null
     try {
@@ -397,11 +411,14 @@ export function createTransfersStore(
     if (!forGroup || !current || saving.value) return null
     const fields = validated(current)
     if (!fields) return null
+    const sentDraft = draftId
+    const run = ++saves
+    const sameForm = () => groupId.value === forGroup && form.value === current
     saving.value = true
     formErrors.value = NO_TRANSFER_ERRORS
     try {
       const { transfer } = current.id === null
-        ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
+        ? await dependencies.create({ groupId: forGroup, id: sentDraft, ...fields })
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
@@ -413,24 +430,32 @@ export function createTransfersStore(
           ...fields,
         })
       if (groupId.value === forGroup) keep(transfer)
-      if (current.id === null) draftId = dependencies.newId()
-      form.value = toForm(transfer)
+      if (current.id === null && draftId === sentDraft) draftId = dependencies.newId()
+      if (sameForm()) form.value = toForm(transfer)
       return transfer
     } catch (cause) {
-      formErrors.value = await refusal(cause, current)
+      if (!sameForm()) return null
+      const errors = await refusal(cause, current, forGroup, sentDraft)
+      if (errors !== null) formErrors.value = errors
       return null
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
   /** What a refused or failed write says, each reason under its field. */
-  async function refusal(cause: unknown, current: TransferForm): Promise<TransferFormErrors> {
+  async function refusal(
+    cause: unknown,
+    current: TransferForm,
+    forGroup: string,
+    sentDraft: string,
+  ): Promise<TransferFormErrors | null> {
     const code = refusalCode(cause)
     switch (code) {
       case "VERSION_CONFLICT":
       case "TRANSFER_NOT_FOUND": {
         await refresh()
+        if (groupId.value !== forGroup || form.value !== current) return null
         const latest = current.id === null ? undefined : byId.value.get(current.id)
         form.value = latest ? toForm(latest) : null
         return {
@@ -456,7 +481,7 @@ export function createTransfersStore(
         return { ...NO_TRANSFER_ERRORS, form: TRANSFER_MESSAGES.role }
       case "ID_ALREADY_EXISTS":
         // The id was used for another transfer: the next Save sends a new one.
-        draftId = dependencies.newId()
+        if (draftId === sentDraft) draftId = dependencies.newId()
         return { ...NO_TRANSFER_ERRORS, form: TRANSFER_MESSAGES.create }
     }
     const plan = planRefusal(cause)
@@ -561,10 +586,12 @@ export function createTransfersStore(
 
   function reset(): void {
     reads++
+    saves++
     groupId.value = null
     transfers.value = []
     loaded.value = false
     deleted.value = null
+    deletedFull.value = false
     loading.value = false
     listError.value = null
     listPlan.value = null
@@ -580,6 +607,7 @@ export function createTransfersStore(
     transfers,
     loaded,
     deleted,
+    deletedFull,
     byId,
     loading,
     listError,

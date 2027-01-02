@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { QueryBus } from "@spy4x/platform/cqrs"
 import { LLM_PRESETS } from "@spy4x/integrations/llm"
@@ -87,6 +88,8 @@ interface StackOptions {
   rules?: InsightRecurringRule[]
   caps?: { perHousehold?: string; server?: string }
   reply?: (request: Request) => Response | Promise<Response>
+  firstEntryDate?: string | null
+  rates?: Record<string, ExchangeRate | null>
 }
 
 function stack(options: StackOptions = {}) {
@@ -122,6 +125,8 @@ function stack(options: StackOptions = {}) {
   )
   const counter = new MemoryCounter()
   const logs: string[] = []
+  const rateCalls: string[] = []
+  const firstEntryCalls: string[] = []
   const handler = createInsightsReviewHandler({
     groups,
     settings: {
@@ -136,6 +141,14 @@ function stack(options: StackOptions = {}) {
     ledgerMonths: () => Promise.resolve([]),
     budgetMonth: (query) =>
       Promise.resolve({ budgets: { month: query.data.month, rows: [] } as unknown as BudgetMonth }),
+    firstEntryDate: (group) => {
+      firstEntryCalls.push(group)
+      return Promise.resolve(options.firstEntryDate ?? "2020-01-01")
+    },
+    rate: (base, quote, date) => {
+      rateCalls.push(`${base}:${quote}:${date}`)
+      return Promise.resolve(options.rates?.[base] ?? null)
+    },
     timeZoneOf: () => Promise.resolve("UTC"),
     language: () => Promise.resolve(null),
     log: (message) => logs.push(message),
@@ -145,7 +158,7 @@ function stack(options: StackOptions = {}) {
   queries.use(createSessionGate([]))
   queries.register(InsightsReviewQuery, handler)
   const operations = createInsightsOperations({ review: (query) => queries.execute(query) })
-  return { operations, members, sent, counter, logs }
+  return { operations, members, sent, counter, logs, rateCalls, firstEntryCalls }
 }
 
 type Stack = ReturnType<typeof stack>
@@ -455,4 +468,42 @@ describe("the AI review against each provider's preset", () => {
       as.shutdown()
     })
   }
+})
+
+describe("the AI review handler dependencies", () => {
+  it("fetches firstEntryDate and distinct foreign rates as of today, never looking up baseCurrency", async () => {
+    const jpyToEur: ExchangeRate = {
+      base: "JPY",
+      quote: "EUR",
+      rate: "0.00625",
+      date: "2026-11-15",
+      source: "test",
+    }
+    const s = stack({
+      rules: [
+        { ...RULES[0], currency: "JPY", amount: 1_000 },
+        { ...RULES[1], currency: "JPY", amount: 2_000 },
+        { ...RULES[2], currency: "EUR", amount: 1_000 },
+      ],
+      rates: { JPY: jpyToEur },
+      reply: () =>
+        completion(JSON.stringify({
+          findings: [
+            { factId: "f1", title: "Second", text: "JPY 2000/mo = 150 EUR/yr" },
+            { factId: "f2", title: "First", text: "EUR 1000/mo = 120 EUR/yr" },
+            { factId: "f3", title: "Third", text: "JPY 1000/mo = 75 EUR/yr" },
+          ],
+        })),
+    })
+    const as = socket(s, OWNER)
+    const findings = findingsOf(await as.review())
+    expect(s.firstEntryCalls).toEqual([groupId])
+    expect(s.rateCalls).toEqual(["JPY:EUR:2026-11-15"])
+    expect(findings.map((finding) => finding.fact)).toMatchObject([
+      { currency: "JPY", yearly: 24_000 },
+      { currency: "EUR", yearly: 12_000 },
+      { currency: "JPY", yearly: 12_000 },
+    ])
+    as.shutdown()
+  })
 })

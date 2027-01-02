@@ -188,6 +188,21 @@ export default {
   "WeeklyDigestMail.intro":
     "前回のダイジェスト以降に、{host}のグループであった、ほかのメンバーの動きをお知らせします。",
   "WeeklyDigestMail.group": "<strong>{group}</strong>：{changes}",
+  "WeeklyDigestMail.entriesAdded": {
+    "other": "新しい取引{count}件",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "other": "編集された取引{count}件",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "other": "新しい振替{count}件",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "other": "編集された振替{count}件",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "other": "予算の変更{count}件",
+  },
   "WeeklyDigestMail.created": {
     "other": "新しいメモ{count}件",
   },

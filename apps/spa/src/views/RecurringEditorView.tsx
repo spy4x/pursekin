@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation, useSearch } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { todayInTz } from "@spy4x/time/tz"
 import type { PlanRefusal } from "@domain/billing"
 import { canWrite, groupTimeZone } from "@domain/groups"
@@ -44,12 +45,32 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   const store = recurringStore
   const groupId = selectionStore.groupId.value
   const fromId = new URLSearchParams(useSearch()).get(`from`)
+  const scope = groupId === null ? null : `${groupId}:${ruleId ?? `new:${fromId ?? ``}`}`
   const [value, setValue] = useState<RecurringEditorValue | null>(null)
   const [initial, setInitial] = useState<RecurringEditorValue | null>(null)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null)
+  const [draftId, setDraftId] = useState(() => uuidV7())
+  const [splitDropped, setSplitDropped] = useState(false)
   const [errors, setErrors] = useState<RecurringEditorErrors>(NO_RECURRING_ERRORS)
   const [plan, setPlan] = useState<PlanRefusal | null>(null)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const active = loadedFor === scope
+  const currentValue = active ? value : null
+  const currentInitial = active ? initial : null
+  const currentVersion = active ? loadedVersion : null
+  const currentSplitDropped = active ? splitDropped : false
+  useEffect(() => {
+    setValue(null)
+    setInitial(null)
+    setLoadedFor(null)
+    setLoadedVersion(null)
+    setSplitDropped(false)
+    setErrors(NO_RECURRING_ERRORS)
+    setPlan(null)
+    setDraftId(uuidV7())
+  }, [scope])
   useEffect(() => {
     if (!groupId) return
     void store.open(groupId)
@@ -71,18 +92,21 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
   const source = fromId ? transactionsStore.byId.value.get(fromId) : undefined
 
   /** Fills the fields once what they start from is read: the rule, the entry or the accounts. */
-  function start(next: RecurringEditorValue) {
+  function start(next: RecurringEditorValue, version: number | null) {
     setValue(next)
     setInitial(next)
+    setLoadedFor(scope)
+    setLoadedVersion(version)
     setErrors(NO_RECURRING_ERRORS)
   }
   useEffect(() => {
-    if (value !== null || !membership) return
+    if (currentValue !== null || !membership) return
     if (ruleId !== null) {
-      if (rule) start(recurringValueOf(rule))
+      if (rule) start(recurringValueOf(rule), rule.version)
       return
     }
     if (!accountsReady || (fromId && !source && !entriesReady)) return
+    setSplitDropped((source?.parts ?? []).length > 0)
     start(
       source ? repeatFromEntry(source) : newRecurringValue(
         prefillEntry({
@@ -94,8 +118,9 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
         }),
         today,
       ),
+      null,
     )
-  }, [ruleId, membership?.id, rule, accountsReady, entriesReady, source])
+  }, [scope, ruleId, membership?.id, rule, accountsReady, entriesReady, source])
 
   const accounts = transactionAccounts(accountsStore.accounts.value)
   const categories = transactionCategories(categoriesStore.categories.value)
@@ -104,13 +129,14 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
     categoryKind: (id) => categories.find((category) => category.id === id)?.kind,
   }
   const row = rule ? recurringScreenRows([rule], { t, accounts, categories, today }).rules[0] : null
-  const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
+  const dirty = currentValue !== null &&
+    JSON.stringify(currentValue) !== JSON.stringify(currentInitial)
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
-    (ruleId === null ? value === null : !rule && !rulesReady)
+    (ruleId === null ? currentValue === null : !rule && !rulesReady)
 
   async function save() {
-    if (!value || !groupId) return
-    const found = recurringErrors(value, { accounts, categories }, {
+    if (!currentValue || !groupId) return
+    const found = recurringErrors(currentValue, { accounts, categories }, {
       today: todayInTz(timeZone),
       existingStartDate: rule?.startDate,
     })
@@ -119,23 +145,37 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
     if (hasRecurringErrors(found)) return
     setSaving(true)
     try {
-      const fields = recurringRequest(value)
-      if (rule) {
-        await store.update({ ...fields, groupId, id: rule.id, version: rule.version })
+      const fields = recurringRequest(currentValue)
+      if (ruleId !== null) {
+        const version = currentVersion ?? rule?.version
+        if (version === undefined) return
+        await store.update({ ...fields, groupId, id: ruleId, version })
       } else {
-        await store.create({ ...fields, groupId })
+        await store.create({ ...fields, groupId, id: draftId })
+        setDraftId(uuidV7())
       }
-      setInitial(value)
-      navigate(RECURRING_PATHS.list, { replace: rule === undefined })
+      setInitial(currentValue)
+      navigate(RECURRING_PATHS.list, { replace: ruleId === null })
       toasts.success({
-        title: rule ? t.t(`RecurringToasts.savedTitle`) : t.t(`RecurringToasts.createdTitle`),
-        body: repeatSentence(value, t) ?? ``,
-        dataE2E: rule ? `recurring-saved` : `recurring-created`,
+        title: ruleId !== null
+          ? t.t(`RecurringToasts.savedTitle`)
+          : t.t(`RecurringToasts.createdTitle`),
+        body: repeatSentence(currentValue, t) ?? ``,
+        dataE2E: ruleId !== null ? `recurring-saved` : `recurring-created`,
       })
     } catch (cause) {
+      const refusal = recurringRefusal(cause, RECURRING_MESSAGES.save)
       setPlan(recurringPlan(cause))
-      setErrors(recurringRefusal(cause, RECURRING_MESSAGES.save))
-      if (rule) void store.refresh()
+      setErrors(refusal)
+      if (ruleId === null) return
+      await store.refresh()
+      const latest = store.rules.value.find((item) => item.id === ruleId)
+      if (refusal.form === RECURRING_MESSAGES.conflict && latest) {
+        const next = recurringValueOf(latest)
+        setValue(next)
+        setInitial(next)
+        setLoadedVersion(latest.version)
+      }
     } finally {
       setSaving(false)
     }
@@ -151,9 +191,15 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
         progress={rule
           ? { today, madeThrough: rule.madeThrough, skippedDates: rule.skippedDates }
           : null}
-        value={value ?? (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
+        value={currentValue ??
+          (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
         onChange={(next) =>
-          setValue((current) => current && entryChange(current, next, references))}
+          setValue((current) =>
+            active && current
+              ? entryChange(current, next, references, currentInitial ?? undefined)
+              : current
+          )}
+        splitDropped={currentSplitDropped}
         errors={errors}
         plan={plan}
         accounts={accounts}
@@ -166,12 +212,21 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
           ? async () => {
             setDeleting(true)
             try {
-              await store.delete({ groupId, id: rule.id, version: rule.version })
-              setInitial(value)
+              const version = currentVersion ?? rule.version
+              await store.delete({ groupId, id: rule.id, version })
+              setInitial(currentValue)
               navigate(RECURRING_PATHS.list)
             } catch (cause) {
-              setErrors(recurringRefusal(cause, RECURRING_MESSAGES.delete))
-              void store.refresh()
+              const refusal = recurringRefusal(cause, RECURRING_MESSAGES.delete)
+              setErrors(refusal)
+              await store.refresh()
+              const latest = store.rules.value.find((item) => item.id === rule.id)
+              if (refusal.form === RECURRING_MESSAGES.conflict && latest) {
+                const next = recurringValueOf(latest)
+                setValue(next)
+                setInitial(next)
+                setLoadedVersion(latest.version)
+              }
             } finally {
               setDeleting(false)
             }
@@ -191,7 +246,7 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
           leave: t.t(`AccountsView.discardLeave`),
           stay: t.t(`AccountsView.discardStay`),
         }}
-        onDiscard={() => setValue(initial)}
+        onDiscard={() => setValue(currentInitial)}
       />
     </>
   )

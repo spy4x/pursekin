@@ -370,6 +370,7 @@ async function withEnvelopes(
     rows: read.rows.map((row) => ({ ...row, envelope: envelopes.envelopes.get(row.categoryId) })),
     readyToAssign: envelopes.readyToAssign,
     envelopeLeftOut: envelopes.leftOut,
+    availableLeftOut: envelopes.availableLeftOut,
     archivedEnvelopes: envelopes.archived,
     ...run.lastMonth !== null && {
       lastMonthAssignments: assignments.filter((row) => row.month === run.lastMonth),

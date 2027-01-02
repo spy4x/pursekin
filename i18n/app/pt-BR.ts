@@ -913,6 +913,9 @@ export default {
   "ImportStatement.rowNoAmount": "A saída e a entrada estão vazias.",
   "ImportStatement.rowBothAmounts":
     "A saída e a entrada estão preenchidas. Uma linha só pode ter uma das duas.",
+  "ImportStatement.chooseDateOrder": "Escolha a ordem da data",
+  "ImportStatement.dateOrderAmbiguous": "Escolha qual leitura corresponde a {value}.",
+  "ImportStatement.rowBadCurrency": "“{value}” não é um código de moeda de 3 letras, como EUR.",
   "ImportHistory.title": "Importar de outro app",
   "ImportHistory.apps": "Envie o arquivo de exportação de um destes apps:",
   "ImportHistory.exportFirefly": "a exportação de lançamentos em CSV",
@@ -1071,29 +1074,31 @@ export default {
   "GroupMembers.removeFailed": "Não foi possível remover o membro",
   "GroupMembers.leaveFailed": "Não foi possível sair do grupo",
   "GroupMoveAll.explanation":
-    "Todas as notas e etiquetas de “<value>{name}</value>” vão para o grupo que você escolher, e os membros deste grupo deixam de vê-las. Os membros do outro grupo passam a vê-las na hora. Cada nota mantém seu histórico de edições. Se algo falhar, nada é movido.",
+    "Tudo o que está em “<value>{name}</value>” vai para o grupo que você escolher, incluindo contas, lançamentos, transferências, orçamentos, metas, lançamentos recorrentes, categorias e etiquetas. Os membros deste grupo deixam de ver tudo isso, e os do outro grupo passam a ver na hora. Lançamentos e transferências excluídos também vão e ainda podem ser restaurados lá. Se os dois grupos tiverem um orçamento para a mesma categoria e o mesmo mês, só fica o do outro grupo. Se algo falhar, nada é movido.",
   "GroupMoveAll.to": "Mover tudo para",
   "GroupMoveAll.cancel": "Cancelar",
   "GroupMoveAll.moving": "Movendo…",
   "GroupMoveAll.submit": "Mover tudo",
-  "GroupMoveAll.notes": {
-    "one": "{count} nota",
-    "many": "{count} de notas",
-    "other": "{count} notas",
+  "GroupMoveAll.done": "Movemos tudo de “<value>{from}</value>” para “<value>{to}</value>”.",
+  "GroupMoveAll.doneUnnamed": "Movemos tudo de “<value>{from}</value>” para o outro grupo.",
+  "GroupMoveAll.includes": "Isso inclui {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Os lançamentos e as transferências excluídos também foram movidos e entram na contagem.",
+  "GroupMoveAll.deletedNotes":
+    "As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} categoria existia nos dois grupos e agora é uma só.",
+    "many": "{count} de categorias existiam nos dois grupos e agora há só uma de cada.",
+    "other": "{count} categorias existiam nos dois grupos e agora há só uma de cada.",
   },
-  "GroupMoveAll.tags": {
-    "one": "{count} etiqueta",
-    "many": "{count} de etiquetas",
-    "other": "{count} etiquetas",
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Em {count} categoria, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "many":
+      "Em {count} de categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "other":
+      "Em {count} categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
   },
-  "GroupMoveAll.done":
-    "Movemos {notes} de “<value>{from}</value>” para “<value>{to}</value>”. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneWithTags":
-    "Movemos {notes} e {tags} de “<value>{from}</value>” para “<value>{to}</value>”. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneUnnamed":
-    "Movemos {notes} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "Movemos {notes} e {tags} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
   "GroupMoveAll.keep": "Manter o grupo",
   "GroupMoveAll.delete": "Excluir “{name}”…",
   "GroupMoveAll.failed": "Não foi possível mover os dados",
@@ -3066,11 +3071,11 @@ export default {
   "AccountDelete.checking": "Verificando sua conta de usuário…",
   "AccountDelete.explain": {
     "one":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dia. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
     "many":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} de dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} de dias. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
     "other":
-      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. As notas que você escreveu em grupos de outras pessoas continuam lá, assinadas como “Usuário excluído”.",
+      "Você será desconectado na hora, em todos os dispositivos. Sua conta de usuário e os grupos que só você usa serão excluídos de vez em {count} dias. Entre antes disso para recuperar sua conta de usuário. O que você adicionou em grupos de outras pessoas continua lá, incluindo lançamentos, transferências, orçamentos e notas, em nome de “Usuário excluído”.",
   },
   "AccountDelete.deleting": "Excluindo…",
   "AccountDelete.blocked": "Antes de excluir sua conta de usuário, resolva cada item abaixo.",
@@ -3438,6 +3443,17 @@ export default {
   "Accounts.valueAsOf": "Valor em {date}",
   "Accounts.balanceAsOf": "Saldo em {date}",
   "Accounts.balanceTooLarge": "Grande demais",
+  "Accounts.savedCopyTitle": "Cópia salva das suas contas",
+  "Accounts.savedCopyBody":
+    "Não foi possível falar com o servidor. Mostrando os saldos e o patrimônio líquido salvos neste dispositivo: {time}. Alterações feitas desde então não aparecem.",
+  "Accounts.waiting": {
+    "one":
+      "{count} alteração nos seus lançamentos está aguardando envio e ainda não entrou nestes saldos.",
+    "many":
+      "{count} de alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+    "other":
+      "{count} alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+  },
   "Accounts.updateValue": "Atualizar valor…",
   "Accounts.updateBalance": "Atualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · em {date}",
@@ -3915,8 +3931,6 @@ export default {
   "AssignDialog.categoryRequired": "Escolha uma categoria.",
   "AssignDialog.amount": "Atribuído em {month}",
   "AssignDialog.hint": "Só para {month}. O que sobrar passa para o mês seguinte.",
-  "AssignDialog.parentHint":
-    "Dinheiro para {name} que nenhuma subcategoria cobre. As subcategorias têm envelopes próprios.",
   "AssignDialog.amountRange": "Digite um valor de zero ou mais.",
   "AssignDialog.availableNow": "Disponível agora {amount}",
   "AssignDialog.ready": "Pronto para atribuir {amount}",
@@ -4281,6 +4295,8 @@ export default {
   "Transactions.deletedTitle": "Lançamentos excluídos",
   "Transactions.deletedHint":
     "Lançamentos excluídos são apagados definitivamente após {days} dias.",
+  "Transactions.deletedFull":
+    "Esta lista mostra só os últimos {transactions} lançamentos e as últimas {transfers} transferências. Para recuperar uma importação maior, importe o arquivo dela de novo.",
   "Transactions.deletedEmpty": "Nenhum lançamento excluído",
   "Transactions.back": "Voltar para lançamentos",
   "Transactions.deletedOn": "Excluído <date>{date}</date>",
@@ -4491,6 +4507,8 @@ export default {
   "RecurringEditor.loading": "Carregando o lançamento recorrente…",
   "RecurringEditor.notFound": "Lançamento recorrente não encontrado",
   "RecurringEditor.notFoundHint": "Talvez ele tenha sido excluído ou seja de outra casa.",
+  "RecurringEditor.splitDropped":
+    "A divisão não foi copiada, porque um lançamento recorrente não pode ser dividido. O valor inteiro vai para a categoria abaixo.",
   "RecurringEditor.accountAmountHint":
     "Deixe vazio para converter cada lançamento pela cotação da própria data.",
   "RecurringEditor.repeat": "Repetição",

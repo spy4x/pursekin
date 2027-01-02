@@ -36,7 +36,11 @@ export function offlineRecurring(
     input: I,
   ): Promise<R> {
     const result = await write(input)
-    await current()?.copy.recurringRules.putRule(result.rule)
+    try {
+      await current()?.copy.recurringRules.putRule(result.rule)
+    } catch (error) {
+      console.warn(`Could not cache recurring rule`, error)
+    }
     return result
   }
 
@@ -52,7 +56,11 @@ export function offlineRecurring(
     update: (input) => kept(online.update, input),
     async delete(input) {
       const result = await online.delete(input)
-      await current()?.copy.recurringRules.removeRule(input.id)
+      try {
+        await current()?.copy.recurringRules.removeRule(input.id)
+      } catch (error) {
+        console.warn(`Could not remove cached recurring rule`, error)
+      }
       return result
     },
     restore: (input) => kept(online.restore, input),

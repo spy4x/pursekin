@@ -213,16 +213,22 @@ test.describe("transactions", () => {
       await expect(chosen(page, "category")).toHaveText("Coffee")
       await partCategory.selectOption({ label: longName })
 
-      // Save waits until the parts add up, and the screen says how much is left.
+      // Save goes nowhere until the parts add up, and the focus moves to how much is left.
       const left = page.locator("[data-e2e=transaction-parts-left]")
       const save = page.locator("[data-e2e=transaction-save]")
       await partAmount(0).fill("1000000")
       await partAmount(1).fill("200000")
       await expect(left).toContainText("34,567.89")
-      await expect(save).toBeDisabled()
+      await save.click()
+      await expect(left).toBeFocused()
+      // Enter says the same as Save, on the part that lacks its category.
+      await partCategory.selectOption("")
       await partAmount(1).fill("234567.89")
       await expect(left).toContainText("€0.00")
-      await expect(save).toBeEnabled()
+      await partAmount(1).press("Enter")
+      await expect(partCategory).toBeFocused()
+      await expect(parts.nth(1)).toContainText("Choose a category.")
+      await partCategory.selectOption({ label: longName })
 
       const { violations } = await new AxeBuilder({ page })
         .include("[data-e2e=transaction-parts]").withTags(WCAG_TAGS).analyze()

@@ -123,9 +123,11 @@ editor becomes its author and reminders resume. The job skips missed dates throu
 the save in the household's time zone. A missing rate is logged and retried the next hour.
 Only an unexpected error fails the run. The bill reminders (`recurring.bill-reminders`,
 `libs/server/jobs/bill-reminders.ts`) run at `15 * * * *`: a member who chose a lead of 0, 1, 3 or 7
-days gets an inbox notification and a web push for each live, unpaused expense rule that falls on
-the household's date plus that lead, unless that date is skipped. A household's reminders go out in
-the first run once its local hour is 9 or later (`BILL_REMINDER_HOUR`), never at midnight. A unique
+days gets an inbox notification and a web push for each date, from the household's today through
+that many days ahead, on which a live, unpaused expense rule falls, unless that date is skipped. So
+a rule added late, or a run missed while the worker was down, still gets its reminder up to the day
+it is due, and the notification names the days really left. A household's reminders go out in the
+first run once its local hour is 9 or later (`BILL_REMINDER_HOUR`), never at midnight. A unique
 key on member, rule and date makes a rerun send nothing twice, and the nightly cleanup removes the
 keys of dates over 30 days gone. The notification's link names the household (`?group=`), so it
 opens that household's repeating entries whichever one was selected. A member sets the lead in the
@@ -164,8 +166,9 @@ nothing twice. That job reads the rule, the household, the setting and the accou
 key's `id`, and sends nothing when the rule or the membership is gone, e-mail was turned off since,
 the account is deleted or blocked, or mail is off. Without a proven address or `SUBSCRIBERS_SECRET`
 it logs a warning and sends nothing; a failed send throws, so the job is retried. The mail is
-written in the reader's language and names the days left by the member's current lead. Its link to
-the repeating entries names the household (`?group=`), as the notification's does.
+written in the reader's language and names the days left on the household's date when the job runs;
+a bill past its date is not mailed. Its link to the repeating entries names the household
+(`?group=`), as the notification's does.
 
 The mail carries a signed unsubscribe link, in its body and, for an `https` app address, as
 `List-Unsubscribe` with one-click POST. Its token carries only the user id, under a purpose of its

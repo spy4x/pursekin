@@ -311,6 +311,17 @@ async function noteTitles(sql: postgres.Sql): Promise<string[]> {
   return rows.map((row) => row.title)
 }
 
+/** The tools `tools/list` names whether the notes are on or off. */
+const FINANCE_TOOLS = [
+  "list_accounts",
+  "list_categories",
+  "list_entries",
+  "add_expense",
+  "add_income",
+  "list_transfers",
+  "add_transfer",
+]
+
 Deno.test("a read-only token lists and reads notes over MCP, and is refused a write, audited", async () => {
   await withSchema(async (sql) => {
     const app = await buildApp(sql)
@@ -321,7 +332,7 @@ Deno.test("a read-only token lists and reads notes over MCP, and is refused a wr
     expect(created.isError).toBe(false)
 
     expect(await toolNames(app, reader.secret))
-      .toEqual(["list_notes", "get_note", "create_note", "update_note"])
+      .toEqual([...FINANCE_TOOLS, "list_notes", "get_note", "create_note", "update_note"])
     const list = await callTool(app, reader.secret, "list_notes", { limit: 10 })
     expect(list.isError).toBe(false)
     expect(list.value.notice).toBe(NOTE_TEXT_NOTICE)
@@ -448,12 +459,12 @@ Deno.test("another person's token reaches none of the notes over MCP", async () 
   })
 })
 
-Deno.test("with the notes off the MCP endpoint answers and lists no tools", async () => {
+Deno.test("with the notes off the MCP endpoint lists the finance tools only", async () => {
   await withSchema(async (sql) => {
     const app = await buildApp(sql, NOTES_OFF)
     const ada = await signUp(app, "ada@example.com")
     const token = await createToken(app, ada)
-    expect(await toolNames(app, token.secret)).toEqual([])
+    expect(await toolNames(app, token.secret)).toEqual(FINANCE_TOOLS)
   })
 })
 

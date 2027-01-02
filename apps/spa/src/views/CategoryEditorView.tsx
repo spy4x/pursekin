@@ -90,11 +90,9 @@ export function CategoryEditorView({ categoryId = null }: { categoryId?: string 
           aliases: value.aliases ?? [],
         }}
         onChange={(next) => store.change(next)}
-        errors={{
-          ...store.formErrors.value,
-          form: store.formErrors.value.form ?? (category ? store.listError.value : null),
-          plan: store.formErrors.value.plan ?? (category ? store.listPlan.value : null),
-        }}
+        errors={store.formErrors.value}
+        listError={category ? store.listError.value : null}
+        listPlan={category ? store.listPlan.value : null}
         saving={store.saving.value}
         dirty={store.unsaved.value}
         onSave={async () => {

@@ -373,6 +373,8 @@ export default {
     "Ce compte a des opérations : il ne peut pas être supprimé. Archivez-le plutôt.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "Des opérations récurrentes utilisent ce compte : il ne peut pas être supprimé. Archivez-le plutôt.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "Des opérations supprimées, ponctuelles ou récurrentes, utilisent encore ce compte. Vous pourrez le supprimer environ 30 jours après leur suppression. Archivez-le pour le moment.",
   "Reason.RECURRING_RULE_NOT_FOUND": "Cette opération récurrente n’existe plus.",
   "ImportIssue.categoryParentMissing": "Sa parente ne figure pas parmi les catégories du fichier.",
   "ImportIssue.categoryParentArchived": "Elle est utilisée, mais sa parente est archivée.",
