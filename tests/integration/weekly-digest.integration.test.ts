@@ -13,6 +13,7 @@ import {
 import {
   queueDueWeeklyDigests,
   WEEKLY_DIGEST_MAIL_JOB,
+  weeklyDigestGroups,
   weeklyDigestMailJob,
 } from "@server/jobs/weekly-digest-mail.ts"
 import type { SubscribersSetup } from "@server/subscribers/subscribers.ts"
@@ -95,6 +96,110 @@ function fixtures(sql: postgres.Sql) {
     `
     return id
   }
+  /** A household's two accounts and two expense categories, older than every window. */
+  const ledger = async (groupId: string, by: number) => {
+    const accounts = [uuidV7(), uuidV7()]
+    const categories = [uuidV7(), uuidV7()]
+    for (const id of accounts) {
+      await sql`
+        INSERT INTO accounts (id, group_id, name, kind, currency, starting_balance,
+          change_sequence, created_by_user_id, updated_by_user_id)
+        VALUES (${id}, ${groupId}, ${id}, 2, 'USD', 0, 1, ${by}, ${by})
+      `
+    }
+    for (const id of categories) {
+      await sql`
+        INSERT INTO categories (id, group_id, name, kind, icon, color, change_sequence,
+          created_by_user_id, updated_by_user_id)
+        VALUES (${id}, ${groupId}, ${id}, 1, 'tag', '#c2410c', 1, ${by}, ${by})
+      `
+    }
+    return { groupId, accounts, categories }
+  }
+  type Ledger = Awaited<ReturnType<typeof ledger>>
+  interface Edit {
+    at: Date
+    by: number
+  }
+  /** The columns every ledger row shares; an edited row has a second version, as a save leaves it. */
+  const written = (home: Ledger, by: number, created: Date, edited?: Edit) => ({
+    id: uuidV7(),
+    groupId: home.groupId,
+    changeSequence: 1,
+    version: edited ? 2 : 1,
+    createdByUserId: by,
+    updatedByUserId: edited?.by ?? by,
+    createdAt: created,
+    updatedAt: edited?.at ?? created,
+  })
+  const entry = async (
+    home: Ledger,
+    by: number,
+    created: Date,
+    edited?: Edit,
+    state: { deleted?: boolean; repeating?: boolean } = {},
+  ) => {
+    const row = {
+      ...written(home, by, created, edited),
+      accountId: home.accounts[0],
+      categoryId: home.categories[0],
+      kind: 1,
+      accountAmount: -100,
+      amount: -100,
+      currency: `USD`,
+      date: `2027-04-14`,
+      deletedAt: state.deleted ? created : null,
+      recurringRuleId: state.repeating ? uuidV7() : null,
+      occurrenceDate: state.repeating ? `2027-04-14` : null,
+    }
+    await sql`INSERT INTO transactions ${sql(row)}`
+  }
+  const transfer = async (
+    home: Ledger,
+    by: number,
+    created: Date,
+    edited?: Edit,
+    state: { deleted?: boolean } = {},
+  ) => {
+    const row = {
+      ...written(home, by, created, edited),
+      fromAccountId: home.accounts[0],
+      toAccountId: home.accounts[1],
+      sentAmount: 100,
+      receivedAmount: 100,
+      date: `2027-04-14`,
+      deletedAt: state.deleted ? created : null,
+    }
+    await sql`INSERT INTO transfers ${sql(row)}`
+  }
+  const budget = async (
+    home: Ledger,
+    month: string,
+    by: number,
+    created: Date,
+    edited?: Edit,
+  ) => {
+    const row = {
+      ...written(home, by, created, edited),
+      categoryId: home.categories[0],
+      month,
+      amount: 100,
+      currency: `USD`,
+    }
+    await sql`INSERT INTO budgets ${sql(row)}`
+  }
+  const budgetMethod = async (home: Ledger, by: number, created: Date) => {
+    const row = { ...written(home, by, created), month: `2027-04-01`, method: 2 }
+    await sql`INSERT INTO budget_methods ${sql(row)}`
+  }
+  const budgetMove = async (home: Ledger, by: number, created: Date) => {
+    await sql`
+      INSERT INTO budget_moves (id, group_id, month, from_category_id, to_category_id, amount,
+        currency, change_sequence, created_by_user_id, created_at)
+      VALUES (${uuidV7()}, ${home.groupId}, '2027-04-01', ${home.categories[0]},
+        ${home.categories[1]}, 100, 'USD', 1, ${by}, ${created})
+    `
+  }
   const digestRow = async (userId: number) =>
     (await sql<{ id: string; nextAt: Date; windowFrom: Date; lastSentAt: Date | null }[]>`
       SELECT id, next_at, window_from, last_sent_at FROM weekly_digests WHERE user_id = ${userId}
@@ -105,7 +210,20 @@ function fixtures(sql: postgres.Sql) {
       WHERE event_kind = ${WEEKLY_DIGEST_MAIL_JOB} AND processed_at IS NULL
       ORDER BY id
     `
-  return { person, group, join, note, digestRow, pendingMailJobs }
+  return {
+    person,
+    group,
+    join,
+    note,
+    ledger,
+    entry,
+    transfer,
+    budget,
+    budgetMethod,
+    budgetMove,
+    digestRow,
+    pendingMailJobs,
+  }
 }
 
 /** The mail job as the worker runs it, at a fixed time, with mail and the secret on. */
@@ -265,6 +383,93 @@ Deno.test(`weekly digest`, async (t) => {
         expect(mail.text).not.toContain(`new note`)
       },
     )
+
+    // https://github.com/spy4x/pursekin/issues/917
+    await t.step(`names the entries, transfers and budgets others changed`, async () => {
+      const rita = await f.person(`ledger-reader@example.com`)
+      const from = at(`2027-04-12T10:00:00Z`)
+      const day = at(`2027-04-14T10:00:00Z`)
+      const to = at(`2027-04-19T07:05:00Z`)
+      const [added, full, quiet] = [
+        await f.ledger(await f.group(`Added`, rita, bob), bob),
+        await f.ledger(await f.group(`Full`, rita, bob), bob),
+        await f.ledger(await f.group(`Quiet`, rita, bob), bob),
+      ]
+      await f.entry(added, bob, day)
+
+      // Each of these counts once.
+      await f.entry(full, bob, day, { at: day, by: rita })
+      await f.entry(full, bob, day)
+      await f.entry(full, rita, LONG_AGO, { at: day, by: bob })
+      await f.transfer(full, bob, day)
+      await f.transfer(full, rita, day, { at: day, by: bob })
+      await f.transfer(full, rita, LONG_AGO, { at: day, by: bob })
+      await f.budget(full, `2027-04-01`, rita, LONG_AGO, { at: day, by: bob })
+      await f.budgetMove(full, bob, day)
+      await f.budgetMethod(full, bob, day)
+
+      // None of these: the reader's own, outside the window, deleted, or made by the worker.
+      await f.entry(quiet, rita, day)
+      await f.entry(quiet, bob, LONG_AGO)
+      await f.entry(quiet, bob, LONG_AGO, { at: day, by: rita })
+      await f.entry(quiet, bob, to)
+      await f.entry(quiet, bob, day, undefined, { deleted: true })
+      await f.entry(quiet, bob, day, undefined, { repeating: true })
+      await f.transfer(quiet, rita, day)
+      await f.transfer(quiet, bob, LONG_AGO)
+      await f.transfer(quiet, bob, day, undefined, { deleted: true })
+      await f.budget(quiet, `2027-04-01`, rita, day)
+      await f.budget(quiet, `2027-03-01`, bob, LONG_AGO)
+      await f.budgetMove(quiet, rita, day)
+      await f.budgetMove(quiet, bob, LONG_AGO)
+      await f.budgetMethod(quiet, rita, day)
+
+      const groups = await weeklyDigestGroups(sql, rita, from, to)
+      const none = {
+        entriesAdded: 0,
+        entriesEdited: 0,
+        transfersAdded: 0,
+        transfersEdited: 0,
+        budgetChanges: 0,
+        created: 0,
+        edited: 0,
+        joined: 0,
+      }
+      expect([...groups]).toEqual([
+        {
+          ...none,
+          id: full.groupId,
+          name: `Full`,
+          entriesAdded: 2,
+          entriesEdited: 1,
+          transfersAdded: 1,
+          transfersEdited: 2,
+          budgetChanges: 3,
+        },
+        { ...none, id: added.groupId, name: `Added`, entriesAdded: 1 },
+      ])
+
+      // An entry the worker made from a rule counts once a person edits it.
+      await f.entry(quiet, bob, day, { at: day, by: bob }, { repeating: true })
+      const edited = (await weeklyDigestGroups(sql, rita, from, to))
+        .find((group) => group.id === quiet.groupId)
+      expect(edited).toEqual({ ...none, id: quiet.groupId, name: `Quiet`, entriesEdited: 1 })
+    })
+
+    await t.step(`a week of added entries alone sends a digest that says so`, async () => {
+      const saul = await f.person(`entries-reader@example.com`)
+      const home = await f.ledger(await f.group(`Saul's home`, saul, bob), bob)
+      await saveWeeklyDigest(sql, saul, MONDAY_9_BERLIN, at(`2027-04-19T10:00:00Z`))
+      await f.entry(home, bob, at(`2027-04-20T10:00:00Z`))
+      await f.entry(home, bob, at(`2027-04-21T10:00:00Z`))
+
+      const { mails } = await tick(at(`2027-04-26T07:05:00Z`))
+      const mail = mails.find((sent) => sent.to === `entries-reader@example.com`)!
+      expect(mail.text).toContain(`: 2 new entries.`)
+
+      const quiet = await tick(at(`2027-05-03T07:05:00Z`))
+      expect(quiet.mails.filter((sent) => sent.to === `entries-reader@example.com`)).toEqual([])
+    })
 
     await t.step(`an hour that daylight saving time skips still sends one digest`, async () => {
       const erin = await f.person(`erin@example.com`)
@@ -489,7 +694,7 @@ Deno.test(`weekly digest`, async (t) => {
     await t.step(
       `a retry after a crash that follows a delivered mail sends one mail in total`,
       async () => {
-        const { who, row } = await queuedDigest(`uma@example.com`, START)
+        const { who, row } = await queuedDigest(`rita@example.com`, START)
         // The mail goes out, then the window update after it is lost, as a crash would lose it.
         const lostUpdate = {
           async send(message: EmailMessage) {
@@ -506,14 +711,14 @@ Deno.test(`weekly digest`, async (t) => {
         await send(row.id, START, { sender: lostUpdate })
         await send(row.id, START, { sender: lostUpdate })
 
-        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`uma@example.com`])
+        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`rita@example.com`])
       },
     )
 
     await t.step(
       `a sender that throws restores the window and the retry sends one mail`,
       async () => {
-        const { who, row } = await queuedDigest(`vic@example.com`, START)
+        const { who, row } = await queuedDigest(`saul@example.com`, START)
         const before = sender.sent.length
         const throwing = {
           send: () => Promise.reject(new Error(`network down`)),
@@ -525,7 +730,7 @@ Deno.test(`weekly digest`, async (t) => {
         expect([restored.windowFrom, restored.lastSentAt]).toEqual([row.windowFrom, null])
         expect(sender.sent.length).toBe(before)
         await send(row.id, START)
-        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`vic@example.com`])
+        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`saul@example.com`])
       },
     )
 

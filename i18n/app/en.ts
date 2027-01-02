@@ -1035,27 +1035,17 @@ export default {
   "GroupMembers.removeFailed": "Could not remove the member",
   "GroupMembers.leaveFailed": "Could not leave the group",
   "GroupMoveAll.explanation":
-    'Every note and tag in "<value>{name}</value>" moves to the group you pick, and this group\'s members stop seeing them. Members of the other group see them right away. Each note keeps its edit history. If anything fails, nothing moves.',
+    'Everything in "<value>{name}</value>" moves to the group you pick, including accounts, entries, transfers, budgets, goals, repeating entries, categories and tags. This group\'s members stop seeing it, and members of the other group see it right away. Deleted entries and transfers move too, and can still be restored there. If anything fails, nothing moves.',
   "GroupMoveAll.to": "Move everything to",
   "GroupMoveAll.cancel": "Cancel",
   "GroupMoveAll.moving": "Moving…",
   "GroupMoveAll.submit": "Move everything",
-  "GroupMoveAll.notes": {
-    "one": "{count} note",
-    "other": "{count} notes",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} tag",
-    "other": "{count} tags",
-  },
-  "GroupMoveAll.done":
-    'Moved {notes} from "<value>{from}</value>" to "<value>{to}</value>". Deleted notes stay in this group and go with it if you delete it.',
-  "GroupMoveAll.doneWithTags":
-    'Moved {notes} and {tags} from "<value>{from}</value>" to "<value>{to}</value>". Deleted notes stay in this group and go with it if you delete it.',
-  "GroupMoveAll.doneUnnamed":
-    'Moved {notes} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
-  "GroupMoveAll.doneWithTagsUnnamed":
-    'Moved {notes} and {tags} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
+  "GroupMoveAll.done": 'Moved everything from "<value>{from}</value>" to "<value>{to}</value>".',
+  "GroupMoveAll.doneUnnamed": 'Moved everything from "<value>{from}</value>" to the other group.',
+  "GroupMoveAll.includes": "That includes {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Deleted entries and transfers moved too and are part of the count.",
+  "GroupMoveAll.deletedNotes": "Deleted notes stay in this group and go with it if you delete it.",
   "GroupMoveAll.keep": "Keep the group",
   "GroupMoveAll.delete": 'Delete "{name}"…',
   "GroupMoveAll.failed": "Could not move the data",
@@ -3161,9 +3151,9 @@ export default {
   "AccountDelete.checking": "Checking your account…",
   "AccountDelete.explain": {
     "one":
-      "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} day. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
+      "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} day. Sign in before then to restore your account. What you added to other people's groups stays there, including entries, transfers, budgets and notes, credited to “Deleted user”.",
     "other":
-      "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} days. Sign in before then to restore your account. Notes you wrote in other people's groups stay there, credited to “Deleted user”.",
+      "You'll be signed out on every device right away. Your account and the groups only you use are deleted for good in {count} days. Sign in before then to restore your account. What you added to other people's groups stays there, including entries, transfers, budgets and notes, credited to “Deleted user”.",
   },
   "AccountDelete.deleting": "Deleting…",
   "AccountDelete.blocked": "Before you can delete your account, resolve each item below.",

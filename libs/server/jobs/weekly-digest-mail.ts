@@ -92,9 +92,10 @@ interface GroupRow extends WeeklyDigestGroup, postgres.Row {}
 
 /**
  * The groups `userId` is a member of now, not deleted, in which others changed something from
- * `from` up to `to`: notes created, notes made earlier and edited, and people who joined. The
- * person's own notes, edits and joining are left out, and so is every group they are not in, so a
- * digest names nothing its reader cannot open. Most changes first.
+ * `from` up to `to`: the household's finances ({@link financeCounts}), notes created, notes made
+ * earlier and edited, and people who joined. The person's own changes and joining are left out, and
+ * so is every group they are not in, so a digest names nothing its reader cannot open. Most changes
+ * first.
  */
 export async function weeklyDigestGroups(
   sql: postgres.Sql,
@@ -103,8 +104,10 @@ export async function weeklyDigestGroups(
   to: Date,
 ): Promise<WeeklyDigestGroup[]> {
   return await sql<GroupRow[]>`
-    SELECT id, name, created, edited, joined FROM (
-      SELECT groups.id, groups.name,
+    SELECT id, name, entries_added, entries_edited, transfers_added, transfers_edited,
+      budget_changes, created, edited, joined
+    FROM (
+      SELECT groups.id, groups.name, finance.*,
         (SELECT count(*)::int FROM notes
           WHERE notes.group_id = groups.id AND notes.deleted_at IS NULL
             AND notes.created_at >= ${from} AND notes.created_at < ${to}
@@ -119,10 +122,53 @@ export async function weeklyDigestGroups(
             AND joiner.created_at >= ${from} AND joiner.created_at < ${to}) AS joined
       FROM group_members AS member
       JOIN groups ON groups.id = member.group_id AND groups.deleted_at IS NULL
+      CROSS JOIN LATERAL (${financeCounts(sql, userId, from, to)}) AS finance
       WHERE member.user_id = ${userId}
     ) AS counted
-    WHERE created + edited + joined > 0
-    ORDER BY created + edited + joined DESC, name, id
+    CROSS JOIN LATERAL (
+      SELECT entries_added + entries_edited + transfers_added + transfers_edited + budget_changes
+        + created + edited + joined AS changes
+    ) AS total
+    WHERE changes > 0
+    ORDER BY changes DESC, name, id
+  `
+}
+
+/**
+ * The finance counts of `groups.id` for {@link weeklyDigestGroups}, as one row. Live entries and
+ * transfers count once each: as added when someone else made them in the window, else as edited
+ * when someone else last changed them in it. An entry a repeating entry made by itself is nobody's
+ * change until a person edits it, so it is never "added". A budget row keeps only its last writer,
+ * so setting and then changing one counts once.
+ */
+function financeCounts(sql: postgres.Sql, userId: number, from: Date, to: Date) {
+  const within = (column: string, by: string) =>
+    sql`(${sql(column)} >= ${from} AND ${sql(column)} < ${to}
+      AND ${sql(by)} IS DISTINCT FROM ${userId})`
+  const made = within(`created_at`, `created_by_user_id`)
+  const changed = within(`updated_at`, `updated_by_user_id`)
+  return sql`
+    SELECT entries.added AS entries_added, entries.edited AS entries_edited,
+      moves.added AS transfers_added, moves.edited AS transfers_edited,
+      (SELECT count(*)::int FROM budgets WHERE group_id = groups.id AND ${changed})
+        + (SELECT count(*)::int FROM budget_methods WHERE group_id = groups.id AND ${changed})
+        + (SELECT count(*)::int FROM budget_moves WHERE group_id = groups.id AND ${made})
+        AS budget_changes
+    FROM (
+      SELECT count(*) FILTER (WHERE added)::int AS added,
+        count(*) FILTER (WHERE NOT added AND version > 1 AND ${changed})::int AS edited
+      FROM (
+        SELECT *, ${made} AND recurring_rule_id IS NULL AS added FROM transactions
+        WHERE group_id = groups.id AND deleted_at IS NULL
+      ) AS live
+    ) AS entries, (
+      SELECT count(*) FILTER (WHERE added)::int AS added,
+        count(*) FILTER (WHERE NOT added AND version > 1 AND ${changed})::int AS edited
+      FROM (
+        SELECT *, ${made} AS added FROM transfers
+        WHERE group_id = groups.id AND deleted_at IS NULL
+      ) AS live
+    ) AS moves
   `
 }
 

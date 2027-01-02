@@ -908,25 +908,19 @@ export default {
   "GroupMembers.removeFailed": "メンバーを外せませんでした",
   "GroupMembers.leaveFailed": "グループを退出できませんでした",
   "GroupMoveAll.explanation":
-    "「<value>{name}</value>」のすべてのメモとタグが選んだグループに移動し、このグループのメンバーには表示されなくなります。移動先のグループのメンバーにはすぐに表示されます。各メモの編集履歴はそのまま残ります。途中で失敗した場合は、何も移動しません。",
+    "「<value>{name}</value>」のすべてのデータが選んだグループに移動します。口座、取引、振替、予算、貯金目標、定期取引、カテゴリ、タグも含まれます。このグループのメンバーには表示されなくなり、移動先のグループのメンバーにはすぐに表示されます。削除した取引と振替も移動し、移動先で復元できます。途中で失敗した場合は、何も移動しません。",
   "GroupMoveAll.to": "移動先",
   "GroupMoveAll.cancel": "キャンセル",
   "GroupMoveAll.moving": "移動しています…",
   "GroupMoveAll.submit": "すべて移動",
-  "GroupMoveAll.notes": {
-    "other": "メモ{count}件",
-  },
-  "GroupMoveAll.tags": {
-    "other": "タグ{count}件",
-  },
   "GroupMoveAll.done":
-    "{notes}を「<value>{from}</value>」から「<value>{to}</value>」に移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
-  "GroupMoveAll.doneWithTags":
-    "{notes}と{tags}を「<value>{from}</value>」から「<value>{to}</value>」に移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+    "「<value>{from}</value>」のすべてのデータを「<value>{to}</value>」に移動しました。",
   "GroupMoveAll.doneUnnamed":
-    "{notes}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "{notes}と{tags}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+    "「<value>{from}</value>」のすべてのデータを別のグループに移動しました。",
+  "GroupMoveAll.includes": "内訳：{items}など。",
+  "GroupMoveAll.deletedEntries": "削除した取引と振替も移動し、件数に含まれています。",
+  "GroupMoveAll.deletedNotes":
+    "削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
   "GroupMoveAll.keep": "グループを残す",
   "GroupMoveAll.delete": "「{name}」を削除…",
   "GroupMoveAll.failed": "データを移動できませんでした",
@@ -2729,7 +2723,7 @@ export default {
   "AccountDelete.checking": "アカウントを確認しています…",
   "AccountDelete.explain": {
     "other":
-      "すべてのデバイスからすぐにログアウトされます。アカウントと、自分だけが使っているグループは{count}日後に完全に削除されます。それまでにログインすれば、アカウントを復元できます。他の人のグループに書いたメモはそのまま残り、作成者は「削除されたユーザー」と表示されます。",
+      "すべてのデバイスからすぐにログアウトされます。アカウントと、自分だけが使っているグループは{count}日後に完全に削除されます。それまでにログインすれば、アカウントを復元できます。他の人のグループに追加した取引、振替、予算、メモなどはそのまま残り、作成者は「削除されたユーザー」と表示されます。",
   },
   "AccountDelete.deleting": "削除しています…",
   "AccountDelete.blocked": "アカウントを削除する前に、以下の各項目に対応してください。",
