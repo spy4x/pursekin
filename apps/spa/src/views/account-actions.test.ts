@@ -102,6 +102,8 @@ describe("accountActions", () => {
     await undo()
     expect(calls).toEqual([{ id: wallet.id, groupId: wallet.groupId }])
 
+    store.groupId.value = "other-group"
+    store.listError.value = "AccountMessages.gone"
     fail = true
     await undo()
     expect(toasts.list.value.some((toast) => toast.body === "AccountMessages.change")).toBe(true)

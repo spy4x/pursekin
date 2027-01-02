@@ -251,7 +251,12 @@ export function BudgetsView() {
    * The toast that says a move happened; `back` adds its Move it back, which a move back lacks, as
    * does a move out of an archived envelope: the month's rows hold only those money can go into.
    */
-  const movedToast = (moved: BudgetMoved, currency: string, back: boolean): unknown => {
+  const movedToast = (
+    moved: BudgetMoved,
+    currency: string,
+    back: boolean,
+    names = { from: nameOf(moved.fromCategoryId), to: nameOf(moved.toCategoryId) },
+  ): unknown => {
     const undo = back &&
       store.budgets.value?.rows.some((row) => row.categoryId === moved.fromCategoryId)
     return toasts.success({
@@ -260,8 +265,8 @@ export function BudgetsView() {
         amount: isolate(formatMoney(moved.amount, currency, format.locale, {
           decimals: amountDecimals(currency),
         })),
-        from: nameOf(moved.fromCategoryId),
-        to: nameOf(moved.toCategoryId),
+        from: names.from,
+        to: names.to,
       }),
       dataE2E: back ? "budget-moved" : "budget-moved-back",
       ...(undo && {
@@ -284,6 +289,7 @@ export function BudgetsView() {
                 },
                 currency,
                 false,
+                { from: names.to, to: names.from },
               )
             }
           },
@@ -296,9 +302,12 @@ export function BudgetsView() {
     onChange: store.changeMove,
     onCancel: store.closeMove,
     async onSave() {
+      const at = store.month.value
       const currency = store.budgets.value?.baseCurrency
       const moved = await store.move()
-      if (moved && currency) movedToast(moved, currency, true)
+      if (moved && currency && store.groupId.value === groupId && store.month.value === at) {
+        movedToast(moved, currency, true)
+      }
       return moved !== null
     },
   }
