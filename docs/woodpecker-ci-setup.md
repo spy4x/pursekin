@@ -13,7 +13,7 @@ protection requires both. In `spy4x/pursekin` itself, a pull request's `check`, 
 `browser`, `e2e-smoke`, `integration` and `runtimes` run
 [on GitHub](#pull-request-steps-on-github).
 
-The nightly run adds three workflows: `e2e-full.yml`, the whole browser suite in four shards,
+The nightly run adds three workflows: `e2e-full.yml`, the whole browser suite in eight shards,
 `e2e-switched.yml`, the browser specs that need a stack started with a switch, and
 `nightly-notice.yml`, which [reports a red night](#the-notice-of-a-red-night).
 
@@ -63,9 +63,9 @@ image-base ── image-api, image-spa,
 image-backup, image-db (pull request: backup, database or ci.yml changes)
 android (Android app changes, main)
 
-e2e-full.yml (nightly only, after ci-browser.yml; four shards, each with its own Postgres and Valkey)
+e2e-full.yml (nightly only, after ci-browser.yml; eight shards, each with its own Postgres and Valkey)
 
-e2e-full (shard 1/4)  (shard 2/4)  (shard 3/4)  (shard 4/4)
+e2e-full (shard 1/8)  (shard 2/8)  …  (shard 8/8)
 
 e2e-switched.yml (nightly, its own Postgres and Valkey)    e2e-switched
 nightly-notice.yml (nightly, after the others)       nightly-notice
@@ -241,8 +241,8 @@ the host with it.
   the admin app's Jobs screen in a browser fails here. Then `deno task e2e:switched --changed` runs
   each changed spec that needs a switch, on a stack started with it.
 - `e2e-full` (in `e2e-full.yml`) runs every `e2e/*.e2e.ts` in the nightly run only, split into
-  four Playwright shards that run at the same time, each a workflow with its own checkout and
-  services: `deno task e2e:local --max-failures=10 --shard=1/4` up to `--shard=4/4`, with the built
+  eight Playwright shards that run at the same time, each a workflow with its own checkout and
+  services: `deno task e2e:local --max-failures=10 --shard=1/8` up to `--shard=8/8`, with the built
   SPA in the container's own nginx for the specs that start the app with no network
   (`E2E_BUILT=nginx`). It starts when `ci-browser.yml` has ended, so Lighthouse measures alone, and
   runs whether that passed or failed. It is not part of the pull-request check, so it blocks no
@@ -367,11 +367,11 @@ The `nightly` job runs `ci.yml`, `ci-browser.yml` and `e2e-switched.yml` at the 
 `e2e-full.yml`. `ci.yml` runs `install`, `audit` and `check`. It also runs
 `secrets` and the stack's steps. The stack runs `integration` and `backup-restore`.
 It also runs `alert-rules` and `runtimes`. The browser workflow is `ci-browser.yml`.
-It runs `browser` and the full `lighthouse` run, and after that `e2e-full.yml`'s four shards run.
+It runs `browser` and the full `lighthouse` run, and after that `e2e-full.yml`'s eight shards run.
 The nightly job skips the images, which the push to `main` built (`image-backup` and `image-db`
 run on pull requests only), and
 `e2e-smoke`, whose specs `e2e-full` runs too. The slow steps, `e2e-full` (about 46 minutes of tests
-on a quiet night, split over the four shards) and the full Lighthouse run (about 15), run nightly. A
+on a quiet night, split over the eight shards) and the full Lighthouse run (about 15), run nightly. A
 new push cannot cancel a cron run, and keeping these steps off the push pipeline saves about 55
 minutes for a deploy that waits for `ci.yml`. A red
 nightly run is the sign that a merge broke something pull requests do not test. It blocks nothing.
