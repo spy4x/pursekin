@@ -5,10 +5,8 @@ of one of your households and add to them, through the app's MCP endpoint. MCP (
 Protocol) is the standard way an assistant calls an app's tools. It can do what its access allows
 and nothing more.
 
-**In Pursekin, connect with a personal API token** ([With a token](#with-a-token)). Connecting
-claude.ai or Gemini by approval does not work in Pursekin yet: the profile does not offer to connect
-an app and nobody can approve one, because notes are off. The two approval sections below apply
-where notes are on.
+Connect an assistant by approving it ([claude.ai](#claudeai), [Gemini](#gemini)) or with a personal
+API token ([With a token](#with-a-token)).
 
 An operator's agent connects to the operator area's own server with an operator token instead:
 [Operate the product with an agent](operator-mcp.md).
@@ -18,8 +16,6 @@ The endpoint is `https://app.example.com/api/v1/mcp`, with your app's address in
 
 ## claude.ai
 
-When notes are on; not in Pursekin yet.
-
 claude.ai must reach your app over the internet, on `https`. Your account needs a password: a guest
 account has none, so add one first in **Profile → Sign-in and security**.
 
@@ -28,7 +24,7 @@ account has none, so add one first in **Profile → Sign-in and security**.
 2. Sign in to the app if it asks. You land on a page titled "Connect claude.ai to …?".
 3. Check that the page sends you back to `claude.ai` and that you started this yourself. Choose the
    group if you have several. The access starts as _Read only_: choose _Read and write_ only if the
-   assistant should create and change notes.
+   assistant should add entries and transfers.
 4. Type your password, and your one-time code if you use one, then choose **Approve access**.
 
 You land in claude.ai, connected. The approval ends after 90 days, and earlier when you revoke it in
@@ -41,8 +37,6 @@ A group works with one claude.ai account at a time: when you connect a second on
 the first stops working. Connecting the same account again replaces its earlier approval.
 
 ## Gemini
-
-When notes are on; not in Pursekin yet.
 
 Gemini asks for a Client ID and a Client secret as well as the address. You create both in the app,
 under **Profile → API tokens and apps → Connect an app**. Your app must be on the internet, on

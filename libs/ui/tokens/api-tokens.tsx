@@ -33,11 +33,6 @@ export interface ApiTokensProps {
    */
   canCreate: boolean
   /**
-   * Whether an app can be connected; left out, it can. Off, "Connect an app" and the words about
-   * assistants are left out.
-   */
-  connectApps?: boolean
-  /**
    * Why the list could not be read; shown above the list. One of
    * {@link API_TOKEN_MESSAGES}, or the API's own message.
    */
@@ -129,7 +124,7 @@ export function rowName(token: ApiToken, tokens: readonly ApiToken[]): string {
  * "API tokens and apps" on the profile: each live token and approved app with its group, access,
  * expiry and last use, and "Revoke", which asks first, then the Client IDs created for apps. After a
  * revoke focus moves to the next row's Revoke that is not busy, else to "Connect an app", which opens
- * `/apps/new`, or to "New token" where no app can be connected. "New token" opens `/tokens/new`; each shows a new secret once.
+ * `/apps/new`. "New token" opens `/tokens/new`; each shows a new secret once.
  */
 export function ApiTokens(props: ApiTokensProps): JSX.Element {
   const {
@@ -140,15 +135,11 @@ export function ApiTokens(props: ApiTokensProps): JSX.Element {
     revokingIds,
     navigate,
     docsHref,
-    connectApps = true,
   } = props
   const [asking, setAsking] = useState<ApiToken | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLElement | null>(null)
-  const firstAction = () =>
-    box.current?.querySelector<HTMLElement>(
-      connectApps ? `[data-e2e=app-connect-open]` : `[data-e2e=api-token-create-open]`,
-    )
+  const firstAction = () => box.current?.querySelector<HTMLElement>(`[data-e2e=app-connect-open]`)
   useNextRowFocus(list, firstAction)
   const t = useAppText()
   // Each reason once: when the server is away both lists fail with the same words, and a failed
@@ -165,15 +156,13 @@ export function ApiTokens(props: ApiTokensProps): JSX.Element {
 
   const actions = canCreate && (
     <div class={`flex flex-wrap gap-2 ${tokens?.length === 0 ? `justify-center` : ``}`}>
-      {connectApps && (
-        <Button href={APP_PATHS.new} navigate={navigate} data-e2e="app-connect-open">
-          {t.t(`ApiTokens.connectApp`)}
-        </Button>
-      )}
+      <Button href={APP_PATHS.new} navigate={navigate} data-e2e="app-connect-open">
+        {t.t(`ApiTokens.connectApp`)}
+      </Button>
       <Button
         href={API_TOKEN_PATHS.new}
         navigate={navigate}
-        variant={connectApps ? "secondary" : "primary"}
+        variant="secondary"
         data-e2e="api-token-create-open"
       >
         {t.t(`ApiTokens.new`)}
@@ -224,7 +213,7 @@ export function ApiTokens(props: ApiTokensProps): JSX.Element {
                 title={t.t(`ApiTokens.emptyTitle`)}
                 headingLevel={3}
                 inset
-                description={connectApps ? t.t(`ApiTokens.emptyText`) : undefined}
+                description={t.t(`ApiTokens.emptyText`)}
                 action={actions || undefined}
               />
             </Card>

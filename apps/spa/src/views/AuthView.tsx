@@ -17,8 +17,16 @@ import {
   OAUTH_NOTICE_KEYS,
 } from "@ui/shell/message.ts"
 import { useAppText } from "@ui/shell/i18n.ts"
-import { afterSignIn, invitationTokenOf, SCREEN_PATHS, withNext } from "@ui/shell/progressive.tsx"
-import { readAppNext, useApprovalReturn } from "../state/approval-return.ts"
+import {
+  afterSignIn,
+  homePath,
+  invitationTokenOf,
+  readNext,
+  SCREEN_PATHS,
+  withNext,
+} from "@ui/shell/progressive.tsx"
+import { useApprovalReturn } from "../state/approval-return.ts"
+import { notesOn } from "../modules.ts"
 import { SIGN_UP_OFFLINE } from "@ui/auth/sign-up-code-screen.tsx"
 import {
   BOT_CHECK_ACTIONS,
@@ -59,7 +67,7 @@ const PASSKEY_AUTOFILL_RENEW_MS = 4.5 * 60_000
 export function AuthView({ screen }: { screen: AuthScreenKind }) {
   const [, navigate] = useLocation()
   const query = useQuery()
-  const next = readAppNext(query)
+  const next = readNext(query, homePath(notesOn()))
   const t = useAppText()
   const failed = (): KeyedMessage => ({ key: authFailureKey(screen) })
   // A provider sign-in that failed comes back here with `?oauth=`, and the page says so.

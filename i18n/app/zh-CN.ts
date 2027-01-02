@@ -2504,8 +2504,8 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}。</label>{text}",
   "ApprovalPage.readOnlyHint": "它可以读取群组的笔记，但不能更改任何内容。",
   "ApprovalPage.readWriteHint": "它还可以添加和编辑笔记，但不能删除。",
-  "ApprovalPage.readOnlyDataHint": "它可以读取群组的数据，但不能更改任何内容。",
-  "ApprovalPage.readWriteDataHint": "它还可以添加和编辑群组的数据。",
+  "ApprovalPage.readOnlyDataHint": "它可以读取账户、分类、交易和转账，但不能更改任何内容。",
+  "ApprovalPage.readWriteDataHint": "它还可以添加交易和转账，但不能更改或删除。",
   "ApprovalPage.cannot": "它绝不会得到你的密码、个人资料或其他群组。",
   "ApprovalPage.data":
     "{app} 读取的内容会发送给提供该应用的公司，并按该公司的条款处理。撤销访问权限后，它不能再读取新内容，但已经发送的内容不会被删除。",
