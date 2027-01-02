@@ -32,7 +32,7 @@ export type StatementAiErrorCode =
   | `INVALID_REQUEST`
   /** The server has no AI provider set. */
   | `AI_UNAVAILABLE`
-  /** The server's AI provider changed since the sample was shown. */
+  /** The server's AI provider or origin changed since the sample was shown. */
   | `PROVIDER_CHANGED`
   /** The household used its AI reads for this month. */
   | `HOUSEHOLD_LIMIT`
