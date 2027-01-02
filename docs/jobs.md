@@ -154,10 +154,10 @@ written, so a budget set later the same day still sends. A household whose plan 
 budgets is skipped the same way without writing a key, so it starts again on the day they pay
 (gifted plans and billing-off servers are unaffected). A unique key on member, household and local
 date (`budget_messages_sent`) makes a rerun send nothing twice, and the nightly cleanup removes keys
-over 30 days old. The worker builds the budget reader (`apps/worker/budget-reader.ts`) and, for households whose plan includes budgets, reads the
-month once per member each hour until the message is sent; without a reader the job logs `budget
-messages: off` and does nothing. A household whose budgets cannot be read is logged by id and
-skipped for that run.
+over 30 days old. The worker builds the budget reader (`apps/worker/budget-reader.ts`) and, for
+households whose plan includes budgets, reads the month once per member each hour until the message
+is sent; without a reader the job logs `budget messages: off` and does nothing. A household whose
+budgets cannot be read is logged by id and skipped for that run.
 
 ### Bill reminders by e-mail
 
