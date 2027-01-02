@@ -4,7 +4,7 @@
  *
  * @module
  */
-import { RealtimeRequestError } from "@spy4x/realtime"
+import { ConnectionLostError, RealtimeRequestError } from "@spy4x/realtime"
 import type { RetryOptions } from "@spy4x/realtime/calls"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
@@ -15,10 +15,22 @@ import {
 } from "@domain/transactions"
 import type { StatementAiPort } from "@ui/imports/statement-ai-read.tsx"
 
-/** The app's calls, as `callQuery` and `callCommand` in `modules.ts` make them. */
+/** The app's calls, as `callQuery` and `callCommandOverHttp` in `modules.ts` make them. */
 export interface StatementAiCalls {
   query<T>(name: string, payload: unknown): Promise<T>
   command<T>(name: string, payload: unknown, options: RetryOptions): Promise<T>
+}
+
+/**
+ * One try, and up to two and a half minutes for it: a provider can take a minute or two to answer.
+ * Each press is paid for and counted against the monthly allowance, so it is never sent again by
+ * itself; one try stops the retries, and going over HTTP alone stops the resend after a dropped
+ * socket. Each press gets its own UUIDv7 idempotency key.
+ */
+export const STATEMENT_AI_CALL: RetryOptions = {
+  attempts: 1,
+  timeoutMs: 150_000,
+  newKey: uuidV7,
 }
 
 const CODES: readonly StatementAiErrorCode[] = [
@@ -37,9 +49,10 @@ function ownError(error: unknown): unknown {
 }
 
 /**
- * The AI read of import `importId` in group `groupId`. Each `send` is one press: its own
- * idempotency key, kept only across that press's automatic retries. A send that reads the file
- * calls `refresh`, so the page shows the import being read again.
+ * The AI read of import `importId` in group `groupId`. Each `send` is one press: one try with its
+ * own idempotency key, never retried automatically. A send that reads the file calls `refresh`, so
+ * the page shows the import being read again; a send that loses the connection also tries `refresh`
+ * once before rethrowing, so the page can pick up a read the server finished.
  */
 export function createStatementAiPort(
   groupId: string,
@@ -66,9 +79,17 @@ export function createStatementAiPort(
             ...(provider ? { provider } : {}),
             ...(target ? { target } : {}),
           },
-          { newKey: uuidV7 },
+          STATEMENT_AI_CALL,
         )
       } catch (error) {
+        if (error instanceof ConnectionLostError) {
+          try {
+            await refresh()
+          } catch {
+            // Keep the original connection error even if reloading the import fails.
+          }
+          throw error
+        }
         throw ownError(error)
       }
       if (result.status === `read`) await refresh()
