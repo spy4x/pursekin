@@ -6,7 +6,7 @@ import { categoriesStore } from "../state/categories.ts"
 import { siteOrigin } from "../state/demo.ts"
 import { importsStore } from "../state/imports.ts"
 import { createStatementAiPort } from "../state/statement-ai.ts"
-import { callCommand, callQuery } from "../modules.ts"
+import { callCommandOverHttp, callQuery } from "../modules.ts"
 import { transactionsStore } from "../state/transactions.ts"
 import { HELP_SLUGS, helpHref } from "./help-href.ts"
 import { transactionCategories } from "./transaction-rows.ts"
@@ -52,7 +52,7 @@ export function useStatementImportData(
       ? createStatementAiPort(
         groupId,
         importId,
-        { query: callQuery, command: callCommand },
+        { query: callQuery, command: callCommandOverHttp },
         () => importsStore.refresh(),
       )
       : undefined,

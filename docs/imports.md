@@ -549,10 +549,12 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
   "Let AI read the format" (`libs/ui/imports/statement-ai-read.tsx`). Pressing it asks for the
   sample and shows it in a consent panel: the provider's name, the masked text verbatim, and "Send
   this sample" or "Cancel"; with `prompt: null` the panel says Pursekin reads the file on its own.
-  Only "Send this sample" sends, with one idempotency key per press. A read moves the page to the
-  rows; a refused reply fills the column screen with `guess` and asks the person to check it; each
-  refusal code shows as a sentence that quotes nothing from the file, and `AI_UNAVAILABLE` also
-  hides the offer. The column screen stays usable throughout.
+  Only "Send this sample" sends, over HTTP alone (`callCommandOverHttp`) with one try, a 150 s
+  timeout and one idempotency key per press, so a slow provider or dropped socket never resends it;
+  if the connection is lost, the page reloads the import once before showing the error. A read moves
+  the page to the rows; a refused reply fills the column screen with `guess` and asks the person to
+  check it; each refusal code shows as a sentence that quotes nothing from the file, and
+  `AI_UNAVAILABLE` also hides the offer. The column screen stays usable throughout.
 
 ## The positions kind
 

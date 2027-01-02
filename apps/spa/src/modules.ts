@@ -139,7 +139,10 @@ interface Session {
    * runs and its socket is open.
    */
   port: CallPort
-  /** The same user's calls over HTTP alone, for {@link callQueryOverHttp}. */
+  /**
+   * The same user's calls over HTTP alone, for {@link callQueryOverHttp} and
+   * {@link callCommandOverHttp}.
+   */
   httpPort: CallPort
   /** The timer and page events that trigger the pull while no socket is open. */
   runner: SyncRunner
@@ -186,6 +189,24 @@ export async function callCommand<T>(
   return result
 }
 
+/**
+ * Like {@link callCommand}, but over HTTP alone: it never waits for the socket or sends a frame
+ * over it. Use it for slow or paid commands that must not be resent over HTTP after a socket drop
+ * mid-call. Every try still goes as the user who started it, and while no socket is open the page
+ * checks for changes after the write.
+ */
+export async function callCommandOverHttp<T>(
+  name: string,
+  payload: unknown,
+  options?: RetryOptions,
+): Promise<T> {
+  const started = sessionOrThrow()
+  const result = await sendCommand<T>(started.httpPort, name, payload, options)
+  // A stopped runner (the socket is open, or the session ended) does nothing.
+  void started.runner.kick()
+  return result
+}
+
 /** Whether a read can use the socket now without waiting for its first open. */
 export const socketAvailable = socketCalls.isAvailable
 
@@ -199,8 +220,9 @@ export async function callQuery<T>(
 }
 
 /**
- * A query that never goes over the socket. When a socket drops mid-query, the composed port asks
- * again over HTTP, so the server gets the query twice: a query that is paid for goes here.
+ * Like {@link callQuery}, but over HTTP alone: it never waits for the socket or sends a frame over
+ * it. Use it for slow or paid queries that must not be resent over HTTP after a socket drop
+ * mid-call.
  */
 export async function callQueryOverHttp<T>(
   name: string,
