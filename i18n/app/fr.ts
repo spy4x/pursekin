@@ -900,6 +900,12 @@ export default {
   "ImportStatement.transferUnknown": "Enregistrer comme virement",
   "ImportStatement.describeColumns":
     "Pursekin ne connaît pas encore les colonnes de cette banque. Choisissez ce que contient chaque colonne. Votre groupe garde ce choix : le prochain fichier avec ces colonnes sera lu sans rien vous demander.",
+  "ImportStatement.describeQifDateOrder":
+    "Les dates de ce fichier peuvent être lues de plusieurs façons. Choisissez l'ordre des dates utilisé par votre banque afin que chaque ligne soit enregistrée au bon jour.",
+  "ImportStatement.qifDateOrderLegend": "Quelle date correspond à {sample} dans ce fichier ?",
+  "ImportStatement.qifOrderDayFirst": "Jour d'abord",
+  "ImportStatement.qifOrderMonthFirst": "Mois d'abord",
+  "ImportStatement.qifOrderYearFirst": "Année d'abord",
   "ImportStatement.aiOffer":
     "Pursekin peut demander à {provider} ce que contient chaque colonne. Vous voyez exactement ce qui sera envoyé avant que rien ne parte.",
   "ImportStatement.aiOfferButton": "Laisser l’IA lire le format",

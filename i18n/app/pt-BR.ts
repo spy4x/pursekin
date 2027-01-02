@@ -871,6 +871,12 @@ export default {
   "ImportStatement.transferUnknown": "Salvar como transferência",
   "ImportStatement.describeColumns":
     "O Pursekin ainda não conhece as colunas deste banco. Escolha o que cada coluna contém. Seu grupo guarda a escolha, então o próximo arquivo com essas colunas é lido sem perguntar.",
+  "ImportStatement.describeQifDateOrder":
+    "As datas deste arquivo podem ser lidas de mais de uma maneira. Escolha a ordem de data que o seu banco usa para salvar cada linha no dia certo.",
+  "ImportStatement.qifDateOrderLegend": "Qual data é {sample} neste arquivo?",
+  "ImportStatement.qifOrderDayFirst": "Dia primeiro",
+  "ImportStatement.qifOrderMonthFirst": "Mês primeiro",
+  "ImportStatement.qifOrderYearFirst": "Ano primeiro",
   "ImportStatement.aiOffer":
     "O Pursekin pode perguntar ao {provider} o que cada coluna contém. Você vê exatamente o que será enviado antes de qualquer coisa sair daqui.",
   "ImportStatement.aiOfferButton": "Deixar a IA ler o formato",

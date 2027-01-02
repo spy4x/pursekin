@@ -942,6 +942,12 @@ export default {
   "ImportStatement.transferUnknown": "Сохранить как перевод",
   "ImportStatement.describeColumns":
     "Pursekin пока не знает столбцы этого банка. Выберите, что в каком столбце. Группа запомнит выбор, и следующий файл с такими столбцами прочитается без вопросов.",
+  "ImportStatement.describeQifDateOrder":
+    "Даты в этом файле можно прочитать по-разному. Выберите порядок даты, который использует ваш банк, чтобы каждая строка сохранилась на правильный день.",
+  "ImportStatement.qifDateOrderLegend": "Какая дата записана как {sample} в этом файле?",
+  "ImportStatement.qifOrderDayFirst": "Сначала день",
+  "ImportStatement.qifOrderMonthFirst": "Сначала месяц",
+  "ImportStatement.qifOrderYearFirst": "Сначала год",
   "ImportStatement.aiOffer":
     "Pursekin может спросить у {provider}, что в каком столбце. Перед отправкой вы увидите всё, что уйдёт.",
   "ImportStatement.aiOfferButton": "Распознать формат с помощью ИИ",

@@ -33,9 +33,20 @@ import {
   parseDateWithPattern,
 } from "@spy4x/time/date"
 import { amountDecimals } from "@domain/money"
-import { type ColumnQuestion, columnQuestionSchema, MAP_COLUMNS } from "@domain/transactions"
+import {
+  type ColumnQuestion,
+  columnQuestionSchema,
+  MAP_COLUMNS,
+  PICK_QIF_DATE_ORDER,
+} from "@domain/transactions"
 import { useAppText } from "../shell/i18n.ts"
 import { StatementAiRead } from "./statement-ai-read.tsx"
+import {
+  qifDateOrderInitial,
+  qifDateOrderQuestionOf,
+  qifDateOrderReady,
+  QifDateOrderStep,
+} from "./statement-date-order.tsx"
 import type { ImportKindInput, ImportOptions } from "./import-kinds.ts"
 import type { StatementImportData } from "./statement-import.tsx"
 
@@ -407,11 +418,28 @@ function ColumnsStep(props: ColumnsFormProps): JSX.Element {
 export function statementColumnsInput(data: StatementImportData): ImportKindInput {
   return {
     describe: (t, reason) =>
-      reason === MAP_COLUMNS
+      reason === PICK_QIF_DATE_ORDER
+        ? t.t(`ImportStatement.describeQifDateOrder`)
+        : reason === MAP_COLUMNS
         ? t.t(`ImportStatement.describeColumns`)
         : t.t(`Import.needsInputCode`, { reason }),
-    initial: (reason, payload) => columnsInitial(data.saved, reason, payload),
+    initial: (reason, payload) =>
+      reason === PICK_QIF_DATE_ORDER
+        ? qifDateOrderInitial(data.saved)
+        : columnsInitial(data.saved, reason, payload),
     render({ reason, payload, value, onChange, disabled }) {
+      if (reason === PICK_QIF_DATE_ORDER) {
+        const question = qifDateOrderQuestionOf(reason, payload)
+        if (!question) return null
+        return (
+          <QifDateOrderStep
+            question={question}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+          />
+        )
+      }
       const question = questionOf(reason, payload)
       if (!question) return null
       return (
@@ -424,6 +452,7 @@ export function statementColumnsInput(data: StatementImportData): ImportKindInpu
         />
       )
     },
-    ready: columnsReady,
+    ready: (value) =>
+      value.headerKey !== undefined ? columnsReady(value) : qifDateOrderReady(value),
   }
 }

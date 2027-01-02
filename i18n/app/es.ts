@@ -883,6 +883,12 @@ export default {
   "ImportStatement.transferUnknown": "Guardar como transferencia",
   "ImportStatement.describeColumns":
     "Pursekin aún no conoce las columnas de este banco. Elige qué contiene cada columna. Tu grupo guarda la elección, así que el próximo archivo con estas columnas se lee sin preguntar.",
+  "ImportStatement.describeQifDateOrder":
+    "Las fechas de este archivo se pueden leer de más de una manera. Elige el orden de fecha que usa tu banco para guardar cada fila en el día correcto.",
+  "ImportStatement.qifDateOrderLegend": "¿Qué fecha es {sample} en este archivo?",
+  "ImportStatement.qifOrderDayFirst": "Día primero",
+  "ImportStatement.qifOrderMonthFirst": "Mes primero",
+  "ImportStatement.qifOrderYearFirst": "Año primero",
   "ImportStatement.aiOffer":
     "Pursekin puede preguntar a {provider} qué contiene cada columna. Antes de enviar nada, verás exactamente qué se envía.",
   "ImportStatement.aiOfferButton": "Dejar que la IA lea el formato",
