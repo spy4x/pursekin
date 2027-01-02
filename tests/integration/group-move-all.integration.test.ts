@@ -211,10 +211,10 @@ async function insertRule(
   await sql`
     INSERT INTO recurring_rules (id, group_id, account_id, category_id, kind, amount, currency, memo,
       rrule, start_date, skipped_dates, change_sequence, created_by_user_id, updated_by_user_id,
-      deleted_at)
+      deleted_at, progress)
     VALUES (${id}, ${groupId}, ${refs.accountId}, ${refs.categoryId}, 1, 1330, 'EUR', 'Rent',
       'FREQ=MONTHLY;BYMONTHDAY=1', '2026-11-01', '{2026-12-01}', 1, ${userId}, ${userId},
-      ${deleted ? new Date() : null})
+      ${deleted ? new Date() : null}, ${sql.json({ through: "2026-11-01", used: 1 })})
   `
   return id
 }
@@ -225,7 +225,7 @@ async function rulesOf(sql: postgres.Sql, groupId: string) {
     ...await sql`
       SELECT id, account_id, category_id, amount::text AS amount, currency, rrule,
         skipped_dates::text[] AS skipped_dates, created_by_user_id, updated_by_user_id,
-        deleted_at IS NOT NULL AS deleted, version
+        deleted_at IS NOT NULL AS deleted, version, progress
       FROM recurring_rules WHERE group_id = ${groupId} ORDER BY id
     `,
   ]
@@ -1376,6 +1376,7 @@ Deno.test("moving all of a group's data", async (t) => {
           ...refs,
           amount: "1330",
           currency: "EUR",
+          progress: { through: "2026-11-01", used: 1 },
           rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
           skippedDates: ["2026-12-01"],
           createdByUserId: owner,

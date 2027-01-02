@@ -428,6 +428,7 @@ export type RuleFacts = Pick<
   | `startDate`
   | `endDate`
   | `count`
+  | `progress`
   | `skippedDates`
   | `madeThrough`
   | `pausedReason`
