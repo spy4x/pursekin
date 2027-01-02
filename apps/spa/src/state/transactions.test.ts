@@ -337,6 +337,23 @@ describe("the transaction editor", () => {
     expect(calls).toEqual([])
   })
 
+  it("drops what was said about a field once it changes, and keeps the rest", async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startCreate({ ...blank, categoryId: null, accountId: null, currency: null })
+    await store.save()
+
+    store.change({ amount: 450 })
+    expect(store.formErrors.value).toMatchObject({
+      amount: null,
+      category: TRANSACTION_MESSAGES.categoryRequired,
+      account: TRANSACTION_MESSAGES.accountRequired,
+      currency: TRANSACTION_MESSAGES.currencyRequired,
+    })
+    store.change({ memo: "x" })
+    expect(store.formErrors.value.account).toBe(TRANSACTION_MESSAGES.accountRequired)
+  })
+
   it("asks for an account and a category, and sends nothing, when the entry's ones were deleted", async () => {
     const { store, calls } = harness()
     await store.open(groupId)
