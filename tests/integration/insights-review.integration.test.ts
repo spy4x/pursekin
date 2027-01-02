@@ -239,6 +239,11 @@ Deno.test(`AI review: the facts come from the household's figures, and the reque
       ledgerMonths: (groupId, currency, from, to) =>
         transactions.ledgerMonths(groupId, currency, from, to),
       budgetMonth: (query) => budgetMonth(query),
+      firstEntryDate: (groupId) => transactions.firstDate(groupId),
+      rate: async (base, quote, date) => {
+        const lookup = await rates.lookup(base, quote, date)
+        return lookup.found ? lookup.rate : null
+      },
       timeZoneOf: (groupId) => budgets.timeZoneOf(groupId),
       language: () => Promise.resolve(null),
       now,
@@ -340,6 +345,11 @@ Deno.test(`AI review: changing the provider or host pauses review with AI_OFF, c
       ledgerMonths: (groupId, currency, from, to) =>
         transactions.ledgerMonths(groupId, currency, from, to),
       budgetMonth: (query) => budgetMonth(query),
+      firstEntryDate: (groupId) => transactions.firstDate(groupId),
+      rate: async (base, quote, date) => {
+        const lookup = await rates.lookup(base, quote, date)
+        return lookup.found ? lookup.rate : null
+      },
       timeZoneOf: (groupId) => budgets.timeZoneOf(groupId),
       language: () => Promise.resolve(null),
       now,
