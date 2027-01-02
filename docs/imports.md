@@ -449,11 +449,15 @@ from the bytes, never the file name.
   amounts are read in the account's). Money in becomes income, money out an expense. The payee
   and the memo are joined into the entry's memo, cut at 500 characters. The bank's own reference
   goes into `transactions.bank_reference`.
-- **Review.** A row is skipped as "Saved before" when a live entry of the account has its reference,
-  or else the same date, amount and memo. A row with a reference matches that way only an entry
-  without one (typed by hand, or brought back from an export), since another reference is another
-  payment. Each stored entry matches one row, so two equal rows in one file are both saved the first
-  time. A row is skipped as "Matches a transfer" when a live transfer into or out of the account has
+- **Review.** Each imported entry keeps what the bank's row said: its original account, date,
+  amount and memo, alongside any bank reference. A row is skipped as "Saved before" when a live
+  entry of the household matches that original bank row: by bank reference first, then by date,
+  amount and memo. Renaming an entry, changing its date or amount, or moving it to another account
+  therefore still skips the row as "Saved before" on a later import. An entry without a stored bank
+  row (typed by hand, or brought back from an export) matches by its current account, date, amount
+  and memo. A row with a reference matches by date, amount and memo only an entry without one,
+  since another reference is another payment. Each stored entry matches one row, so two equal rows
+  in one file are both saved the first time. A row is skipped as "Matches a transfer" when a live
   its amount within 3 days. That skip is overridable, since an expense may equal an unrelated
   transfer: a row the person keeps is saved as an entry, with its payee memory's category as a
   suggestion. "Saved before" is final. A row left to save is proposed as a transfer (its `transfer`
