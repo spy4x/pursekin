@@ -449,7 +449,8 @@ export const DATA_EXPORT_SECTIONS: readonly DataExportSection[] = [
     // waiting in the trash included: the entry each makes, as `finance_entries` has it, and when,
     // with dates as YYYY-MM-DD. `rrule` is the repeat as RFC 5545 text, `madeThrough` the last day
     // entries were made through, and `pausedReason` why making stopped (1 the author may no longer
-    // write, 2 the account, 3 the category is archived), empty while it runs.
+    // write, 2 the account, 3 the category is archived, 4 no exchange rate, 5 converted amount out
+    // of range), empty while it runs.
     name: `finance_recurring_rules`,
     columns: [
       `id`,

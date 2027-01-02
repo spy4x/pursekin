@@ -48,9 +48,18 @@ async function household(sql: postgres.Sql, name: string) {
   let sequence = 1
   /** Adds a rule: live and making entries unless told otherwise. */
   const rule = async (
-    options: { paused?: boolean; deletedAt?: string; updatedAt?: string } = {},
+    options: {
+      paused?: boolean | RecurringPauseReason
+      deletedAt?: string
+      updatedAt?: string
+    } = {},
   ) => {
     const id = uuidV7()
+    const pausedReason = options.paused === true
+      ? RecurringPauseReason.CATEGORY_ARCHIVED
+      : options.paused
+      ? options.paused
+      : null
     await sql`
       INSERT INTO recurring_rules (
         id, group_id, account_id, category_id, kind, amount, account_amount, currency, memo,
@@ -58,7 +67,7 @@ async function household(sql: postgres.Sql, name: string) {
       ) VALUES (
         ${id}, ${groupId}, ${accountId}, ${categoryId}, 1, ${AMOUNT}, ${ACCOUNT_AMOUNT},
         ${CURRENCY}, ${MEMO}, ${RRULE}, '2026-01-06',
-        ${options.paused ? RecurringPauseReason.CATEGORY_ARCHIVED : null}, ${sequence++},
+        ${pausedReason}, ${sequence++},
         ${options.updatedAt ?? `2026-12-01T00:00:00Z`}::timestamptz,
         ${options.deletedAt ?? null}::timestamptz
       )
@@ -147,6 +156,8 @@ Deno.test("the operator's repeating entries read counts live rules, paused ones 
     const home = await household(sql, "Home")
     const weekly = await home.rule()
     await home.rule({ paused: true })
+    await home.rule({ paused: RecurringPauseReason.NO_RATE })
+    await home.rule({ paused: RecurringPauseReason.AMOUNT_REFUSED })
     await home.rule()
     // A deleted rule counts as no rule, and a paused deleted one as nothing paused, but the live
     // entry it made still counts as made.
@@ -173,15 +184,15 @@ Deno.test("the operator's repeating entries read counts live rules, paused ones 
       budgetMessages: undefined,
     }).toEqual({
       households: 2,
-      rules: 4,
-      paused: 1,
+      rules: 6,
+      paused: 3,
       made: 4,
       topHouseholds: undefined,
       billReminders: undefined,
       budgetMessages: undefined,
     })
     const row = (groupId: string) => overview.topHouseholds.find((row) => row.groupId === groupId)
-    expect(row(home.groupId)).toMatchObject({ groupName: "Home", rules: 3, paused: 1, made: 3 })
+    expect(row(home.groupId)).toMatchObject({ groupName: "Home", rules: 5, paused: 3, made: 3 })
     expect(row(other.groupId)).toMatchObject({ groupName: "Other", rules: 1, paused: 0, made: 1 })
     expect(row(gone.groupId)).toMatchObject({ groupName: "Gone", rules: 0, paused: 0, made: 0 })
   })

@@ -4153,6 +4153,8 @@ export default {
   "RecurringParts.pausedAuthor": "Paused: its author can no longer add entries",
   "RecurringParts.pausedAccount": "Paused: the account is archived",
   "RecurringParts.pausedCategory": "Paused: the category is archived",
+  "RecurringParts.pausedNoRate": "Paused: no exchange rate",
+  "RecurringParts.pausedAmount": "Paused: converted amount out of range",
   "RecurringEditor.title": "Repeating entry",
   "RecurringEditor.new": "New repeating entry",
   "RecurringEditor.back": "Repeating entries",
@@ -4163,6 +4165,12 @@ export default {
     "The split wasn't copied, because a repeating entry can't be split. The whole amount goes to the category below.",
   "RecurringEditor.accountAmountHint":
     "Leave empty to convert each entry at the rate of its own date.",
+  "RecurringEditor.accountAmountRequiredHint":
+    "No rate for {currency} to {accountCurrency} yet. Enter the amount in {accountCurrency}, or choose another currency.",
+  "RecurringEditor.pausedNoRateHint":
+    "Enter the amount in {accountCurrency} or choose another currency, then save. Otherwise, it resumes once a rate is available.",
+  "RecurringEditor.pausedAmountHint":
+    "The converted amount is too small or too large for {accountCurrency}. Enter the amount in {accountCurrency}, change the amount, or match the account's currency, then save.",
   "RecurringEditor.repeat": "Repeat",
   "RecurringEditor.every": "Every",
   "RecurringEditor.unit": "Unit",
@@ -4194,6 +4202,8 @@ export default {
   "RecurringEditor.delete": "Delete repeating entry",
   "RecurringEditor.discard": "Your changes to this repeating entry will be lost.",
   "RecurringMessages.amount": "Enter an amount above zero.",
+  "RecurringMessages.noRate":
+    "There's no exchange rate for {currency} to {accountCurrency} yet. Enter the amount in {accountCurrency}.",
   "RecurringMessages.interval": "Enter a whole number from 1 to {max}.",
   "RecurringMessages.weekdays": "Choose at least one day.",
   "RecurringMessages.startDate": "Choose a start date.",

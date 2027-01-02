@@ -2,13 +2,15 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { CategoryKind } from "@domain/categories"
 import { GroupRole } from "@domain/groups"
-import { TransactionKind } from "@domain/transactions"
+import { TransactionError, TransactionKind } from "@domain/transactions"
+import { PlanError } from "@domain/billing"
 import {
   assertCanReadRecurringRules,
   assertCanWriteRecurringRules,
   assertRuleReferences,
   countUsedUp,
   dueOccurrences,
+  entryPauseReason,
   isOccurrence,
   parseRecurrence,
   parseRecurringRuleExportEntry,
@@ -591,6 +593,17 @@ describe(`a rule in a household's export file`, () => {
     expect(fieldOf({ ...fileRent, madeThrough: `soon` })).toBe(`madeThrough`)
     expect(fieldOf({ ...fileRent, skippedDates: [`2027-13-01`] })).toBe(`skippedDates[0]`)
     expect(fieldOf({ ...fileRent, pausedReason: 0 })).toBe(`pausedReason`)
+    expect(fieldOf({ ...fileRent, pausedReason: 6 })).toBe(`pausedReason`)
+    expect(
+      parseRecurringRuleExportEntry({ ...fileRent, pausedReason: RecurringPauseReason.NO_RATE }),
+    )
+      .toMatchObject({ pausedReason: RecurringPauseReason.NO_RATE })
+    expect(
+      parseRecurringRuleExportEntry({
+        ...fileRent,
+        pausedReason: RecurringPauseReason.AMOUNT_REFUSED,
+      }),
+    ).toMatchObject({ pausedReason: RecurringPauseReason.AMOUNT_REFUSED })
     expect(fieldOf({ ...fileRent, version: 1 })).toBe(`version`)
   })
 
@@ -621,5 +634,20 @@ describe(`a rule in a household's export file`, () => {
       [2, { code: `notFound`, field: `categoryId` }],
       [3, { code: `notFound`, field: `accountId` }],
     ])
+  })
+})
+
+describe(`entryPauseReason`, () => {
+  it(`maps NO_RATE and INVALID_REQUEST transaction errors to pause reasons and ignores others`, () => {
+    expect(entryPauseReason(new TransactionError(`NO_RATE`, `no rate`)))
+      .toBe(RecurringPauseReason.NO_RATE)
+    expect(entryPauseReason(new TransactionError(`INVALID_REQUEST`, `too large`)))
+      .toBe(RecurringPauseReason.AMOUNT_REFUSED)
+    expect(entryPauseReason(new TransactionError(`ACCOUNT_NOT_FOUND`, `gone`))).toBeNull()
+    expect(entryPauseReason(new TransactionError(`CATEGORY_KIND_MISMATCH`, `wrong`))).toBeNull()
+    expect(
+      entryPauseReason(new PlanError(`PLAN_LIMIT_REACHED`, `maxTransactions`, 10, true, `full`)),
+    ).toBeNull()
+    expect(entryPauseReason(new Error(`boom`))).toBeNull()
   })
 })

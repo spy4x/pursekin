@@ -29,7 +29,7 @@ export function recurringPlan(cause: unknown): PlanRefusal | null {
 }
 
 /** The request's fields, by the editor's error each one shows under. */
-const FIELDS: [keyof RecurringEditorErrors, string][] = [
+const FIELDS: [Exclude<keyof RecurringEditorErrors, `noRate`>, string][] = [
   [`amount`, `amount`],
   [`currency`, `currency`],
   [`accountAmount`, `accountAmount`],

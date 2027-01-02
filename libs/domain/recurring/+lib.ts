@@ -81,6 +81,10 @@ export enum RecurringPauseReason {
   ACCOUNT_ARCHIVED = 2,
   /** The rule's category is archived. */
   CATEGORY_ARCHIVED = 3,
+  /** No exchange rate for the rule's currency and the account's currency on the occurrence date. */
+  NO_RATE = 4,
+  /** The converted amount rounds to zero or is too large for the account's currency. */
+  AMOUNT_REFUSED = 5,
 }
 
 /** The outbox event kinds a rule change is recorded under, on the group's change log. */
@@ -671,6 +675,18 @@ export function pauseReasonOf(
 }
 
 /**
+ * The pause reason for an entry write error that repeating rules cannot clear by retrying alone:
+ * `NO_RATE` (waiting for an exchange rate) and `INVALID_REQUEST` (converted amount out of range).
+ */
+export function entryPauseReason(error: unknown): RecurringPauseReason | null {
+  if (error instanceof TransactionError) {
+    if (error.code === `NO_RATE`) return RecurringPauseReason.NO_RATE
+    if (error.code === `INVALID_REQUEST`) return RecurringPauseReason.AMOUNT_REFUSED
+  }
+  return null
+}
+
+/**
  * The skipped dates of `rule` with `date` added, in order, or `null` when it is skipped already.
  * Refuses a date that is not an occurrence ({@link isOccurrence}) and a rule that already skips
  * {@link RECURRING_SKIPPED_MAX} dates. Throws `RecurringRuleError("INVALID_REQUEST")`.
@@ -918,6 +934,8 @@ export const recurringRuleExportEntrySchema = type({
       RecurringPauseReason.AUTHOR_CANNOT_WRITE,
       RecurringPauseReason.ACCOUNT_ARCHIVED,
       RecurringPauseReason.CATEGORY_ARCHIVED,
+      RecurringPauseReason.NO_RATE,
+      RecurringPauseReason.AMOUNT_REFUSED,
     )
     .or(`null`),
   createdAt: `string.date.iso.parse`,

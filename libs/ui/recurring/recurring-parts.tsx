@@ -1,5 +1,6 @@
 import type { JSX } from "preact"
 import { Badge } from "@spy4x/preact-ui/badge"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { dayInMonth, shiftMonth } from "@spy4x/time/date"
 import { IcalDateKind } from "@spy4x/time/ical"
@@ -81,6 +82,8 @@ export interface RecurringEditorErrors {
   amount: Message | null
   currency: Message | null
   accountAmount: Message | null
+  /** True when the converted pair has no exchange rate and `accountAmount` is missing. */
+  noRate?: boolean
   account: Message | null
   category: Message | null
   memo: Message | null
@@ -96,6 +99,7 @@ export const NO_RECURRING_ERRORS: RecurringEditorErrors = {
   amount: null,
   currency: null,
   accountAmount: null,
+  noRate: false,
   account: null,
   category: null,
   memo: null,
@@ -194,6 +198,22 @@ export function previewDates(
 }
 
 /**
+ * Whether a converted currency pair has an exchange rate today; `null` when unknown (settings not
+ * loaded yet), either currency is missing, or both currencies match.
+ */
+export function pairHasRate(
+  currency: string | null,
+  accountCurrency: string | null,
+  ratedCurrencies: readonly string[] | null,
+): boolean | null {
+  if (
+    ratedCurrencies === null || currency === null || accountCurrency === null ||
+    currency === accountCurrency
+  ) return null
+  return ratedCurrencies.includes(currency) && ratedCurrencies.includes(accountCurrency)
+}
+
+/**
  * Checks the fields before a save, so the person sees each mistake under its field without a
  * round trip: the entry's amount, account and category, the amount in the account's currency
  * when the form shows it, the repeat's interval and weekdays, and an end that fits the start. A
@@ -206,7 +226,7 @@ export function recurringErrors(
     accounts: readonly Pick<TransactionAccount, `id` | `currency`>[]
     categories: readonly Pick<TransactionCategory, `id` | `kind`>[]
   },
-  dates?: { today: string; existingStartDate?: string },
+  dates?: { today: string; existingStartDate?: string; accountAmountRequired?: boolean },
 ): RecurringEditorErrors {
   const errors = { ...NO_RECURRING_ERRORS }
   if (value.amount === null || value.amount <= 0) errors.amount = `RecurringMessages.amount`
@@ -217,10 +237,20 @@ export function recurringErrors(
     errors.category = `TransactionMessages.categoryRequired`
   }
   const account = accounts.find((candidate) => candidate.id === value.accountId)
-  if (
-    account && value.currency !== null && value.currency !== account.currency &&
-    value.accountAmount !== null && value.accountAmount <= 0
-  ) errors.accountAmount = `RecurringMessages.amount`
+  if (account && value.currency !== null && value.currency !== account.currency) {
+    if (value.accountAmount !== null && value.accountAmount <= 0) {
+      errors.accountAmount = `RecurringMessages.amount`
+    } else if (value.accountAmount === null && dates?.accountAmountRequired) {
+      errors.accountAmount = {
+        key: `RecurringMessages.noRate`,
+        values: {
+          currency: isolate(value.currency),
+          accountCurrency: isolate(account.currency),
+        },
+      }
+      errors.noRate = true
+    }
+  }
   if (
     value.interval === null || !Number.isInteger(value.interval) || value.interval < 1 ||
     value.interval > RECURRING_INTERVAL_MAX
@@ -257,7 +287,9 @@ export function recurringErrors(
 
 /** Whether `errors` names anything. */
 export function hasRecurringErrors(errors: RecurringEditorErrors): boolean {
-  return Object.values(errors).some((error) => error !== null)
+  return Object.values(errors).some((error) =>
+    error !== null && error !== false && error !== undefined
+  )
 }
 
 /**
@@ -477,7 +509,11 @@ export function PausedBadge({ reason }: { reason: RecurringPauseReason }): JSX.E
   const t = useAppText()
   return (
     <span data-e2e="recurring-paused">
-      <Badge color="orange" text={pausedText(t, reason)} />
+      <Badge
+        tone="warning"
+        class="max-w-full whitespace-normal text-start"
+        text={pausedText(t, reason)}
+      />
     </span>
   )
 }
@@ -489,6 +525,10 @@ export function pausedText(t: Translator<string>, reason: RecurringPauseReason):
       return t.t(`RecurringParts.pausedAuthor`)
     case RecurringPauseReason.ACCOUNT_ARCHIVED:
       return t.t(`RecurringParts.pausedAccount`)
+    case RecurringPauseReason.NO_RATE:
+      return t.t(`RecurringParts.pausedNoRate`)
+    case RecurringPauseReason.AMOUNT_REFUSED:
+      return t.t(`RecurringParts.pausedAmount`)
     default:
       return t.t(`RecurringParts.pausedCategory`)
   }

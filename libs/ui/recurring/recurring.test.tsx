@@ -16,9 +16,12 @@ import { RecurringPauseReason } from "@domain/recurring"
 import { entryChange, TransactionKind } from "@domain/transactions"
 import app from "@i18n/app/en.ts"
 import {
+  hasRecurringErrors,
   LAST_DAY,
   MONTH_DAYS,
   NO_RECURRING_ERRORS,
+  pairHasRate,
+  pausedText,
   previewDates,
   type RecurringEditorValue,
   recurringErrors,
@@ -659,5 +662,73 @@ describe("RecurringEditorScreen", () => {
     expect(text("[data-e2e=recurring-facts]")).toContain("Monthly on day 1")
     expect(has("form")).toBe(false)
     expect(has("[data-e2e=recurring-editor-menu]")).toBe(false)
+  })
+
+  it("shows paused badge and hint for no-rate and amount-refused rules in Editor, and badge only in ReadOnly", async () => {
+    expect(pausedText(EN, RecurringPauseReason.AUTHOR_CANNOT_WRITE)).toContain("author")
+    expect(pausedText(EN, RecurringPauseReason.ACCOUNT_ARCHIVED)).toContain("account is archived")
+    expect(pausedText(EN, RecurringPauseReason.CATEGORY_ARCHIVED)).toContain("category is archived")
+    expect(pausedText(EN, RecurringPauseReason.NO_RATE)).toBe("Paused: no exchange rate")
+    expect(pausedText(EN, RecurringPauseReason.AMOUNT_REFUSED))
+      .toBe("Paused: converted amount out of range")
+
+    const noRateRule = { ...rows([rent]).rules[0], paused: RecurringPauseReason.NO_RATE }
+    await mount(<RecurringEditorScreen {...editor} rule={noRateRule} />)
+    expect(text("[data-e2e=recurring-paused]")).toContain("no exchange rate")
+    expect(text("#recurring-pause-hint")).toContain("Enter the amount in")
+    expect(find("[data-e2e=recurring-paused] span").className).toContain("whitespace-normal")
+
+    await rerender(
+      <RecurringEditorScreen {...editor} group={viewerOfHome} rule={noRateRule} />,
+    )
+    expect(text("[data-e2e=recurring-paused]")).toContain("no exchange rate")
+    expect(has("#recurring-pause-hint")).toBe(false)
+
+    const amountRule = { ...rows([rent]).rules[0], paused: RecurringPauseReason.AMOUNT_REFUSED }
+    await rerender(<RecurringEditorScreen {...editor} rule={amountRule} />)
+    expect(text("[data-e2e=recurring-paused]")).toContain("out of range")
+    expect(text("#recurring-pause-hint")).toContain("too small or too large")
+  })
+
+  it("requires accountAmount when no rate exists, switches hints, and focuses it on error", async () => {
+    expect(hasRecurringErrors(NO_RECURRING_ERRORS)).toBe(false)
+    expect(pairHasRate("EUR", "EUR", ["EUR", "USD"])).toBeNull()
+    expect(pairHasRate("USD", "EUR", null)).toBeNull()
+    expect(pairHasRate("USD", "EUR", ["EUR", "USD"])).toBe(true)
+    expect(pairHasRate("BTC", "EUR", ["EUR", "USD"])).toBe(false)
+    expect(pairHasRate("JPY", "EUR", ["EUR", "USD"])).toBe(false)
+
+    const usd = { ...value, currency: "USD", amount: 10000, accountAmount: null }
+    const refs = { accounts: [euros], categories: [housing, sport] }
+    expect(recurringErrors(usd, refs).noRate).toBe(false)
+    const missing = recurringErrors(usd, refs, { today: TODAY, accountAmountRequired: true })
+    expect(missing.noRate).toBe(true)
+    expect(missing.accountAmount).toMatchObject({ key: "RecurringMessages.noRate" })
+    expect(hasRecurringErrors(missing)).toBe(true)
+
+    await mount(<RecurringEditorScreen {...editor} value={usd} />)
+    expect(text("#recurring-account-amount-hint")).toContain("rate of its own date")
+
+    await rerender(
+      <RecurringEditorScreen {...editor} value={{ ...usd, accountAmount: 9200 }} />,
+    )
+    expect(text("#recurring-account-amount-hint")).toContain("Your own rate:")
+
+    await rerender(<RecurringEditorScreen {...editor} value={usd} accountAmountRequired />)
+    expect(text("#recurring-account-amount-hint")).toContain("No rate for")
+    expect(find("#recurring-account-amount").hasAttribute("required")).toBe(false)
+    expect(text("label[for=recurring-account-amount]")).toContain("*")
+
+    await rerender(
+      <RecurringEditorScreen
+        {...editor}
+        value={usd}
+        accountAmountRequired
+        errors={{ ...NO_RECURRING_ERRORS, noRate: true, accountAmount: "Missing rate" }}
+      />,
+    )
+    expect(has("#recurring-account-amount-hint")).toBe(false)
+    expect(find("#recurring-account-amount").getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement?.id).toBe("recurring-account-amount")
   })
 })

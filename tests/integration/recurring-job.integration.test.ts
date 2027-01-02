@@ -360,7 +360,7 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
     )
 
     await step(
-      `stops a rule with no rate for its date, logs it, and makes the others`,
+      `pauses a rule with no rate for its date, logs it, and makes the others`,
       async () => {
         const h = await household(`UTC`, `EUR`)
         const noRate = await h.rule({ currency: `JPY`, amount: 5000, memo: `Private memo` })
@@ -375,15 +375,83 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
           now: () => new Date(`2027-01-01T12:00:00Z`),
         })({} as Parameters<JobHandler>[0])
 
-        expect(report).toMatchObject({ made: 1, failed: 1, unexpected: 0 })
+        expect(report).toMatchObject({ made: 1, paused: 1, failed: 0, unexpected: 0 })
         expect(await datesOf(noRate.id)).toEqual([])
-        expect((await state(noRate.id)).madeThrough).toBeNull()
+        const paused = await state(noRate.id)
+        expect(paused.madeThrough).toBeNull()
+        expect(paused.pausedReason).toBe(RecurringPauseReason.NO_RATE)
         expect(await datesOf(plain.id)).toEqual([`2027-01-01`])
-        expect(lines).toEqual([
-          `recurring entries: rule ${noRate.id} stopped for this run: TransactionError NO_RATE`,
-        ])
         expect(lines.join(``)).not.toContain(`Private memo`)
         expect(lines.join(``)).not.toContain(`5000`)
+
+        // A second hourly run while still unrated does not bump change_sequence again.
+        const [{ seq: seqBefore }] = await sql<{ seq: string }[]>`
+          SELECT change_sequence::text AS seq FROM recurring_rules WHERE id = ${noRate.id}
+        `
+        const second = await run(`2027-01-01T13:00:00Z`)
+        expect(second).toMatchObject({ made: 0, paused: 1, failed: 0, unexpected: 0 })
+        const [{ seq: seqAfter }] = await sql<{ seq: string }[]>`
+          SELECT change_sequence::text AS seq FROM recurring_rules WHERE id = ${noRate.id}
+        `
+        expect(seqAfter).toBe(seqBefore)
+
+        // Once a rate arrives, the next run makes the missed entry and clears paused_reason.
+        const rates = new PostgresRateRepository(sql)
+        await rates.insert(
+          [{
+            base: `EUR`,
+            quote: `JPY`,
+            rate: `160`,
+            date: `2027-01-01`,
+            source: RATE_SOURCES.ecb,
+          }],
+          new Date(),
+          (_rate, problem) => {
+            throw new Error(problem)
+          },
+        )
+        try {
+          const third = await run(`2027-01-01T14:00:00Z`)
+          expect(third).toMatchObject({ made: 1, paused: 0, failed: 0, unexpected: 0 })
+          expect(await datesOf(noRate.id)).toEqual([`2027-01-01`])
+          expect((await state(noRate.id)).pausedReason).toBeNull()
+        } finally {
+          await sql`DELETE FROM exchange_rates WHERE quote = 'JPY' AND rate_date = '2027-01-01'`
+        }
+      },
+    )
+
+    await step(
+      `pauses a rule whose converted amount rounds to zero with AMOUNT_REFUSED`,
+      async () => {
+        const h = await household(`UTC`, `EUR`)
+        const rates = new PostgresRateRepository(sql)
+        await rates.insert(
+          [{
+            base: `EUR`,
+            quote: `JPY`,
+            rate: `1000000`,
+            date: `2027-01-01`,
+            source: RATE_SOURCES.ecb,
+          }],
+          new Date(),
+          (_rate, problem) => {
+            throw new Error(problem)
+          },
+        )
+        try {
+          const tiny = await h.rule({ currency: `JPY`, amount: 1 })
+          const plain = await h.rule({ currency: `EUR` })
+
+          const report = await run(`2027-01-01T12:00:00Z`)
+
+          expect(report).toMatchObject({ made: 1, paused: 1, failed: 0, unexpected: 0 })
+          expect(await datesOf(tiny.id)).toEqual([])
+          expect((await state(tiny.id)).pausedReason).toBe(RecurringPauseReason.AMOUNT_REFUSED)
+          expect(await datesOf(plain.id)).toEqual([`2027-01-01`])
+        } finally {
+          await sql`DELETE FROM exchange_rates WHERE quote = 'JPY' AND rate_date = '2027-01-01'`
+        }
       },
     )
 
@@ -750,6 +818,8 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
           RecurringPauseReason.ACCOUNT_ARCHIVED,
           RecurringPauseReason.CATEGORY_ARCHIVED,
           RecurringPauseReason.AUTHOR_CANNOT_WRITE,
+          RecurringPauseReason.NO_RATE,
+          RecurringPauseReason.AMOUNT_REFUSED,
         ]
       ) {
         const { id } = await h.rule()

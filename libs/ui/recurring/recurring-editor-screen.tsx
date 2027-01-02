@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { useEffect, useMemo, useRef } from "preact/hooks"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import { Button } from "@spy4x/preact-ui/button"
 import { Card } from "@spy4x/preact-ui/card"
 import { CurrencyField } from "@spy4x/preact-ui/currency-field"
@@ -33,6 +34,7 @@ import { categoryGroups } from "../transactions/transaction-editor-screen.tsx"
 import {
   clearedAmountHint,
   EntryAmount,
+  rateText,
   type TransactionAccount,
   type TransactionCategory,
 } from "../transactions/transaction-parts.tsx"
@@ -69,6 +71,8 @@ export interface RecurringEditorScreenProps {
   onChange?: (next: Partial<RecurringEditorValue>) => void
   /** The entry this rule repeats is split, and a rule can't be: the page says so. */
   splitDropped?: boolean
+  /** The converted pair has no exchange rate today, so `accountAmount` must be filled. */
+  accountAmountRequired?: boolean
   errors: RecurringEditorErrors
   plan?: PlanRefusal | null
   accounts: readonly TransactionAccount[]
@@ -170,13 +174,24 @@ function Editor(props: Shown): JSX.Element {
   const sentence = repeatSentence(value, props.words)
   const preview = previewDates(value, PREVIEW_DATES, props.progress)
   const takeover = rule?.paused === RecurringPauseReason.AUTHOR_CANNOT_WRITE
+  const pauseHint = rule?.paused === RecurringPauseReason.NO_RATE
+    ? t.t(`RecurringEditor.pausedNoRateHint`, {
+      accountCurrency: isolate(accountCurrency ?? rule.currency),
+    })
+    : rule?.paused === RecurringPauseReason.AMOUNT_REFUSED
+    ? t.t(`RecurringEditor.pausedAmountHint`, {
+      accountCurrency: isolate(accountCurrency ?? rule.currency),
+    })
+    : null
+  const needsAccountAmount = Boolean(props.accountAmountRequired || errors.noRate)
+  const hasAccountAmountError = errors.accountAmount !== null || Boolean(errors.noRate)
   const showFooter = rule === null || props.dirty || takeover
   // A refused save moves focus to the first field it newly names, top to bottom, as the
   // transaction editor does. A field whose error stays leaves the focus where it is.
   const named = ([
     [errors.amount, `#recurring-amount`],
     [errors.currency, `#recurring-currency`],
-    [errors.accountAmount, `#recurring-account-amount`],
+    [hasAccountAmountError, `#recurring-account-amount`],
     [errors.account, `#recurring-account`],
     [errors.category, `#recurring-category`],
     [errors.memo, `#recurring-memo`],
@@ -221,6 +236,11 @@ function Editor(props: Shown): JSX.Element {
           {takeover && (
             <p id="recurring-takeover" class="mt-2 text-sm text-muted">
               {t.t(`RecurringEditor.takeOverHint`)}
+            </p>
+          )}
+          {pauseHint && (
+            <p id="recurring-pause-hint" class="mt-2 text-sm text-muted">
+              {pauseHint}
             </p>
           )}
         </div>
@@ -319,13 +339,35 @@ function Editor(props: Shown): JSX.Element {
                 id="recurring-account-amount"
                 label={t.t(`TransactionEditor.accountAmount`, { currency: accountCurrency! })}
                 error={messageText(t, errors.accountAmount)}
-                hint={t.t(`RecurringEditor.accountAmountHint`)}
+                required={needsAccountAmount}
+                hint={hasAccountAmountError
+                  ? undefined
+                  : value.accountAmount !== null && value.amount !== null && value.amount > 0
+                  ? t.t(`TransactionEditor.ownRate`, {
+                    currency: isolate(value.currency!),
+                    rate: isolate(
+                      rateText(
+                        value.amount,
+                        value.currency!,
+                        value.accountAmount,
+                        accountCurrency!,
+                        locale,
+                      ),
+                    ),
+                    accountCurrency: isolate(accountCurrency!),
+                  })
+                  : props.accountAmountRequired
+                  ? t.t(`RecurringEditor.accountAmountRequiredHint`, {
+                    currency: isolate(value.currency!),
+                    accountCurrency: isolate(accountCurrency!),
+                  })
+                  : t.t(`RecurringEditor.accountAmountHint`)}
               >
                 {(wiring) => (
                   <MoneyInput
                     id={wiring.id}
                     aria-describedby={wiring["aria-describedby"]}
-                    aria-invalid={errors.accountAmount !== null}
+                    aria-invalid={hasAccountAmountError}
                     name="accountAmount"
                     value={value.accountAmount}
                     onChange={(accountAmount) => change({ accountAmount })}
@@ -654,6 +696,11 @@ function ReadOnly(props: Shown): JSX.Element {
       <p class="text-sm text-muted" data-e2e="recurring-read-only">
         {t.t(`Recurring.readOnly`)}
       </p>
+      {rule?.paused != null && (
+        <div class={FORM_WIDTH}>
+          <PausedBadge reason={rule.paused} />
+        </div>
+      )}
       {rule && (
         <Card class={FORM_WIDTH}>
           <dl class="divide-y divide-subtle" data-e2e="recurring-facts">
