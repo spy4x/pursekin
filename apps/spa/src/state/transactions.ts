@@ -553,13 +553,11 @@ export function createTransactionsStore(
         await refresh()
         if (!sameForm()) return null
         const latest = current.id === null ? undefined : byId.value.get(current.id)
+        const msg = latest && code === "VERSION_CONFLICT"
+          ? TRANSACTION_MESSAGES.conflict
+          : TRANSACTION_MESSAGES.gone
         form.value = latest ? toForm(latest) : null
-        formErrors.value = {
-          ...NO_ERRORS,
-          form: latest && code === "VERSION_CONFLICT"
-            ? TRANSACTION_MESSAGES.conflict
-            : TRANSACTION_MESSAGES.gone,
-        }
+        formErrors.value = { ...NO_ERRORS, form: msg }
       } else {
         if (code === "ID_ALREADY_EXISTS" && draftId === sentDraft) draftId = dependencies.newId()
         formErrors.value = refusal(cause, current, code)
