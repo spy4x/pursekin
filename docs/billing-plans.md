@@ -154,6 +154,7 @@ says what it needs, and the plan answers.
 | ---------------- | ---- | --------- | ------------------------------------------------------------ |
 | `memberRoles`    | no   | yes       | A member is promoted (`GroupMemberRoleCommand`)              |
 | `budgets`        | no   | yes       | A budget limit is set, envelopes are switched on, money moves between them or last month's amounts are assigned again; removing a limit, switching back to limits, and moving or importing a household's budgets pass on every plan |
+| `aiReads`        | no   | yes       | An AI read runs (`ClipReadCommand`, `EntryReadCommand`, `StatementAiSendCommand`, and `InsightsReviewQuery`, which checks its plan inside its handler). Self-hosted servers with billing off keep them |
 | `maxNotes`       | 0    | no cap    | A note is created, or notes move into the group              |
 | `maxMembers`     | 1    | 6         | An invitation is created or accepted                         |
 | `maxAttachments` | 0    | no cap    | An attachment is signed or confirmed, or notes carrying files move into the group: files of every kind |

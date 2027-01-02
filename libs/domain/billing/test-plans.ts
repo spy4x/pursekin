@@ -54,7 +54,7 @@ export const TEST_FREE_PLAN: Plan = {
     "Up to 3 Free groups per person",
   ],
   entitlements: {
-    features: { memberRoles: false, budgets: false },
+    features: { memberRoles: false, budgets: false, aiReads: false },
     limits: testLimits(null, {
       maxMembers: 3,
       maxNotes: 10,
@@ -83,7 +83,7 @@ export const TEST_PRO_PLAN: Plan = {
     "Promote members to editor or admin",
   ],
   entitlements: {
-    features: { memberRoles: true, budgets: true },
+    features: { memberRoles: true, budgets: true, aiReads: true },
     limits: testLimits(null, { maxMembers: 50, storageBytes: 10 * 1024 * 1024 * 1024 }),
   },
   attachments: { maxFileBytes: 2 * 1024 * 1024, maxPerRecord: 10 },

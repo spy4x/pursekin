@@ -3,6 +3,14 @@ import { describe, it } from "@std/testing/bdd"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { QueryBus } from "@spy4x/platform/cqrs"
 import { LLM_PRESETS } from "@spy4x/integrations/llm"
+import {
+  type Entitlements,
+  entitlementsOf,
+  FREE_PLAN_ID,
+  PLANS,
+  PRO_PLAN_ID,
+  UNLIMITED,
+} from "@domain/billing"
 import type { BudgetMonth } from "@domain/budgets"
 import { GroupRole } from "@domain/groups"
 import {
@@ -84,6 +92,7 @@ class MemoryCounter implements AiReviewCounter {
 interface StackOptions {
   provider?: "openai" | "deepseek" | "gemini" | null
   aiReview?: boolean
+  entitlements?: Entitlements
   rules?: InsightRecurringRule[]
   caps?: { perHousehold?: string; server?: string }
   reply?: (request: Request) => Response | Promise<Response>
@@ -122,15 +131,28 @@ function stack(options: StackOptions = {}) {
   )
   const counter = new MemoryCounter()
   const logs: string[] = []
+  const entitlementReads: string[] = []
+  const settingsReads: string[] = []
+  const sourceReads: string[] = []
   const handler = createInsightsReviewHandler({
     groups,
+    entitlements: (group) => {
+      entitlementReads.push(group)
+      return Promise.resolve(options.entitlements ?? UNLIMITED)
+    },
     settings: {
-      get: () => Promise.resolve({ baseCurrency: "EUR", aiReview: options.aiReview ?? true }),
+      get: (group) => {
+        settingsReads.push(group)
+        return Promise.resolve({ baseCurrency: "EUR", aiReview: options.aiReview ?? true })
+      },
     },
     ai,
     counter,
     source: {
-      categories: () => Promise.resolve([{ id: RENT, name: "Rent", parentId: null }]),
+      categories: (group) => {
+        sourceReads.push(group)
+        return Promise.resolve([{ id: RENT, name: "Rent", parentId: null }])
+      },
       recurringExpenses: () => Promise.resolve(options.rules ?? RULES),
     },
     ledgerMonths: () => Promise.resolve([]),
@@ -145,14 +167,14 @@ function stack(options: StackOptions = {}) {
   queries.use(createSessionGate([]))
   queries.register(InsightsReviewQuery, handler)
   const operations = createInsightsOperations({ review: (query) => queries.execute(query) })
-  return { operations, members, sent, counter, logs }
+  return { operations, members, sent, counter, logs, entitlementReads, settingsReads, sourceReads }
 }
 
 type Stack = ReturnType<typeof stack>
 
 type Answer =
-  | { kind: "server.result"; payload: unknown }
-  | { kind: "server.error"; code: string; message: string; details?: unknown }
+  | { kind: "server.result"; payload: unknown; status?: number }
+  | { kind: "server.error"; code: string; message: string; details?: unknown; status?: number }
   | undefined
 
 interface Transport {
@@ -218,7 +240,7 @@ function callRoute(stack: Stack, userId: number, operatorId?: number): Transport
       })
       const body = await response.json()
       if (response.ok) return { kind: "server.result", payload: body.result } as Answer
-      return { kind: "server.error", ...checkedError(body) } as Answer
+      return { kind: "server.error", ...checkedError(body), status: response.status } as Answer
     },
     shutdown: () => {},
   }
@@ -240,6 +262,68 @@ for (const [via, open] of TRANSPORTS) {
         expect(await as.review()).toMatchObject({ kind: "server.error", code: "not_found" })
         as.shutdown()
       }
+      expect(s.sent).toEqual([])
+      expect(s.counter.household).toBe(0)
+    })
+
+    it("refuses owner and viewer on the Free plan before provider, switch, DB reads or count", async () => {
+      for (const [user, canUpgrade] of [[OWNER, true], [VIEWER, false]] as const) {
+        const s = stack({
+          entitlements: entitlementsOf(FREE_PLAN_ID, true, PLANS),
+          provider: null,
+          aiReview: false,
+        })
+        const as = open(s, user)
+        const answer = await as.review()
+        expect(answer).toMatchObject({
+          kind: "server.error",
+          code: "forbidden",
+          reason: "PLAN_FEATURE_MISSING",
+          details: {
+            code: "PLAN_FEATURE_MISSING",
+            entitlement: "aiReads",
+            limit: null,
+            canUpgrade,
+          },
+        })
+        if (via === "the call route") expect(answer?.status).toBe(403)
+        expect(s.settingsReads).toEqual([])
+        expect(s.sourceReads).toEqual([])
+        expect(s.sent).toEqual([])
+        expect(s.counter.household).toBe(0)
+        as.shutdown()
+      }
+    })
+
+    it("runs and counts 1 read on the Household plan and with billing off", async () => {
+      for (
+        const entitlements of [
+          entitlementsOf(PRO_PLAN_ID, true, PLANS),
+          entitlementsOf(FREE_PLAN_ID, false, PLANS),
+        ]
+      ) {
+        const s = stack({ entitlements })
+        const as = open(s, OWNER)
+        expect(await as.review()).toMatchObject({ kind: "server.result" })
+        expect(s.counter.household).toBe(1)
+        expect(s.sent.length).toBe(1)
+        as.shutdown()
+      }
+    })
+
+    it("checks stranger and view-as before reading the plan on the Free plan", async () => {
+      const s = stack({ entitlements: entitlementsOf(FREE_PLAN_ID, true, PLANS) })
+      const stranger = open(s, STRANGER)
+      expect(await stranger.review()).toMatchObject({ kind: "server.error", code: "not_found" })
+      stranger.shutdown()
+      const viewing = open(s, OWNER, STRANGER)
+      expect(await viewing.review()).toMatchObject({
+        kind: "server.error",
+        code: "forbidden",
+        details: { code: "VIEW_ONLY" },
+      })
+      viewing.shutdown()
+      expect(s.entitlementReads).toEqual([])
       expect(s.sent).toEqual([])
       expect(s.counter.household).toBe(0)
     })

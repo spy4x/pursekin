@@ -40,6 +40,11 @@ export type FeatureKey =
    * budgets never do, so a household that stopped paying keeps its books in order.
    */
   | "budgets"
+  /**
+   * Pursekin's AI reads: purchase clips, typed entry drafts, bank statement column inference and
+   * AI reviews. Self-hosted servers with billing off keep them.
+   */
+  | "aiReads"
 
 /**
  * A count a plan caps. A product adds its own keys the same way as {@link FeatureKey}.
@@ -80,7 +85,7 @@ export interface Entitlements {
 
 /** What a deployment that takes no payments allows every group: everything, with no cap. */
 export const UNLIMITED: Entitlements = {
-  features: { memberRoles: true, budgets: true },
+  features: { memberRoles: true, budgets: true, aiReads: true },
   limits: {
     maxMembers: null,
     maxNotes: null,
@@ -204,7 +209,7 @@ export const PLANS: readonly Plan[] = [
     description: "A household without a paid plan: read, edit and export, add nothing.",
     features: ["Read, edit and export what the household has", "No new entries"],
     entitlements: {
-      features: { memberRoles: false, budgets: false },
+      features: { memberRoles: false, budgets: false, aiReads: false },
       limits: {
         maxMembers: 1,
         maxNotes: 0,
@@ -235,7 +240,7 @@ export const PLANS: readonly Plan[] = [
       "No server to look after",
     ],
     entitlements: {
-      features: { memberRoles: true, budgets: true },
+      features: { memberRoles: true, budgets: true, aiReads: true },
       limits: {
         maxMembers: 6,
         maxNotes: null,

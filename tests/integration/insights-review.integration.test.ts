@@ -2,6 +2,7 @@
 import { expect } from "@std/expect"
 import type postgres from "postgres"
 import { AccountKind } from "@domain/accounts"
+import { UNLIMITED } from "@domain/billing"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { type Actor, UserMFAStatus } from "@domain/identity"
 import { InsightFactKind, type InsightFinding, InsightsReviewQuery } from "@domain/insights"
@@ -232,6 +233,7 @@ Deno.test(`AI review: the facts come from the household's figures, and the reque
     })
     const review = createInsightsReviewHandler({
       groups: { roleOf },
+      entitlements: () => Promise.resolve(UNLIMITED),
       settings,
       ai,
       counter: new PostgresAiReviewCounter(sql),
@@ -333,6 +335,7 @@ Deno.test(`AI review: changing the provider or host pauses review with AI_OFF, c
     })
     const review = createInsightsReviewHandler({
       groups: { roleOf },
+      entitlements: () => Promise.resolve(UNLIMITED),
       settings,
       ai,
       counter: new PostgresAiReviewCounter(sql),

@@ -129,6 +129,11 @@ describe("Pursekin's plans", () => {
     expect(free.entitlements.features.budgets).toBe(false)
   })
 
+  it("sells AI reads on the Household plan only", () => {
+    expect(household.entitlements.features.aiReads).toBe(true)
+    expect(free.entitlements.features.aiReads).toBe(false)
+  })
+
   it("sends a new owner to checkout first, and an invited member not", () => {
     expect(firstScreen(GroupRole.OWNER)).toBe(true)
     expect(firstScreen(GroupRole.EDITOR)).toBe(false)
@@ -142,5 +147,6 @@ describe("Pursekin's plans", () => {
     expect(UNLIMITED.limits.maxRecurringRules).toBeNull()
     expect(UNLIMITED.features.memberRoles).toBe(true)
     expect(UNLIMITED.features.budgets).toBe(true)
+    expect(UNLIMITED.features.aiReads).toBe(true)
   })
 })
