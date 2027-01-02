@@ -392,9 +392,10 @@ from the bytes, never the file name.
   when that layout reads every line. Any other CSV is read through the person's answer when it names
   the file's header key, else through the household's saved format for that header, when there is
   one. Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
-  header, rows, guess, datePatterns? }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
-  the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header is the
-  line the library's guess names, or line 1 when it has none, and `headerLine` is that line, counted
+  header, rows, guess, datePatterns? }` (`columnQuestionSchema` in `libs/domain/transactions`): the
+  header key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the
+  header is the line the library's guess names, or line 1 when it has none, and `headerLine` is that
+  line, counted
   from 1, so a page can name each row's line in the file; `rows` are as many of the first rows as
   keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
   layout whose header the file has, or `null`. The header, the rows and the guess come from the
@@ -411,8 +412,9 @@ from the bytes, never the file name.
   holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
-  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `currencyColumn`, `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`,
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `currencyColumn`,
+  `payeeColumn`, `memoColumn`, `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit
+  grouping: empty for none, `,`,
   `.`, a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a
   tab or `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it
   only labels the household's own format). The AI read sets `delimiter` and `group` to the
