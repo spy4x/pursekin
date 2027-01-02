@@ -49,12 +49,13 @@ const TIMING_SENSITIVE = [
 
 /**
  * libs/ui's interaction tests load happy-dom, whose WebSocket package reads the two WS_* variables;
- * the blog's tests read its post-file folder. The preload gives each file Web Lock names of its own,
- * so a file that ends while it waits for a lock cannot hang the others.
+ * the blog's tests read its post-file folder; the bank statement import's tests read its PDF
+ * fixtures. The preload gives each file Web Lock names of its own, so a file that ends while it
+ * waits for a lock cannot hang the others.
  */
 const APP_FLAGS = [
   `--allow-env=WS_NO_BUFFER_UTIL,WS_NO_UTF_8_VALIDATE`,
-  `--allow-read=libs/server/blog/seed-posts`,
+  `--allow-read=libs/server/blog/seed-posts,tests/integration/statements`,
   `--preload=infra/scripts/test-locks.ts`,
 ]
 

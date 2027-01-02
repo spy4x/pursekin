@@ -147,8 +147,8 @@
     },
     // the bundles read the demo's blog posts from dist/server/seed-posts (apps/api/dockerfile.node, apps/api/dockerfile.bun)
     "server:build": {
-      "command": "deno bundle --platform deno -o dist/server/api.js apps/api/+main.ts && deno bundle --platform deno -o dist/server/worker.js apps/worker/+main.ts && deno bundle --platform deno -o dist/server/migrate.js infra/scripts/db-migrate.ts && deno bundle --platform deno -o dist/server/healthcheck.js apps/healthcheck.ts && rm -rf dist/server/seed-posts && cp -r libs/server/blog/seed-posts dist/server/seed-posts",
-      "description": "Bundles the API, worker, migration and healthcheck into dist/server for Node and Bun"
+      "command": "deno bundle --platform deno -o dist/server/api.js apps/api/+main.ts && deno bundle --platform deno -o dist/server/worker.js apps/worker/+main.ts && deno bundle --platform deno -o dist/server/migrate.js infra/scripts/db-migrate.ts && deno bundle --platform deno -o dist/server/healthcheck.js apps/healthcheck.ts && deno bundle --platform deno -o dist/server/pdf-worker.js apps/worker/pdf-worker.ts && rm -rf dist/server/seed-posts && cp -r libs/server/blog/seed-posts dist/server/seed-posts",
+      "description": "Bundles the API, worker, migration, healthcheck and PDF reading worker into dist/server for Node and Bun"
     },
     "api:node": {
       "command": "deno task server:build && node dist/server/api.js",

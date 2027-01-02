@@ -1,4 +1,5 @@
 /// <reference lib="deno.ns" />
+import { Buffer } from "node:buffer"
 import { expect } from "@std/expect"
 import { BANK_STATEMENT_IMPORT_KIND } from "@domain/transactions"
 import { GroupRole } from "@domain/groups"
@@ -19,6 +20,7 @@ import {
   assertColumnsAsked,
   columnMapping,
   MAP_COLUMNS,
+  pdfWorker,
   statementFormat,
 } from "./statement-file.ts"
 
@@ -247,10 +249,10 @@ Deno.test("statement read: the question stays within the payload cap, trimming r
   expect(read.error).not.toContain(`xxx`)
 })
 
-Deno.test("statement read: a PDF, an unknown file and an empty statement are refused in words", async () => {
+Deno.test("statement read: a PDF without the import's account, an unknown file and an empty statement are refused in words", async () => {
   for (
     const [file, words] of [
-      [`%PDF-1.7\n`, `PDF statements cannot be imported yet`],
+      [`%PDF-1.7\n`, `Choose the account the statement belongs to.`],
       [`just some text`, `not a bank statement`],
       [`${SIGNED_HEADER}\n`, `no entries to import`],
     ] as const
@@ -261,6 +263,132 @@ Deno.test("statement read: a PDF, an unknown file and an empty statement are ref
   }
 })
 
+/** The synthetic statements of `tests/integration/statements`, PDFs included. */
+const STATEMENTS = new URL(`../../../tests/integration/statements/`, import.meta.url)
+const statementFile = (name: string) => Deno.readFile(new URL(name, STATEMENTS))
+
+/** A saved format that reads `statement.pdf` by its column ranges, saved for a USD account. */
+const PDF_FORMAT = {
+  id: `019a6000-0000-7000-8000-0000000000f1`,
+  name: `Example Bank, PDF statement`,
+  encoding: `utf-8`,
+  delimiter: `,`,
+  headerLine: 1,
+  date: { column: 0, pattern: `DD.MM.YYYY` },
+  amount: { column: 2 },
+  numberFormat: { decimal: `.`, group: `,` },
+  currency: { code: `USD` },
+  description: 1,
+  balance: 3,
+  fingerprint: { headers: [], columns: 4, delimiter: `,` },
+  pdf: {
+    columns: [{ from: 0, to: 120 }, { from: 120, to: 340 }, { from: 340, to: 440 }, {
+      from: 440,
+      to: 600,
+    }],
+  },
+}
+
+/** `statement.pdf`'s five rows as the kind reads them through {@link PDF_FORMAT}, in EUR. */
+const PDF_ROWS = [
+  [`2026-01-02`, `2500.00`, `EUR`, ``, `Salary`, ``],
+  [`2026-01-03`, `-4.50`, `EUR`, ``, `Coffee Shop`, ``],
+  [`2026-01-05`, `-1200.00`, `EUR`, ``, `Rent January`, ``],
+  [`2026-01-07`, `-85.20`, `EUR`, ``, `Grocery Store`, ``],
+  [`2026-01-09`, `19.99`, `EUR`, ``, `Refund Online Shop`, ``],
+]
+
+/**
+ * A read of a PDF by a kind whose server has an AI provider, with the household's saved `formats`
+ * as the query answers them, and every query the read made, its values in place of `$`.
+ */
+async function readPdf(bytes: Uint8Array, formats: unknown[] = []) {
+  const queries: { sql: string; values: unknown[] }[] = []
+  const tx = (strings: TemplateStringsArray, ...values: unknown[]) => {
+    queries.push({ sql: strings.join(`$`).replace(/\s+/g, ` `).trim(), values })
+    return Promise.resolve(formats.map((profile) => ({ profile })))
+  }
+  const result = await createStatementImportKind(`deepseek`).read(bytes, {
+    ...CONTEXT,
+    tx: tx as unknown as ImportReadContext[`tx`],
+    options: EUR,
+  })
+  return { result, queries }
+}
+
+Deno.test("statement read: a text PDF reads through a saved PDF format, asking only the import's own household's, in the account's currency", async () => {
+  const { result, queries } = await readPdf(await statementFile(`statement.pdf`), [PDF_FORMAT])
+  if (`needsInput` in result || !result.ok) throw new Error(`not read: ${JSON.stringify(result)}`)
+  expect(result.value.rows).toEqual(PDF_ROWS)
+  expect(queries.length).toBe(1)
+  expect(queries[0].sql).toContain(`WHERE group_id = $ AND profile ? 'pdf'`)
+  expect(queries[0].values[0]).toBe(CONTEXT.groupId)
+})
+
+Deno.test("statement read: a text PDF skips a saved format that is invalid, reads no rows or fails the balance check, and takes the first that verifies", async () => {
+  const noRows = { ...PDF_FORMAT, date: { column: 0, pattern: `YYYY-MM-DD` } }
+  const swapped = { ...PDF_FORMAT, amount: { column: 3 }, balance: 2 }
+  const { result } = await readPdf(await statementFile(`statement.pdf`), [
+    { ...PDF_FORMAT, pdf: { pattern: `not a pattern` } },
+    noRows,
+    swapped,
+    PDF_FORMAT,
+  ])
+  if (`needsInput` in result || !result.ok) throw new Error(`not read: ${JSON.stringify(result)}`)
+  expect(result.value.rows).toEqual(PDF_ROWS)
+})
+
+Deno.test("statement read: a text PDF no saved format reads is refused in words, with no question", async () => {
+  for (const formats of [[], [{ ...PDF_FORMAT, amount: { column: 3 }, balance: 2 }]]) {
+    const { result } = await readPdf(await statementFile(`statement.pdf`), formats)
+    expect(result).toEqual({
+      ok: false,
+      error: `Pursekin cannot read this PDF's layout yet. Use a CSV export from the bank.`,
+    })
+  }
+})
+
+Deno.test("statement read: a scanned, password-protected, broken or too large PDF is refused in its own words, with no question and no query", async () => {
+  const tooLarge = new Uint8Array(BANK_STATEMENT_IMPORT_KIND.maxBytes + 1)
+  tooLarge.set(encode(`%PDF-1.7\n`))
+  for (
+    const [bytes, words] of [
+      [
+        await statementFile(`scanned.pdf`),
+        `This PDF is a scanned image. Download a CSV or a text PDF from your bank.`,
+      ],
+      [
+        await statementFile(`encrypted.pdf`),
+        `This PDF is protected by a password. Download it again without one, or download a CSV ` +
+        `from your bank.`,
+      ],
+      [encode(`%PDF-1.7\nnot a PDF body`), `The file is not a valid PDF statement.`],
+      [
+        tooLarge,
+        `This PDF has too many pages or too much on them. Split it into smaller files, or download ` +
+        `a CSV from your bank.`,
+      ],
+    ] as const
+  ) {
+    const { result, queries } = await readPdf(bytes, [PDF_FORMAT])
+    expect(result).toEqual({ ok: false, error: words })
+    expect(queries).toEqual([])
+  }
+})
+
+// The database hands the job a Node Buffer, which pdf.js refuses; only a worker's copy hides that.
+Deno.test("statement read: on a runtime without Worker, a PDF held as a Node Buffer still reads", async () => {
+  const bytes = Buffer.from(await statementFile(`statement.pdf`))
+  const { Worker } = globalThis
+  Object.assign(globalThis, { Worker: undefined })
+  try {
+    const { result } = await readPdf(bytes, [PDF_FORMAT])
+    expect(result).toMatchObject({ ok: true, value: { rows: PDF_ROWS } })
+  } finally {
+    Object.assign(globalThis, { Worker })
+  }
+})
+
 Deno.test("statement read: a file of more rows than the kind takes is refused before its rows are kept", async () => {
   const line = `2026-01-02,Coffee,-1.00,EUR,\n`
   const result = await read(
@@ -268,6 +396,65 @@ Deno.test("statement read: a file of more rows than the kind takes is refused be
   )
   expect(result.ok).toBe(false)
   if (!result.ok) expect(result.error).toContain(`more than 5000 entries`)
+})
+
+/** Builds an uncompressed text PDF of `rowCount` balanced rows matching {@link PDF_FORMAT}. */
+function pdfWithRows(rowCount: number): Uint8Array {
+  const perPage = 101
+  const pageCount = Math.ceil(rowCount / perPage)
+  const objects: string[] = [
+    `<< /Type /Catalog /Pages 2 0 R >>`,
+    ``, // filled below once page object ids are known
+    `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`,
+  ]
+  const kids: string[] = []
+  let row = 0
+  for (let page = 0; page < pageCount; page++) {
+    const ops: string[] = [`BT`, `/F1 6 Tf`]
+    for (let i = 0; i < perPage && row < rowCount; i++, row++) {
+      const y = 800 - i * 7
+      const balance = (10_000 - (row + 1)).toFixed(2)
+      ops.push(
+        `1 0 0 1 10 ${y} Tm (02.01.2026) Tj`,
+        `1 0 0 1 130 ${y} Tm (Coffee) Tj`,
+        `1 0 0 1 350 ${y} Tm (-1.00) Tj`,
+        `1 0 0 1 450 ${y} Tm (${balance}) Tj`,
+      )
+    }
+    ops.push(`ET`)
+    const stream = ops.join(`\n`)
+    const contentId = objects.length + 1
+    objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`)
+    const pageId = objects.length + 1
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 842] ` +
+        `/Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`,
+    )
+    kids.push(`${pageId} 0 R`)
+  }
+  objects[1] = `<< /Type /Pages /Kids [${kids.join(` `)}] /Count ${pageCount} >>`
+  let body = `%PDF-1.4\n`
+  const offsets: number[] = []
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(body.length)
+    body += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`
+  }
+  const xref = body.length
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const offset of offsets) body += `${String(offset).padStart(10, `0`)} 00000 n \n`
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return encode(body)
+}
+
+Deno.test("statement read: a PDF of more rows than the kind takes is refused before its rows are kept", async () => {
+  const { result } = await readPdf(pdfWithRows(BANK_STATEMENT_IMPORT_KIND.maxRows + 1), [
+    PDF_FORMAT,
+  ])
+  expect(result).toEqual({
+    ok: false,
+    error: `The statement holds more than ${BANK_STATEMENT_IMPORT_KIND.maxRows} entries ` +
+      `or is too deeply nested. Split it into smaller files.`,
+  })
 })
 
 Deno.test("statement read: an XML file with a DTD is refused", async () => {
@@ -545,4 +732,18 @@ Deno.test("statement answer: a column past the asked header is refused, unless t
   const columns = { ...columnMapping(ANSWER)!, balance: 3 }
   await assertColumnsAsked(tx, CONTEXT.groupId, { ...columns, delimiter: `;` })
   await expect(assertColumnsAsked(tx, CONTEXT.groupId, columns)).rejects.toBeInstanceOf(ImportError)
+})
+
+Deno.test("statement read: run from source, the PDF read passes no worker, so the library starts its own", () => {
+  expect(pdfWorker(`file:///app/libs/server/transactions/statement-file.ts`, true)).toBe(undefined)
+})
+
+Deno.test("statement read: run from the server bundle, the PDF read starts the worker bundled beside it", () => {
+  expect(pdfWorker(`file:///app/dist/server/worker.js`, true)?.href).toBe(
+    `file:///app/dist/server/pdf-worker.js`,
+  )
+})
+
+Deno.test("statement read: run from the bundle on a runtime without Worker, the PDF read passes no worker, so it is not refused as broken", () => {
+  expect(pdfWorker(`file:///app/dist/server/worker.js`, false)).toBe(undefined)
 })

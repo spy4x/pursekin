@@ -39,6 +39,7 @@
 
 import { namesRegistry } from "./image-registry.ts"
 import { expect } from "@std/expect"
+import { parse as parseJsonc } from "@std/jsonc"
 import { fromFileUrl } from "@std/path"
 import { isSkipped } from "../infra/scripts/skipped-paths.ts"
 import { parse } from "@std/yaml"
@@ -773,4 +774,13 @@ Deno.test("a copy from the checkout is unowned without --chown=1000:1000, and on
     `ADD archive.tar /app`,
     `copy i18n i18n`,
   ])
+})
+
+Deno.test("server:build bundles the PDF worker beside the worker, under the name the PDF read asks for", async () => {
+  const { tasks } = parseJsonc(await read(`deno.jsonc`)) as {
+    tasks: Record<string, { command: string }>
+  }
+  expect(tasks[`server:build`].command.split(` && `)).toContain(
+    `deno bundle --platform deno -o dist/server/pdf-worker.js apps/worker/pdf-worker.ts`,
+  )
 })
