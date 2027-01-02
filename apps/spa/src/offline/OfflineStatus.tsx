@@ -185,9 +185,7 @@ function transferView(
   lookups: ConflictLookups,
 ): ConflictView {
   const server = entry.conflict?.server
-  const currencies = entry.kind !== "delete" && server
-    ? transferCurrencies(entry.payload, server, lookups)
-    : null
+  const currencies = server ? transferCurrencies(entry.payload, server, lookups) : null
   const mineLine = transferLine(
     entry.payload,
     currencies?.mineFrom ?? entry.payload.fromCurrency,
@@ -250,7 +248,7 @@ const noTranslate = (el: HTMLElement | null) => {
 function renderDiffValue(value: ConflictDiffValue, t: Translator<string>): ComponentChildren {
   if (value.kind === "text") {
     if (value.userText) return <bdi ref={noTranslate}>{value.text}</bdi>
-    return value.muted ? <span class="text-muted">{value.text}</span> : value.text
+    return value.muted ? <span class="font-normal text-muted">{value.text}</span> : value.text
   }
   if (value.kind === "money") {
     return <bdi class="tabular-nums whitespace-nowrap">{value.text}</bdi>
@@ -260,7 +258,9 @@ function renderDiffValue(value: ConflictDiffValue, t: Translator<string>): Compo
       <ul class="flex flex-col gap-1">
         {value.parts.map((part, index) => (
           <li key={index} class="flex items-baseline justify-between gap-2">
-            <span class={`min-w-0 break-words${part.unknownCategory ? " text-muted" : ""}`}>
+            <span
+              class={`min-w-0 break-words${part.unknownCategory ? " font-normal text-muted" : ""}`}
+            >
               {part.unknownCategory ? part.category : <bdi ref={noTranslate}>{part.category}</bdi>}
             </span>
             <bdi class="shrink-0 tabular-nums whitespace-nowrap">{part.amount}</bdi>
@@ -278,7 +278,7 @@ function renderDiffValue(value: ConflictDiffValue, t: Translator<string>): Compo
   if (value.unknownCount > 0) {
     if (nodes.length > 0) nodes.push(sep)
     nodes.push(
-      <span key="unknown" class="text-muted">
+      <span key="unknown" class="font-normal text-muted">
         {t.t(`OfflineStatus.unknownTags`, { count: value.unknownCount })}
       </span>,
     )
@@ -336,7 +336,10 @@ function Sides({ view }: { view: ConflictView }) {
                 class="min-w-0 font-medium text-foreground wrap-anywhere"
                 data-e2e="conflict-diff-mine"
               >
-                <span class="font-normal text-muted sm:sr-only">{t.t(`OfflineStatus.mine`)}:</span>
+                <span class="font-normal text-muted sm:sr-only">
+                  {t.t(`OfflineStatus.mine`)}
+                  {t.language === "fr" ? "\u00a0: " : ": "}
+                </span>
                 {renderDiffValue(row.mine, t)}
               </dd>
               <dd
@@ -344,7 +347,8 @@ function Sides({ view }: { view: ConflictView }) {
                 data-e2e="conflict-diff-theirs"
               >
                 <span class="font-normal text-muted sm:sr-only">
-                  {t.t(`OfflineStatus.theirs`)}:
+                  {t.t(`OfflineStatus.theirs`)}
+                  {t.language === "fr" ? "\u00a0: " : ": "}
                 </span>
                 {renderDiffValue(row.theirs, t)}
               </dd>
@@ -459,7 +463,7 @@ export function OfflineStatus(
     ) ||
     layer.transferEntries.value.some((entry) =>
       entry.payload.groupId === groupId && entry.status === "conflict" &&
-      !goneAccount(entry) && entry.kind !== "delete" && entry.conflict?.server != null
+      !goneAccount(entry) && entry.conflict?.server != null
     )
   )
   useEffect(() => {

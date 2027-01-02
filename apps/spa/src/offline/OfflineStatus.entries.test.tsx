@@ -681,4 +681,101 @@ describe("OfflineStatus conflict diffs and transfer currencies", () => {
       expect(bdi?.getAttribute("translate")).toBe("no")
     })
   })
+
+  it("keeps the server's transfer amount on a delete conflict using the server's from-account currency", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.reads.set(READ_KEYS.accounts("g-1"), { value: cachedAccounts, savedAt: 1 })
+    const deletedTransfer = (id: string, serverFromAccountId: string, memo: string) => ({
+      ...refusedTransfer(id, "Move", `TransferSync.version`),
+      kind: "delete" as const,
+      baseVersion: 1,
+      payload: {
+        groupId: "g-1",
+        fromAccountId: "a-eur",
+        toAccountId: "a-usd",
+        sentAmount: 5000,
+        receivedAmount: null,
+        memo: "Move",
+        date: "2026-11-12",
+        fromCurrency: "EUR",
+        toCurrency: "USD",
+      },
+      conflict: {
+        reason: "version" as const,
+        message: `TransferSync.version`,
+        server: {
+          id,
+          groupId: "g-1",
+          fromAccountId: serverFromAccountId,
+          toAccountId: "a-eur",
+          sentAmount: 7000,
+          receivedAmount: 6400,
+          converted: false,
+          memo,
+          date: "2026-11-12",
+          version: 2,
+          changeSequence: "2",
+          createdByUserId: 7,
+          updatedByUserId: 8,
+          createdAt: "2026-11-12T08:00:00.000Z",
+          updatedAt: "2026-11-12T09:00:00.000Z",
+        },
+      },
+    })
+    await device.transfersQueue.putEntry(deletedTransfer("x-del-same", "a-usd", "Edited on server"))
+    await device.transfersQueue.putEntry(
+      deletedTransfer("x-del-unknown", "a-missing", "Unknown account edit"),
+    )
+
+    await mountStrip(storage)
+    await eventually(() => {
+      const theirs = [...root!.querySelectorAll("[data-e2e=conflict-theirs]")]
+        .map((el) => el.textContent ?? "")
+      expect(theirs.some((line) => line.includes("$70.00") && line.includes("Edited on server")))
+        .toBe(true)
+      const unknownLine = theirs.find((line) => line.includes("Unknown account edit")) ?? ""
+      expect(unknownLine).toContain("2026-11-12")
+      expect(unknownLine).not.toContain("70")
+      expect(unknownLine).not.toContain("€")
+      expect(root!.querySelector("[data-e2e=conflict-diffs]")).toBeNull()
+    })
+  })
+
+  it("separates the side prefix from the value with a space and uses font-normal on muted fallbacks", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.transactionsQueue.putEntry(
+      queuedTx(
+        { accountId: "a-missing-1", parts: [], tagIds: [] },
+        {
+          accountId: "a-missing-2",
+          parts: [{ categoryId: "c-missing", amount: -10000, accountAmount: -10000 }],
+          tagIds: ["tag-missing"],
+        },
+      ),
+    )
+
+    await mountStrip(storage)
+    await shown("[data-e2e=conflict-diff-account]")
+    await eventually(() => {
+      const mineAccount = root!.querySelector(
+        "[data-e2e=conflict-diff-account] [data-e2e=conflict-diff-mine]",
+      )
+      expect(mineAccount?.textContent).toBe("Your version: Unknown account")
+      const mutedFallback = mineAccount?.querySelector("span.text-muted:not(.sm\\:sr-only)")
+      expect(mutedFallback?.className).toContain("font-normal")
+
+      const splitPartCat = root!.querySelector(
+        "[data-e2e=conflict-diff-split] [data-e2e=conflict-diff-theirs] li span",
+      )
+      expect(splitPartCat?.className).toContain("font-normal")
+      expect(splitPartCat?.className).toContain("text-muted")
+
+      const unknownTag = root!.querySelector(
+        "[data-e2e=conflict-diff-tags] [data-e2e=conflict-diff-theirs] span.text-muted:not(.sm\\:sr-only)",
+      )
+      expect(unknownTag?.className).toContain("font-normal")
+    })
+  })
 })
