@@ -1,4 +1,5 @@
 import type { Translator } from "@spy4x/platform/universal/i18n"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import type { ImportReason, ImportReasonCode } from "@domain/imports"
 import type { ImportKindWords } from "./import-kinds.ts"
 
@@ -10,6 +11,7 @@ export function reasonText(
   t: Translator<string>,
   words: ImportKindWords,
   reason: ImportReason,
+  formatDate?: (isoDate: string) => string,
 ): string {
   const values = {
     ...reason.values,
@@ -18,6 +20,14 @@ export function reasonText(
   const texts: Record<ImportReasonCode, () => string> = {
     savedBefore: () => t.t(`ImportReason.savedBefore`),
     matchesTransfer: () => t.t(`ImportReason.matchesTransfer`),
+    matchesEntry: () => {
+      const rawDate = String(reason.values?.date ?? ``)
+      const date = formatDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? formatDate(rawDate) : rawDate
+      return t.t(`ImportReason.matchesEntry`, {
+        entry: isolate(String(reason.values?.entry ?? ``)),
+        date: isolate(date),
+      })
+    },
     noteTitleTaken: () => t.t(`ImportReason.noteTitleTaken`),
     positionHeld: () => t.t(`ImportReason.positionHeld`),
     listedTwice: () => t.t(`ImportReason.listedTwice`),

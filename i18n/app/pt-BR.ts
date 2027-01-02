@@ -690,6 +690,7 @@ export default {
   "Import.noValidFixed": "Todas as linhas têm um problema. Corrija o arquivo e envie de novo.",
   "ImportReason.savedBefore": "Já salva",
   "ImportReason.matchesTransfer": "Corresponde a uma transferência",
+  "ImportReason.matchesEntry": "Provavelmente corresponde a “{entry}” ({date})",
   "ImportReason.noteTitleTaken": "Já existe uma nota com este título",
   "ImportReason.positionHeld": "Já está nesta conta",
   "ImportReason.listedTwice": "Aparece duas vezes neste arquivo",

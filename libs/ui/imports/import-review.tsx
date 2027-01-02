@@ -9,6 +9,7 @@
 import type { JSX } from "preact"
 import { useEffect, useRef, useState } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
+import { useFormat } from "@spy4x/preact-ui/format"
 import { SegmentedControl } from "@spy4x/preact-ui/segmented-control"
 import { Table, TableCellLabel } from "@spy4x/preact-ui/table"
 import type { ImportField, ImportRowReview } from "@domain/imports"
@@ -120,6 +121,9 @@ export function ReviewRows(props: ReviewRowsProps): JSX.Element {
 function FieldTable(props: ReviewTableProps): JSX.Element {
   const { rows, keep, words, kind, mapping } = props
   const t = useAppText()
+  const format = useFormat()
+  const dateOf = (text: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(text) ? format.utc().date(`${text}T00:00:00Z`) : text
   const columns = props.summary.fields.filter((field) =>
     !field.choice && mapping[field.key] != null
   )
@@ -189,7 +193,7 @@ function FieldTable(props: ReviewTableProps): JSX.Element {
                 >
                   {review.skip === null
                     ? t.t(`Import.willImport`)
-                    : reasonText(t, words, review.skip)}
+                    : reasonText(t, words, review.skip, dateOf)}
                 </span>
               </div>
               <KeepRow props={props} review={review} />

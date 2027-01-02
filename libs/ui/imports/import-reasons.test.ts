@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { type Catalog, createTranslator } from "@spy4x/platform/universal/i18n"
+import { isolate } from "@spy4x/preact-ui/bdi"
 import app from "@i18n/app/en.ts"
 import ar from "@i18n/app/ar.ts"
 import de from "@i18n/app/de.ts"
@@ -16,7 +17,15 @@ const ENGLISH = translator(`en`)
 const words = historyImportView(NO_STATEMENT_DATA).words
 
 /** Every value any code's words name. */
-const VALUES = { field: `amount`, currency: `JPY`, held: `USD`, stated: `EUR`, max: 200 }
+const VALUES = {
+  field: `amount`,
+  currency: `JPY`,
+  held: `USD`,
+  stated: `EUR`,
+  max: 200,
+  entry: `Coffee`,
+  date: `2026-01-10`,
+}
 
 describe("why a row is refused or left out", () => {
   for (const [language, catalog] of Object.entries({ de, ru, ar })) {
@@ -41,5 +50,33 @@ describe("why a row is refused or left out", () => {
     const t = translator(`de`, de as Catalog)
     expect(reasonText(t, words(t), { code: `fieldEmpty`, values: { field: `amount` } }))
       .toBe(`Betrag: leer`)
+  })
+
+  it("names the matched entry and date for matchesEntry, formatting ISO dates when provided", () => {
+    const reason: ImportReason = {
+      code: `matchesEntry`,
+      values: { entry: `Morning coffee`, date: `2026-01-10` },
+    }
+    expect(reasonText(ENGLISH, words(ENGLISH), reason))
+      .toBe(`Likely matches “${isolate(`Morning coffee`)}” (${isolate(`2026-01-10`)})`)
+    expect(reasonText(ENGLISH, words(ENGLISH), reason, () => `10 Jan 2026`))
+      .toBe(`Likely matches “${isolate(`Morning coffee`)}” (${isolate(`10 Jan 2026`)})`)
+  })
+
+  it("isolates mixed-direction entry and date values in matchesEntry", () => {
+    const reason: ImportReason = {
+      code: `matchesEntry`,
+      values: { entry: `قهوة الصباح!`, date: `2026-01-10` },
+    }
+    expect(reasonText(ENGLISH, words(ENGLISH), reason))
+      .toBe(`Likely matches “\u2068قهوة الصباح!\u2069” (\u20682026-01-10\u2069)`)
+
+    const arabic = translator(`ar`, ar as Catalog)
+    const latinReason: ImportReason = {
+      code: `matchesEntry`,
+      values: { entry: `Cafe (Berlin)`, date: `10 Jan 2026` },
+    }
+    expect(reasonText(arabic, words(arabic), latinReason))
+      .toBe(`يطابق على الأرجح «\u2068Cafe (Berlin)\u2069» (\u206810 Jan 2026\u2069)`)
   })
 })

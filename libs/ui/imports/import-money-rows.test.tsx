@@ -396,6 +396,33 @@ describe("a row that is left out", () => {
     expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 2 transactions`)
     expect(cell(`Status`, 1)).toBe(`Matches a transfer Import anyway`)
   })
+
+  it("names the likely matched entry and formatted date and lets the person import it anyway", async () => {
+    const rows = [
+      {
+        cells: { date: `2026-01-11`, amount: `-4.50`, payee: `CARD COFFEE SHOP` },
+        rest: {
+          skip: {
+            code: `matchesEntry` as const,
+            values: { entry: `Morning coffee`, date: `2026-01-10` },
+          },
+          overridable: true,
+        },
+      },
+    ]
+    function Page() {
+      const [keep, setKeep] = useState<number[]>([])
+      return statement(rows, { keep, onKeep: (row, on) => setKeep(on ? [row] : []) })
+    }
+    await mount(<Page />)
+    expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 0 transactions`)
+    expect(cell(`Status`, 0)).toBe(`Likely matches “Morning coffee” (10 Jan 2026) Import anyway`)
+    const box = find<HTMLElement>(`[data-e2e="import-keep"]`)
+    await act(() => {
+      box.click()
+    })
+    expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 1 transaction`)
+  })
 })
 
 describe("a row of a bank statement", () => {

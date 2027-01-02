@@ -1829,6 +1829,7 @@ ImportReason.foreignSign	08b041058a473b04
 ImportReason.fromCurrency	51416117803d6ace
 ImportReason.lineUnreadable	3028ce2dbca1d0a3
 ImportReason.listedTwice	6b517b8fb05bb099
+ImportReason.matchesEntry	c53a719caefe87b6
 ImportReason.matchesTransfer	8369ac7c360477f8
 ImportReason.noteTitleTaken	cbfa3ba290f2b18c
 ImportReason.positionHeld	de997f17293129de

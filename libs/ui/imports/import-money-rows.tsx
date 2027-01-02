@@ -192,7 +192,7 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
               </td>
             )}
             {columns.status && (
-              <td class={OWN_LINE}>
+              <td class={`${OWN_LINE} lg:min-w-44`}>
                 {review.skip !== null && (
                   <div class="flex flex-col gap-1">
                     <span
@@ -204,7 +204,7 @@ export function MoneyTable(props: ReviewTableProps): JSX.Element {
                       {MISFITS.includes(review.skip.code) && (
                         <IconExclamationCircle class="h-5 w-4 shrink-0" />
                       )}
-                      <span>{reasonText(t, words, review.skip)}</span>
+                      <span class="wrap-anywhere">{reasonText(t, words, review.skip, dateOf)}</span>
                     </span>{" "}
                     <KeepRow props={props} review={review} />
                   </div>

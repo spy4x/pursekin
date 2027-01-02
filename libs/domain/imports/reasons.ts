@@ -10,6 +10,7 @@ export const IMPORT_REASON_CODES = [
   // A review leaves a valid row out.
   "savedBefore",
   "matchesTransfer",
+  "matchesEntry",
   "noteTitleTaken",
   "positionHeld",
   "listedTwice",
