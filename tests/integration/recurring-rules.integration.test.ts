@@ -551,7 +551,7 @@ Deno.test(`repeating rules against Postgres`, async (t) => {
 
         expect(await codeOf(deleteAccount())).toBe(`ACCOUNT_HAS_RECURRING_RULES`)
         await rules.delete({ groupId: h.groupId, id: gone.id, expectedVersion: 1 }, h.owner)
-        expect(await codeOf(deleteAccount())).toBe(`ACCOUNT_HAS_RECURRING_RULES`)
+        expect(await codeOf(deleteAccount())).toBe(`ACCOUNT_HAS_DELETED_ITEMS`)
         const [{ deletedAt }] = await sql<{ deletedAt: Date }[]>`
           SELECT deleted_at FROM recurring_rules WHERE id = ${gone.id}
         `

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
 import { UnsavedGuard } from "@spy4x/preact-ui/unsaved-guard"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { isolate } from "@spy4x/preact-ui/bdi"
 import { canWrite } from "@domain/groups"
 import { DEFAULT_BASE_CURRENCY } from "@domain/money"
@@ -34,11 +35,27 @@ export function PositionEditorView(
   const t = useAppText()
   const store = positionsStore
   const groupId = selectionStore.groupId.value
+  const scope = groupId === null ? null : `${groupId}:${accountId}:${positionId ?? ``}`
   const [value, setValue] = useState<PositionEditorValue | null>(null)
   const [initial, setInitial] = useState<PositionEditorValue | null>(null)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null)
+  const [draftId, setDraftId] = useState(() => uuidV7())
   const [errors, setErrors] = useState<PositionEditorErrors>(NO_POSITION_ERRORS)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const active = loadedFor === scope
+  const currentValue = active ? value : null
+  const currentInitial = active ? initial : null
+  const currentVersion = active ? loadedVersion : null
+  useEffect(() => {
+    setValue(null)
+    setInitial(null)
+    setLoadedFor(null)
+    setLoadedVersion(null)
+    setErrors(NO_POSITION_ERRORS)
+    setDraftId(uuidV7())
+  }, [scope])
   useEffect(() => {
     if (!groupId) return
     void store.open(groupId, accountId)
@@ -57,48 +74,62 @@ export function PositionEditorView(
 
   /** Fills the fields once what they start from is read: the position, or the account's currency. */
   useEffect(() => {
-    if (value !== null || !membership) return
+    if (currentValue !== null || !membership) return
     const next = positionId === null
       ? (account ? newPositionValue(account.currency ?? DEFAULT_BASE_CURRENCY) : null)
       : position && positionValueOf(position)
     if (!next) return
     setValue(next)
     setInitial(next)
+    setLoadedFor(scope)
+    setLoadedVersion(position?.version ?? null)
     setErrors(NO_POSITION_ERRORS)
-  }, [positionId, membership?.id, position, account])
+  }, [scope, positionId, membership?.id, position, account])
 
-  const dirty = value !== null && JSON.stringify(value) !== JSON.stringify(initial)
+  const dirty = currentValue !== null &&
+    JSON.stringify(currentValue) !== JSON.stringify(currentInitial)
   const accountMissing = !account && accountsStore.groupId.value === groupId &&
     !accountsStore.loading.value && !accountsStore.listError.value
   const loading = (!membership && (groupsStore.loading.value || groupId === null)) ||
     (!accountMissing &&
-      (positionId === null ? value === null && writable : !position && !ready))
+      (positionId === null ? currentValue === null && writable : !position && !ready))
   const backTo = ACCOUNT_PATHS.account(accountId)
 
   async function save() {
-    if (!value || !groupId) return
+    if (!currentValue || !groupId) return
     setSaving(true)
     try {
-      const fields = positionRequest(value)
-      if (position) await store.update(position, fields)
-      else await store.create({ ...fields, groupId, accountId })
-      setInitial(value)
-      navigate(backTo, { replace: position === undefined })
+      const fields = positionRequest(currentValue)
+      if (positionId !== null) {
+        const version = currentVersion ?? position?.version
+        if (version === undefined) return
+        const target = position ? { ...position, version } : { groupId, id: positionId, version }
+        await store.update(target as typeof position & object, fields)
+      } else {
+        await store.create({ ...fields, groupId, accountId, id: draftId })
+        setDraftId(uuidV7())
+      }
+      setInitial(currentValue)
+      navigate(backTo, { replace: positionId === null })
       toasts.success({
-        title: position ? t.t(`PositionToasts.savedTitle`) : t.t(`PositionToasts.createdTitle`),
+        title: positionId !== null
+          ? t.t(`PositionToasts.savedTitle`)
+          : t.t(`PositionToasts.createdTitle`),
         body: fields.ticker,
-        dataE2E: position ? `position-saved` : `position-created`,
+        dataE2E: positionId !== null ? `position-saved` : `position-created`,
       })
     } catch (cause) {
       const refusal = positionRefusal(cause, POSITION_MESSAGES.save)
       setErrors(refusal)
-      if (!position) return
+      if (positionId === null) return
       await store.refresh()
       // A conflict shows the other member's position, so Save stays hidden until a change on it.
-      const latest = store.positions.value.find((item) => item.id === position.id)
+      const latest = store.positions.value.find((item) => item.id === positionId)
       if (refusal.form === POSITION_MESSAGES.conflict && latest) {
-        setValue(positionValueOf(latest))
-        setInitial(positionValueOf(latest))
+        const next = positionValueOf(latest)
+        setValue(next)
+        setInitial(next)
+        setLoadedVersion(latest.version)
       }
     } finally {
       setSaving(false)
@@ -115,11 +146,12 @@ export function PositionEditorView(
         loading={loading}
         notFound={!!membership && (accountMissing || (positionId !== null && !position && ready))}
         position={position ?? null}
-        value={value ??
+        value={currentValue ??
           (position
             ? positionValueOf(position)
             : newPositionValue(account?.currency ?? DEFAULT_BASE_CURRENCY))}
-        onChange={(next) => setValue((current) => current && { ...current, ...next })}
+        onChange={(next) =>
+          setValue((current) => active && current ? { ...current, ...next } : current)}
         errors={errors}
         saving={saving}
         dirty={dirty}
@@ -128,8 +160,9 @@ export function PositionEditorView(
           ? async () => {
             setDeleting(true)
             try {
-              await store.delete(position)
-              setInitial(value)
+              const version = currentVersion ?? position.version
+              await store.delete({ ...position, version })
+              setInitial(currentValue)
               navigate(backTo)
               toasts.success({
                 title: t.t(`PositionToasts.deletedTitle`),
@@ -137,8 +170,16 @@ export function PositionEditorView(
                 dataE2E: `position-deleted`,
               })
             } catch (cause) {
-              setErrors(positionRefusal(cause, POSITION_MESSAGES.delete))
-              void store.refresh()
+              const refusal = positionRefusal(cause, POSITION_MESSAGES.delete)
+              setErrors(refusal)
+              await store.refresh()
+              const latest = store.positions.value.find((item) => item.id === position.id)
+              if (refusal.form === POSITION_MESSAGES.conflict && latest) {
+                const next = positionValueOf(latest)
+                setValue(next)
+                setInitial(next)
+                setLoadedVersion(latest.version)
+              }
             } finally {
               setDeleting(false)
             }
@@ -158,7 +199,7 @@ export function PositionEditorView(
           leave: t.t(`AccountsView.discardLeave`),
           stay: t.t(`AccountsView.discardStay`),
         }}
-        onDiscard={() => setValue(initial)}
+        onDiscard={() => setValue(currentInitial)}
       />
     </>
   )

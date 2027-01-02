@@ -6,6 +6,7 @@ import { PlanError, type PlanErrorCode, toPlanRefusal } from "@domain/billing"
 import { TagError } from "@domain/tags"
 import { AccountError } from "@domain/accounts"
 import { CategoryError } from "@domain/categories"
+import { GoalError } from "@domain/goals"
 import { IdempotencyError } from "@spy4x/server/idempotency"
 import { APIContext } from "../../_types.ts"
 import { PasswordLockedError, passwordLockedMessage } from "../../services/password-locked.ts"
@@ -32,7 +33,7 @@ export type GroupFeatureErrorCode =
   | "TAG_LIMIT_REACHED"
   | "ACCOUNT_LIMIT_REACHED"
   | "CATEGORY_LIMIT_REACHED"
-  | "CATEGORY_NAME_TAKEN"
+  | "GOAL_LIMIT_REACHED"
   | "VIEW_ONLY"
 
 export class GroupFeatureError extends Error {
@@ -102,9 +103,9 @@ const ERROR_DEFINITIONS: Record<GroupFeatureErrorCode, ErrorDefinition> = {
     status: 409,
     message: "The other group has no room for this group's categories",
   },
-  CATEGORY_NAME_TAKEN: {
+  GOAL_LIMIT_REACHED: {
     status: 409,
-    message: "The other group already has a category with the same name",
+    message: "The other group has no room for this group's goals",
   },
   USER_NOT_ACTIVE: { status: 401, message: "Authentication required" },
 }
@@ -140,9 +141,11 @@ export function groupErrorResponse(c: Context<APIContext>, error: unknown): Resp
     // And moves the accounts, which may not fit under the other group's cap.
     : error instanceof AccountError && error.code === "ACCOUNT_LIMIT_REACHED"
     ? error.code
-    // And the categories, which may not fit, or meet a category of the same name there.
-    : error instanceof CategoryError &&
-        (error.code === "CATEGORY_LIMIT_REACHED" || error.code === "CATEGORY_NAME_TAKEN")
+    // And the categories, which may not fit either.
+    : error instanceof CategoryError && error.code === "CATEGORY_LIMIT_REACHED"
+    ? error.code
+    // And the goals, which may not fit under the other group's cap.
+    : error instanceof GoalError && error.code === "GOAL_LIMIT_REACHED"
     ? error.code
     : "INTERNAL_ERROR"
   const definition = ERROR_DEFINITIONS[code]

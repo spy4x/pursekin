@@ -1,13 +1,13 @@
 import { type } from "arktype"
 import type { Query } from "@spy4x/platform/cqrs"
-import { moneyDecimalString } from "@spy4x/platform/universal/money"
+import { type ExchangeRate, moneyDecimalString } from "@spy4x/platform/universal/money"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
 import { addDays } from "@spy4x/time/tz"
 import { shiftMonth } from "@spy4x/time/date"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 import { BudgetBand, BudgetMethod, type BudgetMonth, topLevelEnvelopes } from "@domain/budgets"
 import { type Actor, LANGUAGES } from "@domain/identity"
-import { amountDecimals } from "@domain/money"
+import { amountDecimals, convertAmount } from "@domain/money"
 import { type RecurringRule, upcomingDates } from "@domain/recurring"
 import type { Ledger } from "@domain/transactions"
 
@@ -176,6 +176,12 @@ export interface InsightFactsInput {
   categories: readonly InsightCategory[]
   /** The household's live repeating expenses that are not paused. */
   recurring: readonly InsightRecurringRule[]
+  /** The household's first recorded entry date (`YYYY-MM-DD`), or `null` when it has none. */
+  firstEntryDate: string | null
+  /** The household's main currency code, used to rank repeating charges. */
+  baseCurrency: string
+  /** Exchange rates from foreign repeating-charge currencies into {@link baseCurrency}. */
+  rates: ReadonlyMap<string, ExchangeRate>
 }
 
 /** `numerator / denominator` in basis points, rounded toward zero, without leaving safe integers. */
@@ -198,6 +204,8 @@ function growthFacts(input: InsightFactsInput, named: Map<string, InsightCategor
   if (ledgers.length < 4) return []
   const last = ledgers[ledgers.length - 1]
   const before = ledgers.slice(-4, -1)
+  if (input.firstEntryDate === null || input.firstEntryDate > before[0].from) return []
+  if ([...before, last].some((ledger) => ledger.spendingLeftOut.length > 0)) return []
   const facts: Omit<CategoryGrowthFact, `id`>[] = []
   for (const row of last.categories) {
     const category = named.get(row.categoryId)
@@ -274,9 +282,9 @@ function overrunFacts(input: InsightFactsInput, named: Map<string, InsightCatego
 }
 
 function recurringFacts(input: InsightFactsInput, named: Map<string, InsightCategory>) {
-  const { today, lastMonth } = input
+  const { today, lastMonth, baseCurrency, rates } = input
   const yearEnd = addDays(today, 364)
-  const facts: Omit<RecurringChargeFact, `id`>[] = []
+  const entries: { fact: Omit<RecurringChargeFact, `id`>; convertedYearly: number | null }[] = []
   for (const rule of input.recurring) {
     const category = named.get(rule.categoryId)
     if (!category) continue
@@ -284,23 +292,56 @@ function recurringFacts(input: InsightFactsInput, named: Map<string, InsightCate
     const dates = upcomingDates(rule, today, 366, yearEnd)
     const yearly = dates.length * rule.amount
     if (yearly <= 0 || !Number.isSafeInteger(yearly)) continue
-    facts.push({
-      kind: InsightFactKind.RECURRING_CHARGE,
-      category: { id: category.id, name: category.name },
-      currency: rule.currency,
-      monthly: Math.round(yearly / 12),
-      yearly,
-      filter: {
-        categoryId: category.id,
-        from: shiftMonth(`${lastMonth}-01`, -11).slice(0, 7),
-        to: lastMonth,
+    let convertedYearly: number | null = null
+    if (rule.currency === baseCurrency) {
+      convertedYearly = yearly
+    } else {
+      const result = convertAmount(
+        yearly,
+        rule.currency,
+        baseCurrency,
+        rates.get(rule.currency) ?? null,
+      )
+      convertedYearly = result.ok ? result.value : null
+    }
+    entries.push({
+      fact: {
+        kind: InsightFactKind.RECURRING_CHARGE,
+        category: { id: category.id, name: category.name },
+        currency: rule.currency,
+        monthly: Math.round(yearly / 12),
+        yearly,
+        filter: {
+          categoryId: category.id,
+          from: shiftMonth(`${lastMonth}-01`, -11).slice(0, 7),
+          to: lastMonth,
+        },
       },
+      convertedYearly,
     })
   }
-  return facts.sort((a, b) => b.yearly - a.yearly).slice(0, MAX_FACTS_PER_KIND)
+  return entries
+    .sort((a, b) => {
+      if (a.convertedYearly !== null && b.convertedYearly !== null) {
+        return b.convertedYearly - a.convertedYearly || b.fact.yearly - a.fact.yearly
+      }
+      if (a.convertedYearly !== null) return -1
+      if (b.convertedYearly !== null) return 1
+      return b.fact.yearly - a.fact.yearly
+    })
+    .slice(0, MAX_FACTS_PER_KIND)
+    .map(({ fact }) => fact)
 }
 
 function savingsPeriod(ledgers: readonly Ledger[]): SavingsPeriod | null {
+  if (
+    ledgers.some((ledger) =>
+      ledger.leftOut.length > 0 || ledger.incomeLeftOut.length > 0 ||
+      ledger.spendingLeftOut.length > 0
+    )
+  ) {
+    return null
+  }
   const income = sum(ledgers.map((ledger) => ledger.income))
   const spending = sum(ledgers.map((ledger) => ledger.spending))
   if (income === null || spending === null || income <= 0) return null

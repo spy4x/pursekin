@@ -207,14 +207,43 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
       },
     )
 
-    await step(`sends only on the exact day: not a day before, not a day after`, async () => {
+    await step(`catches up once after a missed reminder day`, async () => {
       const h = await household()
       await h.rule()
       await choose(h, h.viewer, 3)
 
       expect(await run(`2027-02-25T12:00:00Z`)).toEqual({ sent: 0 })
-      expect(await run(`2027-02-27T12:00:00Z`)).toEqual({ sent: 0 })
-      expect(await inbox(h.viewer)).toEqual([])
+      expect(await run(`2027-02-27T12:00:00Z`)).toEqual({ sent: 1 })
+      expect(await run(`2027-03-01T12:00:00Z`)).toEqual({ sent: 0 })
+      expect((await inbox(h.viewer)).map((row) => row.payload.days)).toEqual([2])
+      expect(await pushes(h.viewer)).toBe(1)
+    })
+
+    await step(`reminds each member of late additions through the due date`, async () => {
+      const h = await household()
+      await choose(h, h.viewer, 3)
+      await choose(h, h.editor, 7)
+      await choose(h, h.owner, 3)
+      await h.rule()
+      expect(await run(`2027-03-01T12:00:00Z`)).toEqual({ sent: 3 })
+      expect((await inbox(h.viewer))[0].payload.days).toBe(0)
+      await h.rule({ memo: `Gym` })
+      expect(await run(`2027-03-02T12:00:00Z`)).toEqual({ sent: 0 })
+    })
+
+    await step(`reminds once for each date in the window, without a skipped one`, async () => {
+      const h = await household()
+      const daily = await h.rule({
+        rrule: `FREQ=DAILY;INTERVAL=1`,
+        startDate: `2027-02-27`,
+        endDate: `2027-03-02`,
+      })
+      await sql`UPDATE recurring_rules SET skipped_dates = ARRAY['2027-02-28']::date[]
+        WHERE id = ${daily.id}`
+      await choose(h, h.viewer, 7)
+
+      expect(await run(THREE_DAYS_BEFORE)).toEqual({ sent: 3 })
+      expect((await inbox(h.viewer)).map((row) => row.payload.days)).toEqual([1, 3, 4])
     })
 
     await step(`follows the count left after the schedule of a counted rule changed`, async () => {
@@ -531,6 +560,7 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         brand: { webAppUrl: `https://app.example.com` },
         log: (line) => lines.push(line),
         subscribers: SUBSCRIBERS,
+        now: () => new Date(THREE_DAYS_BEFORE),
         ...overrides,
       })
 
@@ -590,6 +620,27 @@ Deno.test(`the bill reminders job against Postgres`, async (t) => {
         expect(await pushes(h.viewer)).toBe(1)
       },
     )
+
+    await step(`drops mail delayed past the due date`, async () => {
+      const { id } = await queued()
+      await mail(id, { now: () => new Date(`2027-03-02T12:00:00Z`) })
+      expect(sender.sent).toEqual([])
+    })
+
+    await step(`mails the days left in the household when the mail runs`, async () => {
+      const { h, id } = await queued()
+      await sql`UPDATE groups SET time_zone = 'Pacific/Auckland' WHERE id = ${h.groupId}`
+      await mail(id, { now: () => new Date(`2027-02-26T20:00:00Z`) })
+      expect(sender.sent[0].subject).toBe(`Rent is due in 2 days`)
+    })
+
+    await step(`mails a household whose time zone only Intl knows`, async () => {
+      const { h, id } = await queued()
+      // Intl knows this old name; Postgres refuses it.
+      await sql`UPDATE groups SET time_zone = 'US/Pacific-New' WHERE id = ${h.groupId}`
+      await mail(id)
+      expect(sender.sent[0].subject).toBe(`Rent is due in 3 days`)
+    })
 
     await step(
       `mails one reminder to the first proven address, in the saved language`,

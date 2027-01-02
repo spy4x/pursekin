@@ -332,6 +332,8 @@ export default {
     "This account has transactions, so it can't be deleted. Archive it instead.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "Recurring transactions use this account, so it can't be deleted. Archive it instead.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "Deleted transactions, one-off or recurring, still use this account. You can delete the account about 30 days after they were deleted. Archive it for now.",
   "Reason.RECURRING_RULE_NOT_FOUND": "This recurring transaction no longer exists.",
   "ImportIssue.categoryParentMissing": "Its parent isn't among the file's categories.",
   "ImportIssue.categoryParentArchived": "It's in use, but its parent is archived.",

@@ -65,6 +65,13 @@ describe(`the goals store`, () => {
     expect(store.goals.value.map((item) => item.id)).toEqual([`g-1`, `g-2`, `g-3`])
   })
 
+  it(`forwards a provided id on create so retries reuse the same id`, async () => {
+    const { store, sent } = harness()
+    await store.open(groupId)
+    await store.create({ ...fields, groupId, id: `draft-1` })
+    expect(sent).toEqual([{ name: `create`, input: { ...fields, groupId, id: `draft-1` } }])
+  })
+
   it(`sends the version it read with an update, and shows the saved goal`, async () => {
     const { store, sent } = harness()
     await store.open(groupId)

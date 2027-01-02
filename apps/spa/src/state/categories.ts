@@ -174,6 +174,9 @@ export function createCategoriesStore(
     return current !== null && !sameFields(current, current.base)
   })
   let reads = 0
+  let resets = 0
+  /** What the last failed read left in `listError`: a later read clears that, never a refusal. */
+  let readError: Message | null = null
   /** The id of the new category in the editor: every Save of that draft sends it. */
   let draftId = ""
 
@@ -195,10 +198,10 @@ export function createCategoriesStore(
       )
       if (read !== reads || groupId.value !== id) return
       categories.value = value
-      listError.value = null
+      if (listError.value === readError) listError.value = null
     } catch (cause) {
       if (read !== reads || groupId.value !== id) return
-      listError.value = describeError(cause, CATEGORY_MESSAGES.load)
+      listError.value = readError = describeError(cause, CATEGORY_MESSAGES.load)
     } finally {
       if (read === reads) loading.value = false
     }
@@ -210,6 +213,7 @@ export function createCategoriesStore(
       reset()
       groupId.value = nextGroupId
     }
+    listError.value = null
     return refresh()
   }
 
@@ -321,41 +325,54 @@ export function createCategoriesStore(
       color: current.color,
       aliases: current.aliases,
     }
+    const started = resets
+    const sentDraft = draftId
+    const sameGroup = () => resets === started && groupId.value === forGroup
+    const sameForm = () => sameGroup() && form.value === current
     saving.value = true
     formErrors.value = NO_ERRORS
+    listError.value = null
     try {
       const { category } = current.id === null
-        ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
+        ? await dependencies.create({ groupId: forGroup, id: sentDraft, ...fields })
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
           version: current.version,
           ...fields,
         })
+      if (current.id === null && draftId === sentDraft) draftId = dependencies.newId()
+      if (!sameGroup()) return null
       keep(category)
-      form.value = toForm(category)
+      if (sameForm()) form.value = toForm(category)
       return category
     } catch (cause) {
+      if (!sameGroup()) return null
       const code = categoryCode(cause)
       if (code === "CATEGORY_NOT_FOUND" && namesField(cause, "parentId")) {
         await refresh()
-        formErrors.value = { ...NO_ERRORS, parent: CATEGORY_MESSAGES.parentGone }
+        if (sameForm()) formErrors.value = { ...NO_ERRORS, parent: CATEGORY_MESSAGES.parentGone }
       } else if (code === "VERSION_CONFLICT" || code === "CATEGORY_NOT_FOUND") {
         await refresh()
+        if (!sameGroup()) return null
         const latest = current.id === null ? undefined : byId.value.get(current.id)
-        form.value = latest ? toForm(latest) : null
-        formErrors.value = {
-          ...NO_ERRORS,
-          form: latest && code === "VERSION_CONFLICT"
-            ? CATEGORY_MESSAGES.conflict
-            : CATEGORY_MESSAGES.gone,
+        if (sameForm()) {
+          form.value = latest ? toForm(latest) : null
+          formErrors.value = {
+            ...NO_ERRORS,
+            form: latest && code === "VERSION_CONFLICT"
+              ? CATEGORY_MESSAGES.conflict
+              : CATEGORY_MESSAGES.gone,
+          }
         }
-      } else if (code === "CATEGORY_NAME_TAKEN") {
-        formErrors.value = { ...NO_ERRORS, name: nameTaken(fields, fields.name) }
       } else if (code === "CATEGORY_TREE_INVALID") {
         // Another member changed the tree since the form was opened: show it as it is now.
         await refresh()
-        formErrors.value = { ...NO_ERRORS, form: CATEGORY_MESSAGES.treeChanged }
+        if (sameForm()) formErrors.value = { ...NO_ERRORS, form: CATEGORY_MESSAGES.treeChanged }
+      } else if (!sameForm()) {
+        return null
+      } else if (code === "CATEGORY_NAME_TAKEN") {
+        formErrors.value = { ...NO_ERRORS, name: nameTaken(fields, fields.name) }
       } else if (code === "CATEGORY_LIMIT_REACHED") {
         formErrors.value = { ...NO_ERRORS, form: LIMIT }
       } else if (planRefusal(cause)) {
@@ -375,7 +392,7 @@ export function createCategoriesStore(
       }
       return null
     } finally {
-      saving.value = false
+      if (resets === started) saving.value = false
     }
   }
 
@@ -387,6 +404,8 @@ export function createCategoriesStore(
     const forGroup = groupId.value
     const category = byId.value.get(id)
     if (!forGroup || !category || pendingId.value) return null
+    const started = resets
+    const sameGroup = () => resets === started && groupId.value === forGroup
     pendingId.value = id
     listError.value = null
     listPlan.value = null
@@ -397,6 +416,7 @@ export function createCategoriesStore(
         version: category.version,
         archived,
       })
+      if (!sameGroup()) return null
       keep(result.category, ...result.children)
       if (form.value && form.value.id !== null) {
         const changed = byId.value.get(form.value.id)
@@ -406,8 +426,11 @@ export function createCategoriesStore(
       }
       return result
     } catch (cause) {
+      if (!sameGroup()) return null
       const code = categoryCode(cause)
       const plan = planRefusal(cause)
+      if (code === "VERSION_CONFLICT" || code === "CATEGORY_NOT_FOUND") await refresh()
+      if (!sameGroup()) return null
       listError.value = code === "VERSION_CONFLICT"
         ? CATEGORY_MESSAGES.conflict
         : code === "CATEGORY_NOT_FOUND"
@@ -420,15 +443,16 @@ export function createCategoriesStore(
         ? null
         : describeError(cause, CATEGORY_MESSAGES.change)
       listPlan.value = plan
-      if (code === "VERSION_CONFLICT" || code === "CATEGORY_NOT_FOUND") await refresh()
       return null
     } finally {
-      pendingId.value = null
+      // After a switch the pending change, if any, is the next household's.
+      if (sameGroup()) pendingId.value = null
     }
   }
 
   function reset(): void {
     reads++
+    resets++
     groupId.value = null
     categories.value = []
     loading.value = false

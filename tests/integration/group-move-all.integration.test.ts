@@ -729,6 +729,8 @@ Deno.test("moving all of a group's data", async (t) => {
           counts: {
             accounts: 0,
             categories: 0,
+            categoriesMerged: 0,
+            limitsKept: 0,
             transactions: 0,
             transfers: 0,
             recurringRules: 0,
@@ -1002,24 +1004,6 @@ Deno.test("moving all of a group's data", async (t) => {
           { id: old, name: "Old", parent: null, archived: true, version: 2 },
           { id: theirs, name: "Theirs", parent: null, archived: false, version: 1 },
         ])
-      },
-    )
-
-    await t.step(
-      "refuses whole when a moved category would share a name with one of its new siblings (D3)",
-      async () => {
-        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
-        const { editor, from, to, ids, notes } = await seed(sql, ["a"])
-        await insertCategory(sql, to, "FÓOD", editor)
-        const food = await insertCategory(sql, from, "Food", editor)
-
-        const refused = await refusal(
-          app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP),
-        )
-
-        expect(refused).toMatchObject({ code: "CATEGORY_NAME_TAKEN" })
-        expect((await categoriesOf(sql, from)).map((category) => category.id)).toEqual([food])
-        expect((await notes.list(from, { limit: 10 })).notes.map((note) => note.id)).toEqual(ids)
       },
     )
 
@@ -1537,13 +1521,13 @@ Deno.test("moving all of a group's data", async (t) => {
           `,
         ]
 
-        // A category of the same name in the target refuses the categories' move, and with it all.
-        const clash = await insertCategory(sql, to, "Food", editor)
+        // A full plan in the target refuses the categories' move, and with it all.
+        await insertCategory(sql, to, "Full", editor)
         const before = await memoryOf(from)
-        expect(await refusal(app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)))
-          .toMatchObject({ code: "CATEGORY_NAME_TAKEN" })
+        const full = { ...NO_CAP, maxCategories: 1 }
+        expect(await refusal(app.moveAll({ fromGroupId: from, toGroupId: to }, editor, full)))
+          .toMatchObject({ code: "PLAN_LIMIT_REACHED", entitlement: "maxCategories" })
         expect(await memoryOf(from)).toEqual(before)
-        await sql`UPDATE categories SET name = 'Food elsewhere' WHERE id = ${clash}`
 
         const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)
 
@@ -1580,13 +1564,13 @@ Deno.test("moving all of a group's data", async (t) => {
           `,
         ]
 
-        // A category of the same name in the target refuses the categories' move, and with it all.
-        const clash = await insertCategory(sql, to, "Food", editor)
+        // A full plan in the target refuses the categories' move, and with it all.
+        await insertCategory(sql, to, "Full", editor)
         const before = await formatsOf(from)
-        expect(await refusal(app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)))
-          .toMatchObject({ code: "CATEGORY_NAME_TAKEN" })
+        const full = { ...NO_CAP, maxCategories: 1 }
+        expect(await refusal(app.moveAll({ fromGroupId: from, toGroupId: to }, editor, full)))
+          .toMatchObject({ code: "PLAN_LIMIT_REACHED", entitlement: "maxCategories" })
         expect(await formatsOf(from)).toEqual(before)
-        await sql`UPDATE categories SET name = 'Food elsewhere' WHERE id = ${clash}`
 
         const result = await app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP)
 
@@ -1673,7 +1657,7 @@ Deno.test("moving all of a group's data", async (t) => {
         const { editor, from, to } = await seed(sql, [])
         const food = await insertCategory(sql, from, "Food", editor)
         const fun = await insertCategory(sql, from, "Fun", editor)
-        await insertCategory(sql, to, "Food", editor)
+        await insertCategory(sql, to, "Full", editor)
         const limit = await insertBudget(sql, from, food, "2026-11-01", editor)
         const move = await insertBudgetMove(
           sql,
@@ -1683,10 +1667,13 @@ Deno.test("moving all of a group's data", async (t) => {
         )
 
         const refused = await refusal(
-          app.moveAll({ fromGroupId: from, toGroupId: to }, editor, NO_CAP),
+          app.moveAll({ fromGroupId: from, toGroupId: to }, editor, {
+            ...NO_CAP,
+            maxCategories: 1,
+          }),
         )
 
-        expect(refused).toMatchObject({ code: "CATEGORY_NAME_TAKEN" })
+        expect(refused).toMatchObject({ code: "PLAN_LIMIT_REACHED", entitlement: "maxCategories" })
         expect((await budgetsOf(sql, from)).map((row) => row.id)).toEqual([limit])
         expect((await budgetMovesOf(sql, from)).map((row) => row.id)).toEqual([move])
         expect(await budgetsOf(sql, to)).toEqual([])
@@ -1726,6 +1713,8 @@ Deno.test("moving all of a group's data", async (t) => {
             tags: 0,
             accounts: 1,
             categories: 0,
+            categoriesMerged: 0,
+            limitsKept: 0,
             transactions: 0,
             transfers: 0,
             recurringRules: 0,

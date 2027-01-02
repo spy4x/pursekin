@@ -29,7 +29,8 @@ const ENTRY_READ_MAX_TOKENS = 1_000
 
 /**
  * What the clip read needs: the actor's role, the household's AI switch, the server's AI provider
- * (`null` when none is set), the monthly counter of clip reads, and the clock for the month.
+ * (`null` when none is set), the monthly counter of purchase and entry reads, and the clock for the
+ * month.
  */
 export interface ClipHandlerDependencies {
   groups: GroupRoleLookup

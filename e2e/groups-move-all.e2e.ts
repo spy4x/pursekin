@@ -103,8 +103,9 @@ test.describe("moving all of a group's data", () => {
       await dialog.locator("[data-e2e=group-move-all-to]").selectOption({ label: "Target" })
       await dialog.locator("[data-e2e=group-move-all-submit]").click()
       await expect(dialog.locator("[data-e2e=group-move-all-done]")).toContainText(
-        `Moved 3 notes from "Source" to "Target".`,
+        `Moved everything from "Source" to "Target".`,
       )
+      await expect(dialog.locator("[data-e2e=group-move-all-done]")).toContainText("3 notes")
       await expect(watcherPage.locator("[data-e2e=note-item-title]")).toHaveCount(3)
 
       // The emptied group can be deleted from the same dialog, once nobody pays for it.

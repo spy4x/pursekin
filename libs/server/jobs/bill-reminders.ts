@@ -1,7 +1,8 @@
 import type postgres from "postgres"
 import { NotificationKind } from "@domain/notifications"
-import { isOccurrence, type RecurringRule } from "@domain/recurring"
+import { type RecurringRule, upcomingDates } from "@domain/recurring"
 import { TransactionKind } from "@domain/transactions"
+import { parseIsoDate } from "@spy4x/time/date"
 import { addDays } from "@spy4x/time/tz"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { createNotification } from "../notifications/create-notification.ts"
@@ -50,6 +51,7 @@ interface Bill {
   rrule: string
   startDate: string
   endDate: string | null
+  skippedDates: string[]
   count: number | null
   progress: RecurringRule[`progress`]
 }
@@ -64,11 +66,12 @@ export function billRemindersJob(deps: BillRemindersDeps): JobHandler {
 
 /**
  * For each member who chose a lead of N days, tells them of each live, unpaused expense rule of
- * the household that falls on its date today (in the household's time zone) plus N, unless that
- * date is skipped, and only once the household's local hour is {@link BILL_REMINDER_HOUR} or
- * later, so a phone is not woken at midnight; the record below keeps the later hourly runs of that
- * day from sending again. `made_through` is not read: the entries job may have made today's entry
- * already, which would silence every reminder on the day itself.
+ * the household that falls due from today (in the household's time zone) through N days ahead,
+ * skipped dates left out, so a rule added late or a missed run still gets its reminder. It does so
+ * only once the household's local hour is {@link BILL_REMINDER_HOUR} or later, so a phone is not
+ * woken at midnight; the record below keeps later runs from sending again. `made_through` is not
+ * read: the entries job may have made today's entry already, which would silence every reminder on
+ * the day itself.
  *
  * The record of member, rule and date is written first, in the notification's transaction, and
  * the notification only when that insert wrote a row: a rerun, or a second run at the same time,
@@ -95,13 +98,16 @@ export async function sendBillReminders(deps: BillRemindersDeps): Promise<{ sent
   while (true) {
     const settings: Setting[] = await readSettings(sql, days, after, batch)
     for (const setting of settings) {
-      const target = addDays(setting.today, setting.daysBefore)
+      const { today, daysBefore } = setting
+      const through = addDays(today, daysBefore)
       let afterRule: string | null = null
       while (true) {
-        const bills: Bill[] = await readBills(sql, setting.groupId, target, afterRule, batch)
+        const bills: Bill[] = await readBills(sql, setting, through, afterRule, batch)
         for (const bill of bills) {
-          if (!isOccurrence(bill, target)) continue
-          sent += await sendOnce(sql, setting, bill, target)
+          const rule = { ...bill, madeThrough: null }
+          for (const date of upcomingDates(rule, today, daysBefore + 1, through)) {
+            sent += await sendOnce(sql, setting, bill, date)
+          }
         }
         if (bills.length < batch) break
         afterRule = bills[bills.length - 1].id
@@ -116,13 +122,13 @@ async function sendOnce(
   sql: postgres.Sql,
   setting: Setting,
   bill: Bill,
-  target: string,
+  date: string,
 ): Promise<number> {
   return await sql.begin(async (tx) => {
     const id = setting.email ? uuidV7() : null
     const inserted = await tx`
       INSERT INTO bill_reminders_sent (user_id, rule_id, occurrence_date, id)
-      VALUES (${setting.userId}, ${bill.id}, ${target}, ${id})
+      VALUES (${setting.userId}, ${bill.id}, ${date}, ${id})
       ON CONFLICT DO NOTHING
       RETURNING 1
     `
@@ -135,7 +141,7 @@ async function sendOnce(
         title: bill.title,
         amount: bill.amount,
         currency: bill.currency,
-        days: setting.daysBefore,
+        days: (parseIsoDate(date) - parseIsoDate(setting.today)) / 86_400_000,
       },
       link: `/recurring?group=${setting.groupId}`,
     }, { push: true })
@@ -170,14 +176,14 @@ async function readSettings(
 }
 
 /**
- * Live, unpaused expense rules of a household that may fall on `target`: begun, not ended and not
- * skipped there, after `after` in id order, at most `limit`. The repeat itself is checked by the
- * caller. A rule's title is its memo, else its category's name.
+ * Live, unpaused expense rules of a household that may fall between its today and `through`: begun
+ * and not ended, after `after` in id order, at most `limit`. The repeat and the skipped dates are
+ * checked by the caller. A rule's title is its memo, else its category's name.
  */
 async function readBills(
   sql: postgres.Sql,
-  groupId: string,
-  target: string,
+  { groupId, today }: Setting,
+  through: string,
   after: string | null,
   limit: number,
 ): Promise<Bill[]> {
@@ -185,14 +191,14 @@ async function readBills(
     SELECT rules.id, COALESCE(NULLIF(rules.memo, ''), categories.name) AS title,
       rules.amount::text AS amount, rules.currency, rules.rrule,
       to_char(rules.start_date, 'YYYY-MM-DD') AS start_date,
-      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count, rules.progress
+      to_char(rules.end_date, 'YYYY-MM-DD') AS end_date, rules.count, rules.progress,
+      ARRAY(SELECT to_char(d, 'YYYY-MM-DD') FROM unnest(rules.skipped_dates) AS d) AS skipped_dates
     FROM recurring_rules AS rules
     INNER JOIN categories ON categories.group_id = rules.group_id AND categories.id = rules.category_id
     WHERE rules.group_id = ${groupId} AND rules.deleted_at IS NULL AND rules.paused_reason IS NULL
       AND rules.kind = ${TransactionKind.EXPENSE}
-      AND rules.start_date <= ${target}::date
-      AND (rules.end_date IS NULL OR rules.end_date >= ${target}::date)
-      AND NOT (${target}::date = ANY(rules.skipped_dates))
+      AND rules.start_date <= ${through}::date
+      AND (rules.end_date IS NULL OR rules.end_date >= ${today}::date)
       AND (${after}::uuid IS NULL OR rules.id > ${after}::uuid)
     ORDER BY rules.id
     LIMIT ${limit}

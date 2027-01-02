@@ -50,7 +50,8 @@ between two accounts in the same currency.
   anyway** on that row.
 - **You imported the wrong file.** Open the import again under **Your recent imports** and press
   **Undo import**. Its transactions move to the deleted ones, where you can restore them for 30
-  days.
+  days. That list shows only the latest 200, so after undoing a larger import, import the file again
+  instead.
 - **You can't import at all.** The public demo and guest accounts can't import files, and neither
   can a viewer.<!-- cloud --> On the cloud, the household needs a plan.<!-- /cloud -->
 

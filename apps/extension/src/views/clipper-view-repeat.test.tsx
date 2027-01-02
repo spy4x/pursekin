@@ -236,6 +236,24 @@ describe("ClipperView on a subscription's page", () => {
     expect([...rows].filter((row) => row.textContent?.includes("Repeating")).length).toBe(1)
   })
 
+  it("stops asking for the total once it is typed, while the split is still unfinished", async () => {
+    const { sent } = fakes(kept())
+    await popup()
+    await type("#transaction-amount", "")
+    await press("transaction-split")
+    await press("transaction-save")
+    const total = () => shown("transaction-amount-field")
+    expect(total()).toContain("Type an amount.")
+    expect(document.activeElement?.id).toBe("transaction-amount")
+
+    await type("#transaction-amount", "10")
+    expect(total()).not.toContain("Type an amount.")
+    await press("transaction-save")
+    expect(total()).not.toContain("Type an amount.")
+    expect(document.activeElement?.id).toBe("transaction-part-amount-0")
+    expect(added(sent)).toEqual([])
+  })
+
   it("moves to the split it cannot repeat, and to the leap day it cannot start on", async () => {
     fakes(kept(), { draft: { repeat: "year", date: "2028-02-29" } })
     await popup()

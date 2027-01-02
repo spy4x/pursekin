@@ -1,4 +1,5 @@
 import { NOTE_PATHS, TRANSACTION_PATHS } from "@ui/shell/progressive.tsx"
+import type { UnsentView } from "../modules.ts"
 import { appPorts, reviewChanges, type ReviewPorts } from "./review-changes.ts"
 
 /**
@@ -13,6 +14,20 @@ export function reviewEntries(
   ports?: ReviewPorts,
 ): void {
   reviewChanges(groupId, () => navigate(TRANSACTION_PATHS.list), ports)
+}
+
+/**
+ * "Review changes" on a line of any other page's sync strip: opens the transactions list when one
+ * of the group's choices is made there, and otherwise the page {@link reviewChanges} opens.
+ */
+export function reviewGroup(
+  groupId: string,
+  reviewAt: UnsentView["reviewAt"],
+  navigate: (href: string) => void,
+  ports?: ReviewPorts,
+): void {
+  const review = reviewAt === "transactions" ? reviewEntries : reviewChanges
+  review(groupId, navigate, ports)
 }
 
 /**
