@@ -9,22 +9,22 @@ import type { PlanRefusal } from "@domain/billing"
 import { ErrorState } from "@spy4x/preact-ui/error-state"
 import type { MoveTarget } from "../notes/notes-screen.tsx"
 import { PlanRefusalNotice } from "../billing/plan-refusal.tsx"
+import { countedKind } from "./group-import-screen.tsx"
 import { type Navigate, ScreenForm } from "../shell/progressive.tsx"
 import { Rich } from "@spy4x/preact-ui/i18n"
 import { useAppText } from "../shell/i18n.ts"
 import { type Message, messageText } from "../shell/message.ts"
 import { Isolated } from "@spy4x/preact-ui/bdi"
 
-/** What a finished move tells the person: what went, where, and what joined what was there. */
+/** What a finished move tells the person: how much of each kind went, and where. */
 export interface MoveAllResult {
-  /** Notes moved. */
-  count: number
-  /** Tags moved; left out or 0, the message names notes only. */
-  tags?: number
-  /** Categories that joined one of the same name in the target. */
-  categoriesMerged?: number
-  /** Of those, the ones where both groups had a budget limit for the same month. */
-  limitsKept?: number
+  /**
+   * Items moved by kind, such as `{ transactions: 12 }`, as the server counts them: entries and
+   * transfers with the deleted ones, and `notes` only while the server has the notes on.
+   * `categoriesMerged` counts the categories that joined one of the same name in the target, and
+   * `limitsKept` the ones of those where both groups had a budget limit for the same month.
+   */
+  counts: Readonly<Record<string, number>>
   /** The target group's name, or `null` when the list no longer holds it. */
   toName?: string | null
 }
@@ -61,8 +61,8 @@ export interface GroupMoveAllFormProps {
 
 /**
  * Moving all of a group's data to another group, in a dialog. The person picks the group and
- * confirms. Afterwards the dialog says how many notes moved and offers to delete the emptied group,
- * or to keep it. Pure: the app owns the request.
+ * confirms. Afterwards the dialog says what moved and offers to delete the emptied group, or to
+ * keep it. Pure: the app owns the request.
  */
 export function GroupMoveAllForm(
   {
@@ -156,6 +156,9 @@ export function GroupMoveAllForm(
   )
 }
 
+/** The kinds a finished move counts by name, in the order it lists them. */
+const NAMED_KINDS = [`accounts`, `transactions`, `transfers`, `categories`, `notes`, `tags`]
+
 /** What a finished move says; focus lands on "Keep the group", the safe way on. */
 function Done(
   { groupName, result, onCancel, onDelete }: {
@@ -170,36 +173,33 @@ function Done(
   useEffect(() => {
     box.current?.querySelector<HTMLElement>("[data-e2e=group-move-all-keep]")?.focus()
   }, [])
-  const notes = t.t(`GroupMoveAll.notes`, { count: result.count })
+  const { counts } = result
   const to = result.toName?.trim() || null
-  const tags = result.tags ? t.t(`GroupMoveAll.tags`, { count: result.tags }) : null
-  const parts = to
-    ? tags
-      ? t.parts(`GroupMoveAll.doneWithTags`, { from: groupName, to, notes, tags })
-      : t.parts(`GroupMoveAll.done`, { from: groupName, to, notes })
-    : tags
-    ? t.parts(`GroupMoveAll.doneWithTagsUnnamed`, { from: groupName, notes, tags })
-    : t.parts(`GroupMoveAll.doneUnnamed`, { from: groupName, notes })
+  const items = NAMED_KINDS.filter((kind) => counts[kind] > 0)
+    .map((kind) => countedKind(t, kind, counts[kind])!)
+  const sentences = [
+    items.length > 0 && t.t(`GroupMoveAll.includes`, {
+      items: new Intl.ListFormat(t.language, { type: `conjunction` }).format(items),
+    }),
+    (counts.transactions > 0 || counts.transfers > 0) && t.t(`GroupMoveAll.deletedEntries`),
+    counts.categoriesMerged > 0 &&
+    t.t(`GroupMoveAll.categoriesMerged`, { count: counts.categoriesMerged }),
+    counts.limitsKept > 0 && t.t(`GroupMoveAll.limitsKept`, { count: counts.limitsKept }),
+    counts.notes !== undefined && t.t(`GroupMoveAll.deletedNotes`),
+  ].filter((sentence) => sentence !== false)
   return (
     <div ref={box}>
       <Stack gap="lg">
-        <div role="status" data-e2e="group-move-all-done">
-          <Stack gap="sm">
-            <p class="text-sm">
-              <Rich
-                parts={parts}
-                tags={{ value: (name) => <bdi translate={false}>{name}</bdi> }}
-              />
-            </p>
-            {!!result.categoriesMerged && (
-              <p class="text-sm">
-                {t.t(`GroupMoveAll.categoriesMerged`, { count: result.categoriesMerged })}
-              </p>
-            )}
-            {!!result.limitsKept && (
-              <p class="text-sm">{t.t(`GroupMoveAll.limitsKept`, { count: result.limitsKept })}</p>
-            )}
-          </Stack>
+        <div class="flex flex-col gap-2 text-sm" role="status" data-e2e="group-move-all-done">
+          <p>
+            <Rich
+              parts={to
+                ? t.parts(`GroupMoveAll.done`, { from: groupName, to })
+                : t.parts(`GroupMoveAll.doneUnnamed`, { from: groupName })}
+              tags={{ value: (name) => <bdi translate={false}>{name}</bdi> }}
+            />
+          </p>
+          {sentences.map((sentence) => <p key={sentence}>{sentence}</p>)}
         </div>
         <DialogActions>
           <Button

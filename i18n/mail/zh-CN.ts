@@ -158,6 +158,21 @@ export default {
   "WeeklyDigestMail.subject": "你的群组本周动态",
   "WeeklyDigestMail.intro": "自上次摘要以来，你在 {host} 的群组里有这些来自其他成员的动态。",
   "WeeklyDigestMail.group": "<strong>{group}</strong>：{changes}。",
+  "WeeklyDigestMail.entriesAdded": {
+    "other": "{count} 笔新交易",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "other": "{count} 笔交易有更新",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "other": "{count} 笔新转账",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "other": "{count} 笔转账有更新",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "other": "{count} 处预算变更",
+  },
   "WeeklyDigestMail.created": {
     "other": "{count} 条新笔记",
   },

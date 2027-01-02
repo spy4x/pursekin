@@ -25,7 +25,7 @@ import { useAppText } from "../shell/i18n.ts"
  * reads as "did not go through". `send` makes one request per call, with its own idempotency key.
  */
 export interface StatementAiPort {
-  /** The provider's name and the masked prompt `send` would send; sends nothing. */
+  /** The provider's name, its target key and the masked prompt `send` would send; sends nothing. */
   sample(): Promise<StatementAiSample>
   /** Sends the sample. On `read` the app shows the import being read again. */
   send(provider?: string, target?: string): Promise<StatementAiResult>
