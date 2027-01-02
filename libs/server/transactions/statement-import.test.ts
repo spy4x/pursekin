@@ -370,7 +370,8 @@ Deno.test("statement read: a line left out does not fail the balances around it,
   // The unread line moved the balance, so the rows before and after it do not add up across it.
   const around = UNKNOWN + `offen;Kiosk;-15,63;3400,00\n04.01.2026;Kino;-12,00;3388,00\n`
   const { headerKey } = await question(around)
-  expect(rowsRead(await answer(around, mapped(headerKey)))).toHaveLength(4)
+  expect(rowsRead(await answer(around, mapped(headerKey))).map((row) => row[MAPPING.line]))
+    .toEqual([`2`, `3`, `4`, `5`])
   const wrong = await answer(`${around}05.01.2026;Bar;-5,00;9999,00\n`, mapped(headerKey))
   expect(wrong).toMatchObject({
     ok: false,
