@@ -17,8 +17,8 @@ export interface AiCaps {
 /**
  * The server's AI provider, set by the operator in the environment, or `null` when none is set:
  * then no AI feature runs and the server makes no call. Every AI feature shares it, each with its
- * own caps: the household review, the AI read of a statement the import cannot read, and the read
- * of a purchase from page text (`clips`).
+ * own caps: the household review, the AI read of a statement the import cannot read, the read
+ * of a purchase from page text (`clips`), and Ask Pursekin (`ask`).
  */
 export interface AiSetup {
   provider: AiProviderName
@@ -30,6 +30,7 @@ export interface AiSetup {
   review: AiCaps
   imports: AiCaps
   clips: AiCaps
+  ask: AiCaps
 }
 
 /** Stable consent/target key distinguishing preset and custom origin (including scheme). */
@@ -49,6 +50,8 @@ export const AI_ENV = {
   importsServer: `AI_IMPORTS_SERVER_MONTH`,
   clipsPerHousehold: `AI_CLIPS_PER_HOUSEHOLD_MONTH`,
   clipsServer: `AI_CLIPS_SERVER_MONTH`,
+  askPerHousehold: `AI_ASK_PER_HOUSEHOLD_MONTH`,
+  askServer: `AI_ASK_SERVER_MONTH`,
 } as const
 
 /** The review's caps while their variables are empty. */
@@ -59,6 +62,9 @@ export const AI_IMPORT_DEFAULT_CAPS: AiCaps = { perHousehold: 20, server: 500 }
 
 /** The caps purchase and entry reads share, while their variables are empty. */
 export const AI_CLIP_DEFAULT_CAPS: AiCaps = { perHousehold: 100, server: 1_000 }
+
+/** Ask Pursekin's caps while their variables are empty. */
+export const AI_ASK_DEFAULT_CAPS: AiCaps = { perHousehold: 50, server: 1_000 }
 
 /** The largest cap any variable takes. */
 const MAX_CAP = 1_000_000
@@ -200,6 +206,10 @@ export function readAiSetup(
     clips: {
       perHousehold: readCap(env, AI_ENV.clipsPerHousehold, AI_CLIP_DEFAULT_CAPS.perHousehold),
       server: readCap(env, AI_ENV.clipsServer, AI_CLIP_DEFAULT_CAPS.server),
+    },
+    ask: {
+      perHousehold: readCap(env, AI_ENV.askPerHousehold, AI_ASK_DEFAULT_CAPS.perHousehold),
+      server: readCap(env, AI_ENV.askServer, AI_ASK_DEFAULT_CAPS.server),
     },
   }
 }

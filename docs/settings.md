@@ -400,6 +400,8 @@ an accepted read sent with an idempotency key keeps its answer with that key for
 | `AI_IMPORTS_SERVER_MONTH`        | The most statement reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `500`.                  |
 | `AI_CLIPS_PER_HOUSEHOLD_MONTH`   | The most purchase and entry reads one household sends in a UTC month, `0` to `1000000`. Empty: `100`.            |
 | `AI_CLIPS_SERVER_MONTH`          | The most purchase and entry reads the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.        |
+| `AI_ASK_PER_HOUSEHOLD_MONTH`     | The most Ask Pursekin questions one household sends in a UTC month, `0` to `1000000`. Empty: `50`.               |
+| `AI_ASK_SERVER_MONTH`            | The most Ask Pursekin questions the whole server sends in a UTC month, `0` to `1000000`. Empty: `1000`.          |
 
 The admin panel's **System** page shows whether each of the three AI features is set up, and why
 one is off.

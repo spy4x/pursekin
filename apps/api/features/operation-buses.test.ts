@@ -13,6 +13,7 @@ import { feedbackOperationsOnBuses } from "./feedback/operations.ts"
 import { groupOperationsOnBuses } from "./groups/operations.ts"
 import { householdOperationsOnBuses } from "./household/operations.ts"
 import { insightsOperationsOnBuses } from "./insights/operations.ts"
+import { askOperationsOnBuses } from "./ask/operations.ts"
 import { entryReadOperationsOnBuses } from "./clips/operations.ts"
 import { createNotesOperations } from "./notes/switch.ts"
 import { positionOperationsOnBuses } from "./positions/operations.ts"
@@ -253,6 +254,7 @@ const OPERATIONS: ReadonlyArray<[string, unknown, `command` | `query`, string]> 
   [`household.budgetMessage`, group, `query`, `HouseholdBudgetMessageQuery`],
   [`household.settings`, group, `query`, `HouseholdSettingsQuery`],
   [`insights.review`, group, `query`, `InsightsReviewQuery`],
+  [`ask.answer`, { groupId, question: `Car insurance?` }, `query`, `AskAnswerQuery`],
   [`statement.aiSample`, statement, `query`, `StatementAiSampleQuery`],
   [`statement.aiSend`, statement, `command`, `StatementAiSendCommand`],
   [`entry.read`, { groupId, text: `coffee`, today: `2026-01-15` }, `command`, `EntryReadCommand`],
@@ -303,6 +305,7 @@ function build() {
     ...positionOperationsOnBuses(buses),
     ...householdOperationsOnBuses(buses),
     ...insightsOperationsOnBuses(buses),
+    ...askOperationsOnBuses(buses),
     ...statementAiOperationsOnBuses(buses),
     ...entryReadOperationsOnBuses(buses),
     ...recurringRuleOperationsOnBuses(buses),

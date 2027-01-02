@@ -69,6 +69,7 @@ const VIEW: HouseholdSettingsView = {
     version: 2,
     chosen: true,
     aiReview: false,
+    aiAsk: false,
     updatedAt: new Date("2026-11-06T16:02:00.000Z"),
   },
   rates: [],

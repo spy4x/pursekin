@@ -22,6 +22,7 @@ import type { ExchangeRate } from "@spy4x/platform/universal/money"
 export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
   readonly saved = new Map<string, HouseholdSettings>()
   readonly providerChanged = new Set<string>()
+  readonly askProviderChanged = new Set<string>()
   writes = 0
 
   constructor(private readonly groups: GroupRoleLookup) {}
@@ -34,6 +35,10 @@ export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
     return Promise.resolve(this.providerChanged.has(groupId))
   }
 
+  isAiAskProviderChanged(groupId: string): Promise<boolean> {
+    return Promise.resolve(this.askProviderChanged.has(groupId))
+  }
+
   async update(input: HouseholdSettingsUpdateInput, actorId: number): Promise<HouseholdSettings> {
     assertCanChangeHouseholdSettings(await this.groups.roleOf(input.groupId, actorId))
     const before = await this.get(input.groupId)
@@ -44,6 +49,7 @@ export class MemoryHouseholdSettings implements HouseholdSettingsRepository {
       version: before.version + 1,
       chosen: true,
       aiReview: input.aiReview ?? before.aiReview,
+      aiAsk: input.aiAsk ?? before.aiAsk,
       updatedAt: new Date(0),
     }
     this.saved.set(input.groupId, after)

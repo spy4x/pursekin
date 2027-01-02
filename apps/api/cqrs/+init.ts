@@ -379,6 +379,9 @@ import { householdDependencies } from "./household-dependencies.ts"
 import { InsightsReviewQuery } from "@domain/insights"
 import { createInsightsReviewHandler } from "../features/insights/handlers.ts"
 import { insightsDependencies } from "./insights-dependencies.ts"
+import { AskAnswerQuery } from "@domain/ask"
+import { createAskAnswerHandler } from "../features/ask/handlers.ts"
+import { askDependencies } from "./ask-dependencies.ts"
 import {
   ClipReadCommand,
   EntryReadCommand,
@@ -676,6 +679,7 @@ queryBus.register(
   createHouseholdBudgetMessageHandler(householdDependencies),
 )
 queryBus.register(InsightsReviewQuery, createInsightsReviewHandler(insightsDependencies))
+queryBus.register(AskAnswerQuery, createAskAnswerHandler(askDependencies))
 queryBus.register(
   StatementAiSampleQuery,
   createStatementAiSampleHandler(statementAiDependencies),

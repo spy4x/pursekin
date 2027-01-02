@@ -153,14 +153,24 @@ describe("reading the settings view the API sent", () => {
     expect(readHouseholdSettingsView({ ...view, coinPrices: undefined })).toBeNull()
   })
 
-  it("keeps the AI switch and provider, and refuses a view without them", () => {
+  it("keeps the AI switch and provider, defaults omitted aiAsk to false, and refuses malformed values", () => {
     expect(readHouseholdSettingsView(view)).toMatchObject({
-      settings: { aiReview: false },
+      settings: { aiReview: false, aiAsk: false },
       aiAvailable: true,
       aiProvider: "deepseek",
     })
+    expect(readHouseholdSettingsView({
+      ...view,
+      settings: { ...view.settings, aiAsk: true },
+      aiAskProviderChanged: true,
+    })).toMatchObject({
+      settings: { aiAsk: true },
+      aiAskProviderChanged: true,
+    })
     expect(readHouseholdSettingsView({ ...view, aiAvailable: undefined })).toBeNull()
     expect(readHouseholdSettingsView({ ...view, settings: { ...view.settings, aiReview: "on" } }))
+      .toBeNull()
+    expect(readHouseholdSettingsView({ ...view, settings: { ...view.settings, aiAsk: "on" } }))
       .toBeNull()
   })
 })

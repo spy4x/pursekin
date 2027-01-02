@@ -20,6 +20,7 @@ import { goalOperationsOnBuses } from "../features/goals/operations.ts"
 import { positionOperationsOnBuses } from "../features/positions/operations.ts"
 import { householdOperationsOnBuses } from "../features/household/operations.ts"
 import { insightsOperationsOnBuses } from "../features/insights/operations.ts"
+import { askOperationsOnBuses } from "../features/ask/operations.ts"
 import { entryReadOperationsOnBuses } from "../features/clips/operations.ts"
 import { statementAiOperationsOnBuses } from "../features/statement-ai/operations.ts"
 import { recurringRuleOperationsOnBuses } from "../features/recurring/operations.ts"
@@ -84,6 +85,7 @@ export const operations: Operations<Actor> = operationRateLimits.limit({
   ...positionOperationsOnBuses(buses),
   ...householdOperationsOnBuses(buses),
   ...insightsOperationsOnBuses(buses),
+  ...askOperationsOnBuses(buses),
   ...statementAiOperationsOnBuses(buses),
   ...entryReadOperationsOnBuses(buses),
   ...recurringRuleOperationsOnBuses(buses),
