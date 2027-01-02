@@ -4501,6 +4501,8 @@ export default {
   "RecurringParts.pausedAuthor": "Pausado: quem criou não pode mais fazer lançamentos",
   "RecurringParts.pausedAccount": "Pausado: a conta está arquivada",
   "RecurringParts.pausedCategory": "Pausado: a categoria está arquivada",
+  "RecurringParts.pausedNoRate": "Pausado: sem taxa de câmbio",
+  "RecurringParts.pausedAmount": "Pausado: valor convertido fora do intervalo",
   "RecurringEditor.title": "Lançamento recorrente",
   "RecurringEditor.new": "Novo lançamento recorrente",
   "RecurringEditor.back": "Lançamentos recorrentes",
@@ -4541,7 +4543,15 @@ export default {
   "RecurringEditor.saving": "Salvando…",
   "RecurringEditor.delete": "Excluir lançamento recorrente",
   "RecurringEditor.discard": "Suas alterações neste lançamento recorrente serão perdidas.",
+  "RecurringEditor.accountAmountRequiredHint":
+    "Ainda não há taxa de {currency} para {accountCurrency}. Digite o valor em {accountCurrency} ou escolha outra moeda.",
+  "RecurringEditor.pausedNoRateHint":
+    "Digite o valor em {accountCurrency} ou escolha outra moeda e salve. Caso contrário, ele será retomado assim que houver uma taxa.",
+  "RecurringEditor.pausedAmountHint":
+    "O valor convertido é pequeno ou grande demais para {accountCurrency}. Digite o valor em {accountCurrency}, altere o valor ou use a moeda da conta e salve.",
   "RecurringMessages.amount": "Digite um valor maior que zero.",
+  "RecurringMessages.noRate":
+    "Ainda não há taxa de câmbio de {currency} para {accountCurrency}. Digite o valor em {accountCurrency}.",
   "RecurringMessages.interval": "Digite um número inteiro de 1 a {max}.",
   "RecurringMessages.weekdays": "Escolha pelo menos um dia.",
   "RecurringMessages.startDate": "Escolha uma data de início.",

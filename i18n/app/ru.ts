@@ -4701,6 +4701,8 @@ export default {
   "RecurringParts.pausedAuthor": "Приостановлена: автор больше не может добавлять операции",
   "RecurringParts.pausedAccount": "Приостановлена: счёт в архиве",
   "RecurringParts.pausedCategory": "Приостановлена: категория в архиве",
+  "RecurringParts.pausedNoRate": "Приостановлена: нет курса валют",
+  "RecurringParts.pausedAmount": "Приостановлена: сумма после конвертации вне допустимых пределов",
   "RecurringEditor.title": "Регулярная операция",
   "RecurringEditor.new": "Новая регулярная операция",
   "RecurringEditor.back": "Регулярные операции",
@@ -4751,7 +4753,15 @@ export default {
   "RecurringEditor.saving": "Сохраняем…",
   "RecurringEditor.delete": "Удалить регулярную операцию",
   "RecurringEditor.discard": "Изменения в этой регулярной операции будут потеряны.",
+  "RecurringEditor.accountAmountRequiredHint":
+    "Курса из {currency} в {accountCurrency} пока нет. Введите сумму в {accountCurrency} или выберите другую валюту.",
+  "RecurringEditor.pausedNoRateHint":
+    "Введите сумму в {accountCurrency} или выберите другую валюту и сохраните. Иначе операция возобновится, как только появится курс.",
+  "RecurringEditor.pausedAmountHint":
+    "Сумма после конвертации слишком мала или велика для {accountCurrency}. Введите сумму в {accountCurrency}, измените сумму или выберите валюту счёта и сохраните.",
   "RecurringMessages.amount": "Введите сумму больше нуля.",
+  "RecurringMessages.noRate":
+    "Курса обмена из {currency} в {accountCurrency} пока нет. Введите сумму в {accountCurrency}.",
   "RecurringMessages.interval": "Введите целое число от 1 до {max}.",
   "RecurringMessages.weekdays": "Выберите хотя бы один день.",
   "RecurringMessages.startDate": "Выберите дату начала.",

@@ -3662,6 +3662,8 @@ export default {
   "RecurringParts.pausedAuthor": "已暂停：创建者已无法再添加交易",
   "RecurringParts.pausedAccount": "已暂停：账户已归档",
   "RecurringParts.pausedCategory": "已暂停：分类已归档",
+  "RecurringParts.pausedNoRate": "已暂停：无汇率",
+  "RecurringParts.pausedAmount": "已暂停：换算金额超出范围",
   "RecurringEditor.title": "定期交易",
   "RecurringEditor.new": "新建定期交易",
   "RecurringEditor.back": "定期交易",
@@ -3670,6 +3672,12 @@ export default {
   "RecurringEditor.notFoundHint": "它可能已被删除，或属于另一个家庭。",
   "RecurringEditor.splitDropped": "定期交易不能拆分，因此未复制拆分。全部金额将计入下方的分类。",
   "RecurringEditor.accountAmountHint": "留空则每笔交易按其当天的汇率换算。",
+  "RecurringEditor.accountAmountRequiredHint":
+    "暂无 {currency} 兑 {accountCurrency} 的汇率。请输入 {accountCurrency} 金额，或选择其他货币。",
+  "RecurringEditor.pausedNoRateHint":
+    "请输入 {accountCurrency} 金额或选择其他货币后保存。否则将在有汇率后自动恢复。",
+  "RecurringEditor.pausedAmountHint":
+    "换算后的金额对于 {accountCurrency} 过小或过大。请输入 {accountCurrency} 金额、修改金额或改用账户货币后保存。",
   "RecurringEditor.repeat": "重复",
   "RecurringEditor.every": "每",
   "RecurringEditor.unit": "单位",
@@ -3701,6 +3709,8 @@ export default {
   "RecurringEditor.delete": "删除定期交易",
   "RecurringEditor.discard": "你对这笔定期交易的更改将会丢失。",
   "RecurringMessages.amount": "请输入大于零的金额。",
+  "RecurringMessages.noRate":
+    "暂无 {currency} 兑 {accountCurrency} 的汇率。请输入 {accountCurrency} 金额。",
   "RecurringMessages.interval": "请输入 1 到 {max} 之间的整数。",
   "RecurringMessages.weekdays": "请至少选择一天。",
   "RecurringMessages.startDate": "请选择开始日期。",

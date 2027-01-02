@@ -4658,7 +4658,15 @@ export default {
   "RecurringParts.pausedAuthor": "En pause : son auteur ne peut plus ajouter d’opérations",
   "RecurringParts.pausedAccount": "En pause : le compte est archivé",
   "RecurringParts.pausedCategory": "En pause : la catégorie est archivée",
+  "RecurringParts.pausedNoRate": "En pause : aucun taux de change",
+  "RecurringParts.pausedAmount": "En pause : montant converti hors limites",
   "RecurringEditor.title": "Opération récurrente",
+  "RecurringEditor.accountAmountRequiredHint":
+    "Aucun taux de change de {currency} vers {accountCurrency} pour le moment. Saisissez le montant en {accountCurrency} ou choisissez une autre devise.",
+  "RecurringEditor.pausedNoRateHint":
+    "Saisissez le montant en {accountCurrency} ou choisissez une autre devise, puis enregistrez. Sinon, elle reprendra dès qu’un taux sera disponible.",
+  "RecurringEditor.pausedAmountHint":
+    "Le montant converti est trop petit ou trop grand pour {accountCurrency}. Saisissez le montant en {accountCurrency}, modifiez le montant ou utilisez la devise du compte, puis enregistrez.",
   "RecurringEditor.new": "Nouvelle opération récurrente",
   "RecurringEditor.back": "Opérations récurrentes",
   "RecurringEditor.loading": "Chargement de l’opération récurrente…",
@@ -4700,6 +4708,8 @@ export default {
   "RecurringEditor.delete": "Supprimer l’opération récurrente",
   "RecurringEditor.discard": "Vos modifications de cette opération récurrente seront perdues.",
   "RecurringMessages.amount": "Saisissez un montant supérieur à zéro.",
+  "RecurringMessages.noRate":
+    "Il n’y a pas encore de taux de change de {currency} vers {accountCurrency}. Saisissez le montant en {accountCurrency}.",
   "RecurringMessages.interval": "Saisissez un nombre entier de 1 à {max}.",
   "RecurringMessages.weekdays": "Choisissez au moins un jour.",
   "RecurringMessages.startDate": "Choisissez une date de début.",

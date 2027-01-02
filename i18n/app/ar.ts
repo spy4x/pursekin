@@ -4824,6 +4824,8 @@ export default {
   "RecurringParts.pausedAuthor": "متوقفة مؤقتًا: لم يعد بإمكان منشئها إضافة معاملات",
   "RecurringParts.pausedAccount": "متوقفة مؤقتًا: الحساب في الأرشيف",
   "RecurringParts.pausedCategory": "متوقفة مؤقتًا: الفئة في الأرشيف",
+  "RecurringParts.pausedNoRate": "متوقفة مؤقتًا: لا يوجد سعر صرف",
+  "RecurringParts.pausedAmount": "متوقفة مؤقتًا: المبلغ المحوّل خارج النطاق",
   "RecurringEditor.title": "معاملة متكررة",
   "RecurringEditor.new": "معاملة متكررة جديدة",
   "RecurringEditor.back": "المعاملات المتكررة",
@@ -4833,6 +4835,12 @@ export default {
   "RecurringEditor.splitDropped":
     "لم يُنسخ التقسيم لأن المعاملة المتكررة لا يمكن تقسيمها. سيُحتسب المبلغ كاملًا في الفئة أدناه.",
   "RecurringEditor.accountAmountHint": "اتركه فارغًا لتحويل كل معاملة بسعر صرف تاريخها.",
+  "RecurringEditor.accountAmountRequiredHint":
+    "لا يوجد سعر صرف من {currency} إلى {accountCurrency} بعد. اكتب المبلغ بعملة {accountCurrency} أو اختر عملة أخرى.",
+  "RecurringEditor.pausedNoRateHint":
+    "اكتب المبلغ بعملة {accountCurrency} أو اختر عملة أخرى ثم احفظ. وإلا فستستأنف بمجرد توفر سعر صرف.",
+  "RecurringEditor.pausedAmountHint":
+    "المبلغ المحوّل صغير جدًا أو كبير جدًا بالنسبة إلى {accountCurrency}. اكتب المبلغ بعملة {accountCurrency} أو غيّر المبلغ أو طابق عملة الحساب ثم احفظ.",
   "RecurringEditor.repeat": "التكرار",
   "RecurringEditor.every": "كل",
   "RecurringEditor.unit": "الوحدة",
@@ -4892,6 +4900,8 @@ export default {
   "RecurringEditor.delete": "حذف المعاملة المتكررة",
   "RecurringEditor.discard": "ستفقد تغييراتك على هذه المعاملة المتكررة.",
   "RecurringMessages.amount": "اكتب مبلغًا أكبر من صفر.",
+  "RecurringMessages.noRate":
+    "لا يوجد سعر صرف من {currency} إلى {accountCurrency} بعد. اكتب المبلغ بعملة {accountCurrency}.",
   "RecurringMessages.interval": "اكتب عددًا صحيحًا من 1 إلى {max}.",
   "RecurringMessages.weekdays": "اختر يومًا واحدًا على الأقل.",
   "RecurringMessages.startDate": "اختر تاريخ البدء.",
