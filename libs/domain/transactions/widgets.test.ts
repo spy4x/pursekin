@@ -17,6 +17,7 @@ function dayLedger(
     spending,
     net: spending === null ? null : -spending,
     categories: [],
+    incomeCategories: [],
     leftOut: [],
     incomeLeftOut: [],
     spendingLeftOut: [],

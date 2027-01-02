@@ -46,6 +46,7 @@ describe("the ledger summary", () => {
         { categoryId: food, spending: 5000, converted: false },
         { categoryId: groceries, spending: 4000, converted: false },
       ],
+      incomeCategories: [{ categoryId: salary, income: 300000, converted: false }],
       leftOut: [],
       incomeLeftOut: [],
       spendingLeftOut: [],
@@ -221,6 +222,56 @@ describe("the ledger summary", () => {
     )
 
     expect(ledger).toMatchObject({ income: null, spending: null, net: null, tooLarge: true })
+  })
+
+  it("adds income per category with parents including children, most first, ties by id", async () => {
+    const bonus = "019a5b0e-1af5-7f04-8ae4-b1ee5d114005"
+    const gifts = "019a5b0e-1af5-7f04-8ae4-b1ee5d114006"
+    const ledger = await summarizeLedger(
+      [
+        { categoryId: gifts, currency: "EUR", date: "2026-11-01", amount: 900 },
+        { categoryId: bonus, currency: "USD", date: "2026-11-02", amount: 1000 },
+        { categoryId: rent, currency: "EUR", date: "2026-11-03", amount: -100 },
+      ],
+      [
+        ...categories,
+        { id: bonus, kind: CategoryKind.INCOME, parentId: salary },
+        { id: gifts, kind: CategoryKind.INCOME, parentId: null },
+      ],
+      period,
+      lookupFrom({ "USD:EUR:2026-11-02": "0.9" }),
+    )
+
+    expect(ledger.incomeCategories).toEqual([
+      { categoryId: salary, income: 900, converted: true },
+      { categoryId: bonus, income: 900, converted: true },
+      { categoryId: gifts, income: 900, converted: false },
+    ])
+    expect(ledger).toMatchObject({ income: 1800, spending: 100, net: 1700 })
+    expect(ledger.categories).toEqual([{ categoryId: rent, spending: 100, converted: false }])
+  })
+
+  it("reports an income category past the exact range as too large, with no categories", async () => {
+    const gifts = "019a5b0e-1af5-7f04-8ae4-b1ee5d114006"
+    const row = (categoryId: string, date: string, amount: number) => ({
+      categoryId,
+      currency: "EUR",
+      date,
+      amount,
+    })
+    // The total stays in range; one category's own sum does not.
+    const ledger = await summarizeLedger(
+      [
+        row(salary, "2026-11-01", Number.MAX_SAFE_INTEGER),
+        row(salary, "2026-11-02", 2),
+        row(gifts, "2026-11-03", -3),
+      ],
+      [...categories, { id: gifts, kind: CategoryKind.INCOME, parentId: null }],
+      period,
+      lookupFrom({}),
+    )
+
+    expect(ledger).toMatchObject({ tooLarge: true, incomeCategories: [], categories: [] })
   })
 
   it("cuts a run of months into one ledger per month, each as it reads alone, an empty month included", async () => {

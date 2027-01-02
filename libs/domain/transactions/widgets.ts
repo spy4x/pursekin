@@ -52,7 +52,7 @@ function moneyWidget(id: string, titleKey: string): WidgetDefinition {
 }
 
 /** A ledger as a money widget gets it: its sums, without the categories it does not draw. */
-export type LedgerFigures = Omit<Ledger, "categories">
+export type LedgerFigures = Omit<Ledger, "categories" | "incomeCategories">
 
 /**
  * A money widget's answer: the range's ledger, and the ledger of the period before it. `previous`

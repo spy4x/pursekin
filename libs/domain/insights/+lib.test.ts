@@ -68,6 +68,7 @@ function ledger(
       spending: spent,
       converted: false,
     })),
+    incomeCategories: [],
     leftOut: leftOut.leftOut ?? [],
     incomeLeftOut: leftOut.incomeLeftOut ?? [],
     spendingLeftOut: leftOut.spendingLeftOut ?? [],

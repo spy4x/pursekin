@@ -141,12 +141,13 @@ Deno.test("the money widgets' read against Postgres", async (t) => {
         await h.add(h.eur.id, "EUR", 1200, "2026-11-12")
 
         const { current } = await h.read()
-        const { categories: _categories, ...ledger } = await transactions.ledger(
-          h.groupId,
-          "EUR",
-          NOVEMBER.from,
-          NOVEMBER.to,
-        )
+        const { categories: _categories, incomeCategories: _incomeCategories, ...ledger } =
+          await transactions.ledger(
+            h.groupId,
+            "EUR",
+            NOVEMBER.from,
+            NOVEMBER.to,
+          )
 
         expect(current).toEqual(ledger)
         // 55.00 USD at 1.1 is 50.00 EUR; 2,800,000 VND at 28,000 is 100.00 EUR.
