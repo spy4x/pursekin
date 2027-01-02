@@ -49,6 +49,7 @@ export function createHouseholdUpdateSettingsHandler(
           baseCurrency: data.baseCurrency,
           expectedVersion: data.version,
           aiReview: data.aiReview,
+          aiAsk: data.aiAsk,
           requestId: data.requestId,
         },
         data.actor.userId,
@@ -134,6 +135,8 @@ export function createHouseholdSettingsHandler(
     const current = await settings.get(data.groupId)
     const aiProviderChanged = ai !== null &&
       ((await settings.isAiProviderChanged?.(data.groupId)) ?? false)
+    const aiAskProviderChanged = ai !== null &&
+      ((await settings.isAiAskProviderChanged?.(data.groupId)) ?? false)
     return {
       settings: current,
       rates: await rates.latestServedRates(ratedCurrencies),
@@ -142,6 +145,7 @@ export function createHouseholdSettingsHandler(
       aiAvailable: ai !== null,
       aiProvider: ai ? (ai.displayProvider ?? ai.provider) : null,
       aiProviderChanged,
+      aiAskProviderChanged,
     }
   }
 }

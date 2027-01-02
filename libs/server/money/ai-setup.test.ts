@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import {
+  AI_ASK_DEFAULT_CAPS,
   AI_CLIP_DEFAULT_CAPS,
   AI_IMPORT_DEFAULT_CAPS,
   AI_REVIEW_DEFAULT_CAPS,
@@ -140,6 +141,18 @@ describe("the AI provider from the environment", () => {
     expect(setup?.imports).toEqual({ perHousehold: 3, server: 500 })
   })
 
+  it("reads the Ask Pursekin caps, 50 per household and 1000 for the server by default", () => {
+    const base = { AI_PROVIDER: "deepseek", AI_API_KEY: SECRET, AI_MODEL: "deepseek-chat" }
+    expect(readAiSetup(env(base))?.ask).toEqual(AI_ASK_DEFAULT_CAPS)
+    expect(AI_ASK_DEFAULT_CAPS).toEqual({ perHousehold: 50, server: 1_000 })
+    const setup = readAiSetup(env({
+      ...base,
+      AI_ASK_PER_HOUSEHOLD_MONTH: " 0 ",
+      AI_ASK_SERVER_MONTH: "9",
+    }))
+    expect(setup?.ask).toEqual({ perHousehold: 0, server: 9 })
+  })
+
   it("refuses an unknown provider, a missing model or key, and a malformed cap, naming only the variable", () => {
     const base = { AI_PROVIDER: "gemini", AI_API_KEY: SECRET, AI_MODEL: "gemini-2.0-flash" }
     const cases: [Record<string, string>, string][] = [
@@ -153,6 +166,8 @@ describe("the AI provider from the environment", () => {
       [{ ...base, AI_IMPORTS_SERVER_MONTH: "-3" }, "AI_IMPORTS_SERVER_MONTH"],
       [{ ...base, AI_CLIPS_PER_HOUSEHOLD_MONTH: "x" }, "AI_CLIPS_PER_HOUSEHOLD_MONTH"],
       [{ ...base, AI_CLIPS_SERVER_MONTH: "1000001" }, "AI_CLIPS_SERVER_MONTH"],
+      [{ ...base, AI_ASK_PER_HOUSEHOLD_MONTH: "-1" }, "AI_ASK_PER_HOUSEHOLD_MONTH"],
+      [{ ...base, AI_ASK_SERVER_MONTH: "1000001" }, "AI_ASK_SERVER_MONTH"],
     ]
     for (const [values, variable] of cases) {
       const message = refusal(values)

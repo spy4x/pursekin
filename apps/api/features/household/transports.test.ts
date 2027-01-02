@@ -295,6 +295,7 @@ for (const [via, open] of TRANSPORTS) {
             version: 0,
             chosen: false,
             aiReview: false,
+            aiAsk: false,
             updatedAt: null,
           },
           rates: [ECB_USD],
@@ -303,6 +304,7 @@ for (const [via, open] of TRANSPORTS) {
           aiAvailable: true,
           aiProvider: "deepseek",
           aiProviderChanged: false,
+          aiAskProviderChanged: false,
         },
       })
       as.shutdown()
@@ -363,6 +365,31 @@ for (const [via, open] of TRANSPORTS) {
       const as = open(s, OWNER)
       expect(await as.command("household.updateSettings", { ...save, aiReview: "yes" }))
         .toMatchObject({ kind: "server.error", code: "bad_request" })
+      as.shutdown()
+    })
+
+    it("toggles aiAsk independently of aiReview and reports aiAskProviderChanged", async () => {
+      const s = stack()
+      s.settings.askProviderChanged.add(groupId)
+      const as = open(s, ADMIN)
+      expect(await as.query("household.settings", { groupId })).toMatchObject({
+        kind: "server.result",
+        payload: {
+          settings: { aiReview: false, aiAsk: false },
+          aiProviderChanged: false,
+          aiAskProviderChanged: true,
+        },
+      })
+      expect(await as.command("household.updateSettings", { ...save, aiAsk: true }))
+        .toMatchObject({
+          kind: "server.result",
+          payload: { settings: { baseCurrency: "JPY", aiReview: false, aiAsk: true, version: 1 } },
+        })
+      expect(await as.command("household.updateSettings", { ...save, version: 1 }))
+        .toMatchObject({
+          kind: "server.result",
+          payload: { settings: { aiReview: false, aiAsk: true } },
+        })
       as.shutdown()
     })
   })

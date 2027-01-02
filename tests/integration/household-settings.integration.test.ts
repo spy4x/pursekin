@@ -32,6 +32,7 @@ Deno.test("household settings: a new group has the euro, unchosen, at version 0"
       version: 0,
       chosen: false,
       aiReview: false,
+      aiAsk: false,
       updatedAt: null,
     })
   })
@@ -83,7 +84,94 @@ Deno.test("household settings: the AI review switch is saved, audited once per c
     expect(audit).toEqual([{ details: { from: `off`, to: `on` } }])
     const exported = []
     for await (const entries of householdPortable.read(sql, groupId)) exported.push(...entries)
-    expect(exported).toEqual([{ id: groupId, baseCurrency: `JPY`, chosen: true, aiReview: true }])
+    expect(exported).toEqual([{
+      id: groupId,
+      baseCurrency: `JPY`,
+      chosen: true,
+      aiReview: true,
+      aiAsk: false,
+    }])
+  })
+})
+
+Deno.test("household settings: aiAsk toggles independently of aiReview, skips currency audit when unchanged, tracks provider consent and exports", async () => {
+  await withSchema(async (sql) => {
+    const { groupId, admin } = await team(sql)
+    const ollama = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `ollama`,
+      host: `http://ollama:11434`,
+    })
+    const enabled = await ollama.update(
+      { groupId, baseCurrency: `EUR`, expectedVersion: 0, aiAsk: true },
+      admin,
+    )
+    expect(enabled).toMatchObject({ aiAsk: true, aiReview: false, version: 1 })
+    expect(
+      await sql`
+        SELECT details FROM audit_events
+        WHERE group_id = ${groupId} AND event_kind = ${HOUSEHOLD_EVENTS.mainCurrencyChanged}
+      `,
+    ).toEqual([])
+    expect(
+      await sql`
+        SELECT details FROM audit_events
+        WHERE group_id = ${groupId} AND event_kind = ${HOUSEHOLD_EVENTS.aiAskChanged}
+      `,
+    ).toEqual([{ details: { from: `off`, to: `on` } }])
+
+    const moved = new PostgresHouseholdSettingsRepository(sql, {
+      provider: `deepseek`,
+      host: null,
+    })
+    expect((await moved.get(groupId)).aiAsk).toBe(false)
+    expect(await moved.isAiAskProviderChanged(groupId)).toBe(true)
+    expect(await moved.isAiProviderChanged(groupId)).toBe(false)
+
+    const exported = []
+    for await (const entries of householdPortable.read(sql, groupId)) exported.push(...entries)
+    expect(exported).toEqual([{
+      id: groupId,
+      baseCurrency: `EUR`,
+      chosen: true,
+      aiReview: false,
+      aiAsk: true,
+    }])
+
+    const withAsk = (await team(sql)).groupId
+    const withoutAsk = (await team(sql)).groupId
+    await sql.begin(async (tx) => {
+      await householdPortable.write(
+        tx,
+        [householdPortable.parse({
+          id: groupId,
+          baseCurrency: `USD`,
+          chosen: true,
+          aiReview: false,
+          aiAsk: true,
+        })],
+        { groupId: withAsk, actorId: admin, changeSequence: `1`, newIdOf: () => undefined },
+      )
+      await householdPortable.write(
+        tx,
+        [householdPortable.parse({
+          id: groupId,
+          baseCurrency: `GBP`,
+          chosen: true,
+          aiReview: true,
+        })],
+        { groupId: withoutAsk, actorId: admin, changeSequence: `1`, newIdOf: () => undefined },
+      )
+    })
+    expect(await new PostgresHouseholdSettingsRepository(sql).get(withAsk)).toMatchObject({
+      baseCurrency: `USD`,
+      aiReview: false,
+      aiAsk: true,
+    })
+    expect(await new PostgresHouseholdSettingsRepository(sql).get(withoutAsk)).toMatchObject({
+      baseCurrency: `GBP`,
+      aiReview: true,
+      aiAsk: false,
+    })
   })
 })
 
@@ -168,7 +256,13 @@ Deno.test("household settings: the currency stays chosen after its saver's accou
     expect((await readOnboarding(sql, owner))?.steps.currencyChosen).toBe(true)
     const exported = []
     for await (const entries of householdPortable.read(sql, groupId)) exported.push(...entries)
-    expect(exported).toEqual([{ id: groupId, baseCurrency: `JPY`, chosen: true, aiReview: false }])
+    expect(exported).toEqual([{
+      id: groupId,
+      baseCurrency: `JPY`,
+      chosen: true,
+      aiReview: false,
+      aiAsk: false,
+    }])
   })
 })
 

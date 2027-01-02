@@ -157,6 +157,8 @@ export const HOUSEHOLD_EVENTS = {
   mainCurrencyChanged: "household.main_currency_changed",
   /** The activity row of the AI review switch, with its old and new value. */
   aiReviewChanged: "household.ai_review_changed",
+  /** The activity row of the Ask Pursekin switch, with its old and new value. */
+  aiAskChanged: "household.ai_ask_changed",
 } as const
 
 /**
@@ -184,6 +186,12 @@ export interface HouseholdSettings {
    * default; nothing about the household is sent while it is off.
    */
   aiReview: boolean
+  /**
+   * Whether the household lets Ask Pursekin send matching entries (including memos, accounts,
+   * categories, split parts and tags) to the AI provider. Off by default and separate from
+   * {@link aiReview}.
+   */
+  aiAsk: boolean
   updatedAt: Date | null
 }
 
@@ -195,6 +203,7 @@ export function defaultHouseholdSettings(groupId: string): HouseholdSettings {
     version: 0,
     chosen: false,
     aiReview: false,
+    aiAsk: false,
     updatedAt: null,
   }
 }
@@ -223,6 +232,8 @@ export interface HouseholdSettingsView {
   aiProvider: string | null
   /** Whether AI review was paused because the server's AI provider or host changed. */
   aiProviderChanged?: boolean
+  /** Whether Ask Pursekin was paused because the server's AI provider or host changed. */
+  aiAskProviderChanged?: boolean
 }
 
 export type HouseholdErrorCode =
@@ -264,6 +275,8 @@ export const householdUpdateSettingsPayloadSchema = type({
   version: "number.integer >= 0",
   /** The AI review switch; left out, it stays as it is, so an older client keeps working. */
   "aiReview?": "boolean",
+  /** The Ask Pursekin switch; left out, it stays as it is. */
+  "aiAsk?": "boolean",
   "+": "reject",
 })
 
@@ -353,6 +366,8 @@ export interface HouseholdUpdateSettingsPayload {
   version: number
   /** The AI review switch; `undefined` keeps it as it is. */
   aiReview?: boolean
+  /** The Ask Pursekin switch; `undefined` keeps it as it is. */
+  aiAsk?: boolean
   requestId?: string
   idempotencyKey?: string
 }
@@ -400,6 +415,8 @@ export interface HouseholdSettingsUpdateInput {
   expectedVersion: number
   /** `undefined` keeps the switch as it is. */
   aiReview?: boolean
+  /** `undefined` keeps the Ask Pursekin switch as it is. */
+  aiAsk?: boolean
   requestId?: string
 }
 
@@ -412,6 +429,8 @@ export interface HouseholdSettingsRepository {
   get(groupId: string): Promise<HouseholdSettings>
   /** Whether AI review is paused because the server's AI provider or host changed. */
   isAiProviderChanged?(groupId: string): Promise<boolean>
+  /** Whether Ask Pursekin is paused because the server's AI provider or host changed. */
+  isAiAskProviderChanged?(groupId: string): Promise<boolean>
   /**
    * Throws `GROUP_NOT_FOUND` for a removed member or a deleted group, `ROLE_INSUFFICIENT` for a
    * role below admin, and {@link HouseholdVersionConflictError} for a stale version.
@@ -455,6 +474,8 @@ export const householdExportEntrySchema = type({
   chosen: "boolean",
   /** The AI review switch; a file from before it has none, and the import keeps it off. */
   "aiReview?": "boolean",
+  /** The Ask Pursekin switch; a file from before it has none, and the import keeps it off. */
+  "aiAsk?": "boolean",
 })
 export type HouseholdExportEntry = typeof householdExportEntrySchema.infer
 
@@ -475,6 +496,7 @@ const settingsShape = type({
   version: "number.integer >= 0",
   chosen: "boolean",
   aiReview: "boolean",
+  "aiAsk?": "boolean",
   updatedAt: "string.date.iso.parse | null",
 })
 const rateShape = type({
@@ -497,18 +519,21 @@ const viewShape = type({
   aiAvailable: "boolean",
   aiProvider: "string | null",
   "aiProviderChanged?": "boolean",
+  "aiAskProviderChanged?": "boolean",
 })
 
 /** The settings view the API sent, or `null` when it is not one (a client reads untrusted JSON). */
 export function readHouseholdSettingsView(value: unknown): HouseholdSettingsView | null {
   const parsed = viewShape(value)
-  return parsed instanceof type.errors ? null : parsed
+  if (parsed instanceof type.errors) return null
+  return { ...parsed, settings: { ...parsed.settings, aiAsk: parsed.settings.aiAsk ?? false } }
 }
 
 /** The settings the API sent with a save or a conflict, or `null` when they are not. */
 export function readHouseholdSettings(value: unknown): HouseholdSettings | null {
   const parsed = settingsShape(value)
-  return parsed instanceof type.errors ? null : parsed
+  if (parsed instanceof type.errors) return null
+  return { ...parsed, aiAsk: parsed.aiAsk ?? false }
 }
 // #endregion Reading the API's answer
 
