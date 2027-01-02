@@ -244,7 +244,11 @@ export function createAccountsStore(
       accounts.value = answer.value
       savedAt.value = answer.fresh ? null : answer.savedAt
       if (listError.value === readError) listError.value = null
-      if (deleted.value !== null) deleted.value = await dependencies.fetchList(id, true)
+      if (deleted.value !== null) {
+        const rows = await dependencies.fetchList(id, true)
+        if (read !== reads || groupId.value !== id || deleted.value === null) return
+        deleted.value = rows
+      }
     } catch (cause) {
       if (read !== reads || groupId.value !== id) return
       listError.value = readError = describeError(cause, ACCOUNT_MESSAGES.load)
@@ -351,18 +355,24 @@ export function createAccountsStore(
       startingBalance: current.startingBalance ?? 0,
       aliases: current.aliases,
     }
+    const started = resets
+    const sentDraft = draftId
+    const sameGroup = () => resets === started && groupId.value === forGroup
+    const sameForm = () => sameGroup() && form.value === current
     saving.value = true
     formErrors.value = NO_ERRORS
     listError.value = null
     try {
       const { account } = current.id === null
-        ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
+        ? await dependencies.create({ groupId: forGroup, id: sentDraft, ...fields })
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
           version: current.version,
           ...fields,
         })
+      if (current.id === null && draftId === sentDraft) draftId = dependencies.newId()
+      if (!sameGroup()) return null
       const old = byId.value.get(account.id)
       // Until transactions exist the balance is the starting balance; after a change of it the
       // list's balance moves by the same amount.
@@ -372,20 +382,26 @@ export function createAccountsStore(
         ? null
         : old.balance - old.startingBalance + account.startingBalance
       const saved = keep(account, balance)
-      form.value = toForm(saved)
+      if (sameForm()) form.value = toForm(saved)
       return saved
     } catch (cause) {
+      if (!sameGroup()) return null
       const code = accountCode(cause)
       if (code === "VERSION_CONFLICT" || code === "ACCOUNT_NOT_FOUND") {
         await refresh()
+        if (!sameGroup()) return null
         const latest = current.id === null ? undefined : byId.value.get(current.id)
-        form.value = latest ? toForm(latest) : null
-        formErrors.value = {
-          ...NO_ERRORS,
-          form: latest && code === "VERSION_CONFLICT"
-            ? ACCOUNT_MESSAGES.conflict
-            : ACCOUNT_MESSAGES.gone,
+        if (sameForm()) {
+          form.value = latest ? toForm(latest) : null
+          formErrors.value = {
+            ...NO_ERRORS,
+            form: latest && code === "VERSION_CONFLICT"
+              ? ACCOUNT_MESSAGES.conflict
+              : ACCOUNT_MESSAGES.gone,
+          }
         }
+      } else if (!sameForm()) {
+        return null
       } else if (code === "ACCOUNT_LIMIT_REACHED") {
         formErrors.value = { ...NO_ERRORS, form: LIMIT }
       } else if (planRefusal(cause)) {
@@ -407,7 +423,7 @@ export function createAccountsStore(
       }
       return null
     } finally {
-      saving.value = false
+      if (resets === started) saving.value = false
     }
   }
 
@@ -428,11 +444,13 @@ export function createAccountsStore(
     listPlan.value = null
     try {
       const { account: changed } = await run({ groupId: forGroup, id, version: account.version })
+      if (resets !== started || groupId.value !== forGroup) return null
       return changed
     } catch (cause) {
+      if (resets !== started || groupId.value !== forGroup) return null
       const code = accountCode(cause)
       if (code === "VERSION_CONFLICT" || code === "ACCOUNT_NOT_FOUND") await refresh()
-      if (resets !== started) return null
+      if (resets !== started || groupId.value !== forGroup) return null
       listError.value = code === "VERSION_CONFLICT"
         ? ACCOUNT_MESSAGES.conflict
         : code === "ACCOUNT_NOT_FOUND"
@@ -518,6 +536,7 @@ export function createAccountsStore(
         version,
         value,
       })
+      if (resets !== started || groupId.value !== forGroup) return null
       const kept = keep(changed, changed.balance ?? value)
       // The editor's hidden starting balance follows the server's, so a later Save of an edited
       // name does not send the old one back.
@@ -536,7 +555,7 @@ export function createAccountsStore(
       }
       return kept
     } catch (cause) {
-      if (resets !== started) return null
+      if (resets !== started || groupId.value !== forGroup) return null
       const code = accountCode(cause)
       valueError.value = (code && VALUE_MESSAGES[code]) ||
         describeError(cause, `AccountValue.failed`)
@@ -553,6 +572,7 @@ export function createAccountsStore(
   }
 
   function afterChange(changed: AccountItem): AccountItem {
+    if (changed.groupId !== groupId.value) return changed
     const kept = keep(changed)
     const open = form.value
     if (open?.id === kept.id) {
@@ -573,22 +593,28 @@ export function createAccountsStore(
   }
 
   /** Brings a deleted account back into the list. */
-  async function restore(id: string): Promise<AccountItem | null> {
-    const forGroup = groupId.value
-    if (!forGroup || pendingId.value) return null
+  async function restore(id: string, targetGroupId?: string): Promise<AccountItem | null> {
+    const forGroup = targetGroupId ?? groupId.value
+    if (!forGroup) return null
+    const onOpenGroup = forGroup === groupId.value
+    if (onOpenGroup && pendingId.value) return null
     const started = resets
-    pendingId.value = id
-    listError.value = null
-    listPlan.value = null
+    const sameGroup = () => resets === started && groupId.value === forGroup
+    if (onOpenGroup) {
+      pendingId.value = id
+      listError.value = null
+      listPlan.value = null
+    }
     try {
       const { account } = await dependencies.restore({ groupId: forGroup, id })
+      if (!sameGroup()) return account
       if (deleted.value) deleted.value = deleted.value.filter((other) => other.id !== id)
       const kept = keep(account, account.startingBalance)
       void refresh()
       return kept
     } catch (cause) {
-      await refresh()
-      if (resets !== started) return null
+      if (sameGroup()) await refresh()
+      if (!sameGroup()) return null
       listPlan.value = planRefusal(cause)
       listError.value = listPlan.value
         ? null
@@ -597,7 +623,7 @@ export function createAccountsStore(
         : describeError(cause, ACCOUNT_MESSAGES.change)
       return null
     } finally {
-      if (resets === started) pendingId.value = null
+      if (onOpenGroup && resets === started) pendingId.value = null
     }
   }
 

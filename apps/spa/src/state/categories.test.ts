@@ -410,3 +410,44 @@ describe("categories store", () => {
     expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
   })
 })
+
+describe("stale save answers", () => {
+  it("ignores a save answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ category: CategoryItem }>()
+    const { store } = harness({
+      create: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [FOOD] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+    store.startCreate()
+    store.change({ ...store.form.value!, name: "Pets" })
+
+    const saving = store.save()
+    await store.open("g-2")
+    answer.resolve({ category: item("new-1", { name: "Pets" }) })
+
+    expect(await saving).toBeNull()
+    expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
+  })
+
+  it("ignores an archive answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ category: CategoryItem; children: CategoryItem[] }>()
+    const { store } = harness({
+      archive: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [FOOD] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+
+    const archiving = store.archive("food", true)
+    await store.open("g-2")
+    answer.resolve({
+      category: item("food", { archivedAt: "2026-11-12T00:00:00.000Z" }),
+      children: [],
+    })
+
+    expect(await archiving).toBeNull()
+    expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
+  })
+})

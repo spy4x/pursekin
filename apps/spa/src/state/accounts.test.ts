@@ -656,3 +656,108 @@ describe("the time of the device's copy of the accounts", () => {
     expect(store.savedAt.value).toBeNull()
   })
 })
+
+describe("stale save answers", () => {
+  it("keeps the deleted list closed if the user closes it while refresh reads it", async () => {
+    const deletedRead = Promise.withResolvers<AccountItem[]>()
+    let deletedCalls = 0
+    const { store } = harness({
+      fetchList: (_id, deleted) => {
+        if (!deleted) return Promise.resolve([item("a")])
+        return ++deletedCalls === 1 ? Promise.resolve([item("del")]) : deletedRead.promise
+      },
+    })
+    await store.open(groupId)
+    await store.showDeleted(true)
+    expect(store.deleted.value?.map((a) => a.id)).toEqual(["del"])
+
+    const refreshing = store.refresh()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await store.showDeleted(false)
+    deletedRead.resolve([item("del")])
+    await refreshing
+
+    expect(store.deleted.value).toBeNull()
+  })
+
+  it("ignores a save answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ account: AccountItem }>()
+    const { store } = harness({
+      create: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [item("a")] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+    store.startCreate()
+    store.change({
+      name: "Wallet",
+      kind: AccountKind.CASH,
+      currency: "EUR",
+      startingBalance: 0,
+      aliases: [],
+    })
+
+    const saving = store.save()
+    await store.open("g-2")
+    answer.resolve({ account: item("new-1") })
+
+    expect(await saving).toBeNull()
+    expect(store.accounts.value.map((a) => a.id)).toEqual(["other"])
+  })
+
+  it("ignores an archive answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ account: AccountItem }>()
+    const { store } = harness({
+      archive: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [item("a")] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+
+    const archiving = store.archive("a", true)
+    await store.open("g-2")
+    answer.resolve({ account: item("a", { archivedAt: "2026-11-12T00:00:00.000Z" }) })
+
+    expect(await archiving).toBeNull()
+    expect(store.accounts.value.map((a) => a.id)).toEqual(["other"])
+  })
+
+  it("ignores a setValue answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ account: AccountItem }>()
+    const called = Promise.withResolvers<void>()
+    const { store } = harness({
+      setValue: () => {
+        called.resolve()
+        return answer.promise
+      },
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [item("a")] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+
+    const updating = store.setValue("a", 999)
+    await called.promise
+    await store.open("g-2")
+    answer.resolve({ account: item("a", { balance: 999, startingBalance: 999 }) })
+
+    expect(await updating).toBeNull()
+    expect(store.accounts.value.map((a) => a.id)).toEqual(["other"])
+  })
+
+  it("ignores a restore answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ account: AccountItem }>()
+    const { store } = harness({
+      restore: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [item("a")] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+
+    const restoring = store.restore("del-1")
+    await store.open("g-2")
+    answer.resolve({ account: item("del-1") })
+
+    await restoring
+    expect(store.accounts.value.map((a) => a.id)).toEqual(["other"])
+  })
+})
