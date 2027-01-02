@@ -824,17 +824,20 @@ describe("GroupEditorView move-all fallback", () => {
     groupsStore.moved.value = {
       groupId: known.id,
       toGroupId: strangerId,
-      count: 2,
-      tags: 1,
-      categoriesMerged: 0,
-      limitsKept: 0,
+      counts: { accounts: 2, tags: 1 },
     }
 
     for (
       const [translator, expected] of [
-        [EN, `Moved 2 notes and 1 tag from "Secret Team" to the other group.`],
-        [DE, `2 Notizen und 1 Tag aus „Secret Team“ in die andere Gruppe verschoben.`],
-        [RU, `Перенесли 2 заметки и 1 метку из «Secret Team» в другую группу.`],
+        [
+          EN,
+          `Moved everything from "Secret Team" to the other group.That includes 2 accounts and 1 tag.`,
+        ],
+        [
+          DE,
+          `Alles aus „Secret Team“ wurde in die andere Gruppe verschoben.Darunter: 2 Konten und 1 Tag.`,
+        ],
+        [RU, `Всё из «Secret Team» перенесено в другую группу.В том числе: 2 счёта и 1 метка.`],
       ] as const
     ) {
       const root = document.createElement("div")

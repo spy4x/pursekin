@@ -227,18 +227,10 @@ export function createGroupsStore(dependencies: GroupsDependencies) {
   >(null)
   /**
    * The last move of a group's data that worked, until the person closes its dialog: how many
-   * notes and how many tags went, how many categories joined one of the same name there, and in how
-   * many of those the other group's budget limit stayed.
+   * items of each kind went.
    */
   const moved = signal<
-    {
-      groupId: string
-      toGroupId: string
-      count: number
-      tags: number
-      categoriesMerged: number
-      limitsKept: number
-    } | null
+    { groupId: string; toGroupId: string; counts: GroupMoveAllResult["counts"] } | null
   >(null)
   /**
    * True from the start, and again after a reset, until a read has answered: an empty list that
@@ -574,20 +566,13 @@ export function createGroupsStore(dependencies: GroupsDependencies) {
 
   /**
    * Moves everything in a group to another group. Resolves to whether it worked; `moved` then holds
-   * what the dialog says of it, and both groups follow through their own change events.
+   * how many items of each kind went, and both groups follow through their own change events.
    */
   async function moveAll(groupId: string, toGroupId: string): Promise<boolean> {
     return await change(groupId, "moveAll", async () => {
       moved.value = null
       const result = await dependencies.moveAll({ groupId, toGroupId })
-      moved.value = {
-        groupId,
-        toGroupId,
-        count: result.counts.notes ?? 0,
-        tags: result.counts.tags ?? 0,
-        categoriesMerged: result.counts.categoriesMerged ?? 0,
-        limitsKept: result.counts.limitsKept ?? 0,
-      }
+      moved.value = { groupId, toGroupId, counts: result.counts }
     }, { key: `GroupMoveAll.failed` })
   }
 

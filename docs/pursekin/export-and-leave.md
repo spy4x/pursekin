@@ -61,7 +61,8 @@ export what you have, but you can't add anything. The
 - **Leave a household you don't own.** Open the group, then **More actions**, then **Leave group**.
   What you added stays there.
 - **Hand it to your partner.** The owner chooses **Transfer ownership** in the same
-  menu.<!-- cloud --> An active plan has to be cancelled first.<!-- /cloud -->
+  menu.<!-- cloud --> A subscription then ends with the period already paid for, and the new owner
+  chooses a plan.<!-- /cloud -->
 - **Delete the household.** The owner chooses **Delete group**. It can be restored for 30 days,
   under **All groups**.
 - **Delete your account.** Open your profile, then **Delete account**, and press **Delete**. Your
