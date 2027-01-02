@@ -20,6 +20,7 @@ import { PositionError, PositionVersionConflictError } from "@domain/positions"
 import { RecurringRuleError, RecurringRuleVersionConflictError } from "@domain/recurring"
 import { HouseholdError, HouseholdVersionConflictError } from "@domain/money"
 import { InsightError } from "@domain/insights"
+import { AskError } from "@domain/ask"
 
 /** The typed error the client sees for a finance domain's refusal, or `null` for any other error. */
 export function financeRequestError(error: unknown): RealtimeRequestError | null {
@@ -118,6 +119,11 @@ export function financeRequestError(error: unknown): RealtimeRequestError | null
       code: error.code,
     }, { reason: error.code, fields: error.fields })
   }
+  if (error instanceof AskError) {
+    return new RealtimeRequestError(ASK_ERROR_CODES[error.code], error.message, {
+      code: error.code,
+    }, { reason: error.code, fields: error.fields })
+  }
   if (error instanceof StatementAiError) {
     return new RealtimeRequestError(STATEMENT_AI_ERROR_CODES[error.code], error.message, {
       code: error.code,
@@ -163,6 +169,12 @@ const INSIGHT_ERROR_CODES: Record<
   SERVER_LIMIT: "forbidden",
   PROVIDER_FAILED: "conflict",
 }
+
+/** Ask Pursekin's refusals mirror the review's codes so clients never retry a spent question. */
+const ASK_ERROR_CODES: Record<
+  AskError["code"],
+  "bad_request" | "forbidden" | "not_found" | "conflict"
+> = INSIGHT_ERROR_CODES
 
 const STATEMENT_AI_ERROR_CODES: Record<
   StatementAiError["code"],
