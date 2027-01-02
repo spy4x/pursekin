@@ -1071,7 +1071,7 @@ export default {
   "GroupMembers.removeFailed": "Não foi possível remover o membro",
   "GroupMembers.leaveFailed": "Não foi possível sair do grupo",
   "GroupMoveAll.explanation":
-    "Tudo o que está em “<value>{name}</value>” vai para o grupo que você escolher, incluindo contas, lançamentos, transferências, orçamentos, metas, lançamentos recorrentes, categorias e etiquetas. Os membros deste grupo deixam de ver tudo isso, e os do outro grupo passam a ver na hora. Lançamentos e transferências excluídos também vão e ainda podem ser restaurados lá. Se algo falhar, nada é movido.",
+    "Tudo o que está em “<value>{name}</value>” vai para o grupo que você escolher, incluindo contas, lançamentos, transferências, orçamentos, metas, lançamentos recorrentes, categorias e etiquetas. Os membros deste grupo deixam de ver tudo isso, e os do outro grupo passam a ver na hora. Lançamentos e transferências excluídos também vão e ainda podem ser restaurados lá. Se os dois grupos tiverem um orçamento para a mesma categoria e o mesmo mês, só fica o do outro grupo. Se algo falhar, nada é movido.",
   "GroupMoveAll.to": "Mover tudo para",
   "GroupMoveAll.cancel": "Cancelar",
   "GroupMoveAll.moving": "Movendo…",
@@ -1083,6 +1083,19 @@ export default {
     "Os lançamentos e as transferências excluídos também foram movidos e entram na contagem.",
   "GroupMoveAll.deletedNotes":
     "As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} categoria existia nos dois grupos e agora é uma só.",
+    "many": "{count} de categorias existiam nos dois grupos e agora há só uma de cada.",
+    "other": "{count} categorias existiam nos dois grupos e agora há só uma de cada.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Em {count} categoria, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "many":
+      "Em {count} de categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "other":
+      "Em {count} categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+  },
   "GroupMoveAll.keep": "Manter o grupo",
   "GroupMoveAll.delete": "Excluir “{name}”…",
   "GroupMoveAll.failed": "Não foi possível mover os dados",

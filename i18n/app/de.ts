@@ -1027,7 +1027,7 @@ export default {
   "GroupMembers.removeFailed": "Das Mitglied konnte nicht entfernt werden",
   "GroupMembers.leaveFailed": "Du konntest die Gruppe nicht verlassen",
   "GroupMoveAll.explanation":
-    "Alles aus „<value>{name}</value>“ wandert in die Gruppe, die du auswählst, auch Konten, Buchungen, Umbuchungen, Budgets, Sparziele, wiederkehrende Buchungen, Kategorien und Tags. Die Mitglieder dieser Gruppe sehen es dann nicht mehr, die Mitglieder der anderen Gruppe sehen es sofort. Gelöschte Buchungen und Umbuchungen wandern mit und lassen sich dort weiterhin wiederherstellen. Geht etwas schief, wird nichts verschoben.",
+    "Alles aus „<value>{name}</value>“ wandert in die Gruppe, die du auswählst, auch Konten, Buchungen, Umbuchungen, Budgets, Sparziele, wiederkehrende Buchungen, Kategorien und Tags. Die Mitglieder dieser Gruppe sehen es dann nicht mehr, die Mitglieder der anderen Gruppe sehen es sofort. Gelöschte Buchungen und Umbuchungen wandern mit und lassen sich dort weiterhin wiederherstellen. Haben beide Gruppen ein Budget für dieselbe Kategorie und denselben Monat, bleibt nur das der anderen Gruppe. Geht etwas schief, wird nichts verschoben.",
   "GroupMoveAll.to": "Alles verschieben nach",
   "GroupMoveAll.cancel": "Abbrechen",
   "GroupMoveAll.moving": "Wird verschoben …",
@@ -1041,6 +1041,16 @@ export default {
     "Gelöschte Buchungen und Umbuchungen sind mit umgezogen und mitgezählt.",
   "GroupMoveAll.deletedNotes":
     "Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} Kategorie gab es in beiden Gruppen, es gibt sie jetzt nur noch einmal.",
+    "other": "{count} Kategorien gab es in beiden Gruppen, jede gibt es jetzt nur noch einmal.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Bei {count} Kategorie hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+    "other":
+      "Bei {count} Kategorien hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+  },
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",

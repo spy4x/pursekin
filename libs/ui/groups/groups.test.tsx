@@ -774,6 +774,7 @@ describe("GroupEditorScreen header", () => {
       const explanation = find("[data-e2e=group-move-all-explanation]").textContent
       expect(explanation).toContain("accounts, entries, transfers, budgets, goals")
       expect(explanation).toContain("Deleted entries and transfers move too")
+      expect(explanation).toContain("same category and month, only the other group's stays")
     })
 
     it("counts what moved by kind and says what happened to what was deleted", async () => {
@@ -791,6 +792,16 @@ describe("GroupEditorScreen header", () => {
         `That includes 3 accounts, 120 entries, and 1 transfer.`,
         `Deleted entries and transfers moved too and are part of the count.`,
       ])
+      // Categories that joined the target's are told apart from the ones that moved.
+      const merged = { ...ledger, categories: 2, categoriesMerged: 12, limitsKept: 1 }
+      await rerender(screen({ moveAllResult: moved(merged) }))
+      expect(done()).toEqual([
+        `Moved everything from "Team" to "Archive".`,
+        `That includes 3 accounts, 120 entries, 1 transfer, and 2 categories.`,
+        `Deleted entries and transfers moved too and are part of the count.`,
+        `12 categories were in both groups, and each is now one.`,
+        `In 1 category, both groups had a budget for the same month. The other group's budget stays for those months.`,
+      ])
       // Nothing a deleted row could be part of, and no kind this app names.
       await rerender(screen({ moveAllResult: moved({ budgets: 4 }) }))
       expect(done()).toEqual([`Moved everything from "Team" to "Archive".`])
@@ -801,6 +812,32 @@ describe("GroupEditorScreen header", () => {
         `That includes 1 tag.`,
         `Deleted notes stay in this group and go with it if you delete it.`,
       ])
+    })
+
+    it("says how many categories joined the other group's, and where its limit stayed (#939)", async () => {
+      const screen = (props: Partial<GroupEditorScreenProps>) => (
+        <GroupEditorScreen {...mover} onMoveAll={() => {}} {...props} />
+      )
+      const said = () =>
+        [...find("[data-e2e=group-move-all-done]").querySelectorAll("p")]
+          .slice(1).map((line) => line.textContent)
+      await mount(screen({}))
+      await click("[data-e2e=group-move-all-open]")
+      await rerender(
+        screen({
+          moveAllResult: { counts: { categoriesMerged: 12, limitsKept: 1 }, toName: "Archive" },
+        }),
+      )
+      expect(said()).toEqual([
+        "12 categories were in both groups, and each is now one.",
+        "In 1 category, both groups had a budget for the same month. The other group's budget stays for those months.",
+      ])
+      await rerender(
+        screen({
+          moveAllResult: { counts: { categoriesMerged: 1, limitsKept: 0 }, toName: "Archive" },
+        }),
+      )
+      expect(said()).toEqual(["1 category was in both groups, and is now one."])
     })
 
     it("says the other group without quotes when the target group's name is unknown", async () => {

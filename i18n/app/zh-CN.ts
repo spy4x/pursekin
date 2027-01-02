@@ -828,7 +828,7 @@ export default {
   "GroupMembers.removeFailed": "无法移除成员",
   "GroupMembers.leaveFailed": "无法退出群组",
   "GroupMoveAll.explanation":
-    "“<value>{name}</value>”中的所有内容都会移到你选择的群组，包括账户、交易、转账、预算、储蓄目标、定期交易、分类和标签。本群组的成员将不再看到它们，另一个群组的成员会立即看到。已删除的交易和转账也会一起移动，仍可在那里恢复。只要有一项失败，就什么都不会移动。",
+    "“<value>{name}</value>”中的所有内容都会移到你选择的群组，包括账户、交易、转账、预算、储蓄目标、定期交易、分类和标签。本群组的成员将不再看到它们，另一个群组的成员会立即看到。已删除的交易和转账也会一起移动，仍可在那里恢复。如果两个群组在同一分类、同一月份都有预算，只保留另一个群组的预算。只要有一项失败，就什么都不会移动。",
   "GroupMoveAll.to": "全部移到",
   "GroupMoveAll.cancel": "取消",
   "GroupMoveAll.moving": "正在移动…",
@@ -838,6 +838,12 @@ export default {
   "GroupMoveAll.includes": "其中包括 {items}。",
   "GroupMoveAll.deletedEntries": "已删除的交易和转账也已移动，并计入以上数量。",
   "GroupMoveAll.deletedNotes": "已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "有 {count} 个分类在两个群组中都存在，现已各自合并为一个。",
+  },
+  "GroupMoveAll.limitsKept": {
+    "other": "有 {count} 个分类，两个群组都设置了同一个月的预算。这些月份保留另一个群组的预算。",
+  },
   "GroupMoveAll.keep": "保留群组",
   "GroupMoveAll.delete": "删除“{name}”…",
   "GroupMoveAll.failed": "无法移动数据",

@@ -908,7 +908,7 @@ export default {
   "GroupMembers.removeFailed": "メンバーを外せませんでした",
   "GroupMembers.leaveFailed": "グループを退出できませんでした",
   "GroupMoveAll.explanation":
-    "「<value>{name}</value>」のすべてのデータが選んだグループに移動します。口座、取引、振替、予算、貯金目標、定期取引、カテゴリ、タグも含まれます。このグループのメンバーには表示されなくなり、移動先のグループのメンバーにはすぐに表示されます。削除した取引と振替も移動し、移動先で復元できます。途中で失敗した場合は、何も移動しません。",
+    "「<value>{name}</value>」のすべてのデータが選んだグループに移動します。口座、取引、振替、予算、貯金目標、定期取引、カテゴリ、タグも含まれます。このグループのメンバーには表示されなくなり、移動先のグループのメンバーにはすぐに表示されます。削除した取引と振替も移動し、移動先で復元できます。両方のグループに同じカテゴリ、同じ月の予算がある場合は、移動先のグループの予算だけが残ります。途中で失敗した場合は、何も移動しません。",
   "GroupMoveAll.to": "移動先",
   "GroupMoveAll.cancel": "キャンセル",
   "GroupMoveAll.moving": "移動しています…",
@@ -921,6 +921,13 @@ export default {
   "GroupMoveAll.deletedEntries": "削除した取引と振替も移動し、件数に含まれています。",
   "GroupMoveAll.deletedNotes":
     "削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "両方のグループにあったカテゴリ{count}件を、それぞれ1つにまとめました。",
+  },
+  "GroupMoveAll.limitsKept": {
+    "other":
+      "カテゴリ{count}件では、両方のグループに同じ月の予算がありました。その月は移動先のグループの予算が残ります。",
+  },
   "GroupMoveAll.keep": "グループを残す",
   "GroupMoveAll.delete": "「{name}」を削除…",
   "GroupMoveAll.failed": "データを移動できませんでした",

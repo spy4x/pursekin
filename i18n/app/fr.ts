@@ -1103,7 +1103,7 @@ export default {
   "GroupMembers.removeFailed": "Impossible de retirer le membre",
   "GroupMembers.leaveFailed": "Impossible de quitter le groupe",
   "GroupMoveAll.explanation":
-    "Tout le contenu de « <value>{name}</value> » est déplacé vers le groupe choisi, y compris les comptes, opérations, virements, budgets, objectifs, opérations récurrentes, catégories et étiquettes. Les membres de ce groupe-ci ne le voient plus, ceux de l’autre groupe le voient immédiatement. Les opérations et virements supprimés sont aussi déplacés et peuvent encore y être restaurés. En cas d’échec, rien n’est déplacé.",
+    "Tout le contenu de « <value>{name}</value> » est déplacé vers le groupe choisi, y compris les comptes, opérations, virements, budgets, objectifs, opérations récurrentes, catégories et étiquettes. Les membres de ce groupe-ci ne le voient plus, ceux de l’autre groupe le voient immédiatement. Les opérations et virements supprimés sont aussi déplacés et peuvent encore y être restaurés. Si les deux groupes ont un budget pour la même catégorie et le même mois, seul celui de l’autre groupe est conservé. En cas d’échec, rien n’est déplacé.",
   "GroupMoveAll.to": "Tout déplacer vers",
   "GroupMoveAll.cancel": "Annuler",
   "GroupMoveAll.moving": "Déplacement…",
@@ -1117,6 +1117,21 @@ export default {
     "Les opérations et virements supprimés ont aussi été déplacés et sont compris dans ce décompte.",
   "GroupMoveAll.deletedNotes":
     "Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} catégorie existait dans les deux groupes : il n’en reste qu’une.",
+    "many":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+    "other":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Pour {count} catégorie, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "many":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "other":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+  },
   "GroupMoveAll.keep": "Garder le groupe",
   "GroupMoveAll.delete": "Supprimer « {name} »…",
   "GroupMoveAll.failed": "Impossible de déplacer les données",

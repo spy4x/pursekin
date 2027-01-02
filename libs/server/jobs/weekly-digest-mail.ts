@@ -138,7 +138,7 @@ export async function weeklyDigestGroups(
  * The finance counts of `groups.id` for {@link weeklyDigestGroups}, as one row. Live entries and
  * transfers count once each: as added when someone else made them in the window, else as edited
  * when someone else last changed them in it. An entry a repeating entry made by itself is nobody's
- * change until a person edits it, so it is never "added". A budget row keeps only its last writer,
+ * change until a person edits or moves it, so it is never "added". A budget row keeps only its last writer,
  * so setting and then changing one counts once.
  */
 function financeCounts(sql: postgres.Sql, userId: number, from: Date, to: Date) {

@@ -121,6 +121,14 @@ describe("text typed in the search palette", () => {
     expect(fields(jpy)).toEqual({ memo: "coffee 4,50", amount: null, currency: "JPY" })
   })
 
+  it("counts the typed text as unsaved", () => {
+    const { store } = harness()
+    store.fillTyped("coffee 4.50", groupId)
+    store.startCreate(blank)
+
+    expect(store.unsaved.value).toBe(true)
+  })
+
   it("fills only the memo when the text has no amount", () => {
     const { store } = harness()
     store.fillTyped("coffee with Ann", groupId)

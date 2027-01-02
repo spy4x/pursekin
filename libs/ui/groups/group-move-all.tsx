@@ -21,6 +21,8 @@ export interface MoveAllResult {
   /**
    * Items moved by kind, such as `{ transactions: 12 }`, as the server counts them: entries and
    * transfers with the deleted ones, and `notes` only while the server has the notes on.
+   * `categoriesMerged` counts the categories that joined one of the same name in the target, and
+   * `limitsKept` the ones of those where both groups had a budget limit for the same month.
    */
   counts: Readonly<Record<string, number>>
   /** The target group's name, or `null` when the list no longer holds it. */
@@ -180,6 +182,9 @@ function Done(
       items: new Intl.ListFormat(t.language, { type: `conjunction` }).format(items),
     }),
     (counts.transactions > 0 || counts.transfers > 0) && t.t(`GroupMoveAll.deletedEntries`),
+    counts.categoriesMerged > 0 &&
+    t.t(`GroupMoveAll.categoriesMerged`, { count: counts.categoriesMerged }),
+    counts.limitsKept > 0 && t.t(`GroupMoveAll.limitsKept`, { count: counts.limitsKept }),
     counts.notes !== undefined && t.t(`GroupMoveAll.deletedNotes`),
   ].filter((sentence) => sentence !== false)
   return (

@@ -808,7 +808,10 @@ describe("groups store", () => {
     const { store } = harness({
       moveAll: (input) => {
         sent.push(input)
-        return Promise.resolve({ moved: 9, counts: { tags: 2, transactions: 7 } })
+        return Promise.resolve({
+          moved: 15,
+          counts: { tags: 2, transactions: 7, categoriesMerged: 5, limitsKept: 1 },
+        })
       },
     })
 
@@ -819,7 +822,7 @@ describe("groups store", () => {
     expect(store.moved.value).toEqual({
       groupId: "a",
       toGroupId: "b",
-      counts: { tags: 2, transactions: 7 },
+      counts: { tags: 2, transactions: 7, categoriesMerged: 5, limitsKept: 1 },
     })
     expect(store.working.value).toBeNull()
     store.forgetMoveAll()

@@ -1035,7 +1035,7 @@ export default {
   "GroupMembers.removeFailed": "Could not remove the member",
   "GroupMembers.leaveFailed": "Could not leave the group",
   "GroupMoveAll.explanation":
-    'Everything in "<value>{name}</value>" moves to the group you pick, including accounts, entries, transfers, budgets, goals, repeating entries, categories and tags. This group\'s members stop seeing it, and members of the other group see it right away. Deleted entries and transfers move too, and can still be restored there. If anything fails, nothing moves.',
+    "Everything in \"<value>{name}</value>\" moves to the group you pick, including accounts, entries, transfers, budgets, goals, repeating entries, categories and tags. This group's members stop seeing it, and members of the other group see it right away. Deleted entries and transfers move too, and can still be restored there. Where both groups have a budget for the same category and month, only the other group's stays. If anything fails, nothing moves.",
   "GroupMoveAll.to": "Move everything to",
   "GroupMoveAll.cancel": "Cancel",
   "GroupMoveAll.moving": "Moving…",
@@ -1046,6 +1046,16 @@ export default {
   "GroupMoveAll.deletedEntries":
     "Deleted entries and transfers moved too and are part of the count.",
   "GroupMoveAll.deletedNotes": "Deleted notes stay in this group and go with it if you delete it.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} category was in both groups, and is now one.",
+    "other": "{count} categories were in both groups, and each is now one.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "In {count} category, both groups had a budget for the same month. The other group's budget stays for those months.",
+    "other":
+      "In {count} categories, both groups had a budget for the same month. The other group's budget stays for those months.",
+  },
   "GroupMoveAll.keep": "Keep the group",
   "GroupMoveAll.delete": 'Delete "{name}"…',
   "GroupMoveAll.failed": "Could not move the data",
