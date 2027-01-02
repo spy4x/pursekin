@@ -479,15 +479,25 @@ describe(`A post's opening (#1155)`, () => {
   })
 })
 
-/** Code, link targets, HTML tags and bare addresses: a post's text that is not prose. */
-const NOT_PROSE = /```[\s\S]*?```|`[^`\n]*`|\]\([^)]*\)|<[^>\n]*>|https?:\/\/\S+/g
+/** Code, link targets, HTML tags, bare addresses and table separators: text that is not prose. */
+const NOT_PROSE =
+  /```[\s\S]*?```|`[^`\n]*`|\]\([^)]*\)|<[^>\n]*>|https?:\/\/\S+|^[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)+[ \t]*$/gm
+
+/** A space or single line break that is not a non-breaking space (U+00A0). */
+const BREAKABLE_SPACE = `(?:[ \\t]+|[ \\t]*\\n[ \\t]*)`
+
+/** Matches French punctuation or `€` after a digit separated by a breakable space. */
+const BREAKABLE_FRENCH = new RegExp(
+  `.{0,20}(?:\\S${BREAKABLE_SPACE}[?!:;»]|«${BREAKABLE_SPACE}|\\d${BREAKABLE_SPACE}€).{0,10}`,
+  `g`,
+)
 
 /** Each place in `post` where a line break could leave French punctuation alone on a line. */
 function breakableFrenchPunctuation(post: SeedPost): string[] {
-  const { title, intro, tldr, bodyMd } = post.fields
-  const texts = [title, intro ?? ``, ...tldr, bodyMd]
+  const { title, description, intro, tldr, bodyMd } = post.fields
+  const texts = [title, description, intro ?? ``, ...tldr, bodyMd]
   return texts.flatMap((text) =>
-    [...text.replace(NOT_PROSE, ``).matchAll(/.{0,20}(?:\S [?!:;»]|« ).{0,10}/g)]
+    [...text.replace(NOT_PROSE, ``).matchAll(BREAKABLE_FRENCH)]
       .map(([place]) => `${post.file}: put a non-breaking space (U+00A0) in "${place}"`)
   )
 }
@@ -499,5 +509,35 @@ describe(`A French post's punctuation`, () => {
     )
     expect(posts.length).toBeGreaterThan(0)
     expect(posts.flatMap(breakableFrenchPunctuation)).toEqual([])
+  })
+
+  it(`flags a line break after « and before ? : or »`, () => {
+    expect(breakableFrenchPunctuation(postWith(`puis «\nImporter`)).length).toBe(1)
+    expect(breakableFrenchPunctuation(postWith(`mot\n?`)).length).toBe(1)
+    expect(breakableFrenchPunctuation(postWith(`mot \n:`)).length).toBe(1)
+    expect(breakableFrenchPunctuation(postWith(`fin\n»`)).length).toBe(1)
+  })
+
+  it(`flags an ordinary space before : in description`, () => {
+    const [name, text] = file(`hello`, [`description: "Budget : le guide."`], [`description`])
+    expect(breakableFrenchPunctuation(parseSeedPost(name, text)).length).toBe(1)
+  })
+
+  it(`flags an ordinary space or line break before € in a French amount`, () => {
+    expect(breakableFrenchPunctuation(postWith(`Un repas à 50 €.`)).length).toBe(1)
+    expect(breakableFrenchPunctuation(postWith(`Un café à 10,50\n€.`)).length).toBe(1)
+  })
+
+  it(`passes a markdown table with a left-aligned separator`, () => {
+    const table = `| Col | Val |\n| :--- | ---: |\n| A | 10\u00A0€ |`
+    expect(breakableFrenchPunctuation(postWith(table))).toEqual([])
+  })
+
+  it(`passes a markdown image after a paragraph break`, () => {
+    expect(breakableFrenchPunctuation(postWith(`Texte.\n\n![Alt](/img.svg)`))).toEqual([])
+  })
+
+  it(`passes a table cell with a currency symbol before digits`, () => {
+    expect(breakableFrenchPunctuation(postWith(`| €2,000 | €0.98 |`)).length).toBe(0)
   })
 })

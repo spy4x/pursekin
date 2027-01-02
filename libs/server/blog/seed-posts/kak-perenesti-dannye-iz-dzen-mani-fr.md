@@ -96,8 +96,8 @@ change, c’est encore mieux.
 1. Dans la copie, gardez la première ligne, celle des noms de colonnes, et les lignes de ce mois.
    Enregistrez en CSV.
 2. Sur vos relevés bancaires, notez le solde de chaque compte au début et à la fin du mois.
-3. Dans Pursekin, choisissez un foyer vide. Dans « Comptes », ouvrez le menu à trois points, puis «
-   Importer depuis une autre application ». Sélectionnez la copie. Avant d’enregistrer, vérifiez
+3. Dans Pursekin, choisissez un foyer vide. Dans « Comptes », ouvrez le menu à trois points, puis
+   « Importer depuis une autre application ». Sélectionnez la copie. Avant d’enregistrer, vérifiez
    l’aperçu et les lignes que Pursekin prévoit d’ignorer.
 4. Indiquez le solde initial de chaque compte. Les colonnes que lit Pursekin n’en contiennent pas,
    et les nouveaux comptes partent donc de zéro.
