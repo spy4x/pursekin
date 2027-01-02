@@ -3,6 +3,7 @@ import { isoDateInTz } from "@spy4x/time/tz"
 import {
   assertCanWriteRecurringRules,
   assertRuleReferences,
+  progressAfterEdit,
   RECURRING_RULE_EVENTS,
   RecurringPauseReason,
   type RecurringRule,
@@ -175,13 +176,18 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
       assertRuleReferences(input, await repository.references(input))
       const today = await this.checkStart(transaction, input, current.startDate)
       let takeover = transaction``
+      let { madeThrough } = current
       if (current.pausedReason === RecurringPauseReason.AUTHOR_CANNOT_WRITE) {
         // The saver takes responsibility for future dates only, even across a time zone change.
         takeover = transaction`
           created_by_user_id = ${actorId}, paused_reason = NULL,
           made_through = GREATEST(made_through, ${today}::date),
         `
+        // The dates that move skips were the old schedule's, so they count as used.
+        if (madeThrough === null || madeThrough < today) madeThrough = today
       }
+      // From the locked rule, never the request: what the old schedule used up to now.
+      const progress = progressAfterEdit({ ...current, madeThrough }, input)
       await transaction`
         UPDATE recurring_rules
         SET ${takeover} account_id = ${input.accountId}, category_id = ${input.categoryId},
@@ -189,6 +195,7 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
             account_amount = ${input.accountAmount}, currency = ${input.currency},
             memo = ${input.memo}, rrule = ${input.rrule}, start_date = ${input.startDate}::date,
             end_date = ${input.endDate}::date, count = ${input.count},
+            progress = ${progress ? transaction.json(progress) : null},
             version = version + 1, updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ${input.id} AND group_id = ${input.groupId}
@@ -400,6 +407,7 @@ export class PostgresRecurringRuleRepository implements RecurringRuleRepository 
       to_char(recurring_rules.start_date, 'YYYY-MM-DD') AS start_date,
       to_char(recurring_rules.end_date, 'YYYY-MM-DD') AS end_date,
       recurring_rules.count,
+      recurring_rules.progress,
       ARRAY(
         SELECT to_char(skipped, 'YYYY-MM-DD')
         FROM unnest(recurring_rules.skipped_dates) AS skipped
@@ -447,6 +455,7 @@ function toRule(row: RecurringRuleRow): RecurringRule {
     startDate: row.startDate,
     endDate: row.endDate,
     count: row.count,
+    progress: row.progress ?? null,
     skippedDates: row.skippedDates,
     madeThrough: row.madeThrough,
     pausedReason: row.pausedReason,
