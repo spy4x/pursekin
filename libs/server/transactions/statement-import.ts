@@ -61,7 +61,7 @@ export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, ref
 /** The date cell of a line the read could not read: the check refuses the row by its line. */
 const UNREADABLE = `unreadable`
 
-/** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
+/** Rows one statement writes: well under Postgres's 65,535 parameters at twenty columns a row. */
 const WRITE_BATCH = 1_000
 
 /** Why a review leaves a row out. */
@@ -309,6 +309,10 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
           updated_by_user_id: context.actorId,
           bank_reference: value.reference,
           import_batch_id: context.importId,
+          bank_account_id: options.accountId,
+          bank_date: value.date,
+          bank_amount: value.amount,
+          bank_memo: value.memo,
         }]
       })
       for (let start = 0; start < rows.length; start += WRITE_BATCH) {
@@ -453,8 +457,11 @@ async function categoryKinds(
 
 /**
  * Marks the rows a save leaves out, in file order. A row is saved before when a live entry in the
- * account matches it: by bank reference first, then by date, amount and memo, where a row with a
- * reference only matches an entry without one (typed by hand, or brought back from an export). Each
+ * household matches it against the original bank row it kept (its account, date, amount and memo,
+ * alongside any bank reference), or against its current fields when it has no stored bank row
+ * (typed by hand or brought back from an export): by bank reference first, then by date, amount
+ * and memo, where a row with a reference only matches an entry without one. Matching against the
+ * original bank row lets a renamed, edited or moved entry still skip its row on re-import. Each
  * stored entry matches one row only, so two equal rows in one file (two coffees on a day) are both
  * saved the first time and both skipped the next. A row left after that is skipped when it matches
  * a side of a live transfer of the account, the same amount within three days; each side matches
@@ -479,11 +486,22 @@ async function reviewStatement(
     ...new Set(values.flatMap((value) => value.reference === null ? [] : [value.reference])),
   ]
   const entries = await tx<{ key: string; reference: string | null }[]>`
-    SELECT to_char(date, 'YYYY-MM-DD') || '|' || account_amount::text || '|' || memo AS key,
+    SELECT
+      CASE WHEN bank_account_id IS NOT NULL
+        THEN to_char(bank_date, 'YYYY-MM-DD') || '|' || bank_amount::text || '|' || bank_memo
+        ELSE to_char(date, 'YYYY-MM-DD') || '|' || account_amount::text || '|' || memo
+      END AS key,
       bank_reference AS reference
     FROM transactions
-    WHERE group_id = ${groupId} AND account_id = ${options.accountId} AND deleted_at IS NULL
-      AND (bank_reference = ANY(${references}::text[]) OR date BETWEEN ${from}::date AND ${to}::date)
+    WHERE group_id = ${groupId} AND deleted_at IS NULL
+      AND (
+        (bank_reference = ANY(${references}::text[])
+          AND (bank_account_id IS NULL OR bank_account_id = ${options.accountId}))
+        OR (bank_account_id = ${options.accountId}
+          AND bank_date BETWEEN ${from}::date AND ${to}::date)
+        OR (bank_account_id IS NULL AND account_id = ${options.accountId}
+          AND date BETWEEN ${from}::date AND ${to}::date)
+      )
   `
   // Entries with a reference, keyed by it, and the date-amount-memo keys of the rest of each kind.
   const keysOfReference = new Map<string, string[]>()
