@@ -21,6 +21,7 @@ import {
   closeBackfillRequest,
   openBackfillRequests,
   requestBackfillOfBlend,
+  shiftDate,
 } from "@server/money/rate-backfill.ts"
 import type { RatesSetup } from "@server/money/rates-setup.ts"
 import {
@@ -219,16 +220,20 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
 
     await storeCoinPrices(deps, setup, at)
     await storeSecurityPrices(deps, setup, at)
-    const ecb = await setup.ecb.daily(today, ECB_BASE, ecbQuotes())
+    const latestEcb = await rates.latestEcbDate()
+    const gapFrom = latestEcb ? shiftDate(latestEcb, 1) : null
+    const quotes = ecbQuotes()
+    const ecb = gapFrom !== null && gapFrom < today
+      ? await setup.ecb.timeSeries(gapFrom, today, ECB_BASE, quotes)
+      : await setup.ecb.daily(today, ECB_BASE, quotes)
     if (!ecb.success) throw new RatesFetchError(ecb.error.source, ecb.error.code)
     await rates.insert(ecb.output.rates, at, refuse)
 
     const free = new Set(ecb.output.rates.map((rate) => rate.quote))
-    const blend = await setup.blend.daily(
-      today,
-      ECB_BASE,
-      ecbQuotes().filter((code) => !free.has(code)),
-    )
+    const blendQuotes = quotes.filter((code) => !free.has(code))
+    const blend = gapFrom !== null && gapFrom < today
+      ? await setup.blend.timeSeries(gapFrom, today, ECB_BASE, blendQuotes)
+      : await setup.blend.daily(today, ECB_BASE, blendQuotes)
     if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
     await rates.insert(blend.output.rates, at, refuse)
     // Only with a blend to be had: a self-hosted Frankfurter may hold the ECB's alone.
@@ -266,8 +271,8 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
  * Fills the open requests for past rates (`rates.backfill`), oldest first, with the ECB's rates
  * of every day in each and the blend's for the currencies the ECB lacks, asked of Frankfurter in
  * one range lookup each per request. The fallback is never asked: a backfill spends no fallback
- * call. A failed call throws, so the worker retries it, and its request and the ones after it stay
- * open.
+ * call. A failed request is logged and stays open while the remaining requests are still tried;
+ * the first error is thrown after the loop so the worker retries the job.
  *
  * A filled request's rates are stored and the request deleted in one transaction. Rates stored
  * already are skipped, so a rerun stores nothing twice. A request that `requestBackfillBefore`
@@ -282,29 +287,43 @@ export function ratesBackfillJob(deps: RatesJobDeps): JobHandler {
     if (requests.length === 0) return
     const at = deps.now?.() ?? new Date()
     const refuse = refusal(deps.log)
+    let firstError: unknown = null
     for (const request of requests) {
-      const past = await setup.ecb.timeSeries(
-        request.fromDate,
-        request.toDate,
-        ECB_BASE,
-        ecbQuotes(),
-      )
-      if (!past.success) throw new RatesFetchError(past.error.source, past.error.code)
-      const blend = await setup.blend.timeSeries(
-        request.fromDate,
-        request.toDate,
-        ECB_BASE,
-        past.output.missing,
-      )
-      if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
-      await deps.sql.begin(async (transaction: postgres.TransactionSql) => {
-        await new PostgresRateRepository(transaction).insert(
-          [...past.output.rates, ...blend.output.rates],
-          at,
-          refuse,
+      try {
+        const past = await setup.ecb.timeSeries(
+          request.fromDate,
+          request.toDate,
+          ECB_BASE,
+          ecbQuotes(),
         )
-        await closeBackfillRequest(transaction, request.id)
-      })
+        if (!past.success) throw new RatesFetchError(past.error.source, past.error.code)
+        const blend = await setup.blend.timeSeries(
+          request.fromDate,
+          request.toDate,
+          ECB_BASE,
+          past.output.missing,
+        )
+        if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
+        await deps.sql.begin(async (transaction: postgres.TransactionSql) => {
+          await new PostgresRateRepository(transaction).insert(
+            [...past.output.rates, ...blend.output.rates],
+            at,
+            refuse,
+          )
+          await closeBackfillRequest(transaction, request.id)
+        })
+      } catch (error) {
+        firstError ??= error
+        const detail = error instanceof RatesFetchError
+          ? error.message
+          : error instanceof Error
+          ? error.name
+          : typeof error
+        deps.log(
+          `exchange rates: backfill ${request.fromDate}..${request.toDate} failed: ${detail}`,
+        )
+      }
     }
+    if (firstError !== null) throw firstError
   }
 }
