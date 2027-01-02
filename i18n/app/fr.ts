@@ -949,6 +949,9 @@ export default {
   "ImportStatement.rowNoAmount": "Les sorties et les entrées sont toutes deux vides.",
   "ImportStatement.rowBothAmounts":
     "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
+  "ImportStatement.chooseDateOrder": "Choisir l’ordre des dates",
+  "ImportStatement.dateOrderAmbiguous": "Choisissez la lecture qui correspond à {value}.",
+  "ImportStatement.rowBadCurrency": "« {value} » n’est pas un code devise à 3 lettres, comme EUR.",
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
   "ImportHistory.exportFirefly": "son export des opérations en CSV",

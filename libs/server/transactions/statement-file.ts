@@ -22,7 +22,7 @@ import {
   builtInProfiles,
   detectFormat,
   foldHeader,
-  guessProfile,
+  guessProfileAndDates,
   matchProfile,
   type ParsedStatement,
   readStatement,
@@ -86,6 +86,7 @@ export const COLUMN_OPTIONS = {
   "amountColumn?": COLUMN,
   "debitColumn?": COLUMN,
   "creditColumn?": COLUMN,
+  "currencyColumn?": COLUMN,
   "payeeColumn?": COLUMN,
   "memoColumn?": COLUMN,
   "balanceColumn?": COLUMN,
@@ -110,6 +111,7 @@ export const COLUMN_KEYS = [
   `amountColumn`,
   `debitColumn`,
   `creditColumn`,
+  `currencyColumn`,
   `payeeColumn`,
   `memoColumn`,
   `balanceColumn`,
@@ -127,6 +129,7 @@ export interface ColumnMapping {
   date: number
   datePattern: DatePattern
   amount: { column: number } | { debit: number; credit: number }
+  currency?: number
   payee?: number
   memo?: number
   balance?: number
@@ -192,10 +195,15 @@ export async function readStatementFile(
       const { profile } = chosen.value
       askAgain = chosen.value.askAgain
       answered = !askAgain
-      // The question asks no currency, so what a built-in layout's header says of it still counts.
+      // The question asks a currency column now, so a built-in layout's currency still counts
+      // only when the answer did not pick one.
       const sameHeader = known?.headerLine === profile.headerLine &&
         known.delimiter === profile.delimiter
-      parsed = read(sameHeader ? { ...profile, currency: known.currency } : profile)
+      parsed = read(
+        sameHeader && `code` in profile.currency
+          ? { ...profile, currency: known.currency }
+          : profile,
+      )
     }
   } else parsed = read()
   if (!parsed.ok) return parsed
@@ -259,11 +267,24 @@ export interface CsvLayout {
   encoding: TextFileEncoding
 }
 
+/** Distinct readings among `fits`, keeping the first pattern for each reading sequence. */
+function rivalDatePatterns(dates: readonly string[], fits: readonly DatePattern[]): DatePattern[] {
+  const seen = new Set<string>()
+  const rivals: DatePattern[] = []
+  for (const pattern of fits) {
+    const reading = dates.map((cell) => parseDateWithPattern(cell, pattern)).join(`|`)
+    if (seen.has(reading)) continue
+    seen.add(reading)
+    rivals.push(pattern)
+  }
+  return rivals
+}
+
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
- * line `guessProfile` finds, else those of the built-in profile with its header, or the sniffed
- * delimiter and line 1 when there is neither, and that guess, a built-in one with the date order
- * of the rows' dates when its own does not fit them; the header on `line` instead when
+ * line `guessProfileAndDates` finds, else those of the built-in profile with its header, or the
+ * sniffed delimiter and line 1 when there is neither, and that guess, a built-in one with the date
+ * order of the rows' dates when its own does not fit them; the header on `line` instead when
  * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
  * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
  * when the sample is no CSV `parseCsv` reads, or has no `line`.
@@ -273,16 +294,17 @@ function csvLayout(
   currency: string,
   line?: number,
   given?: CsvDelimiter,
-): { layout: CsvLayout; guess: StatementProfile | null } | null {
+): { layout: CsvLayout; guess: StatementProfile | null; datePatterns?: DatePattern[] } | null {
   // Decoded whole, since a cut inside a letter would make the sample look like another encoding.
   const decoded = decodeTextFile(bytes)
   const cut = decoded.text.length > SAMPLE_CHARACTERS
   let text = decoded.text.slice(0, SAMPLE_CHARACTERS)
   // A sample cut inside a line ends at the last whole one.
   if (cut) text = text.slice(0, text.lastIndexOf(`\n`) + 1)
-  const guessed = guessProfile(text, currency)
+  const guessed = guessProfileAndDates(text, currency)
   const known = guessed ? null : builtInProfile(text)
-  let guess = guessed ?? known
+  let guess = guessed?.profile ?? known
+  let datePatterns = guessed?.datePatterns
   const headerLine = line ?? guess?.headerLine ?? 1
   const below = text.split(`\n`).slice(headerLine - 1).join(`\n`)
   const table = cut ? wholeRows(below) : below
@@ -297,10 +319,16 @@ function csvLayout(
     const fits = detectDatePatterns(dates)
     // The layout's own order wins when it fits: days of 12 or lower read in another one too.
     if (fits.length > 0 && !fits.includes(pattern)) {
-      guess = { ...known, date: { column, pattern: fits[0] } }
+      const rivals = rivalDatePatterns(dates, fits)
+      if (rivals.length > 1) datePatterns = rivals
+      guess = { ...known, date: { column, pattern: rivals[0] } }
     }
   }
-  return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }
+  return {
+    layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding },
+    guess,
+    ...(datePatterns && datePatterns.length > 1 ? { datePatterns } : {}),
+  }
 }
 
 /** `table` up to its last line break outside a quoted cell, so it ends with a whole row. */
@@ -367,14 +395,14 @@ async function csvProfile(
     const profile = {
       ...stored,
       headerLine: ownLine ? stored.headerLine : layout.headerLine,
-      currency: { code: options.currency },
+      currency: `column` in stored.currency ? stored.currency : { code: options.currency },
     }
     return ok({
       profile,
       askAgain: (problem) => columnQuestion(layout, headerKey, profile, aiProvider, problem),
     })
   }
-  return columnQuestion(layout, headerKey, guess, aiProvider)
+  return columnQuestion(layout, headerKey, guess, aiProvider, undefined, found.datePatterns)
 }
 
 /**
@@ -413,13 +441,18 @@ function columnQuestion(
   guess: StatementProfile | null,
   aiProvider: string | null,
   problem?: string,
+  datePatterns?: DatePattern[],
 ): Result<never, string> | ImportNeedsInput {
+  const ambiguous = datePatterns && datePatterns.length > 1 ? datePatterns : undefined
+  const guessed = guess && answerOf(guess, headerKey)
+  if (ambiguous && guessed) delete guessed.datePattern
   const payload: ColumnQuestion & { rows: string[][] } = {
     headerKey,
     headerLine: layout.headerLine,
     header: layout.header,
     rows: [],
-    guess: guess && answerOf(guess, headerKey),
+    guess: guessed,
+    ...(ambiguous ? { datePatterns: ambiguous } : {}),
     ...(problem ? { problem } : {}),
     ...(aiProvider ? { aiProvider } : {}),
   }
@@ -454,6 +487,7 @@ export function answerOf(guess: StatementProfile, headerKey: string): Record<str
     answer.creditColumn = String(guess.amount.credit)
   }
   const optional = [
+    [`currencyColumn`, `column` in guess.currency ? guess.currency.column : undefined],
     [`payeeColumn`, guess.payee],
     [`memoColumn`, guess.description],
     [`balanceColumn`, guess.balance],
@@ -500,7 +534,7 @@ export function statementFormat(
     amount: columns.amount,
     numberFormat,
     negatives: [...NEGATIVE_STYLES],
-    currency: { code: currency },
+    currency: columns.currency !== undefined ? { column: columns.currency } : { code: currency },
     fingerprint: {
       headers: layout.header.map(foldHeader),
       columns: layout.header.length,
@@ -520,7 +554,9 @@ function columnsOf(columns: ColumnMapping): number[] {
     ...(`column` in columns.amount
       ? [columns.amount.column]
       : [columns.amount.debit, columns.amount.credit]),
-    ...[columns.payee, columns.memo, columns.balance].filter((column) => column !== undefined),
+    ...[columns.currency, columns.payee, columns.memo, columns.balance].filter((column) =>
+      column !== undefined
+    ),
   ]
 }
 
@@ -545,6 +581,7 @@ export function columnMapping(parsed: typeof columnAnswer.infer): ColumnMapping 
     )
   }
   const columns: ColumnMapping = { headerKey, date: Number(dateColumn), datePattern, amount }
+  if (parsed.currencyColumn !== undefined) columns.currency = Number(parsed.currencyColumn)
   if (parsed.payeeColumn !== undefined) columns.payee = Number(parsed.payeeColumn)
   if (parsed.memoColumn !== undefined) columns.memo = Number(parsed.memoColumn)
   if (parsed.balanceColumn !== undefined) columns.balance = Number(parsed.balanceColumn)

@@ -1082,6 +1082,9 @@ export default {
   "ImportStatement.rowNoAmount": "المبلغ الصادر والمبلغ الوارد فارغان كلاهما.",
   "ImportStatement.rowBothAmounts":
     "المبلغ الصادر والمبلغ الوارد مملوءان كلاهما. لا يمكن أن يحتوي الصف إلا على واحد منهما.",
+  "ImportStatement.chooseDateOrder": "اختر ترتيب التاريخ",
+  "ImportStatement.dateOrderAmbiguous": "اختر القراءة التي تطابق {value}.",
+  "ImportStatement.rowBadCurrency": "«{value}» ليس رمز عملة من 3 أحرف، مثل EUR.",
   "ImportHistory.title": "الاستيراد من تطبيق آخر",
   "ImportHistory.apps": "ارفع ملف التصدير من أحد هذه التطبيقات:",
   "ImportHistory.exportFirefly": "تصدير المعاملات بصيغة CSV",

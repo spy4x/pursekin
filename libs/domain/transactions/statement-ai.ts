@@ -40,6 +40,7 @@ export const columnQuestionSchema = type({
   header: `string[]`,
   rows: `string[][]`,
   guess: type({ "[string]": `string` }).or(`null`),
+  "datePatterns?": type.enumerated(...DATE_PATTERNS).array(),
   "problem?": `string`,
   "aiProvider?": `string`,
 })
