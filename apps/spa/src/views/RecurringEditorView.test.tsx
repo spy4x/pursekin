@@ -492,7 +492,7 @@ describe("missing exchange rate checks on RecurringEditorView", () => {
     }
   }
 
-  it("blocks saving an unrated fiat or coin pair without accountAmount and clears the error on account switch", async () => {
+  it("blocks saving an unrated fiat pair without accountAmount and clears the error on account switch", async () => {
     const saves: unknown[] = []
     recurringStore.update = (body) => {
       saves.push(body)

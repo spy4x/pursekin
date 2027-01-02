@@ -342,7 +342,8 @@ function Editor(props: Shown): JSX.Element {
                 required={needsAccountAmount}
                 hint={hasAccountAmountError
                   ? undefined
-                  : value.accountAmount !== null && value.amount !== null && value.amount > 0
+                  : value.accountAmount !== null && value.accountAmount > 0 &&
+                      value.amount !== null && value.amount > 0
                   ? t.t(`TransactionEditor.ownRate`, {
                     currency: isolate(value.currency!),
                     rate: isolate(

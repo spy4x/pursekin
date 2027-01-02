@@ -360,7 +360,7 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
     )
 
     await step(
-      `pauses a rule with no rate for its date, logs it, and makes the others`,
+      `pauses a rule with no rate for its date, and makes the others`,
       async () => {
         const h = await household(`UTC`, `EUR`)
         const noRate = await h.rule({ currency: `JPY`, amount: 5000, memo: `Private memo` })

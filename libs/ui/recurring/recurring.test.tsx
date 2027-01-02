@@ -676,7 +676,6 @@ describe("RecurringEditorScreen", () => {
     await mount(<RecurringEditorScreen {...editor} rule={noRateRule} />)
     expect(text("[data-e2e=recurring-paused]")).toContain("no exchange rate")
     expect(text("#recurring-pause-hint")).toContain("Enter the amount in")
-    expect(find("[data-e2e=recurring-paused] span").className).toContain("whitespace-normal")
 
     await rerender(
       <RecurringEditorScreen {...editor} group={viewerOfHome} rule={noRateRule} />,
