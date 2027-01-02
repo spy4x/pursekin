@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { readAppNext } from "../state/approval-return.ts"
+import { homePath, readNext } from "@ui/shell/progressive.tsx"
+import { notesOn } from "../modules.ts"
 import { useQuery } from "../state/query.ts"
 import { BOT_CHECK_ACTIONS, PASSWORD_RESET_CODE_MINUTES } from "@domain/identity"
 import { botCheckProps, refuseBotCheck } from "../state/bot-check.ts"
@@ -35,7 +36,7 @@ type ResetStep = "address" | "code" | "dead" | "choose" | "done"
  */
 export function ForgotPasswordView() {
   const [, navigate] = useLocation()
-  const next = readAppNext(useQuery())
+  const next = readNext(useQuery(), homePath(notesOn()))
   const t = useAppText()
   // The address "Forgot your password?" handed over after a sign-up found its account.
   const [email, setEmail] = useState(() => takeHandedOffAddress() ?? "")

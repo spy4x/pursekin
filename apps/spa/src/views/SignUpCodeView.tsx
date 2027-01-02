@@ -13,8 +13,10 @@ import {
 } from "@ui/auth/sign-up-code-screen.tsx"
 import {
   afterSignUp,
+  homePath,
   invitationTokenOf,
   isApprovalPath,
+  readNext,
   SCREEN_PATHS,
   withNext,
 } from "@ui/shell/progressive.tsx"
@@ -34,7 +36,8 @@ import {
   sentCodeFor,
 } from "../state/sign-in-code.ts"
 import { readyAtOf } from "./SignInCodeView.tsx"
-import { approvalIn, readAppNext, useApprovalReturn } from "../state/approval-return.ts"
+import { approvalIn, useApprovalReturn } from "../state/approval-return.ts"
+import { notesOn } from "../modules.ts"
 import { sessionState } from "../state/session.ts"
 import { isGuestSession } from "../state/guest.ts"
 import { signUpMode } from "../state/demo.ts"
@@ -60,7 +63,7 @@ function failure(t: Translator<string>, answer: SignUpStepAnswer, fallback: stri
  */
 export function SignUpCodeView() {
   const [, navigate] = useLocation()
-  const next = readAppNext(useQuery())
+  const next = readNext(useQuery(), homePath(notesOn()))
   const t = useAppText()
   const [pending, setPending] = useState<WaitingPasswordSignUp | null | undefined>(undefined)
   const [exists, setExists] = useState<ExistingAccountAnswer | null>(null)
@@ -145,7 +148,7 @@ export function SignUpCodeView() {
 
   // A retry must not tell /keep that verification succeeded.
   const back = guest && next?.startsWith(`${GUEST_PATHS.keep}?`)
-    ? readAppNext(new URLSearchParams(next.slice(GUEST_PATHS.keep.length)))
+    ? readNext(new URLSearchParams(next.slice(GUEST_PATHS.keep.length)), homePath(notesOn()))
     : next
   const startAgain = withNext(guest ? GUEST_PATHS.keep : SCREEN_PATHS.signUp, back)
 

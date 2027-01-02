@@ -62,11 +62,10 @@ Deno.test("an app finds where to ask for approval while the MCP server has tools
   expect(challenge).toContain(`resource_metadata=`)
 })
 
-Deno.test("with the notes off nobody can approve an app", async () => {
-  expect(await wayIn(NOTES_OFF)).toEqual({
-    files: [404, 404],
-    approval: 404,
-    mcp: 401,
-    challenge: `Bearer realm="api"`,
-  })
+Deno.test("with the notes off an app can still find where to ask for approval", async () => {
+  const { files, approval, mcp, challenge } = await wayIn(NOTES_OFF)
+  expect(files).toEqual([200, 200])
+  expect(approval).not.toBe(404)
+  expect(mcp).toBe(401)
+  expect(challenge).toContain(`resource_metadata=`)
 })

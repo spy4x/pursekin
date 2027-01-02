@@ -3030,8 +3030,10 @@ export default {
   "ApprovalPage.readOnlyHint": "Die App kann die Notizen der Gruppe lesen, aber nichts ändern.",
   "ApprovalPage.readWriteHint":
     "Sie kann außerdem Notizen hinzufügen und bearbeiten, aber nicht löschen.",
-  "ApprovalPage.readOnlyDataHint": "Die App kann die Daten der Gruppe lesen, aber nichts ändern.",
-  "ApprovalPage.readWriteDataHint": "Sie kann außerdem Daten der Gruppe hinzufügen und bearbeiten.",
+  "ApprovalPage.readOnlyDataHint":
+    "Die App kann Konten, Kategorien, Buchungen und Umbuchungen lesen, aber nichts ändern.",
+  "ApprovalPage.readWriteDataHint":
+    "Sie kann außerdem Buchungen und Umbuchungen hinzufügen, aber nicht ändern oder löschen.",
   "ApprovalPage.cannot": "Dein Passwort, dein Profil und deine anderen Gruppen bekommt sie nie.",
   "ApprovalPage.data":
     "Was {app} liest, wird an das Unternehmen gesendet, das hinter der App steht, und nach dessen Bedingungen verarbeitet. Widerrufst du den Zugriff, liest die App nichts Neues mehr. Bereits Gesendetes wird dadurch nicht gelöscht.",

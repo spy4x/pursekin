@@ -3380,8 +3380,10 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
   "ApprovalPage.readOnlyHint": "يمكنه قراءة ملاحظات المجموعة. لا يمكنه تغيير أي شيء.",
   "ApprovalPage.readWriteHint": "يمكنه أيضًا إضافة الملاحظات وتعديلها. لا يمكنه حذفها.",
-  "ApprovalPage.readOnlyDataHint": "يمكنه قراءة بيانات المجموعة. لا يمكنه تغيير أي شيء.",
-  "ApprovalPage.readWriteDataHint": "يمكنه أيضًا إضافة بيانات المجموعة وتعديلها.",
+  "ApprovalPage.readOnlyDataHint":
+    "يمكنه قراءة الحسابات والفئات والمعاملات والتحويلات. لا يمكنه تغيير أي شيء.",
+  "ApprovalPage.readWriteDataHint":
+    "يمكنه أيضًا إضافة المعاملات والتحويلات. لا يمكنه تغييرها أو حذفها.",
   "ApprovalPage.cannot": "لا يحصل أبدًا على كلمة المرور أو ملفك الشخصي أو مجموعاتك الأخرى.",
   "ApprovalPage.data":
     "يُرسَل ما يقرؤه {app} إلى الشركة المسؤولة عن التطبيق ويخضع لشروطها. إلغاء الوصول يوقف أي قراءة جديدة، لكنه لا يحذف ما أُرسل من قبل.",

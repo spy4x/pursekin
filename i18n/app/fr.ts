@@ -3215,8 +3215,9 @@ export default {
   "ApprovalPage.readWriteHint":
     "Elle peut aussi ajouter et modifier des notes. Elle ne peut pas les supprimer.",
   "ApprovalPage.readOnlyDataHint":
-    "Elle peut lire les données du groupe. Elle ne peut rien modifier.",
-  "ApprovalPage.readWriteDataHint": "Elle peut aussi ajouter et modifier les données du groupe.",
+    "Elle peut lire les comptes, les catégories, les opérations et les virements. Elle ne peut rien modifier.",
+  "ApprovalPage.readWriteDataHint":
+    "Elle peut aussi ajouter des opérations et des virements. Elle ne peut ni les modifier ni les supprimer.",
   "ApprovalPage.cannot":
     "Elle ne reçoit jamais votre mot de passe, votre profil ni vos autres groupes.",
   "ApprovalPage.data":

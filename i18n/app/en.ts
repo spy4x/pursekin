@@ -3196,8 +3196,10 @@ export default {
   "ApprovalPage.accessHint": "<label>{label}.</label> {text}",
   "ApprovalPage.readOnlyHint": "It can read the group's notes. It can't change anything.",
   "ApprovalPage.readWriteHint": "It can also add and edit notes. It can't delete them.",
-  "ApprovalPage.readOnlyDataHint": "It can read the group's data. It can't change anything.",
-  "ApprovalPage.readWriteDataHint": "It can also add and edit the group's data.",
+  "ApprovalPage.readOnlyDataHint":
+    "It can read accounts, categories, entries and transfers. It can't change anything.",
+  "ApprovalPage.readWriteDataHint":
+    "It can also add entries and transfers. It can't change or delete them.",
   "ApprovalPage.cannot": "It never gets your password, your profile or your other groups.",
   "ApprovalPage.data":
     "What {app} reads is sent to the company behind it and handled under that company's terms. Revoking access stops new reading. It doesn't delete what was already sent.",

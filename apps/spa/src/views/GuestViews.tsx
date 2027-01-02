@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
-import { checkedAppNext, readAppNext } from "../state/approval-return.ts"
 import { useQuery } from "../state/query.ts"
 import { supportsPasskeys } from "@spy4x/platform/browser/passkey"
 import {
@@ -18,7 +17,14 @@ import {
   TryScreen,
   type TryState,
 } from "@ui/auth/guest-screens.tsx"
-import { homePath, isApprovalPath, SCREEN_PATHS, withNext } from "@ui/shell/progressive.tsx"
+import {
+  checkedNext,
+  homePath,
+  isApprovalPath,
+  readNext,
+  SCREEN_PATHS,
+  withNext,
+} from "@ui/shell/progressive.tsx"
 import { type Message, messageText, OAUTH_NOTICE_KEYS } from "@ui/shell/message.ts"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { SIGN_UP_OFFLINE } from "@ui/auth/sign-up-code-screen.tsx"
@@ -48,7 +54,7 @@ const guestHome = () => homePath(notesOn())
  */
 export function TryView() {
   const [, navigate] = useLocation()
-  const next = readAppNext(useQuery())
+  const next = readNext(useQuery(), homePath(notesOn()))
   const [state, setState] = useState<TryState>({ kind: "working" })
   const started = useRef(false)
   const run = async () => {
@@ -92,7 +98,7 @@ export function KeepView() {
   const [, navigate] = useLocation()
   const t = useAppText()
   const query = useQuery()
-  const next = readAppNext(query)
+  const next = readNext(query, homePath(notesOn()))
   const [store] = useState(() => createSignInMethodsStore())
   useEffect(() => store.dispose, [])
   const [providers, setProviders] = useState<OAuthProviderId[]>([])
@@ -110,7 +116,7 @@ export function KeepView() {
     if (notice || fromEmail) {
       const pending = takeKeep()
       // The e-mail path brings its own `next`: what an abandoned provider left behind is not it.
-      if (notice && pending?.next) setBack(checkedAppNext(pending.next))
+      if (notice && pending?.next) setBack(checkedNext(pending.next, homePath(notesOn())))
       // The e-mail path sent it with its code; a provider's way back is read here, once, because
       // the notice leaves the address below.
       if (notice === "kept") track("signed-up")
@@ -219,7 +225,7 @@ export function withKept(next: string | null): string {
 export function GuestTakenView() {
   const [, navigate] = useLocation()
   const query = useQuery()
-  const [next, setNext] = useState(() => readAppNext(query))
+  const [next, setNext] = useState(() => readNext(query, homePath(notesOn())))
   const t = useAppText()
   const [state, setState] = useState<GuestSwitchState | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
@@ -231,7 +237,7 @@ export function GuestTakenView() {
       setState(found ?? null)
       const pending = takeKeep()
       if (pending?.next && pending.method === found?.method) {
-        setNext(checkedAppNext(pending.next))
+        setNext(checkedNext(pending.next, homePath(notesOn())))
       }
     })
     return () => {

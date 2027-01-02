@@ -184,6 +184,21 @@ describe("the approval page", () => {
     expect(leads).toEqual(["unknown", "redirectOwn", "notYours"])
   })
 
+  it("describes accounts, categories, entries and transfers when notes are off, and notes when on", () => {
+    const off = screen({ notes: false }).textContent
+    expect(off).toContain(
+      "It can read accounts, categories, entries and transfers. It can't change anything.",
+    )
+    expect(off).toContain(
+      "It can also add entries and transfers. It can't change or delete them.",
+    )
+    expect(off).not.toContain("notes")
+
+    const on = screen({ notes: true }).textContent
+    expect(on).toContain("It can read the group's notes. It can't change anything.")
+    expect(on).toContain("It can also add and edit notes. It can't delete them.")
+  })
+
   it("leaves no English outside the catalog, on the form and on every dead end", () => {
     const nodes = [
       <ApprovalScreen key="choice" {...PROPS} loopback error="locked" />,
