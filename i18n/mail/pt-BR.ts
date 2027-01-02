@@ -195,6 +195,31 @@ export default {
   "WeeklyDigestMail.intro":
     "Veja o que outras pessoas fizeram nos seus grupos em {host} desde o seu último resumo.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.entriesAdded": {
+    "one": "{count} lançamento novo",
+    "many": "{count} de lançamentos novos",
+    "other": "{count} lançamentos novos",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "one": "{count} lançamento editado",
+    "many": "{count} de lançamentos editados",
+    "other": "{count} lançamentos editados",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "one": "{count} transferência nova",
+    "many": "{count} de transferências novas",
+    "other": "{count} transferências novas",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "one": "{count} transferência editada",
+    "many": "{count} de transferências editadas",
+    "other": "{count} transferências editadas",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "one": "{count} mudança nos orçamentos",
+    "many": "{count} de mudanças nos orçamentos",
+    "other": "{count} mudanças nos orçamentos",
+  },
   "WeeklyDigestMail.created": {
     "one": "{count} nota nova",
     "many": "{count} de notas novas",

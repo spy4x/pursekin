@@ -199,6 +199,36 @@ export default {
   "WeeklyDigestMail.intro":
     "Вот что сделали другие участники в ваших группах на {host} с прошлой сводки.",
   "WeeklyDigestMail.group": "<strong>{group}</strong>: {changes}.",
+  "WeeklyDigestMail.entriesAdded": {
+    "one": "{count} новая операция",
+    "few": "{count} новые операции",
+    "many": "{count} новых операций",
+    "other": "{count} новой операции",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "one": "{count} операция изменена",
+    "few": "{count} операции изменены",
+    "many": "{count} операций изменено",
+    "other": "{count} операции изменено",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "one": "{count} новый перевод",
+    "few": "{count} новых перевода",
+    "many": "{count} новых переводов",
+    "other": "{count} нового перевода",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "one": "{count} перевод изменён",
+    "few": "{count} перевода изменены",
+    "many": "{count} переводов изменено",
+    "other": "{count} перевода изменено",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "one": "{count} изменение в бюджетах",
+    "few": "{count} изменения в бюджетах",
+    "many": "{count} изменений в бюджетах",
+    "other": "{count} изменения в бюджетах",
+  },
   "WeeklyDigestMail.created": {
     "one": "{count} новая заметка",
     "few": "{count} новые заметки",

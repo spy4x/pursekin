@@ -205,6 +205,31 @@ export default {
   "WeeklyDigestMail.intro":
     "Voici l’activité des autres membres dans vos groupes sur {host} depuis votre dernier résumé.",
   "WeeklyDigestMail.group": "<strong>{group}</strong> : {changes}.",
+  "WeeklyDigestMail.entriesAdded": {
+    "one": "{count} nouvelle opération",
+    "many": "{count} de nouvelles opérations",
+    "other": "{count} nouvelles opérations",
+  },
+  "WeeklyDigestMail.entriesEdited": {
+    "one": "{count} opération modifiée",
+    "many": "{count} d’opérations modifiées",
+    "other": "{count} opérations modifiées",
+  },
+  "WeeklyDigestMail.transfersAdded": {
+    "one": "{count} nouveau virement",
+    "many": "{count} de nouveaux virements",
+    "other": "{count} nouveaux virements",
+  },
+  "WeeklyDigestMail.transfersEdited": {
+    "one": "{count} virement modifié",
+    "many": "{count} de virements modifiés",
+    "other": "{count} virements modifiés",
+  },
+  "WeeklyDigestMail.budgetChanges": {
+    "one": "{count} modification des budgets",
+    "many": "{count} de modifications des budgets",
+    "other": "{count} modifications des budgets",
+  },
   "WeeklyDigestMail.created": {
     "one": "{count} nouvelle note",
     "many": "{count} de nouvelles notes",

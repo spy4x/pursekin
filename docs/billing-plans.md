@@ -212,7 +212,8 @@ uploaded files (`maxAttachments`, `storageBytes`) still hold, as do the file's s
 a file over its caps, and the import page names the cap.
 
 **Billing off.** With `BILLING_PROVIDER=off` nobody can pay to lift a cap, so every group gets every
-feature with no cap (`UNLIMITED`). The settings page still shows the group as Free.
+feature with no plan cap (`UNLIMITED`). The household ceiling on repeating entries still holds. The
+settings page still shows the group as Free.
 
 **Free groups per person.** The caps above count per group, so one person may own at most
 `FREE_GROUPS_PER_OWNER` (3, in `libs/domain/billing/plans.ts`) groups on Free that are not deleted.
