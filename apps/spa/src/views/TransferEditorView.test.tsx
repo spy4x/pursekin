@@ -199,9 +199,10 @@ describe("Expense, Transfer and back", () => {
       parts: split.parts,
       tagIds: ["trip"],
     })
-    // The parts add up to 10.00, so Save waits for the 2.00 left to assign.
+    // The parts add up to 10.00: the page says what is left, and Save is there to say it too.
+    expect(root.querySelector("[data-e2e=transaction-parts-left]")!.textContent).toContain("2.00")
     expect(root.querySelector<HTMLButtonElement>("[data-e2e=transaction-save]")!.disabled)
-      .toBe(true)
+      .toBe(false)
   })
 
   it("keeps a foreign entry's account, currency, amount and parts when untouched", async () => {

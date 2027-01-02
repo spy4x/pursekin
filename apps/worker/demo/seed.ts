@@ -393,6 +393,7 @@ async function seedStatementImport(
         ``,
         entry.memo,
         reference,
+        String(index + 2),
       ],
     }
   })
