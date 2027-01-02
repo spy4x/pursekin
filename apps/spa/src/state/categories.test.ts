@@ -324,6 +324,66 @@ describe("categories store", () => {
     expect(store.listError.value).toBe(CATEGORY_MESSAGES.parentArchived)
   })
 
+  it("keeps why an archive was refused after a conflict on screen while the list is read again", async () => {
+    const { store, setServer } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+    })
+    await store.open(groupId)
+    setServer([{ ...FOOD, name: "Meals", version: 2 }, GROCERIES, SALARY])
+
+    expect(await store.archive("food", true)).toBeNull()
+    expect(store.byId.value.get("food")?.name).toBe("Meals")
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+
+    // The server's hint about the other member's change arrives after the refusal.
+    await store.refresh()
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+  })
+
+  it("says why an archive was refused, not that the list was not read, when the next read fails", async () => {
+    let fail = false
+    const { store } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+      fetchList: () => fail ? Promise.reject(new Error("offline")) : Promise.resolve([FOOD]),
+    })
+    await store.open(groupId)
+    fail = true
+
+    await store.archive("food", true)
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+  })
+
+  it("drops a refusal when the page is opened again and when the editor is saved", async () => {
+    const { store } = harness({ archive: () => Promise.reject(refused("VERSION_CONFLICT")) })
+    await store.open(groupId)
+    await store.archive("food", true)
+    await store.open(groupId)
+    expect(store.listError.value).toBeNull()
+
+    await store.archive("food", true)
+    store.startEdit("food")
+    await store.save()
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("does not carry a refusal into a household opened while the list was read again", async () => {
+    let answer: (all: CategoryItem[]) => void = () => {}
+    let reads = 0
+    const { store } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+      fetchList: () =>
+        ++reads === 2 ? new Promise((resolve) => answer = resolve) : Promise.resolve([FOOD]),
+    })
+    await store.open(groupId)
+    const archiving = store.archive("food", true)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await store.open("g-new")
+    answer([FOOD])
+    await archiving
+
+    expect(store.listError.value).toBeNull()
+  })
+
   it("keeps the unsaved fields of an open editor when its category is archived", async () => {
     const { store } = harness()
     await store.open(groupId)

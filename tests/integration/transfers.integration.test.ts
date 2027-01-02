@@ -534,7 +534,9 @@ Deno.test("transfers against Postgres", async (t) => {
                 }, h.owner),
               ),
             ).toBe("CURRENCY_LOCKED")
-            expect(await codeOf(accounts.delete(at, h.owner))).toBe("ACCOUNT_HAS_TRANSACTIONS")
+            expect(await codeOf(accounts.delete(at, h.owner))).toBe(
+              trashed ? "ACCOUNT_HAS_DELETED_ITEMS" : "ACCOUNT_HAS_TRANSACTIONS",
+            )
           }
           // The account no transfer names keeps both.
           expect(

@@ -66,6 +66,10 @@ export interface CategoryEditorScreenProps {
   value: CategoryFields
   onChange?: (value: CategoryFields) => void
   errors: CategoryFormErrors
+  /** Why a change from the page's menu was refused, or the categories not read: shown next to the menu. */
+  listError?: Message | null
+  /** The plan's refusal of a change from the page's menu. Shown in place of `listError`. */
+  listPlan?: PlanRefusal | null
   saving: boolean
   /** The fields differ from the saved category; an existing one shows Save only then. */
   dirty: boolean
@@ -241,6 +245,11 @@ function Editor(props: CategoryEditorScreenProps & { group: NotesGroup }): JSX.E
         menuDataE2E="category-editor-menu"
         menu={menu}
       />
+      <div class="empty:hidden" data-e2e="category-change-refused">
+        {props.listPlan
+          ? <PlanRefusalNotice groupId={group.id} refusal={props.listPlan} navigate={navigate} />
+          : <ErrorState message={messageText(t, props.listError ?? null)} />}
+      </div>
       {canWrite && props.offline && (
         <div data-e2e="category-offline">
           <Notice title={t.t(`CategoryEditor.offlineTitle`)}>

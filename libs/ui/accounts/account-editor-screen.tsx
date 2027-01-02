@@ -72,6 +72,8 @@ export interface AccountEditorScreenProps {
   value: AccountFormValue
   onChange?: (value: AccountFormValue) => void
   errors: AccountFormErrors
+  /** Why a change from the page's menu was refused, or the accounts not read: shown next to the menu. */
+  listError?: Message | null
   saving: boolean
   /** The fields differ from the saved account; an existing account shows Save only then. */
   dirty: boolean
@@ -120,7 +122,8 @@ export function AccountEditorScreen(props: AccountEditorScreenProps): JSX.Elemen
           <div data-e2e="account-not-found">
             <ListEmpty
               title={t.t(`AccountEditor.notFound`)}
-              description={messageText(t, props.errors.form) ?? t.t(`AccountEditor.notFoundHint`)}
+              description={messageText(t, props.errors.form ?? props.listError ?? null) ??
+                t.t(`AccountEditor.notFoundHint`)}
               action={
                 <Button href={ACCOUNT_PATHS.list} navigate={navigate} variant="outline">
                   {t.t(`AccountEditor.back`)}
@@ -304,6 +307,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
         menuDataE2E="account-editor-menu"
         menu={menu}
       />
+      <ErrorState message={messageText(t, props.listError ?? null)} />
       {canWrite && props.offline && (
         <div data-e2e="account-offline">
           <Notice title={t.t(`AccountEditor.offlineTitle`)}>{t.t(`AccountEditor.offline`)}</Notice>
