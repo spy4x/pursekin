@@ -113,7 +113,11 @@ function harness(cache: TransactionsCache = createMemoryTransactionsCache()) {
     newId: () => "unused",
   }
   const layer = {
-    copy: { pull: (): Promise<void> => Promise.resolve(), drop: () => cache.clear() },
+    copy: {
+      pull: (_id: string): Promise<void> => Promise.resolve(),
+      drop: () => cache.clear(),
+      cursor: (_id: string): Promise<number | undefined> => Promise.resolve(1),
+    },
     transactionsCache: cache,
     transactions,
   }

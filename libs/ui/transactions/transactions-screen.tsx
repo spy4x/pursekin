@@ -79,6 +79,8 @@ export interface TransactionsScreenProps {
   loaded: boolean
   /** The device has no network. With nothing read yet, the page says there is no copy. */
   offline: boolean
+  /** The device has no saved copy for this household and could not reach the server. */
+  offlineUnavailable?: boolean
   listError: Message | null
   /** The plan's refusal of a restore, shown in place of `listError`. */
   listPlan?: PlanRefusal | null
@@ -220,7 +222,7 @@ function Empty(
   if (props.rows.length === 0 && props.loading) {
     return <ListEmpty title={t.t(`Transactions.loading`)} />
   }
-  if (!props.loaded && props.offline) {
+  if (props.rows.length === 0 && (props.offlineUnavailable || (!props.loaded && props.offline))) {
     return (
       <div data-e2e="transactions-no-copy">
         <ListEmpty
