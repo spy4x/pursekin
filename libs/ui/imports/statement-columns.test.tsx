@@ -304,6 +304,20 @@ describe(`the column choice's preview`, () => {
       .toContain(`“⁨twelve⁩” isn't a number. Check the number format.`)
   })
 
+  it(`reads amounts with digit groups beside a total line that holds no number`, async () => {
+    await mapper({
+      ...ONE,
+      rows: [[`03.11.2026`, `Shop`, ``, `-1.234,56`, ``], [
+        `Summe`,
+        ``,
+        ``,
+        `1.234,56 EUR netto`,
+        ``,
+      ]],
+    })
+    expect(previewText()[0]).toContain(`-€1,234.56`)
+  })
+
   it(`names a row whose money out and money in are both empty`, async () => {
     await mapper({ ...TWO, rows: [[`2026-12-31`, `Nothing`, ``, ``]] })
     expect(find(`[data-e2e=statement-columns]`).textContent)

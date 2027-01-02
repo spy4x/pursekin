@@ -388,20 +388,24 @@ from the bytes, never the file name.
   An account or category of another household is "not found"; an expense category that is not an
   expense category, an income category that is not an income category, or a crypto account is
   refused.
-- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it. Any
-  other CSV is read through the person's answer when it names the file's header key, else through
-  the household's saved format for that header, when there is one. Otherwise the import asks with
-  reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
-  (`columnQuestionSchema` in `libs/domain/transactions`): the header key is the SHA-256, in hex, of
-  the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
-  names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
-  name each row's line in the file; `rows` are as many of the first rows as keep the payload within
-  16 KiB; `guess` is the library's guess as an answer, or `null`. `aiProvider`, the server's AI
-  provider's name, is there only when `AI_PROVIDER` is set, so the page offers the AI read below;
-  the worker builds the question, so it gets that name and nothing else of the AI settings. A header
-  too long to fit the payload alone fails the import in words. A saved format whose read has rows it
-  cannot read or balances that do not add up asks again, with the saved format as `guess` and a
-  `problem` field holding the refusal's words.
+- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it,
+  when that layout reads every line. Any other CSV is read through the person's answer when it names
+  the file's header key, else through the household's saved format for that header, when there is
+  one. Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
+  header, rows, guess }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
+  the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header is the
+  line the library's guess names, or line 1 when it has none, and `headerLine` is that line, counted
+  from 1, so a page can name each row's line in the file; `rows` are as many of the first rows as
+  keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
+  layout whose header the file has, or `null`. The header, the rows and the guess come from the
+  file's first 65,536 characters, cut at the end of a whole row, and the encoding from the whole
+  file. An answer for a built-in layout's header keeps that layout's currency, so a row in another
+  currency than the account's is refused. `aiProvider`, the server's AI provider's name,
+  is there only when `AI_PROVIDER` is set, so the page offers the AI read below; the worker builds
+  the question, so it gets that name and nothing else of the AI settings. A header too long to fit
+  the payload alone fails the import in words. A saved format whose read has rows it cannot read or
+  balances that do not add up asks again, with the saved format as `guess` and a `problem` field
+  holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
   `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
@@ -441,6 +445,14 @@ from the bytes, never the file name.
   (below) is saved with `learned_by_ai` true and `masked_sample`, the masked sample that was sent,
   made again from the stored file by the function that made the request; no row's text is stored.
   Both are in both exports too (`learnedByAi`, `maskedSample`).
+- **Lines that cannot be read.** A CSV read through the person's answer keeps the lines it cannot
+  read, such as a total at the end, as refused rows: "Rows with a problem" names each one by its
+  line in the file, and the save, which the person presses after seeing them, leaves them out and
+  counts them. A built-in layout or a saved format never leaves a line out: it asks for the columns.
+  Balances must add up within the rows between two such lines, since an unread line may have moved
+  the balance. The file is refused when no line reads, when an unread line has a broken quote, which
+  may hide the lines after it, and when its date or amount reads in another format, which says the
+  answer is wrong. Any other file format with an unread entry is refused.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.
