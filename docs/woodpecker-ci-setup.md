@@ -371,8 +371,8 @@ It runs `browser` and the full `lighthouse` run, and after that `e2e-full.yml`'s
 The nightly job skips the images, which the push to `main` built (`image-backup` and `image-db`
 run on pull requests only), and
 `e2e-smoke`, whose specs `e2e-full` runs too. The slow steps, `e2e-full` (about 46 minutes of tests
-on a quiet night, split over the eight shards) and the full Lighthouse run (about 15), run nightly. A
-new push cannot cancel a cron run, and keeping these steps off the push pipeline saves about 55
+on a quiet night, split over the eight shards) and the full Lighthouse run (about 15), run nightly.
+A new push cannot cancel a cron run, and keeping these steps off the push pipeline saves about 55
 minutes for a deploy that waits for `ci.yml`. A red
 nightly run is the sign that a merge broke something pull requests do not test. It blocks nothing.
 
