@@ -656,7 +656,16 @@ function recordingOperations(kinds: Parameters<typeof createAttachmentOperations
   return { operations, sent, run }
 }
 
-Deno.test("with the notes off, attachment operations are unknown and another kind's stay", () => {
+const RECEIPT_OPERATIONS = [
+  `receipt.sign`,
+  `receipt.confirm`,
+  `receipt.cancel`,
+  `receipt.remove`,
+  `receipt.list`,
+  `receipt.download`,
+]
+
+Deno.test("with the notes off, note attachments are unknown and the other kinds' stay", () => {
   const on = Object.keys(recordingOperations(attachmentKinds(NOTES_ON)).operations)
   expect(on).toEqual([
     `attachment.sign`,
@@ -665,9 +674,11 @@ Deno.test("with the notes off, attachment operations are unknown and another kin
     `attachment.remove`,
     `attachment.list`,
     `attachment.download`,
+    ...RECEIPT_OPERATIONS,
   ])
   const off = recordingOperations([...attachmentKinds(NOTES_OFF), TASK_OPERATIONS])
   expect(Object.keys(off.operations).sort()).toEqual([
+    ...[...RECEIPT_OPERATIONS].sort(),
     `taskFile.cancel`,
     `taskFile.confirm`,
     `taskFile.download`,

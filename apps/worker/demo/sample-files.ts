@@ -1,6 +1,6 @@
 import { decodeBase64 } from "@std/encoding/base64"
 
-/** A sample file the demo attaches to a note: its bytes and type. */
+/** A sample file the demo attaches to a note or an entry: its bytes and type. */
 export interface SampleFile {
   bytes: Uint8Array<ArrayBuffer>
   contentType: string

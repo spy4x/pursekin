@@ -86,8 +86,14 @@ describe(`operator area registry`, () => {
     }
   })
 
-  it(`leaves attachments out of the modules while the notes are off and no other kind is served`, async () => {
+  it(`lists attachments while the notes are off, for the receipts`, async () => {
     const { ids } = await (await app(false, NOTES_OFF).request(`/modules`)).json()
+    expect(ids).toContain(`attachments`)
+    expect(ids).not.toContain(`notes`)
+  })
+
+  it(`leaves attachments out of the modules while no kind is served`, async () => {
+    const { ids } = await (await app(false, NOTES_OFF, false, []).request(`/modules`)).json()
     expect(ids).not.toContain(`attachments`)
     expect(ids).toContain(`files`)
   })

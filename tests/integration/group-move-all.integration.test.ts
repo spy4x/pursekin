@@ -706,6 +706,71 @@ Deno.test("moving all of a group's data", async (t) => {
     )
 
     await t.step(
+      "refuses moving entries when their receipts would take the target over its file or byte cap",
+      async () => {
+        const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)
+        const { owner, editor, from, to } = await seed(sql, [])
+        const entryIn = async (groupId: string, deleted = false) => {
+          const refs = {
+            accountId: await insertAccount(sql, groupId, `Bank ${uuidV7()}`, owner),
+            categoryId: await insertCategory(sql, groupId, `Food ${uuidV7()}`, owner),
+          }
+          return await insertEntry(sql, groupId, refs, editor, deleted)
+        }
+        const receipt = (entry: string, size: number) =>
+          sql`
+            INSERT INTO transaction_attachments (id, transaction_id, object_key, name,
+              content_type, size_bytes)
+            VALUES (uuidv7(), ${entry}, ${uuidV7()}, 'bill.pdf', 'application/pdf', ${size})
+          `
+        // A deleted entry keeps its receipt and takes it along, so it needs room too.
+        await receipt(await entryIn(from, true), 150)
+        await receipt(await entryIn(to), 100)
+        const input = { fromGroupId: from, toGroupId: to }
+
+        const overFiles = await refusal(
+          app.moveAll(input, editor, { maxNotes: null, maxAttachments: 1, storageBytes: null }),
+        )
+        expect(overFiles).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "maxAttachments",
+          limit: 1,
+        })
+        const overBytes = await refusal(
+          app.moveAll(input, editor, { maxNotes: null, maxAttachments: null, storageBytes: 249 }),
+        )
+        expect(overBytes).toMatchObject({
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "storageBytes",
+          limit: 249,
+        })
+        expect(await entriesOf(sql, from)).toHaveLength(1)
+
+        await app.moveAll(input, editor, {
+          maxNotes: null,
+          maxAttachments: 2,
+          storageBytes: 250,
+        })
+        expect(await entriesOf(sql, to)).toHaveLength(2)
+
+        // Entries without receipts move whatever the target already keeps.
+        const bare = uuidV7()
+        await new PostgresGroupRepository(sql).create({ id: bare, name: "Bare" }, owner)
+        await sql`
+          INSERT INTO group_members (group_id, user_id, role, added_by_user_id)
+          VALUES (${bare}, ${editor}, ${GroupRole.EDITOR}, ${owner})
+        `
+        await entryIn(bare)
+        await app.moveAll({ fromGroupId: bare, toGroupId: to }, editor, {
+          maxNotes: null,
+          maxAttachments: 0,
+          storageBytes: 0,
+        })
+        expect(await entriesOf(sql, to)).toHaveLength(3)
+      },
+    )
+
+    await t.step(
       "the registered aggregates move every tag too, unused ones included, and leave the source none",
       async () => {
         const app = new PostgresGroupDataMover(sql, MOVABLE_AGGREGATES)

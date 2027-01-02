@@ -773,14 +773,12 @@ const NOTES_SECTIONS = [`notes`]
 
 /**
  * The sections the export holds. With the notes off (`NOTES=false`), no note, and the
- * attachments of the kinds still served; no attachments section when no kind is.
+ * attachments of the kinds still served.
  */
 export function dataExportSectionsOf(notes: NotesSetup): readonly DataExportSection[] {
   if (notes.on) return DATA_EXPORT_SECTIONS
-  const kinds = attachmentKinds(notes)
-  return DATA_EXPORT_SECTIONS.flatMap((section) => {
-    if (NOTES_SECTIONS.includes(section.name)) return []
-    if (section.name !== ATTACHMENTS_SECTION) return [section]
-    return kinds.length === 0 ? [] : [attachmentsSection(kinds)]
-  })
+  return DATA_EXPORT_SECTIONS.filter((section) => !NOTES_SECTIONS.includes(section.name)).map(
+    (section) =>
+      section.name === ATTACHMENTS_SECTION ? attachmentsSection(attachmentKinds(notes)) : section,
+  )
 }

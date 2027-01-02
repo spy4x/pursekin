@@ -82,6 +82,7 @@ const EXPORT_WORDS: Record<string, string> = {
   budget_messages: `budget message settings`,
   finance_payee_memory: `the payee memory`,
   finance_statement_formats: `saved statement layouts`,
+  attachments: `each file you attached`,
   group_activity: `what you did in a household`,
   invitations_sent: `the invitations you sent`,
   invitations_accepted: `or accepted`,
