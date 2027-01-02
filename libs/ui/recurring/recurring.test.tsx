@@ -37,6 +37,7 @@ import {
   type RecurringEditorScreenProps,
 } from "./recurring-editor-screen.tsx"
 import { RECURRING_PATHS } from "../shell/progressive.tsx"
+import { SellingContext } from "../billing/selling.ts"
 import type { TransactionCategory } from "../transactions/transaction-parts.tsx"
 
 /** The app's English with the repeat's words, as a screen without a provider reads it. */
@@ -253,6 +254,105 @@ describe("RecurringScreen", () => {
     expect(has("[data-e2e=recurring-skip]")).toBe(false)
     expect(has("[data-e2e=recurring-list] a")).toBe(false)
     expect(has("[data-e2e=recurring-upcoming-r-gym-2026-11-23]")).toBe(true)
+  })
+
+  it("shows a standing plan-stopped notice with Billing action for an online owner without stealing focus", async () => {
+    await mount(<RecurringScreen {...screen} planStopped={{ canUpgrade: true }} />)
+    const notice = find("[data-e2e=recurring-plan-stopped]")
+    expect(notice.getAttribute("role")).toBe("status")
+    expect(notice.getAttribute("aria-live")).toBe("polite")
+    expect(notice.getAttribute("tabindex")).toBe(null)
+    expect(document.activeElement).not.toBe(notice)
+    expect(text("[data-e2e=recurring-plan-stopped]")).toContain("Home has no paid plan")
+    expect(text("[data-e2e=recurring-plan-stopped]")).toContain(
+      "Repeating entries aren't being added right now",
+    )
+    expect(find("[data-e2e=recurring-plan-stopped] a").getAttribute("href"))
+      .toBe(`/groups/${home.id}/billing`)
+    expect(has("[data-e2e=recurring-upcoming]")).toBe(true)
+    expect(has("[data-e2e=recurring-rules]")).toBe(true)
+    expect(text("[data-e2e=recurring-r-rent] [data-e2e=recurring-next]")).toContain("Next:")
+  })
+
+  it("hides the Billing action while offline", async () => {
+    await mount(<RecurringScreen {...screen} planStopped={{ canUpgrade: true }} offline />)
+    expect(has("[data-e2e=recurring-plan-stopped]")).toBe(true)
+    expect(has("[data-e2e=recurring-plan-stopped] a")).toBe(false)
+  })
+
+  it("tells a non-owner to ask the owner without offering Billing", async () => {
+    await mount(
+      <RecurringScreen
+        {...screen}
+        group={viewerOfHome}
+        planStopped={{ canUpgrade: false }}
+      />,
+    )
+    expect(has("[data-e2e=recurring-read-only]")).toBe(true)
+    expect(has("[data-e2e=recurring-plan-stopped] a")).toBe(false)
+    expect(text("[data-e2e=recurring-plan-stopped-ask-owner]"))
+      .toContain("Ask the group's owner to upgrade the plan.")
+  })
+
+  it("leaves out Billing action and ask-owner text when selling is off", async () => {
+    await mount(
+      <SellingContext.Provider value={false}>
+        <RecurringScreen {...screen} planStopped={{ canUpgrade: true }} />
+      </SellingContext.Provider>,
+    )
+    expect(text("[data-e2e=recurring-plan-stopped]")).toContain("Home has no paid plan")
+    expect(has("[data-e2e=recurring-plan-stopped] a")).toBe(false)
+    expect(has("[data-e2e=recurring-plan-stopped-ask-owner]")).toBe(false)
+  })
+
+  it("shows empty plan-stopped copy when there are no rules, and keeps only sr-only region while loading", async () => {
+    await mount(
+      <RecurringScreen
+        {...screen}
+        rules={[]}
+        upcoming={[]}
+        loading
+        planStopped={{ canUpgrade: true }}
+      />,
+    )
+    const loadingRegion = find("[data-e2e=recurring-plan-stopped]")
+    expect(loadingRegion.className).toContain("sr-only")
+    expect(loadingRegion.textContent).toBe("")
+
+    await rerender(
+      <RecurringScreen
+        {...screen}
+        rules={[]}
+        upcoming={[]}
+        loading={false}
+        planStopped={{ canUpgrade: true }}
+      />,
+    )
+    expect(text("[data-e2e=recurring-plan-stopped]"))
+      .toContain("Repeating entries aren't added without a paid plan.")
+  })
+
+  it("renders only PlanRefusalNotice when both listPlan and planStopped are set", async () => {
+    await mount(
+      <RecurringScreen
+        {...screen}
+        listPlan={{
+          code: "PLAN_LIMIT_REACHED",
+          entitlement: "maxTransactions",
+          limit: 0,
+          canUpgrade: true,
+        }}
+        planStopped={{ canUpgrade: true }}
+      />,
+    )
+    expect(has("[data-e2e=plan-refusal]")).toBe(true)
+    expect(has("[data-e2e=recurring-plan-stopped]")).toBe(false)
+  })
+
+  it("keeps no visible plan-stopped notice when planStopped is null", async () => {
+    await mount(<RecurringScreen {...screen} planStopped={null} />)
+    const region = find("[data-e2e=recurring-plan-stopped]")
+    expect(region.className).toContain("sr-only")
   })
 })
 

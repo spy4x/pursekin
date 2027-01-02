@@ -1,6 +1,7 @@
 import type { Signal } from "@preact/signals"
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks"
 import {
+  entitlementsOf,
   type LimitKey,
   NO_REFUSALS,
   noteCapRefusalOf,
@@ -35,6 +36,33 @@ let reading:
   | null = null
 
 /**
+ * Shares the {@link refusalsBillingStore} read across hooks asking for the same group so the shell
+ * and page under it send one request.
+ */
+function useGroupBilling(
+  groupId: string | null,
+  asks: boolean,
+  billing: typeof refusalsBillingStore,
+) {
+  const changeSequence = groupsStore.groups.value.find((group) => group.id === groupId)
+    ?.changeSequence
+  useEffect(() => {
+    if (!asks || groupId === null) return
+    if (
+      reading?.billing === billing && reading.groupId === groupId &&
+      reading.changeSequence === changeSequence
+    ) return
+    const mine = { billing, groupId, changeSequence }
+    reading = mine
+    void billing.load(groupId).finally(() => {
+      if (reading === mine) reading = null
+    })
+  }, [asks, groupId, changeSequence])
+  const read = billing.current.value
+  return asks && groupId !== null && read?.groupId === groupId ? read.billing : null
+}
+
+/**
  * What the plan of the group `groupId` refuses outright (a cap of 0), so a page leaves those actions
  * out. Any member may read the group's billing; it is read again when the group's change sequence
  * moves, as a new plan does. Only a catalog with such a cap ({@link plansMayRefuse}) is worth the
@@ -48,22 +76,25 @@ export function usePlanRefusals(
   { plans = PLANS, billing = refusalsBillingStore }: PlanRefusalSources = {},
 ): PlanRefusals {
   const asks = groupId !== null && plansMayRefuse(plans)
-  const changeSequence = groupsStore.groups.value.find((group) => group.id === groupId)
-    ?.changeSequence
-  useEffect(() => {
-    if (!asks) return
-    if (
-      reading?.billing === billing && reading.groupId === groupId &&
-      reading.changeSequence === changeSequence
-    ) return
-    const mine = { billing, groupId, changeSequence }
-    reading = mine
-    void billing.load(groupId).finally(() => {
-      if (reading === mine) reading = null
-    })
-  }, [asks, groupId, changeSequence])
-  const read = billing.current.value
-  return asks && read?.groupId === groupId ? planRefusalsOf(read.billing, plans) : NO_REFUSALS
+  const read = useGroupBilling(groupId, asks, billing)
+  return read ? planRefusalsOf(read, plans) : NO_REFUSALS
+}
+
+/**
+ * Whether the plan of `groupId` stops repeating entries (`maxTransactions === 0`), for the
+ * repeating entries page to say so up front; `null` while billing is off, loading, failed, or paid.
+ */
+export function useRecurringPlanStopped(
+  groupId: string | null,
+  { plans = PLANS, billing = refusalsBillingStore }: PlanRefusalSources = {},
+): { canUpgrade: boolean } | null {
+  const asks = groupId !== null && plans.some((p) => p.entitlements.limits.maxTransactions === 0)
+  const read = useGroupBilling(groupId, asks, billing)
+  if (
+    !read || !read.enabled ||
+    entitlementsOf(read.planId, true, plans).limits.maxTransactions !== 0
+  ) return null
+  return { canUpgrade: read.canManage }
 }
 
 /**

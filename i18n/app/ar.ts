@@ -1688,6 +1688,22 @@ export default {
   },
   "NotificationsScreen.billToday":
     "يحين موعد <title>{title}</title> ({amount}) في «<group>{group}</group>» اليوم.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "zero": "لم تُضَف أي معاملة متكررة ليوم {date} في «<group>{group}</group>».",
+    "one": "أُضيفت معاملة متكررة واحدة ليوم {date} في «<group>{group}</group>».",
+    "two": "أُضيفت معاملتان متكررتان ليوم {date} في «<group>{group}</group>».",
+    "few": "أُضيفت {count} معاملات متكررة ليوم {date} في «<group>{group}</group>».",
+    "many": "أُضيفت {count} معاملة متكررة ليوم {date} في «<group>{group}</group>».",
+    "other": "أُضيفت {count} معاملة متكررة ليوم {date} في «<group>{group}</group>».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "zero": "لم تُضَف أي معاملة متكررة من {from} إلى {to} في «<group>{group}</group>».",
+    "one": "أُضيفت معاملة متكررة واحدة من {from} إلى {to} في «<group>{group}</group>».",
+    "two": "أُضيفت معاملتان متكررتان من {from} إلى {to} في «<group>{group}</group>».",
+    "few": "أُضيفت {count} معاملات متكررة من {from} إلى {to} في «<group>{group}</group>».",
+    "many": "أُضيفت {count} معاملة متكررة من {from} إلى {to} في «<group>{group}</group>».",
+    "other": "أُضيفت {count} معاملة متكررة من {from} إلى {to} في «<group>{group}</group>».",
+  },
   "NotificationsScreen.budgetLeft":
     "المتبقي للإنفاق هذا الشهر في «<group>{group}</group>»: {amount}.",
   "NotificationsScreen.budgetOver":
@@ -4825,6 +4841,9 @@ export default {
   "Recurring.emptyHint":
     "الإيجار والراتب والاشتراكات: أضفها مرة واحدة، وسيضيف Pursekin المعاملة في كل موعد.",
   "Recurring.readOnly": "يمكنك الاطلاع على المعاملات المتكررة، لكن المحررين وحدهم يمكنهم تغييرها.",
+  "Recurring.planStoppedBody":
+    "لا تُضاف المعاملات المتكررة حاليًا. ستُضاف التواريخ الفائتة عندما تكون للمجموعة خطة مدفوعة.",
+  "Recurring.planStoppedEmptyBody": "لا تُضاف المعاملات المتكررة بدون خطة مدفوعة.",
   "Recurring.upcoming": "الأيام الثلاثون القادمة",
   "Recurring.upcomingEmpty": "لا شيء مستحق خلال الأيام الثلاثين القادمة.",
   "Recurring.rules": "كل المعاملات المتكررة",

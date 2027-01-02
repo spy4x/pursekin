@@ -1405,6 +1405,18 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, ist heute in „<group>{group}</group>“ fällig.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one":
+      "{count} wiederkehrende Buchung wurde für {date} in „<group>{group}</group>“ hinzugefügt.",
+    "other":
+      "{count} wiederkehrende Buchungen wurden für {date} in „<group>{group}</group>“ hinzugefügt.",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} wiederkehrende Buchung wurde von {from} bis {to} in „<group>{group}</group>“ hinzugefügt.",
+    "other":
+      "{count} wiederkehrende Buchungen wurden von {from} bis {to} in „<group>{group}</group>“ hinzugefügt.",
+  },
   "NotificationsScreen.budgetLeft":
     "In „<group>{group}</group>“ bleiben diesen Monat noch {amount} zum Ausgeben.",
   "NotificationsScreen.budgetOver":
@@ -4390,6 +4402,10 @@ export default {
     "Miete, Gehalt, Abos: einmal anlegen, und Pursekin bucht an jedem Termin automatisch.",
   "Recurring.readOnly":
     "Du kannst wiederkehrende Buchungen ansehen. Nur Bearbeiter können sie ändern.",
+  "Recurring.planStoppedBody":
+    "Wiederkehrende Buchungen werden derzeit nicht hinzugefügt. Verpasste Daten werden nachgetragen, sobald die Gruppe einen kostenpflichtigen Tarif hat.",
+  "Recurring.planStoppedEmptyBody":
+    "Ohne kostenpflichtigen Tarif werden keine wiederkehrenden Buchungen hinzugefügt.",
   "Recurring.upcoming": "Nächste 30 Tage",
   "Recurring.upcomingEmpty": "In den nächsten 30 Tagen steht nichts an.",
   "Recurring.rules": "Alle wiederkehrenden Buchungen",

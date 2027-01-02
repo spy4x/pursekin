@@ -1459,6 +1459,21 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, vence hoje em “<group>{group}</group>”.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "{count} lançamento recorrente foi adicionado para {date} em “<group>{group}</group>”.",
+    "many":
+      "{count} lançamentos recorrentes foram adicionados para {date} em “<group>{group}</group>”.",
+    "other":
+      "{count} lançamentos recorrentes foram adicionados para {date} em “<group>{group}</group>”.",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} lançamento recorrente foi adicionado de {from} a {to} em “<group>{group}</group>”.",
+    "many":
+      "{count} lançamentos recorrentes foram adicionados de {from} a {to} em “<group>{group}</group>”.",
+    "other":
+      "{count} lançamentos recorrentes foram adicionados de {from} a {to} em “<group>{group}</group>”.",
+  },
   "NotificationsScreen.budgetLeft":
     "Você ainda pode gastar {amount} este mês em “<group>{group}</group>”.",
   "NotificationsScreen.budgetOver":
@@ -4499,6 +4514,10 @@ export default {
     "Aluguel, salário, assinaturas: cadastre uma vez e o Pursekin lança em cada data.",
   "Recurring.readOnly":
     "Você pode ver os lançamentos recorrentes, mas só editores podem alterá-los.",
+  "Recurring.planStoppedBody":
+    "Os lançamentos recorrentes não estão sendo adicionados agora. As datas perdidas serão adicionadas quando o grupo tiver um plano pago.",
+  "Recurring.planStoppedEmptyBody":
+    "Lançamentos recorrentes não são adicionados sem um plano pago.",
   "Recurring.upcoming": "Próximos 30 dias",
   "Recurring.upcomingEmpty": "Nada previsto para os próximos 30 dias.",
   "Recurring.rules": "Todos os lançamentos recorrentes",

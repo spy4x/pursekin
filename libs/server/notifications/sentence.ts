@@ -48,6 +48,19 @@ export function notificationSentence(row: SentenceRow): { text: string; language
       decimals: amountDecimals(currency),
     })
   }
+  if (message.caughtUp) {
+    const locale = row.locale ?? language
+    const formatDate = createFormatters({ locale, timeZone: `UTC` }, {
+      device: { locale, timeZone: `UTC` },
+    }).date
+    const { count, from, to } = message.caughtUp
+    values.count = count
+    if (from === to) values.date = formatDate(new Date(`${from}T00:00:00Z`))
+    else {
+      values.from = formatDate(new Date(`${from}T00:00:00Z`))
+      values.to = formatDate(new Date(`${to}T00:00:00Z`))
+    }
+  }
   if (message.until) {
     const locale = row.locale ?? language
     values.date = createFormatters({ locale, timeZone: `UTC` }, {
