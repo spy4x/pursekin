@@ -1,11 +1,13 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
 import { BudgetLimitSource, BudgetMethod, type BudgetMonth, type BudgetRow } from "@domain/budgets"
+import { BillingStatus, type Plan, PRO_PLAN_ID } from "@domain/billing"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { NotificationKind } from "@domain/notifications"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import {
+  type BudgetMessagesDeps,
   budgetMessagesJob,
   type BudgetReader,
   removeOldBudgetMessages,
@@ -16,6 +18,7 @@ import { createPushTokenStore } from "@server/push/push-token-store.ts"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { createBudgetReader } from "../../apps/worker/budget-reader.ts"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
+import { TEST_FREE_PLAN, TEST_PRO_PLAN } from "../../libs/domain/billing/test-plans.ts"
 import { team, withSchema } from "./group-team.ts"
 
 /**
@@ -87,10 +90,16 @@ Deno.test(`the daily budget messages job against Postgres`, async (t) => {
     }
 
     /** One run at `now`; `batch` is the job's page size. */
-    async function run(reader: BudgetReader, now: string, batch?: number) {
+    async function run(
+      reader: BudgetReader,
+      now: string,
+      batch?: number,
+      billing: BudgetMessagesDeps["billing"] = { billingEnabled: false, graceDays: 0 },
+    ) {
       return await sendBudgetMessages({
         ...reader,
         sql,
+        billing,
         log: (line) => lines.push(line),
         now: () => new Date(now),
         batch,
@@ -389,7 +398,12 @@ Deno.test(`the daily budget messages job against Postgres`, async (t) => {
     await step(`the job handler logs the totals, and says it is off with no budgets`, async () => {
       const h = await household()
       await choose(h.groupId, h.viewer, 8)
-      const deps = { sql, log: (line: string) => lines.push(line), now: () => new Date(MORNING) }
+      const deps = {
+        sql,
+        billing: { billingEnabled: false, graceDays: 0 },
+        log: (line: string) => lines.push(line),
+        now: () => new Date(MORNING),
+      }
 
       await budgetMessagesJob({ ...deps, budgets: null })({} as Parameters<JobHandler>[0])
       expect(lines).toEqual([`budget messages: off`])
@@ -427,6 +441,96 @@ Deno.test(`the daily budget messages job against Postgres`, async (t) => {
       expect(await keys(h.onlyHere)).toEqual([])
       expect(await sql`SELECT 1 FROM budget_message_settings WHERE user_id = ${h.onlyHere}`)
         .toHaveLength(0)
+    })
+
+    await step(
+      `skips a free household without writing a key or calling readMonth, then sends once paid`,
+      async () => {
+        const budgetPlans: readonly Plan[] = [
+          {
+            ...TEST_FREE_PLAN,
+            entitlements: {
+              ...TEST_FREE_PLAN.entitlements,
+              features: { ...TEST_FREE_PLAN.entitlements.features, budgets: false },
+            },
+          },
+          {
+            ...TEST_PRO_PLAN,
+            entitlements: {
+              ...TEST_PRO_PLAN.entitlements,
+              features: { ...TEST_PRO_PLAN.entitlements.features, budgets: true },
+            },
+          },
+        ]
+        const h = await household()
+        await choose(h.groupId, h.viewer, 8)
+        const billing = { billingEnabled: true, graceDays: 0, plans: budgetPlans }
+        const { reader, asked } = fakeReader()
+
+        expect(await run(reader, MORNING, undefined, billing)).toEqual({ sent: 0, skipped: 1 })
+        expect(asked).toEqual([])
+        expect(await keys(h.viewer)).toEqual([])
+        expect(await inbox(h.viewer)).toEqual([])
+
+        await sql`
+          INSERT INTO subscriptions (
+            group_id, provider_subscription_id, plan_id, status, current_period_end,
+            provider_event_at, provider_event_rank, ever_active
+          ) VALUES (
+            ${h.groupId}, 'sub_budget', ${PRO_PLAN_ID}, ${BillingStatus.Active},
+            '2027-04-01T00:00:00Z', '2027-03-01T00:00:00Z', 1, true
+          )
+        `
+        expect(await run(reader, MORNING, undefined, billing)).toEqual({ sent: 1, skipped: 0 })
+        expect(asked).toEqual([{ groupId: h.groupId, userId: h.viewer }])
+        expect(await inbox(h.viewer)).toHaveLength(1)
+      },
+    )
+
+    await step(`sends to a gifted household with billing on, and when billing is off`, async () => {
+      const budgetPlans: readonly Plan[] = [
+        {
+          ...TEST_FREE_PLAN,
+          entitlements: {
+            ...TEST_FREE_PLAN.entitlements,
+            features: { ...TEST_FREE_PLAN.entitlements.features, budgets: false },
+          },
+        },
+        {
+          ...TEST_PRO_PLAN,
+          entitlements: {
+            ...TEST_PRO_PLAN.entitlements,
+            features: { ...TEST_PRO_PLAN.entitlements.features, budgets: true },
+          },
+        },
+      ]
+      const gifted = await household()
+      await choose(gifted.groupId, gifted.viewer, 8)
+      await sql`
+        INSERT INTO billing_gifts (id, group_id, plan_id, reason, given_by, given_at, ends_at)
+        VALUES (${uuidV7()}, ${gifted.groupId}, ${PRO_PLAN_ID}, 'family', ${gifted.owner}, '2027-03-01T00:00:00Z', NULL)
+      `
+      const off = await household()
+      await choose(off.groupId, off.viewer, 8)
+
+      expect(
+        await run(fakeReader().reader, MORNING, undefined, {
+          billingEnabled: true,
+          graceDays: 0,
+          plans: budgetPlans,
+        }),
+      ).toEqual({ sent: 1, skipped: 1 })
+      expect(await inbox(gifted.viewer)).toHaveLength(1)
+      expect(await inbox(off.viewer)).toEqual([])
+
+      expect(
+        await run(fakeReader().reader, MORNING, undefined, {
+          billingEnabled: false,
+          graceDays: 0,
+          plans: budgetPlans,
+        }),
+      ).toEqual({ sent: 1, skipped: 0 })
+      expect(await inbox(off.viewer)).toHaveLength(1)
     })
   })
 })

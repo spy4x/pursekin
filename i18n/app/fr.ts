@@ -1509,6 +1509,22 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, est à payer aujourd’hui dans « <group>{group}</group> ».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one":
+      "{count} opération récurrente a été ajoutée pour le {date} dans « <group>{group}</group> ».",
+    "many":
+      "{count} opérations récurrentes ont été ajoutées pour le {date} dans « <group>{group}</group> ».",
+    "other":
+      "{count} opérations récurrentes ont été ajoutées pour le {date} dans « <group>{group}</group> ».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "{count} opération récurrente a été ajoutée du {from} au {to} dans « <group>{group}</group> ».",
+    "many":
+      "{count} opérations récurrentes ont été ajoutées du {from} au {to} dans « <group>{group}</group> ».",
+    "other":
+      "{count} opérations récurrentes ont été ajoutées du {from} au {to} dans « <group>{group}</group> ».",
+  },
   "NotificationsScreen.budgetLeft":
     "Il vous reste {amount} à dépenser ce mois-ci dans « <group>{group}</group> ».",
   "NotificationsScreen.budgetOver":
@@ -4643,6 +4659,10 @@ export default {
     "Loyer, salaire, abonnements : ajoutez-les une fois, et Pursekin ajoute l’opération à chaque date.",
   "Recurring.readOnly":
     "Vous pouvez consulter les opérations récurrentes. Seuls les éditeurs peuvent les modifier.",
+  "Recurring.planStoppedBody":
+    "Les opérations récurrentes ne sont pas ajoutées pour le moment. Les dates manquées seront ajoutées dès que le groupe aura un forfait payant.",
+  "Recurring.planStoppedEmptyBody":
+    "Les opérations récurrentes ne sont pas ajoutées sans forfait payant.",
   "Recurring.upcoming": "30 prochains jours",
   "Recurring.upcomingEmpty": "Rien de prévu dans les 30 prochains jours.",
   "Recurring.rules": "Toutes les opérations récurrentes",

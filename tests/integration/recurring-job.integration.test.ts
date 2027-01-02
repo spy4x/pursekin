@@ -7,6 +7,7 @@ import { BillingStatus, type Plan, PRO_PLAN_ID } from "@domain/billing"
 import { type CategoryIcon, CategoryKind } from "@domain/categories"
 import { GroupRole } from "@domain/groups"
 import { RATE_SOURCES } from "@domain/money"
+import { NotificationKind } from "@domain/notifications"
 import { RecurringPauseReason } from "@domain/recurring"
 import { TransactionKind } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
@@ -19,6 +20,7 @@ import {
   recurringEntriesJob,
 } from "@server/jobs/recurring-entries.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
+import { createPushTokenStore } from "@server/push/push-token-store.ts"
 import { readGroupChanges } from "@server/groups/group-changes.ts"
 import { PostgresRecurringRuleRepository } from "@server/recurring/postgres-recurring-rule-repository.ts"
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
@@ -1013,5 +1015,107 @@ Deno.test(`the repeating entries job against Postgres`, async (t) => {
         expect(await made(rule.id)).toMatchObject([{ accountAmount: `-3750`, converted: true }])
       })
     })
+
+    await step(
+      `sends one caught-up notification per live member when multiple rules catch up past dates`,
+      async () => {
+        const h = await household()
+        for (const userId of [h.owner, h.editor, h.viewer]) {
+          await createPushTokenStore(sql).upsert({
+            userId,
+            deviceId: uuidV7(),
+            endpoint: `https://push.example/${uuidV7()}`,
+            auth: `auth`,
+            p256dh: `p256dh`,
+          })
+        }
+        await sql`UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = ${h.onlyHere}`
+        await h.rule({ rrule: `FREQ=MONTHLY;BYMONTHDAY=1`, startDate: `2027-01-01` })
+        await h.rule({ rrule: `FREQ=MONTHLY;BYMONTHDAY=15`, startDate: `2027-01-15` })
+
+        const report = await run(`2027-02-05T12:00:00Z`)
+        expect(report.made).toBe(3)
+
+        const notes = await sql<
+          {
+            id: string
+            userId: number
+            kind: string
+            payload: Record<string, unknown>
+            link: string
+          }[]
+        >`
+          SELECT id::text, user_id, kind, payload, link FROM notifications
+          WHERE kind = ${NotificationKind.RecurringCaughtUp}
+            AND user_id = ANY(${[h.owner, h.editor, h.viewer, h.onlyHere]}::int[])
+          ORDER BY user_id
+        `
+        expect(notes.map((n) => n.userId)).toEqual(
+          [h.owner, h.editor, h.viewer].sort((a, b) => a - b),
+        )
+        for (const note of notes) {
+          expect(note.payload).toEqual({
+            groupName: `Team`,
+            count: 3,
+            from: `2027-01-01`,
+            to: `2027-02-01`,
+          })
+          expect(note.link).toBe(`/transactions?group=${h.groupId}&from=2027-01-01&to=2027-02-01`)
+        }
+        const pushRows = await sql`
+          SELECT m.user_id FROM push_messages AS m
+          INNER JOIN outbox_events AS o
+            ON o.aggregate_type = 'job' AND o.aggregate_id = m.id
+              AND o.event_kind = 'push.notification'
+          WHERE m.notification_id = ANY(${notes.map((n) => n.id)}::bigint[])
+        `
+        expect(pushRows).toHaveLength(3)
+      },
+    )
+
+    await step(
+      `sends a single-date caught-up notification when one past date is made`,
+      async () => {
+        const h = await household()
+        await h.rule({ rrule: `FREQ=MONTHLY;BYMONTHDAY=1`, startDate: `2027-01-01` })
+
+        const report = await run(`2027-01-03T12:00:00Z`)
+        expect(report.made).toBe(1)
+
+        const notes = await sql<{ payload: Record<string, unknown>; link: string }[]>`
+        SELECT payload, link FROM notifications
+        WHERE kind = ${NotificationKind.RecurringCaughtUp} AND user_id = ${h.owner}
+      `
+        expect(notes).toHaveLength(1)
+        expect(notes[0].payload).toEqual({
+          groupName: `Team`,
+          count: 1,
+          from: `2027-01-01`,
+          to: `2027-01-01`,
+        })
+        expect(notes[0].link).toBe(`/transactions?group=${h.groupId}&from=2027-01-01&to=2027-01-01`)
+      },
+    )
+
+    await step(
+      `sends no caught-up notification for today-only runs or blocked households`,
+      async () => {
+        const todayOnly = await household()
+        await todayOnly.rule({ rrule: `FREQ=MONTHLY;BYMONTHDAY=1`, startDate: `2027-01-01` })
+        const free = await household()
+        await free.rule({ rrule: `FREQ=MONTHLY;BYMONTHDAY=1`, startDate: `2027-01-01` })
+
+        await run(`2027-01-01T12:00:00Z`)
+        const billing = { billingEnabled: true, graceDays: 0, plans: plans(null) }
+        await run(`2027-01-05T12:00:00Z`, { billing })
+
+        const notes = await sql`
+        SELECT 1 FROM notifications
+        WHERE kind = ${NotificationKind.RecurringCaughtUp}
+          AND user_id = ANY(${[todayOnly.owner, free.owner]}::int[])
+      `
+        expect(notes).toHaveLength(0)
+      },
+    )
   })
 })
