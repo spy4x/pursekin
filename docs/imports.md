@@ -399,8 +399,8 @@ from the bytes, never the file name.
   keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
   layout whose header the file has, or `null`. The header, the rows and the guess come from the
   file's first 65,536 characters, cut at the end of a whole row, and the encoding from the whole
-  file. An answer for a built-in layout's header still reads that layout's currency column, so a row
-  in another currency than the account's is refused. `aiProvider`, the server's AI provider's name,
+  file. An answer for a built-in layout's header keeps that layout's currency, so a row in another
+  currency than the account's is refused. `aiProvider`, the server's AI provider's name,
   is there only when `AI_PROVIDER` is set, so the page offers the AI read below; the worker builds
   the question, so it gets that name and nothing else of the AI settings. A header too long to fit
   the payload alone fails the import in words. A saved format whose read has rows it cannot read or
@@ -450,8 +450,9 @@ from the bytes, never the file name.
   line in the file, and the save, which the person presses after seeing them, leaves them out and
   counts them. A built-in layout or a saved format never leaves a line out: it asks for the columns.
   Balances must add up within the rows between two such lines, since an unread line may have moved
-  the balance. A file with no line that reads, and any other format with an unread entry, is
-  refused.
+  the balance. The file is refused when no line reads, when an unread line has a broken quote, which
+  may hide the lines after it, and when its date or amount reads in another format, which says the
+  answer is wrong. Any other file format with an unread entry is refused.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.

@@ -38,7 +38,7 @@ import {
 import { detectNumberFormat, NEGATIVE_STYLES } from "@spy4x/platform/universal/money"
 import { err, ok, type Result } from "@spy4x/platform/universal/result"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { DATE_PATTERNS, type DatePattern } from "@spy4x/time/date"
+import { DATE_PATTERNS, type DatePattern, detectDatePatterns } from "@spy4x/time/date"
 import { encodeHex } from "@std/encoding/hex"
 import {
   type ImportNeedsInput,
@@ -179,19 +179,16 @@ export async function readStatementFile(
       const { profile } = chosen.value
       askAgain = chosen.value.askAgain
       answered = !askAgain
-      // The question has no currency column, so the one of a built-in layout's header still counts.
+      // The question asks no currency, so what a built-in layout's header says of it still counts.
       const sameHeader = known?.headerLine === profile.headerLine &&
         known.delimiter === profile.delimiter
-      parsed = read(
-        sameHeader && `column` in known.currency
-          ? { ...profile, currency: known.currency }
-          : profile,
-      )
+      parsed = read(sameHeader ? { ...profile, currency: known.currency } : profile)
     }
   } else parsed = read()
   if (!parsed.ok) return parsed
   const statement = parsed.value
-  const leavesOut = answered && statement.rows.length > 0
+  const leavesOut = answered &&
+    !statement.rowErrors.some((error) => mayHoldEntry(error.reason))
   const failures = (leavesOut ? runsBetweenErrors(statement) : [statement]).flatMap((run) => {
     const verification = verifyStatement(run)
     return verification.status === `failed` ? verification.failures : []
@@ -202,6 +199,19 @@ export async function readStatementFile(
   }
   if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
   return ok({ statement })
+}
+
+/**
+ * Whether a CSV line unread for `reason`, in the library's words, may hold an entry rather than a
+ * total: a broken quote can swallow the lines after it, and a date or an amount that reads in
+ * another format says the answer's format is wrong. Such a line is never left out.
+ */
+function mayHoldEntry(reason: string): boolean {
+  if (reason.startsWith(`csv: `)) return true
+  const [, field, quoted] = /^(date|amount|debit|credit|balance) (".*") is not /.exec(reason) ?? []
+  if (!field) return false
+  const cell = JSON.parse(quoted)
+  return (field === `date` ? detectDatePatterns([cell]) : detectNumberFormat([cell])).length > 0
 }
 
 /**
@@ -235,7 +245,8 @@ export interface CsvLayout {
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
  * line `guessProfile` finds, else those of the built-in profile with its header, or the sniffed
- * delimiter and line 1 when there is neither, and that guess; the header on `line` instead when
+ * delimiter and line 1 when there is neither, and that guess, a built-in one with the date order
+ * of the rows' dates; the header on `line` instead when
  * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
  * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
  * when the sample is no CSV `parseCsv` reads, or has no `line`.
@@ -252,7 +263,9 @@ function csvLayout(
   let text = decoded.text.slice(0, SAMPLE_CHARACTERS)
   // A sample cut inside a line ends at the last whole one.
   if (cut) text = text.slice(0, text.lastIndexOf(`\n`) + 1)
-  const guess = guessProfile(text, currency) ?? builtInProfile(text)
+  const guessed = guessProfile(text, currency)
+  const known = guessed ? null : builtInProfile(text)
+  let guess = guessed ?? known
   const headerLine = line ?? guess?.headerLine ?? 1
   const below = text.split(`\n`).slice(headerLine - 1).join(`\n`)
   const table = cut ? wholeRows(below) : below
@@ -260,6 +273,15 @@ function csvLayout(
   const parsed = parseCsv(table, { delimiter })
   if (!parsed.ok || parsed.value.length === 0) return null
   const [header, ...rows] = parsed.value
+  if (known) {
+    const { column } = known.date
+    const dates = rows.map((row) => row[column] ?? ``)
+      .filter((cell) => detectDatePatterns([cell]).length > 0)
+    guess = {
+      ...known,
+      date: { column, pattern: detectDatePatterns(dates)[0] ?? known.date.pattern },
+    }
+  }
   return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }
 }
 

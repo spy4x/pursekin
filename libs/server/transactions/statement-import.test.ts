@@ -366,6 +366,55 @@ Deno.test("statement read: a total that is no number leaves the other amounts' d
   expect(rowsRead(await answer(text, mapped(headerKey)))[0][1]).toBe(`2500.00`)
 })
 
+Deno.test("statement read: a total line under a built-in layout's header leaves the guess the date order of the other rows", async () => {
+  const { guess } = await question(`${DAY_FIRST}Total,,"2,415.63",,\n`)
+  expect(guess).toMatchObject({ datePattern: `DD/MM/YYYY`, amountColumn: `2` })
+})
+
+Deno.test("statement read: a stray quote that swallows the lines after it refuses the file, since only its first line could be named", async () => {
+  const header = `Datum;Text;Betrag;Saldo`
+  const { headerKey } = await question(UNKNOWN)
+  // Before and after the end of the sample; a later quoted cell ends the second one.
+  for (const [at, close] of [[100, -1], [1_400, -1], [1_400, 1_450]]) {
+    const text = long(
+      header,
+      (index) => index === at ? `"Laden` : index === close ? `"Bar"` : `Laden im Zentrum der Stadt`,
+    )
+    expect(await answer(text, mapped(headerKey)))
+      .toEqual({ ok: false, error: `The statement could not be read on line ${at + 2}.` })
+  }
+})
+
+Deno.test("statement read: a line whose date or amount reads in another format refuses the file instead of being left out", async () => {
+  const { headerKey } = await question(UNKNOWN)
+  // 04/13 reads only month first, 12.50 only with a point for decimals.
+  for (const line of [`04/13/2026;Kino;-12,00;3403,63`, `04.01.2026;Kino;-12.50;3403,13`]) {
+    expect(await answer(`${UNKNOWN}${line}\n`, mapped(headerKey)))
+      .toEqual({ ok: false, error: `The statement could not be read on line 4.` })
+  }
+})
+
+Deno.test("statement read: a built-in layout's fixed currency still counts once the person answers", async () => {
+  const text = `Buchungstag;Empfänger;Verwendungszweck;Soll;Haben;Saldo\n` +
+    `02.01.2026;Laden;Einkauf;5,00;;95,00\nSumme;;;5,00;;\n`
+  const francs = { ...EUR, currency: `CHF` }
+  const { headerKey } = await question(text, francs)
+  const rows = rowsRead(
+    await answer(text, {
+      ...francs,
+      columns: {
+        headerKey,
+        date: 0,
+        datePattern: `DD.MM.YYYY`,
+        amount: { debit: 3, credit: 4 },
+        decimalMark: `,`,
+      },
+    }),
+  )
+  expect(check(rows, francs).result.rows[0].errors)
+    .toEqual([{ code: `accountCurrency`, values: { held: `CHF`, stated: `EUR` } }])
+})
+
 Deno.test("statement read: a line left out does not fail the balances around it, but a wrong balance elsewhere still does", async () => {
   // The unread line moved the balance, so the rows before and after it do not add up across it.
   const around = UNKNOWN + `offen;Kiosk;-15,63;3400,00\n04.01.2026;Kino;-12,00;3388,00\n`
