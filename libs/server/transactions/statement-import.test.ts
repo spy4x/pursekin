@@ -91,7 +91,7 @@ Deno.test("statement read: balances that do not add up refuse the file, naming t
 })
 
 Deno.test("statement read: a file without balances is read", async () => {
-  const result = await read(`!Type:Bank\nD01/02'26\nT12.50\nPCafe\n^\n`)
+  const result = await read(`!Type:Bank\nD01/15'26\nT12.50\nPCafe\n^\n`)
   expect(result.ok).toBe(true)
 })
 
@@ -496,16 +496,16 @@ Deno.test("statement check: a row in another currency than the account's is refu
 
 Deno.test("statement check: a QIF amount takes the account's decimals, and digits it lacks are refused", async () => {
   const value = await rowsOf(
-    `!Type:Bank\nD01/02'26\nT1,250.50\nPCafe\n^\nD01/03'26\nT-3\nPShop\n^\n`,
+    `!Type:Bank\nD01/15'26\nT1,250.50\nPCafe\n^\nD01/16'26\nT-3\nPShop\n^\n`,
   )
   expect(value.rows.map((row) => row[2])).toEqual([``, ``])
   expect(check(value.rows).values).toEqual([
-    { date: `2026-01-02`, amount: 125050, memo: `Cafe`, reference: null, payee: `Cafe` },
-    { date: `2026-01-03`, amount: -300, memo: `Shop`, reference: null, payee: `Shop` },
+    { date: `2026-01-15`, amount: 125050, memo: `Cafe`, reference: null, payee: `Cafe` },
+    { date: `2026-01-16`, amount: -300, memo: `Shop`, reference: null, payee: `Shop` },
   ])
   const yen = check(value.rows, { ...EUR, currency: `JPY` })
   expect(yen.values).toEqual([{
-    date: `2026-01-03`,
+    date: `2026-01-16`,
     amount: -3,
     memo: `Shop`,
     reference: null,

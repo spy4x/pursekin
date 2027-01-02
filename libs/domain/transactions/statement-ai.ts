@@ -3,10 +3,29 @@ import { type Command, type Query } from "@spy4x/platform/cqrs"
 import { type ImportSummary } from "@domain/imports"
 import { type Actor } from "@domain/identity"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
+import { DATE_PATTERNS } from "@spy4x/time/date"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 
 /** The reason a bank statement's read asks which column of a CSV holds what (`docs/imports.md`). */
 export const MAP_COLUMNS = `map-columns`
+
+/** The reason a QIF bank statement's read asks which date order the file uses (`docs/imports.md`). */
+export const PICK_QIF_DATE_ORDER = `pick-date-order`
+
+/**
+ * What a read asking {@link PICK_QIF_DATE_ORDER} sends: one sample `D` line from the file and the
+ * candidate date orders with the ISO `YYYY-MM-DD` date each one reads it as.
+ */
+export const qifDateOrderQuestionSchema = type({
+  sample: `string > 0`,
+  candidates: type({
+    pattern: type.enumerated(...DATE_PATTERNS),
+    date: `string`,
+  }).array().atLeastLength(2),
+})
+
+/** A question {@link PICK_QIF_DATE_ORDER} as {@link qifDateOrderQuestionSchema} reads it. */
+export type QifDateOrderQuestion = typeof qifDateOrderQuestionSchema.infer
 
 /**
  * What a read asking {@link MAP_COLUMNS} sends: the header key, the header's 1-based line (absent

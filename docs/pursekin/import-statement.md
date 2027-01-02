@@ -22,7 +22,10 @@ saved. You can undo the whole import afterwards.
 4. Press **Choose a file**. Pursekin reads it at once. Nothing is saved yet.
 5. If Pursekin doesn't know your bank's columns, it asks you to choose which column holds the date,
    the amount and the payee. Check **Date order** too, because 03/04 is two different days. Press
-   **Read again**. Your group keeps the answer for the next file with the same columns.
+   **Read again**. Your group keeps the answer for the next file with the same columns. For a QIF
+   file, dates are read automatically when any date has a day above 12 (or uses `YYYY-MM-DD`); if
+   every date could fit more than one order, Pursekin shows a sample date and asks which order your
+   bank uses before the preview.
 6. Under **Check the rows**, look at each row's category and change the wrong ones.
 7. Press **Import** with the number of transactions.
 

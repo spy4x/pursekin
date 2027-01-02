@@ -662,6 +662,12 @@ export default {
   "ImportStatement.transferUnknown": "保存为转账",
   "ImportStatement.describeColumns":
     "Pursekin 还不认识这家银行的列。请选择每一列对应的内容。你的群组会记住这个选择，下次遇到相同列的文件会直接读取，不再询问。",
+  "ImportStatement.describeQifDateOrder":
+    "此文件中的日期有多种解读方式。请选择你的银行使用的日期顺序，以确保每一行都保存在正确的日期。",
+  "ImportStatement.qifDateOrderLegend": "此文件中的 {sample} 是哪一天？",
+  "ImportStatement.qifOrderDayFirst": "日优先",
+  "ImportStatement.qifOrderMonthFirst": "月优先",
+  "ImportStatement.qifOrderYearFirst": "年优先",
   "ImportStatement.aiOffer":
     "Pursekin 可以请 {provider} 判断每一列对应的内容。在任何数据发出之前，你会先看到要发送的确切内容。",
   "ImportStatement.aiOfferButton": "让 AI 识别格式",

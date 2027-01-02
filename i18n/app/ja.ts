@@ -730,6 +730,12 @@ export default {
   "ImportStatement.transferUnknown": "振替として保存",
   "ImportStatement.describeColumns":
     "Pursekinはこの銀行の列をまだ知りません。どの列に何が入っているかを選んでください。選んだ内容はグループに保存され、同じ列のファイルは次回から確認なしで読み込まれます。",
+  "ImportStatement.describeQifDateOrder":
+    "このファイルの日付は複数の方法で解釈できます。すべての行が正しい日付で保存されるよう、銀行が使っている日付の並び順を選んでください。",
+  "ImportStatement.qifDateOrderLegend": "このファイルの {sample} はどの日付ですか？",
+  "ImportStatement.qifOrderDayFirst": "日が先",
+  "ImportStatement.qifOrderMonthFirst": "月が先",
+  "ImportStatement.qifOrderYearFirst": "年が先",
   "ImportStatement.aiOffer":
     "どの列に何が入っているかを、Pursekinから{provider}に問い合わせることができます。送信される内容は、送る前にすべて確認できます。",
   "ImportStatement.aiOfferButton": "AIで形式を読み取る",

@@ -835,6 +835,12 @@ export default {
   "ImportStatement.transferUnknown": "Als Umbuchung speichern",
   "ImportStatement.describeColumns":
     "Pursekin kennt die Spalten dieser Bank noch nicht. Wähle, welche Spalte was enthält. Deine Gruppe merkt sich die Auswahl, damit die nächste Datei mit diesen Spalten ohne Nachfrage gelesen wird.",
+  "ImportStatement.describeQifDateOrder":
+    "Die Daten in dieser Datei lassen sich auf mehr als eine Weise lesen. Wähle die Datumsreihenfolge deiner Bank, damit jede Zeile am richtigen Tag gespeichert wird.",
+  "ImportStatement.qifDateOrderLegend": "Welches Datum ist {sample} in dieser Datei?",
+  "ImportStatement.qifOrderDayFirst": "Tag zuerst",
+  "ImportStatement.qifOrderMonthFirst": "Monat zuerst",
+  "ImportStatement.qifOrderYearFirst": "Jahr zuerst",
   "ImportStatement.aiOffer":
     "Pursekin kann {provider} fragen, welche Spalte was enthält. Du siehst genau, was gesendet wird, bevor etwas Pursekin verlässt.",
   "ImportStatement.aiOfferButton": "Format von KI lesen lassen",
