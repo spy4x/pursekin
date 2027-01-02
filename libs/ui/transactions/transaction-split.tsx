@@ -225,7 +225,7 @@ export function SplitParts(props: {
                 </select>
               )}
             </Field>
-            <div class="flex items-end gap-2">
+            <div class="flex items-start gap-2">
               <div class="min-w-0 flex-1">
                 <Field
                   id={amountField(at)}
@@ -267,6 +267,8 @@ export function SplitParts(props: {
               </div>
               <Button
                 variant="icon"
+                // Level with the field under its label, also when a message grows below the field.
+                class="mt-8"
                 aria-label={t.t(`TransactionEditor.partRemove`, { number: at + 1 })}
                 data-e2e={`transaction-part-remove-${at}`}
                 onClick={() => split.remove(at)}
