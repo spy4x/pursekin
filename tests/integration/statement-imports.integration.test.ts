@@ -35,6 +35,7 @@ import {
 import { PostgresImportRepository } from "@server/imports/postgres-import-repository.ts"
 import { MAP_COLUMNS } from "@server/transactions/statement-file.ts"
 import {
+  MAPPING,
   SKIP_SAVED_BEFORE,
   SKIP_TRANSFER,
   statementImportKind,
@@ -72,7 +73,6 @@ import { holdMemberChange, stillWaiting, team, withSchema } from "./group-team.t
 
 const KINDS = [statementImportKind]
 const NO_BILLING: ImportJobSetup = { kinds: KINDS, billingEnabled: false, graceDays: 0 }
-const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, reference: 5 }
 const FIXTURES = new URL(`./statements/`, import.meta.url)
 
 const actor = (userId: number) => ({ userId }) as Actor
@@ -453,6 +453,277 @@ Deno.test("statement imports: an entry found by its reference does not also skip
   })
 })
 
+Deno.test("statement imports: a CSV entry whose memo was edited is still skipped as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`signed.csv`)
+    await imported(sql, h, file)
+    await sql`UPDATE transactions SET memo = 'Renamed by hand' WHERE group_id = ${h.groupId}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual(Array(3).fill(SKIP_SAVED_BEFORE))
+  })
+})
+
+Deno.test("statement imports: a CSV entry whose date was moved outside the statement range is still skipped as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`signed.csv`)
+    await imported(sql, h, file)
+    await sql`UPDATE transactions SET date = '2026-02-15' WHERE group_id = ${h.groupId}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual(Array(3).fill(SKIP_SAVED_BEFORE))
+  })
+})
+
+Deno.test("statement imports: a CSV entry whose amount was edited is still skipped as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`signed.csv`)
+    await imported(sql, h, file)
+    await sql`
+      UPDATE transactions SET account_amount = -9000, amount = -9000
+      WHERE group_id = ${h.groupId} AND amount = -8437
+    `
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual(Array(3).fill(SKIP_SAVED_BEFORE))
+  })
+})
+
+Deno.test("statement imports: a CSV entry moved to another account is still skipped when re-importing the original account", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`signed.csv`)
+    await imported(sql, h, file)
+    await sql`UPDATE transactions SET account_id = ${h.savings} WHERE group_id = ${h.groupId}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual(Array(3).fill(SKIP_SAVED_BEFORE))
+  })
+})
+
+Deno.test("statement imports: an OFX entry with a reference moved to another account is still skipped when re-importing the original account", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`statement.ofx`)
+    await imported(sql, h, file)
+    await sql`UPDATE transactions SET account_id = ${h.savings} WHERE group_id = ${h.groupId}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([SKIP_SAVED_BEFORE, SKIP_SAVED_BEFORE])
+  })
+})
+
+Deno.test("statement imports: two equal CSV rows with one renamed still skip both as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = statement([
+      [`2026-03-01`, `Coffee Bar`, -300],
+      [`2026-03-01`, `Coffee Bar`, -300],
+    ])
+    await imported(sql, h, file)
+    const [one] = await sql<{ id: string }[]>`
+      SELECT id FROM transactions WHERE group_id = ${h.groupId} LIMIT 1
+    `
+    await sql`UPDATE transactions SET memo = 'Morning espresso' WHERE id = ${one.id}`
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([SKIP_SAVED_BEFORE, SKIP_SAVED_BEFORE])
+  })
+})
+
+Deno.test("statement imports: a CSV row imported to another account is not skipped as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`signed.csv`)
+    const intoSavings = await uploaded(sql, h, file, { ...h.options, accountId: h.savings })
+    await confirm(sql, h, intoSavings.id)
+
+    const read = await uploaded(sql, h, file)
+    expect((await preview(sql, h, read.id)).reviews!.map((review) => review.skip)).toEqual(
+      [null, null, null],
+    )
+  })
+})
+
+Deno.test("statement imports: a manual entry without a stored bank row still matches by current fields", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: h.bank,
+      categoryId: h.groceries,
+      kind: TransactionKind.EXPENSE,
+      amount: 8437,
+      currency: `EUR`,
+      memo: `Example Grocer`,
+      date: `2026-01-03`,
+      allowance: null,
+    }, h.owner)
+
+    const read = await uploaded(sql, h, await fixture(`signed.csv`))
+    const skips = (await preview(sql, h, read.id)).reviews!.map((review) => review.skip)
+    expect(skips.filter((skip) => skip === SKIP_SAVED_BEFORE)).toHaveLength(1)
+  })
+})
+
+Deno.test("statement imports: a legacy entry with a bank reference and no stored bank row matches across accounts", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const file = await fixture(`statement.ofx`)
+    await imported(sql, h, file)
+    await sql`
+      UPDATE transactions
+      SET account_id = ${h.savings},
+          bank_account_id = NULL,
+          bank_date = NULL,
+          bank_amount = NULL,
+          bank_memo = NULL
+      WHERE group_id = ${h.groupId}
+    `
+
+    const again = await uploaded(sql, h, file)
+    const reviews = (await preview(sql, h, again.id)).reviews!
+    expect(reviews.map((review) => review.skip)).toEqual([SKIP_SAVED_BEFORE, SKIP_SAVED_BEFORE])
+  })
+})
+
+Deno.test("statement imports: an imported entry in another household is not skipped as saved before", async () => {
+  await withSchema(async (sql) => {
+    const h1 = await household(sql)
+    const h2 = await household(sql)
+    const file = await fixture(`signed.csv`)
+    await imported(sql, h2, file)
+
+    const read = await uploaded(sql, h1, file)
+    expect((await preview(sql, h1, read.id)).reviews!.map((review) => review.skip)).toEqual(
+      [null, null, null],
+    )
+  })
+})
+
+Deno.test("statement imports: migration 0017 backfills bank row columns idempotently and enforces constraints", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    await imported(sql, h, statement([[`2026-03-01`, `Coffee Bar`, -300]]))
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: h.bank,
+      categoryId: h.groceries,
+      kind: TransactionKind.EXPENSE,
+      amount: 500,
+      currency: `EUR`,
+      memo: `Manual Tea`,
+      date: `2026-03-02`,
+      allowance: null,
+    }, h.owner)
+    const historyImportId = uuidV7()
+    await sql`
+      INSERT INTO imports (
+        id, group_id, user_id, kind, status, file_name, file_size
+      ) VALUES (
+        ${historyImportId}, ${h.groupId}, ${h.owner}, 'app-history', ${ImportStatus.COMMITTED},
+        'history.csv', 10
+      )
+    `
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: h.bank,
+      categoryId: h.groceries,
+      kind: TransactionKind.EXPENSE,
+      amount: 500,
+      currency: `EUR`,
+      memo: `History Import`,
+      date: `2026-03-03`,
+      allowance: null,
+    }, h.owner)
+    await sql`
+      UPDATE transactions SET import_batch_id = ${historyImportId}
+      WHERE group_id = ${h.groupId} AND memo = 'History Import'
+    `
+    // Simulate the pre-migration table state with a statement import, history import, and manual entry.
+    await sql`
+      ALTER TABLE transactions
+        DROP COLUMN bank_account_id,
+        DROP COLUMN bank_date,
+        DROP COLUMN bank_amount,
+        DROP COLUMN bank_memo
+    `
+    const migration = await Deno.readTextFile(
+      new URL(
+        `../../libs/server/db/migrations/2027_02_10_0017_transaction_bank_row.sql`,
+        import.meta.url,
+      ),
+    )
+    await sql.unsafe(migration)
+    // Edit the backfilled statement entry before rerunning: the second run must keep original bank_memo.
+    await sql`
+      UPDATE transactions SET memo = 'Coffee Bar Renamed'
+      WHERE group_id = ${h.groupId} AND memo = 'Coffee Bar'
+    `
+    await sql.unsafe(migration)
+
+    const rows = await sql<{
+      memo: string
+      imported: boolean
+      bankAccountId: string | null
+      bankDate: string | null
+      bankAmount: string | null
+      bankMemo: string | null
+    }[]>`
+      SELECT memo, import_batch_id IS NOT NULL AS imported,
+        bank_account_id::text AS "bankAccountId",
+        to_char(bank_date, 'YYYY-MM-DD') AS "bankDate",
+        bank_amount::text AS "bankAmount",
+        bank_memo AS "bankMemo"
+      FROM transactions WHERE group_id = ${h.groupId} ORDER BY memo
+    `
+    expect(rows).toEqual([
+      {
+        memo: `Coffee Bar Renamed`,
+        imported: true,
+        bankAccountId: h.bank,
+        bankDate: `2026-03-01`,
+        bankAmount: `-300`,
+        bankMemo: `Coffee Bar`,
+      },
+      {
+        memo: `History Import`,
+        imported: true,
+        bankAccountId: null,
+        bankDate: null,
+        bankAmount: null,
+        bankMemo: null,
+      },
+      {
+        memo: `Manual Tea`,
+        imported: false,
+        bankAccountId: null,
+        bankDate: null,
+        bankAmount: null,
+        bankMemo: null,
+      },
+    ])
+    await expect(
+      sql`UPDATE transactions SET bank_account_id = ${h.bank} WHERE group_id = ${h.groupId} AND memo = 'Manual Tea'`,
+    ).rejects.toThrow()
+    await expect(
+      sql`UPDATE transactions SET bank_amount = 0 WHERE group_id = ${h.groupId} AND memo = 'Coffee Bar Renamed'`,
+    ).rejects.toThrow()
+  })
+})
+
 Deno.test("statement imports: of two equal rows near one transfer side, only one is skipped", async () => {
   await withSchema(async (sql) => {
     const h = await household(sql)
@@ -753,6 +1024,24 @@ Deno.test("column choice: a valid answer for the header reads the rows, and the 
     expect((await confirm(sql, h, read.id)).status).toBe(ImportStatus.COMMITTED)
     expect((await entries(sql, h.groupId)).map((row) => [row.date, row.amount, row.memo]))
       .toEqual([[`2026-01-02`, 250_000, `Example Gehalt`], [`2026-01-03`, -8437, `Example Laden`]])
+  })
+})
+
+// spy4x/pursekin#968: a total line at the end refused the whole file.
+Deno.test("column choice: a total line is named before the save, and the save adds the other rows and counts it left out", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const total = encode(`Total;;2.415,63 EUR;\n`)
+    const read = await uploaded(sql, h, new Uint8Array([...UNKNOWN, ...total]))
+    const done = await answered(sql, h, read.id, columns(h, asked(read).headerKey))
+    expect(done.status).toBe(ImportStatus.READY)
+    const checked = await preview(sql, h, read.id)
+    expect(checked).toMatchObject({ rowCount: 3, valid: 2, withErrors: 1 })
+    expect(checked.rows).toEqual([{ row: 3, line: 4, errors: [{ code: `lineUnreadable` }] }])
+    expect(await entries(sql, h.groupId)).toEqual([])
+    expect(await confirm(sql, h, read.id))
+      .toMatchObject({ status: ImportStatus.COMMITTED, savedCount: 2, errorCount: 1 })
+    expect((await entries(sql, h.groupId)).map((row) => row.amount)).toEqual([250_000, -8437])
   })
 })
 

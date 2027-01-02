@@ -17,6 +17,7 @@ import {
 } from "@server/groups/group-change-log.ts"
 import { writeAuditEvent } from "@server/groups/audit.ts"
 import { asPool } from "../db/as-pool.ts"
+import { tryRequestBackfillBefore } from "./rate-backfill.ts"
 
 interface SettingsRow {
   groupId: string
@@ -183,6 +184,13 @@ export class PostgresHouseholdSettingsRepository implements HouseholdSettingsRep
         })
       }
       await recordGroupChange(transaction, input.groupId, actorId, HOUSEHOLD_EVENTS.settingsUpdated)
+      if (before.baseCurrency !== input.baseCurrency) {
+        const [{ oldest }] = await transaction<{ oldest: string | null }[]>`
+          SELECT to_char(min(date), 'YYYY-MM-DD') AS oldest FROM transactions
+          WHERE group_id = ${input.groupId} AND deleted_at IS NULL
+        `
+        if (oldest !== null) await tryRequestBackfillBefore(transaction, oldest)
+      }
       return after
     })
   }

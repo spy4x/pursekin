@@ -277,7 +277,7 @@ export const SKELETON_DELAY_MS = 300
 
 export interface AiReviewSectionProps {
   groupId: string
-  /** The server's provider preset (`deepseek`…), or `null`. */
+  /** The server's provider preset (`deepseek`…) or custom host, or `null`. */
   provider: string | null
   /** The group's review: `null` before one was asked for. */
   result: AiReviewResult | null

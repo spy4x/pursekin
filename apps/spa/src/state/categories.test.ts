@@ -324,6 +324,66 @@ describe("categories store", () => {
     expect(store.listError.value).toBe(CATEGORY_MESSAGES.parentArchived)
   })
 
+  it("keeps why an archive was refused after a conflict on screen while the list is read again", async () => {
+    const { store, setServer } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+    })
+    await store.open(groupId)
+    setServer([{ ...FOOD, name: "Meals", version: 2 }, GROCERIES, SALARY])
+
+    expect(await store.archive("food", true)).toBeNull()
+    expect(store.byId.value.get("food")?.name).toBe("Meals")
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+
+    // The server's hint about the other member's change arrives after the refusal.
+    await store.refresh()
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+  })
+
+  it("says why an archive was refused, not that the list was not read, when the next read fails", async () => {
+    let fail = false
+    const { store } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+      fetchList: () => fail ? Promise.reject(new Error("offline")) : Promise.resolve([FOOD]),
+    })
+    await store.open(groupId)
+    fail = true
+
+    await store.archive("food", true)
+    expect(store.listError.value).toBe(CATEGORY_MESSAGES.conflict)
+  })
+
+  it("drops a refusal when the page is opened again and when the editor is saved", async () => {
+    const { store } = harness({ archive: () => Promise.reject(refused("VERSION_CONFLICT")) })
+    await store.open(groupId)
+    await store.archive("food", true)
+    await store.open(groupId)
+    expect(store.listError.value).toBeNull()
+
+    await store.archive("food", true)
+    store.startEdit("food")
+    await store.save()
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("does not carry a refusal into a household opened while the list was read again", async () => {
+    let answer: (all: CategoryItem[]) => void = () => {}
+    let reads = 0
+    const { store } = harness({
+      archive: () => Promise.reject(refused("VERSION_CONFLICT")),
+      fetchList: () =>
+        ++reads === 2 ? new Promise((resolve) => answer = resolve) : Promise.resolve([FOOD]),
+    })
+    await store.open(groupId)
+    const archiving = store.archive("food", true)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await store.open("g-new")
+    answer([FOOD])
+    await archiving
+
+    expect(store.listError.value).toBeNull()
+  })
+
   it("keeps the unsaved fields of an open editor when its category is archived", async () => {
     const { store } = harness()
     await store.open(groupId)
@@ -347,6 +407,47 @@ describe("categories store", () => {
     await store.open("g-2")
     answer([FOOD])
     await slow
+    expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
+  })
+})
+
+describe("stale save answers", () => {
+  it("ignores a save answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ category: CategoryItem }>()
+    const { store } = harness({
+      create: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [FOOD] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+    store.startCreate()
+    store.change({ ...store.form.value!, name: "Pets" })
+
+    const saving = store.save()
+    await store.open("g-2")
+    answer.resolve({ category: item("new-1", { name: "Pets" }) })
+
+    expect(await saving).toBeNull()
+    expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
+  })
+
+  it("ignores an archive answer once the household switched", async () => {
+    const answer = Promise.withResolvers<{ category: CategoryItem; children: CategoryItem[] }>()
+    const { store } = harness({
+      archive: () => answer.promise,
+      fetchList: (id) =>
+        Promise.resolve(id === groupId ? [FOOD] : [item("other", { groupId: id })]),
+    })
+    await store.open(groupId)
+
+    const archiving = store.archive("food", true)
+    await store.open("g-2")
+    answer.resolve({
+      category: item("food", { archivedAt: "2026-11-12T00:00:00.000Z" }),
+      children: [],
+    })
+
+    expect(await archiving).toBeNull()
     expect(store.categories.value.map((c) => c.id)).toEqual(["other"])
   })
 })

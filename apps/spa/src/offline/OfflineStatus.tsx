@@ -9,7 +9,7 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import { colorName } from "@ui/notes/tag-parts.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
 import { type Message, messageText } from "@ui/shell/message.ts"
-import { activeLayer } from "./index.ts"
+import { activeLayer, type OfflineLayer } from "./index.ts"
 import type { NoteEntry } from "./notes-cache.ts"
 import type { TagEntry } from "./tags-cache.ts"
 import type { TransactionEntry } from "./transactions-cache.ts"
@@ -19,6 +19,7 @@ import { goneAccount } from "./transfers-collection.ts"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
 import { amountDecimals } from "@domain/money"
 import { TAGS_COLLECTION } from "./tags-collection.ts"
+import { isListChoice, type UnsentCounts } from "./unsent.ts"
 import { isolate } from "@spy4x/preact-ui/bdi"
 
 const network = createOnlineStatus()
@@ -265,23 +266,33 @@ function Sides({ view }: { view: ConflictView }) {
 }
 
 /**
- * The groups other than `groupId` whose queued notes or tags wait for the person's choice, with
- * how many each holds, sorted by name. Only groups in `groups` count: a write still waiting to be
- * sent is no conflict, and a group the person no longer has cannot be opened.
+ * The groups other than `groupId` whose queued writes (notes, tags, entries or transfers) wait for
+ * the person's choice, with how many each holds, sorted by name. Only groups in `groups` count: a
+ * write still waiting to be sent is no conflict, and a group the person no longer has cannot be
+ * opened. `reviewAt` is the transactions list as soon as one choice is made there: that list shows
+ * the strip too, so the person finds every choice of the group on it.
  */
 function otherGroups(
   groupId: string,
   groups: readonly { id: string; name: string }[],
-  entries: readonly { status: string; payload: { groupId: string } }[],
-): { id: string; name: string; count: number }[] {
+  writes: OfflineLayer["queued"]["value"],
+): { id: string; name: string; count: number; reviewAt: UnsentCounts["reviewAt"] }[] {
   const counts = new Map<string, number>()
-  for (const entry of entries) {
-    const id = entry.payload.groupId
-    if (entry.status === "conflict" && id !== groupId) counts.set(id, (counts.get(id) ?? 0) + 1)
+  const onList = new Set<string>()
+  for (const write of writes) {
+    const id = write.payload.groupId
+    if (write.entry.status !== "conflict" || id === groupId) continue
+    counts.set(id, (counts.get(id) ?? 0) + 1)
+    if (isListChoice(write)) onList.add(id)
   }
   return groups
     .filter((group) => counts.has(group.id))
-    .map(({ id, name }) => ({ id, name, count: counts.get(id)! }))
+    .map(({ id, name }) => ({
+      id,
+      name,
+      count: counts.get(id)!,
+      reviewAt: onList.has(id) ? "transactions" as const : "strip" as const,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -293,8 +304,8 @@ function otherGroups(
  * reread. The words and the keyboard behaviour come from `SyncStatus` and `ConflictChooser`.
  *
  * Conflicts in the person's other groups get one line per group, by name, with "Review changes",
- * which calls `onReview` with that group: a change made there that never reached the server is
- * never silent here. A group missing from `groups` (the person's groups) gets no line. The app
+ * which calls `onReview` with that group and where its choice is made: a change made there that
+ * never reached the server is never silent here. A group missing from `groups` (the person's groups) gets no line. The app
  * passes both in, since this module may not import the stores: they import `modules.ts`, which
  * imports this one.
  */
@@ -303,7 +314,7 @@ export function OfflineStatus(
     groupId: string
     groups: readonly { id: string; name: string }[]
     onResolved: () => void
-    onReview: (groupId: string) => void
+    onReview: (groupId: string, reviewAt: UnsentCounts["reviewAt"]) => void
   },
 ) {
   const t = useAppText()
@@ -368,7 +379,7 @@ export function OfflineStatus(
     )
   ).length
   const notices = layer.notices.value
-  const others = otherGroups(groupId, groups, [...layer.entries.value, ...layer.tagEntries.value])
+  const others = otherGroups(groupId, groups, layer.queued.value)
   if (
     pending === 0 && conflicts.length === 0 && held === 0 && notices.length === 0 &&
     others.length === 0 && network.online.value
@@ -424,7 +435,7 @@ export function OfflineStatus(
       />
       {/* One region for all lines, kept while the strip shows: a new line is announced once. */}
       <div role="status" data-e2e="sync-other-groups">
-        {others.map(({ id, name, count }) => (
+        {others.map(({ id, name, count, reviewAt }) => (
           <div
             key={id}
             class="mt-2 flex flex-wrap items-center justify-between gap-2"
@@ -437,7 +448,7 @@ export function OfflineStatus(
               type="button"
               variant="outline"
               aria-label={t.t(`OfflineStatus.reviewIn`, { group: isolate(name) })}
-              onClick={() => onReview(id)}
+              onClick={() => onReview(id, reviewAt)}
             >
               {t.t(`OfflineStatus.review`)}
             </Button>

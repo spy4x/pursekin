@@ -11,7 +11,7 @@ import { render } from "preact"
 import { act } from "preact/test-utils"
 import { CategoryKind } from "@domain/categories"
 import { GroupRole } from "@domain/groups"
-import { categoriesStore, type CategoryItem } from "../state/categories.ts"
+import { categoriesStore, CATEGORY_MESSAGES, type CategoryItem } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
 import { selectionStore } from "../state/selection.ts"
 import { toasts } from "../state/toasts.ts"
@@ -187,6 +187,29 @@ describe("CategoryEditorView's archive", () => {
     await click("[data-e2e=category-archive-confirm]")
     expect(sent).toEqual([[food.id, true]])
     expect(window.document.querySelectorAll("[data-e2e=category-archive-dialog]").length).toBe(0)
+  })
+
+  it("shows why it was refused above the fields, next to the menu that asked", async () => {
+    await mount(food.id)
+    const above = () => {
+      const html = root!.innerHTML
+      const reason = root!.querySelector("[data-e2e=category-change-refused]")
+      expect(html.indexOf("category-change-refused")).toBeLessThan(html.indexOf("<form"))
+      return reason?.textContent
+    }
+    await act(() => void (categoriesStore.listError.value = CATEGORY_MESSAGES.conflict))
+    expect(above()).toContain("Someone else changed this category.")
+
+    await act(() => {
+      categoriesStore.listError.value = null
+      categoriesStore.listPlan.value = {
+        code: "PLAN_LIMIT_REACHED",
+        entitlement: "maxCategories",
+        limit: 0,
+        canUpgrade: true,
+      }
+    })
+    expect(above()).toBeTruthy()
   })
 
   it("archives nothing when the question is cancelled", async () => {

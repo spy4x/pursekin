@@ -938,7 +938,7 @@ export default {
     "Nein. Eine Zeile wird übersprungen, wenn das Konto schon eine Buchung mit ihrer Bankreferenz hat, oder sonst eine mit demselben Datum, Betrag und Verwendungszweck.",
   "FeaturePageImport.undoQuestion": "Kann ich einen Import rückgängig machen?",
   "FeaturePageImport.undoAnswer":
-    "Ja. Import rückgängig machen verschiebt alle Buchungen und Umbuchungen dieses Imports in die gelöschten Buchungen, wo du sie 30 Tage lang wiederherstellen kannst, und holt jede Buchung zurück, die der Import zu einer Umbuchung gemacht hat.",
+    "Ja. Import rückgängig machen verschiebt alle Buchungen und Umbuchungen dieses Imports in die gelöschten Buchungen, wo du sie 30 Tage lang wiederherstellen kannst, und holt jede Buchung zurück, die der Import zu einer Umbuchung gemacht hat. Die Liste der gelöschten Buchungen zeigt nur die letzten 200 Buchungen und 200 Umbuchungen. Hast du einen größeren Import rückgängig gemacht, importiere seine Datei einfach erneut.",
   "FeaturePageImport.categoriesQuestion": "Errät Pursekin die Kategorie jeder Zeile?",
   "FeaturePageImport.categoriesAnswer":
     "Ja. Pursekin merkt sich, welche Kategorie du für jeden Empfänger gewählt hast, und schlägt sie beim nächsten Mal vor. Vor dem Import kannst du die Kategorie jeder Zeile ändern.",

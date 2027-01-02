@@ -88,19 +88,25 @@ function planText(t: Translator<string>, refusal: PlanRefusal, notes: number): s
 }
 
 /**
- * `124 notes`, `1 tag`: a kind Seed or a product (`ImportKind.<kind>` in `errors`) names in the
- * person's language, else the file's own words.
+ * `124 notes`, `1 tag` in the person's language (a kind Seed or a product names via
+ * `ImportKind.<kind>` in `errors`), or `null` for a kind this app has no words for.
  */
+export function countedKind(t: Translator<string>, kind: string, count: number): string | null {
+  if (kind === `notes`) return t.t(`GroupImport.notes`, { count })
+  if (kind === `tags`) return t.t(`GroupImport.tags`, { count })
+  if (kind === `accounts`) return t.t(`GroupImport.accounts`, { count })
+  if (kind === `categories`) return t.t(`GroupImport.categories`, { count })
+  if (kind === `transactions`) return t.t(`GroupImport.transactions`, { count })
+  if (kind === `transfers`) return t.t(`GroupImport.transfers`, { count })
+  const key = `ImportKind.${kind}`
+  if (known(key)) return t.t(key, { count })
+  return null
+}
+
+/** {@link countedKind}, else the file's own words. */
 function counted(t: Translator<string>, part: GroupFilePart): string {
-  if (part.kind === `notes`) return t.t(`GroupImport.notes`, { count: part.count })
-  if (part.kind === `tags`) return t.t(`GroupImport.tags`, { count: part.count })
-  if (part.kind === `accounts`) return t.t(`GroupImport.accounts`, { count: part.count })
-  if (part.kind === `categories`) return t.t(`GroupImport.categories`, { count: part.count })
-  if (part.kind === `transactions`) return t.t(`GroupImport.transactions`, { count: part.count })
-  if (part.kind === `transfers`) return t.t(`GroupImport.transfers`, { count: part.count })
-  const key = `ImportKind.${part.kind}`
-  if (known(key)) return t.t(key, { count: part.count })
-  return `${part.count} ${part.count === 1 ? part.one : part.other}`
+  return countedKind(t, part.kind, part.count) ??
+    `${part.count} ${part.count === 1 ? part.one : part.other}`
 }
 
 /**

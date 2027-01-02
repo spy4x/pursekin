@@ -1093,7 +1093,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-11-04T00:00:00.000Z",
-      "/privacy": "2026-12-29T00:00:00.000Z",
+      "/privacy": "2027-01-02T00:00:00.000Z",
       "/terms": "2026-12-29T00:00:00.000Z",
     })
   })
@@ -1599,6 +1599,37 @@ describe("the public website", () => {
 
     expect(html).toContain(`This website keeps no visitor statistics.`)
     expect(html).not.toContain("Umami")
+  })
+
+  it(`names Hetzner in Germany in #who and #processors without mentioning Umami when analytics is off`, async () => {
+    const { html } = await page(`/privacy`)
+    const who = html.split(`<h2 id="who">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+    const processors = html.split(`<h2 id="processors">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+    const changes = html.split(`<h2 id="changes">`)[1].split(`</ul`)[0].replace(/\s+/g, ` `)
+
+    expect(who).toContain(`Hetzner in Germany`)
+    expect(who).not.toContain(`Hetzner in Singapore`)
+    expect(processors).toContain(`<strong>Hetzner</strong> (Germany)`)
+    expect(processors).toContain(`pass through a server NeatSoft rents from Hetzner in Germany`)
+    expect(processors).toContain(`No household data is stored there`)
+    expect(processors).not.toContain(`Umami`)
+    expect(processors).not.toContain(`Google Cloud`)
+    expect(PRIVACY_HEAD.updated).toBe(`2027-01-02`)
+    expect(html).toContain(`Last updated 2 January 2027`)
+    expect(changes).toContain(`2 January 2027`)
+  })
+
+  it(`says on the privacy page that Umami runs on the Hetzner server when analytics is on`, async () => {
+    const { html } = await page(`/privacy`, withAnalytics)
+    const processors = html.split(`<h2 id="processors">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+    const website = html.split(`<h2 id="website">`)[1].split(`<h2`)[0].replace(/\s+/g, ` `)
+
+    expect(processors).toContain(`<strong>Hetzner</strong> (Germany)`)
+    expect(processors).toContain(`<strong>Umami</strong>`)
+    expect(processors).toContain(`on that Hetzner server`)
+    expect(processors).not.toContain(`on my own server`)
+    expect(website).toContain(`counts visits with Umami, which I host myself on the Hetzner server`)
+    expect(website).not.toContain(`reach no other company`)
   })
 
   it("says on the pricing page that an account comes first, then the plan and the payment", async () => {

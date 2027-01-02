@@ -2777,6 +2777,7 @@ export default {
       "Предупреждает, если задача ждёт дольше {count} минуты или какая-то задача завершилась ошибкой.",
   },
   "AdminSystem.openJobs": "Открыть задачи",
+  "AdminSystem.openRates": "Открыть курсы валют",
   "AdminSystem.dueNow": "Пора запускать",
   "AdminSystem.oldest": "· самая давняя <when></when>",
   "AdminSystem.running": "Выполняются",
@@ -2820,13 +2821,20 @@ export default {
   "AdminSystem.integrations": "API и платные функции",
   "AdminSystem.integrationsHint":
     "Здесь показано, какие сервисы настроены на сервере. Подключения, платежи и остатки квот не проверяются.",
-  "AdminSystem.incomplete": "Настроено не полностью",
+  "AdminSystem.incomplete": "Не полностью",
   "AdminSystem.integration.billing": "Оплата",
   "AdminSystem.integration.mail": "Исходящая почта",
   "AdminSystem.integration.turnstile": "Защита от ботов",
   "AdminSystem.integration.webStats": "Статистика сайта",
   "AdminSystem.integration.appStats": "Статистика приложения",
   "AdminSystem.integration.catalogAi": "Черновики публикаций для каталога с помощью ИИ",
+  "AdminSystem.integration.aiReview": "Обзоры с помощью ИИ",
+  "AdminSystem.integration.aiImports": "Чтение выписок с помощью ИИ",
+  "AdminSystem.integration.aiClips": "Чтение покупок с помощью ИИ",
+  "AdminSystem.integration.frankfurter": "Ежедневные курсы (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Резервные курсы (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Курсы криптовалют (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Цены ценных бумаг (Twelve Data)",
   "AdminSystem.integration.telegram": "Бот в Telegram",
   "AdminSystem.integration.google": "Вход через Google",
   "AdminSystem.integration.github": "Вход через GitHub",
@@ -2845,8 +2853,32 @@ export default {
   "AdminSystem.reason.catalogOff": "Каталог выключен.",
   "AdminSystem.reason.noAiKey": "Не указан ключ API для ИИ.",
   "AdminSystem.reason.ai": "Указаны модель ИИ и ключ API.",
+  "AdminSystem.reason.aiHousehold":
+    "Поставщик ИИ настроен. Каждая семья также должна включить ИИ в своих настройках.",
+  "AdminSystem.reason.aiSample":
+    "Поставщик ИИ настроен. Люди сами решают, отправлять ли образец каждого файла.",
+  "AdminSystem.reason.noAiProvider": "Поставщик ИИ не указан.",
+  "AdminSystem.reason.zeroAiLimit": "Месячный лимит равен 0, поэтому запросы не отправляются.",
+  "AdminSystem.reason.frankfurter":
+    "Ключ не нужен. Если загрузка не удалась, используются последние сохранённые курсы.",
+  "AdminSystem.reason.fallbackKey":
+    "Указаны ключ и месячный лимит вызовов. Используется только для валют, которых нет в бесплатных курсах.",
+  "AdminSystem.reason.noFallbackKey":
+    "Ключ не указан. Бесплатные ежедневные курсы продолжают работать.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "Месячный лимит вызовов равен 0, поэтому вызовы не выполняются. Бесплатные ежедневные курсы продолжают работать.",
+  "AdminSystem.reason.noFallbackCap":
+    "Ключ указан без месячного лимита вызовов. Воркер не запустится, пока лимит не задан.",
+  "AdminSystem.reason.coinKey":
+    "Указан ключ для ежедневных курсов криптовалют, которыми владеют люди.",
+  "AdminSystem.reason.noCoinKey":
+    "Ключ не указан. Люди по-прежнему могут ввести обе суммы перевода в криптовалюте.",
+  "AdminSystem.reason.securityKey": "Указан ключ для цен закрытия бумаг, которыми владеют люди.",
+  "AdminSystem.reason.noSecurityKey":
+    "Ключ не указан. Сохранённые цены остаются, но новые не загружаются.",
   "AdminSystem.reason.telegram": "Указаны токен и имя пользователя бота.",
-  "AdminSystem.reason.noTelegram": "Токен бота не указан.",
+  "AdminSystem.reason.noTelegram":
+    "Токен бота не указан. Люди по-прежнему могут добавлять записи в приложении.",
   "AdminSystem.reason.oauth": "Указаны ID и секрет клиента.",
   "AdminSystem.reason.noOauth": "Данные для входа не указаны.",
   "AdminSystem.reason.partialOauth": "Для входа нужны ID и секрет клиента.",

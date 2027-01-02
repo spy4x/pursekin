@@ -694,6 +694,9 @@ export default {
   "ImportStatement.rowBadAmount": "“{value}”不是数字。请检查数字格式。",
   "ImportStatement.rowNoAmount": "支出和收入都为空。",
   "ImportStatement.rowBothAmounts": "支出和收入都已填写。每行只能有其中一个。",
+  "ImportStatement.chooseDateOrder": "选择日期顺序",
+  "ImportStatement.dateOrderAmbiguous": "请选择与 {value} 相符的解读方式。",
+  "ImportStatement.rowBadCurrency": "“{value}”不是类似 EUR 的 3 位货币代码。",
   "ImportHistory.title": "从其他应用导入",
   "ImportHistory.apps": "上传以下任一应用的导出文件：",
   "ImportHistory.exportFirefly": "交易的 CSV 导出文件",
@@ -828,25 +831,22 @@ export default {
   "GroupMembers.removeFailed": "无法移除成员",
   "GroupMembers.leaveFailed": "无法退出群组",
   "GroupMoveAll.explanation":
-    "“<value>{name}</value>”中的所有笔记和标签都会移到你选择的群组，本群组的成员将不再看到它们，另一个群组的成员会立即看到。每条笔记都会保留编辑历史。只要有一项失败，就什么都不会移动。",
+    "“<value>{name}</value>”中的所有内容都会移到你选择的群组，包括账户、交易、转账、预算、储蓄目标、定期交易、分类和标签。本群组的成员将不再看到它们，另一个群组的成员会立即看到。已删除的交易和转账也会一起移动，仍可在那里恢复。如果两个群组在同一分类、同一月份都有预算，只保留另一个群组的预算。只要有一项失败，就什么都不会移动。",
   "GroupMoveAll.to": "全部移到",
   "GroupMoveAll.cancel": "取消",
   "GroupMoveAll.moving": "正在移动…",
   "GroupMoveAll.submit": "全部移动",
-  "GroupMoveAll.notes": {
-    "other": "{count} 条笔记",
+  "GroupMoveAll.done": "已将“<value>{from}</value>”中的所有内容移到“<value>{to}</value>”。",
+  "GroupMoveAll.doneUnnamed": "已将“<value>{from}</value>”中的所有内容移到另一个群组。",
+  "GroupMoveAll.includes": "其中包括 {items}。",
+  "GroupMoveAll.deletedEntries": "已删除的交易和转账也已移动，并计入以上数量。",
+  "GroupMoveAll.deletedNotes": "已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "有 {count} 个分类在两个群组中都存在，现已各自合并为一个。",
   },
-  "GroupMoveAll.tags": {
-    "other": "{count} 个标签",
+  "GroupMoveAll.limitsKept": {
+    "other": "有 {count} 个分类，两个群组都设置了同一个月的预算。这些月份保留另一个群组的预算。",
   },
-  "GroupMoveAll.done":
-    "已将 {notes} 从“<value>{from}</value>”移到“<value>{to}</value>”。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneWithTags":
-    "已将 {notes} 和 {tags} 从“<value>{from}</value>”移到“<value>{to}</value>”。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneUnnamed":
-    "已将 {notes} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "已将 {notes} 和 {tags} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
   "GroupMoveAll.keep": "保留群组",
   "GroupMoveAll.delete": "删除“{name}”…",
   "GroupMoveAll.failed": "无法移动数据",
@@ -2491,7 +2491,7 @@ export default {
   "AccountDelete.checking": "正在检查你的账号…",
   "AccountDelete.explain": {
     "other":
-      "你会立即在所有设备上退出登录。你的账号以及只有你在使用的群组将在 {count} 天后被永久删除。在此之前登录即可恢复你的账号。你在他人群组中写的笔记会保留，作者显示为“已删除的用户”。",
+      "你会立即在所有设备上退出登录。你的账号以及只有你在使用的群组将在 {count} 天后被永久删除。在此之前登录即可恢复你的账号。你在他人群组中添加的内容（包括交易、转账、预算和笔记）会保留，作者显示为“已删除的用户”。",
   },
   "AccountDelete.deleting": "正在删除…",
   "AccountDelete.blocked": "删除账号前，请先逐一处理以下事项。",
@@ -2834,6 +2834,12 @@ export default {
   "Accounts.valueAsOf": "截至 {date} 的估值",
   "Accounts.balanceAsOf": "截至 {date} 的余额",
   "Accounts.balanceTooLarge": "金额太大，无法显示",
+  "Accounts.savedCopyTitle": "账户的已保存副本",
+  "Accounts.savedCopyBody":
+    "无法连接服务器。正在显示此设备上保存的余额和净资产：{time}。此后的更改不在其中。",
+  "Accounts.waiting": {
+    "other": "{count} 项交易更改等待发送，尚未计入这些余额。",
+  },
   "Accounts.updateValue": "更新估值…",
   "Accounts.updateBalance": "更新余额…",
   "AccountEditor.valueSummary": "估值 {amount} · 截至 {date}",
@@ -3241,7 +3247,6 @@ export default {
   "AssignDialog.categoryRequired": "请选择一个分类。",
   "AssignDialog.amount": "{month}已分配",
   "AssignDialog.hint": "仅限{month}。剩下的会结转到下个月。",
-  "AssignDialog.parentHint": "给{name}的、任何子分类都未覆盖的钱。子分类有各自的信封。",
   "AssignDialog.amountRange": "请输入零或更大的金额。",
   "AssignDialog.availableNow": "当前可用{amount}",
   "AssignDialog.ready": "待分配{amount}",
@@ -3509,6 +3514,8 @@ export default {
   "Transactions.showDeleted": "显示已删除的交易",
   "Transactions.deletedTitle": "已删除的交易",
   "Transactions.deletedHint": "已删除的交易会在 {days} 天后永久移除。",
+  "Transactions.deletedFull":
+    "此列表只显示最近的 {transactions} 笔交易和 {transfers} 笔转账。要找回更大的导入，请重新导入原文件。",
   "Transactions.deletedEmpty": "没有已删除的交易",
   "Transactions.back": "返回交易",
   "Transactions.deletedOn": "删除于<date>{date}</date>",
@@ -3700,6 +3707,7 @@ export default {
   "RecurringEditor.loading": "正在加载定期交易…",
   "RecurringEditor.notFound": "找不到这笔定期交易",
   "RecurringEditor.notFoundHint": "它可能已被删除，或属于另一个家庭。",
+  "RecurringEditor.splitDropped": "定期交易不能拆分，因此未复制拆分。全部金额将计入下方的分类。",
   "RecurringEditor.accountAmountHint": "留空则每笔交易按其当天的汇率换算。",
   "RecurringEditor.repeat": "重复",
   "RecurringEditor.every": "每",

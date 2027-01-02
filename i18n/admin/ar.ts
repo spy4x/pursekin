@@ -2886,6 +2886,7 @@ export default {
     "other": "ينبّه حين تنتظر مهمة أكثر من {count} دقيقة أو تفشل مهمة.",
   },
   "AdminSystem.openJobs": "فتح المهام",
+  "AdminSystem.openRates": "فتح أسعار الصرف",
   "AdminSystem.dueNow": "حان موعدها",
   "AdminSystem.oldest": "· أقدمها <when></when>",
   "AdminSystem.running": "قيد التشغيل",
@@ -2936,6 +2937,13 @@ export default {
   "AdminSystem.integration.webStats": "تقارير الموقع",
   "AdminSystem.integration.appStats": "تقارير التطبيق",
   "AdminSystem.integration.catalogAi": "صياغة مسودات منشورات الكتالوج بالذكاء الاصطناعي",
+  "AdminSystem.integration.aiReview": "المراجعات بالذكاء الاصطناعي",
+  "AdminSystem.integration.aiImports": "قراءة كشوف الحساب بالذكاء الاصطناعي",
+  "AdminSystem.integration.aiClips": "قراءة المشتريات بالذكاء الاصطناعي",
+  "AdminSystem.integration.frankfurter": "الأسعار اليومية (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "الأسعار الاحتياطية (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "أسعار العملات المشفرة (CoinGecko)",
+  "AdminSystem.integration.twelveData": "أسعار الأوراق المالية (Twelve Data)",
   "AdminSystem.integration.telegram": "روبوت Telegram",
   "AdminSystem.integration.google": "تسجيل الدخول عبر Google",
   "AdminSystem.integration.github": "تسجيل الدخول عبر GitHub",
@@ -2954,8 +2962,28 @@ export default {
   "AdminSystem.reason.catalogOff": "الكتالوج معطّل.",
   "AdminSystem.reason.noAiKey": "لم يُضبط مفتاح API للذكاء الاصطناعي.",
   "AdminSystem.reason.ai": "ضُبط نموذج الذكاء الاصطناعي ومفتاح API.",
+  "AdminSystem.reason.aiHousehold":
+    "ضُبط مزوّد للذكاء الاصطناعي. ويجب على كل أسرة أيضًا تشغيل الذكاء الاصطناعي من إعداداتها.",
+  "AdminSystem.reason.aiSample":
+    "ضُبط مزوّد للذكاء الاصطناعي. ويختار الأشخاص ما إذا كانوا سيرسلون عينة كل ملف.",
+  "AdminSystem.reason.noAiProvider": "لم يُضبط أي مزوّد للذكاء الاصطناعي.",
+  "AdminSystem.reason.zeroAiLimit": "حدّه الشهري 0، لذا لا تُرسل أي طلبات.",
+  "AdminSystem.reason.frankfurter": "لا حاجة إلى مفتاح. وإذا فشل الجلب، تُستخدم أحدث الأسعار المخزنة.",
+  "AdminSystem.reason.fallbackKey":
+    "ضُبط مفتاح وحدّ شهري للطلبات. يُستخدم فقط للعملات التي لا توفرها الأسعار المجانية.",
+  "AdminSystem.reason.noFallbackKey": "لم يُضبط مفتاح. وتظل الأسعار اليومية المجانية تعمل.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "حدّ الطلبات الشهري 0، لذا لا تُجرى أي طلبات. وتظل الأسعار اليومية المجانية تعمل.",
+  "AdminSystem.reason.noFallbackCap":
+    "ضُبط مفتاح من دون حدّ شهري للطلبات. لن يبدأ العامل حتى يُضبط الحد.",
+  "AdminSystem.reason.coinKey": "ضُبط مفتاح للأسعار اليومية للعملات المشفرة التي يملكها الأشخاص.",
+  "AdminSystem.reason.noCoinKey":
+    "لم يُضبط مفتاح. لا يزال بإمكان الأشخاص إدخال مبلغَي تحويل العملة المشفرة كليهما.",
+  "AdminSystem.reason.securityKey": "ضُبط مفتاح لأسعار إغلاق الأوراق المالية التي يملكها الأشخاص.",
+  "AdminSystem.reason.noSecurityKey": "لم يُضبط مفتاح. تبقى الأسعار المخزنة، لكن لا تُجلب أسعار جديدة.",
   "AdminSystem.reason.telegram": "ضُبط الرمز المميز للروبوت واسم المستخدم الخاص به.",
-  "AdminSystem.reason.noTelegram": "لم يُضبط الرمز المميز للروبوت.",
+  "AdminSystem.reason.noTelegram":
+    "لم يُضبط الرمز المميز للروبوت. لا يزال بإمكان الأشخاص إضافة القيود في التطبيق.",
   "AdminSystem.reason.oauth": "ضُبط معرّف العميل وسرّه.",
   "AdminSystem.reason.noOauth": "لم تُضبط بيانات اعتماد تسجيل الدخول.",
   "AdminSystem.reason.partialOauth": "يتطلب تسجيل الدخول معرّف العميل وسرّه معًا.",

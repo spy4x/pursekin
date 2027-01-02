@@ -2707,6 +2707,7 @@ export default {
     "other": "Avisa cuando una tarea espera más de {count} minutos o alguna ha fallado.",
   },
   "AdminSystem.openJobs": "Abrir Tareas",
+  "AdminSystem.openRates": "Abrir tipos de cambio",
   "AdminSystem.dueNow": "Pendientes",
   "AdminSystem.oldest": "· la más antigua <when></when>",
   "AdminSystem.running": "En curso",
@@ -2751,6 +2752,13 @@ export default {
   "AdminSystem.integration.webStats": "Informes del sitio web",
   "AdminSystem.integration.appStats": "Informes de la app",
   "AdminSystem.integration.catalogAi": "Borradores con IA para publicaciones del catálogo",
+  "AdminSystem.integration.aiReview": "Análisis con IA",
+  "AdminSystem.integration.aiImports": "Lectura de extractos con IA",
+  "AdminSystem.integration.aiClips": "Lectura de compras con IA",
+  "AdminSystem.integration.frankfurter": "Tipos diarios (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Tipos de respaldo (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Precios de criptomonedas (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Precios de valores (Twelve Data)",
   "AdminSystem.integration.telegram": "Bot de Telegram",
   "AdminSystem.integration.google": "Inicio de sesión con Google",
   "AdminSystem.integration.github": "Inicio de sesión con GitHub",
@@ -2770,8 +2778,33 @@ export default {
   "AdminSystem.reason.catalogOff": "El catálogo está desactivado.",
   "AdminSystem.reason.noAiKey": "Falta la clave de API del servicio de IA.",
   "AdminSystem.reason.ai": "El modelo de IA y la clave de API están configurados.",
+  "AdminSystem.reason.aiHousehold":
+    "Hay un proveedor de IA configurado. Cada hogar también debe activar la IA en sus ajustes.",
+  "AdminSystem.reason.aiSample":
+    "Hay un proveedor de IA configurado. Las personas deciden si envían la muestra de cada archivo.",
+  "AdminSystem.reason.noAiProvider": "No hay ningún proveedor de IA configurado.",
+  "AdminSystem.reason.zeroAiLimit": "Su límite mensual es 0, así que no se envían solicitudes.",
+  "AdminSystem.reason.frankfurter":
+    "No se necesita clave. Si falla una consulta, se usan los últimos tipos guardados.",
+  "AdminSystem.reason.fallbackKey":
+    "Hay una clave y un límite mensual de llamadas. Solo se usa para las monedas que faltan en los tipos gratuitos.",
+  "AdminSystem.reason.noFallbackKey":
+    "Falta la clave. Los tipos diarios gratuitos siguen funcionando.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "El límite mensual de llamadas es 0, así que no se hacen llamadas. Los tipos diarios gratuitos siguen funcionando.",
+  "AdminSystem.reason.noFallbackCap":
+    "Hay una clave sin límite mensual de llamadas. El worker no arrancará hasta que se defina uno.",
+  "AdminSystem.reason.coinKey":
+    "Hay una clave para los precios diarios de las criptomonedas que tienen las personas.",
+  "AdminSystem.reason.noCoinKey":
+    "Falta la clave. Las personas pueden seguir introduciendo los dos importes de una transferencia de criptomonedas.",
+  "AdminSystem.reason.securityKey":
+    "Hay una clave para los precios de cierre de los valores que tienen las personas.",
+  "AdminSystem.reason.noSecurityKey":
+    "Falta la clave. Los precios guardados se conservan, pero no se obtienen nuevos.",
   "AdminSystem.reason.telegram": "El token y el nombre de usuario del bot están configurados.",
-  "AdminSystem.reason.noTelegram": "Falta el token del bot.",
+  "AdminSystem.reason.noTelegram":
+    "Falta el token del bot. Las personas pueden seguir añadiendo movimientos en la aplicación.",
   "AdminSystem.reason.oauth": "El ID y el secreto del cliente están configurados.",
   "AdminSystem.reason.noOauth": "No hay credenciales de inicio de sesión configuradas.",
   "AdminSystem.reason.partialOauth":

@@ -950,7 +950,7 @@ export default {
     "Non. Une ligne est ignorée quand le compte a déjà une opération avec sa référence bancaire, ou à défaut avec la même date, le même montant et le même libellé.",
   "FeaturePageImport.undoQuestion": "Puis-je annuler un import ?",
   "FeaturePageImport.undoAnswer":
-    "Oui. Annuler l’import déplace toutes ses opérations et tous ses virements dans les opérations supprimées, où vous pouvez les restaurer pendant 30 jours, et rétablit toute opération que l’import avait transformée en virement.",
+    "Oui. Annuler l’import déplace toutes ses opérations et tous ses virements dans les opérations supprimées, où vous pouvez les restaurer pendant 30 jours, et rétablit toute opération que l’import avait transformée en virement. La liste des opérations supprimées n’affiche que les 200 dernières opérations et les 200 derniers virements : après l’annulation d’un import plus volumineux, importez plutôt à nouveau son fichier.",
   "FeaturePageImport.categoriesQuestion": "Pursekin devine-t-il la catégorie de chaque ligne ?",
   "FeaturePageImport.categoriesAnswer":
     "Oui. Il retient la catégorie que vous avez choisie pour chaque bénéficiaire et vous la propose la fois suivante. Vous pouvez changer la catégorie de n’importe quelle ligne avant l’import.",

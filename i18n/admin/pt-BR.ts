@@ -2696,6 +2696,7 @@ export default {
     "other": "Avisa quando uma tarefa espera mais de {count} minutos ou quando alguma falha.",
   },
   "AdminSystem.openJobs": "Abrir Tarefas",
+  "AdminSystem.openRates": "Abrir taxas de câmbio",
   "AdminSystem.dueNow": "Na fila agora",
   "AdminSystem.oldest": "· a mais antiga <when></when>",
   "AdminSystem.running": "Em execução",
@@ -2740,6 +2741,13 @@ export default {
   "AdminSystem.integration.webStats": "Relatórios do site",
   "AdminSystem.integration.appStats": "Relatórios do app",
   "AdminSystem.integration.catalogAi": "Rascunhos com IA para posts do catálogo",
+  "AdminSystem.integration.aiReview": "Análises com IA",
+  "AdminSystem.integration.aiImports": "Leitura de extratos com IA",
+  "AdminSystem.integration.aiClips": "Leitura de compras com IA",
+  "AdminSystem.integration.frankfurter": "Taxas diárias (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Taxas reserva (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Preços de criptomoedas (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Preços de ativos (Twelve Data)",
   "AdminSystem.integration.telegram": "Bot do Telegram",
   "AdminSystem.integration.google": "Entrar com o Google",
   "AdminSystem.integration.github": "Entrar com o GitHub",
@@ -2759,8 +2767,33 @@ export default {
   "AdminSystem.reason.catalogOff": "O catálogo está desativado.",
   "AdminSystem.reason.noAiKey": "Falta configurar a chave da API de IA.",
   "AdminSystem.reason.ai": "O modelo de IA e a chave da API estão configurados.",
+  "AdminSystem.reason.aiHousehold":
+    "Há um provedor de IA configurado. Cada família também precisa ativar a IA nas próprias configurações.",
+  "AdminSystem.reason.aiSample":
+    "Há um provedor de IA configurado. As pessoas escolhem se enviam a amostra de cada arquivo.",
+  "AdminSystem.reason.noAiProvider": "Nenhum provedor de IA está configurado.",
+  "AdminSystem.reason.zeroAiLimit": "O limite mensal é 0, por isso nenhuma solicitação é enviada.",
+  "AdminSystem.reason.frankfurter":
+    "Nenhuma chave é necessária. Se uma busca falhar, as últimas taxas salvas são usadas.",
+  "AdminSystem.reason.fallbackKey":
+    "A chave e o limite mensal de chamadas estão configurados. Usado apenas para moedas que faltam nas taxas gratuitas.",
+  "AdminSystem.reason.noFallbackKey":
+    "A chave não está configurada. As taxas diárias gratuitas continuam funcionando.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "O limite mensal de chamadas é 0, por isso nenhuma chamada é feita. As taxas diárias gratuitas continuam funcionando.",
+  "AdminSystem.reason.noFallbackCap":
+    "Há uma chave sem limite mensal de chamadas. O worker não inicia até que um limite seja definido.",
+  "AdminSystem.reason.coinKey":
+    "Há uma chave para os preços diários das criptomoedas que as pessoas têm.",
+  "AdminSystem.reason.noCoinKey":
+    "A chave não está configurada. As pessoas ainda podem informar os dois valores de uma transferência de criptomoeda.",
+  "AdminSystem.reason.securityKey":
+    "Há uma chave para os preços de fechamento dos ativos que as pessoas têm.",
+  "AdminSystem.reason.noSecurityKey":
+    "A chave não está configurada. Os preços salvos continuam, mas nenhum novo é buscado.",
   "AdminSystem.reason.telegram": "O token e o nome de usuário do bot estão configurados.",
-  "AdminSystem.reason.noTelegram": "O token do bot não está configurado.",
+  "AdminSystem.reason.noTelegram":
+    "O token do bot não está configurado. As pessoas ainda podem adicionar lançamentos no aplicativo.",
   "AdminSystem.reason.oauth": "O ID e o segredo do cliente estão configurados.",
   "AdminSystem.reason.noOauth": "Não há credenciais de acesso configuradas.",
   "AdminSystem.reason.partialOauth":

@@ -357,6 +357,8 @@ export default {
     "Esta cuenta tiene movimientos, así que no se puede eliminar. Archívala en su lugar.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "Hay movimientos recurrentes que usan esta cuenta, así que no se puede eliminar. Archívala en su lugar.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "Hay movimientos eliminados, puntuales o recurrentes, que todavía usan esta cuenta. Podrás eliminar la cuenta unos 30 días después de que se eliminaran. Por ahora, archívala.",
   "Reason.RECURRING_RULE_NOT_FOUND": "Este movimiento recurrente ya no existe.",
   "ImportIssue.categoryParentMissing":
     "Su categoría principal no está entre las categorías del archivo.",

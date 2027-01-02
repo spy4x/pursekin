@@ -35,13 +35,13 @@ import { recurringRuleMovable } from "@server/recurring/recurring-rule-movable.t
 import { recurringRuleChanges } from "@server/recurring/recurring-rule-changes.ts"
 import { PostgresBudgetRepository } from "@server/budgets/postgres-budget-repository.ts"
 import { PostgresBudgetMessageRepository } from "@server/budgets/postgres-budget-message-repository.ts"
-import { budgetMovable, budgetMoveMovable } from "@server/budgets/budget-movable.ts"
+import { BUDGET_MOVABLES } from "@server/budgets/budget-movable.ts"
 import { PostgresGoalRepository } from "@server/goals/postgres-goal-repository.ts"
 import { positionMovable } from "@server/positions/position-movable.ts"
 import { PostgresPositionRepository } from "@server/positions/postgres-position-repository.ts"
 import { goalChanges } from "@server/goals/goal-changes.ts"
 import { goalMovable } from "@server/goals/goal-movable.ts"
-import { categoryMovable } from "@server/categories/category-movable.ts"
+import { categoryMergeMovable, categoryMovable } from "@server/categories/category-movable.ts"
 import { transactionMovable } from "@server/transactions/transaction-movable.ts"
 import { transactionTagMovable } from "@server/transactions/transaction-tag-movable.ts"
 import { payeeMemoryMovable } from "@server/transactions/payee-memory-movable.ts"
@@ -132,14 +132,14 @@ export const MOVABLE_AGGREGATES: readonly MovableAggregate[] = [
   transactionMovable,
   transferMovable,
   recurringRuleMovable,
-  budgetMovable,
-  budgetMoveMovable,
+  ...BUDGET_MOVABLES,
   goalMovable,
   positionMovable,
   payeeMemoryMovable,
   statementFormatMovable,
   accountMovable,
   categoryMovable,
+  categoryMergeMovable,
   importMovable,
 ]
 

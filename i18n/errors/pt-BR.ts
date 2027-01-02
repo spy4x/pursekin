@@ -349,6 +349,8 @@ export default {
     "Esta conta tem lançamentos, então não pode ser excluída. Arquive-a em vez disso.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "Lançamentos recorrentes usam esta conta, então ela não pode ser excluída. Arquive-a em vez disso.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "Lançamentos excluídos, avulsos ou recorrentes, ainda usam esta conta. Você poderá excluí-la cerca de 30 dias após a exclusão deles. Por enquanto, arquive-a.",
   "Reason.RECURRING_RULE_NOT_FOUND": "Este lançamento recorrente não existe mais.",
   "ImportIssue.categoryParentMissing":
     "A categoria principal não está entre as categorias do arquivo.",

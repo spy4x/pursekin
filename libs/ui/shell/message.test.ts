@@ -2,6 +2,9 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { createTranslator } from "@spy4x/platform/universal/i18n"
 import type { ErrorReason } from "@domain/errors"
+import { RECURRING_RULE_RESTORE_DAYS } from "@domain/recurring"
+import { TRANSACTION_RESTORE_DAYS } from "@domain/transactions"
+import { TRANSFER_RESTORE_DAYS } from "@domain/transfers"
 import { REALTIME_ERROR_CODES } from "@spy4x/realtime"
 import app from "@i18n/app/en.ts"
 import appDe from "@i18n/app/de.ts"
@@ -41,6 +44,7 @@ const REASONS: Record<ErrorReason, true> = {
   ACCOUNT_ARCHIVED: true,
   ACCOUNT_HAS_TRANSACTIONS: true,
   ACCOUNT_HAS_RECURRING_RULES: true,
+  ACCOUNT_HAS_DELETED_ITEMS: true,
   ACCOUNT_LIMIT_REACHED: true,
   ACCOUNT_NOT_FOUND: true,
   ACCOUNT_NOT_VALUED: true,
@@ -238,6 +242,11 @@ describe(`errors`, () => {
       const text = errorText(t, { reason: `AI_BUDGET_SPENT`, message: `` })
       expect(text).toContain(`30`)
       expect(text).not.toMatch(/token|رموز|jeton|トークン|токен|令牌/i)
+    })
+    it(`${language} says after how many days deleted entries free their account (#979)`, () => {
+      const text = errorText(t, { reason: `ACCOUNT_HAS_DELETED_ITEMS`, message: `` })
+      const days = [TRANSACTION_RESTORE_DAYS, TRANSFER_RESTORE_DAYS, RECURRING_RULE_RESTORE_DAYS]
+      expect(text).toContain(`${Math.max(...days)}`)
     })
     for (const reason of [`TOKEN_INVALID`, `TOO_MANY_TOKENS`]) {
       it(`${language} names both tokens and apps for ${reason} (#2618)`, () => {

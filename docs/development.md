@@ -167,7 +167,16 @@ The full check runs when the push sets `FULL_CHECK=1` (`FULL_CHECK=1 git push`),
 runs every test in CI (any `deno.json` or `deno.jsonc`, and `RUN_ALL` in `infra/scripts/test.ts`:
 `deno.lock`, `package.json`, the migrations and the like), changes a path git quotes, or has no
 history shared with `origin/main`. It also runs when the hook cannot ask `infra/scripts/test.ts`
-about the paths. It runs `deno install --frozen` with CI's three attempts (after 10 and 30 seconds;
+about the paths.
+
+One exception, on a push to `spy4x/pursekin` itself, told by the URL the push goes to (ssh or https,
+with or without `.git`). GitHub's `check` job runs every test again on the pull request there, so a
+change to a path from the list above gets the scoped check instead, with `deno task ts:check` on the
+whole repository: a lockfile or config change can break files it did not touch. It records no tree.
+`FULL_CHECK=1`, a path git quotes, a runner that cannot answer and no shared history with
+`origin/main` still run the full check. Any other destination keeps the full check.
+
+The full check runs `deno install --frozen` with CI's three attempts (after 10 and 30 seconds;
 each stops after five minutes where the host has `timeout`), and then each task `check:all` runs,
 one after another, in CI's locale (`en_US.UTF-8`) on the working tree, all in one `heavy.sh`
 slot when the machine has one (above). It refuses the push when any fails, so a stale `deno.lock`
@@ -181,13 +190,14 @@ The scoped check runs for any other code push, in well under the full check's mi
 same install, then `fmt:check` and `lint:check` on the whole repository, `deno check` of the changed
 `.ts` and `.tsx` files together with the Deno and Vite types (`infra/scripts/scoped-types.d.ts`),
 and `deno task test` of each changed test file and of the `<name>.test.ts` or `<name>.test.tsx` next
-to each changed source file, deleted or not. Its last part, `rules`, runs the other
-`tests/*.test.ts` files with `--no-check`: many read the whole repository, so any file can turn one
-red, and they take about 15 seconds on a 16-core machine. It leaves out `pre-push-hook*`,
-`db-reset-main` and `e2e-local-install`, which take about 40 seconds more and test a few scripts and
-CI files: a change to one of those scripts, the hook included, that breaks its test is caught in
-CI, not here. Everything runs in the same locale and on the working tree, without a `heavy.sh`
-slot. Test files under `tests/integration`, `tests/files` and
+to each changed source file, deleted or not. On a push to any URL but `spy4x/pursekin`'s own, its
+last part, `rules`, runs the other `tests/*.test.ts` files with `--no-check`: many read the whole
+repository, so any file can turn one red, and they take about 15 seconds on a 16-core machine. It
+leaves out `pre-push-hook*`, `db-reset-main` and `e2e-local-install`, which take about 40 seconds
+more and test a few scripts and CI files: a change to one of those scripts, the hook included, that
+breaks its test is caught in CI, not here. A push to `spy4x/pursekin` has no `rules` part: GitHub's
+`check` job runs those tests on the pull request. Everything runs in the same locale and on the
+working tree, without a `heavy.sh` slot. Test files under `tests/integration`, `tests/files` and
 `infra/scripts/video-cut-flow.test.ts` are left to their own tasks. A red part refuses the push the
 same way. Other tests that import a changed file run in CI on the pull request, as do the
 integration tests, which need services.

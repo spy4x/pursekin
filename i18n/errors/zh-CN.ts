@@ -285,6 +285,8 @@ export default {
   "Reason.KIND_LOCKED": "已有交易或定期交易使用这个分类，无法在支出和收入之间切换。",
   "Reason.ACCOUNT_HAS_TRANSACTIONS": "这个账户有交易，无法删除。请改为归档。",
   "Reason.ACCOUNT_HAS_RECURRING_RULES": "有定期交易使用这个账户，无法删除。请改为归档。",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "仍有已删除的交易（包括定期交易）在使用这个账户。这些交易删除约 30 天后，你就可以删除这个账户了。目前请先归档。",
   "Reason.RECURRING_RULE_NOT_FOUND": "这笔定期交易已不存在。",
   "ImportIssue.categoryParentMissing": "它的上级分类不在文件的分类中。",
   "ImportIssue.categoryParentArchived": "它在使用中，但它的上级分类已归档。",

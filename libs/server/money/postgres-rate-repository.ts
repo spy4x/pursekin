@@ -427,6 +427,15 @@ export class PostgresRateRepository implements HouseholdRateReader {
     return row.latest
   }
 
+  /** The newest day with a blended rate, or `null` with none. */
+  async latestBlendDate(): Promise<string | null> {
+    const [row] = await this.sql<{ latest: string | null }[]>`
+      SELECT to_char(max(rate_date), 'YYYY-MM-DD') AS latest
+      FROM exchange_rates WHERE source = ${RATE_SOURCES.blend}
+    `
+    return row.latest
+  }
+
   /** Which of `currencies` have no rate from any source on `date` or later. */
   async missingOn(currencies: readonly string[], date: string): Promise<string[]> {
     const quotes = currencies.filter((code) => code !== ECB_BASE)

@@ -379,13 +379,18 @@ Deno.test("entries against Postgres", async (t) => {
       async () => {
         const h = await household("USD")
         const gone = await h.entry()
+        const last = await h.entry()
+        const deleteAccount = () =>
+          accounts.delete({ groupId: h.groupId, id: h.account.id, expectedVersion: 1 }, h.owner)
         await transactions.delete({ groupId: h.groupId, id: gone.id, expectedVersion: 1 }, h.owner)
+        const live = await refusal(deleteAccount())
+        expect(live).toBeInstanceOf(AccountError)
+        expect((live as AccountError).code).toBe("ACCOUNT_HAS_TRANSACTIONS")
+        await transactions.delete({ groupId: h.groupId, id: last.id, expectedVersion: 1 }, h.owner)
 
-        const error = await refusal(
-          accounts.delete({ groupId: h.groupId, id: h.account.id, expectedVersion: 1 }, h.owner),
-        )
+        const error = await refusal(deleteAccount())
         expect(error).toBeInstanceOf(AccountError)
-        expect((error as AccountError).code).toBe("ACCOUNT_HAS_TRANSACTIONS")
+        expect((error as AccountError).code).toBe("ACCOUNT_HAS_DELETED_ITEMS")
         expect((await accounts.get(h.groupId, h.account.id))?.deletedAt).toBeNull()
         const archived = await accounts.archive(
           { groupId: h.groupId, id: h.account.id, expectedVersion: 1, archived: true },

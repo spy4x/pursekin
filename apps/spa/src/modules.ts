@@ -660,6 +660,17 @@ export async function discardGoneTransfer(id: string): Promise<void> {
   if (layer && entry && goneAccount(entry)) await layer.transfers.outbox.useTheirs(entry)
 }
 
+/**
+ * How many changes to a household's entries and transfers wait on this device: no balance from the
+ * server counts them. Read during a render, it follows the queue.
+ */
+export function waitingEntryCount(groupId: string): number {
+  const layer = activeLayer.value
+  if (!layer) return 0
+  return [...layer.transactionEntries.value, ...layer.transferEntries.value]
+    .filter((entry) => entry.payload.groupId === groupId).length
+}
+
 /** Changes when the device's copy opens or closes, so a screen that read it reads it again. */
 export const deviceCopyChanged: ReadonlySignal<unknown> = activeLayer
 

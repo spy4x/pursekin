@@ -165,7 +165,8 @@ export interface PlanRefusalNoticeProps {
 /**
  * Why the group's plan refused an action, shown where the action was. The owner gets an "Open the
  * Billing tab" link; anyone else is told to ask the owner, as only the owner can change the plan.
- * Where the screens may not sell (`useSelling`), it gives neither and says only what the plan allows.
+ * Where the screens may not sell (`useSelling`), and at the household's cap on repeating entries, it
+ * gives neither and says only what is allowed.
  * Focus moves to the notice, so a keyboard or screen reader user hears it, unless it is an `advance`
  * one.
  */

@@ -88,11 +88,17 @@ export interface EntryFormLinks extends EntryAmountField {
  * unless the person had picked a currency other than the old account's. A new account drops the
  * stated account amount, which was in the old account's currency, and so does a currency that is
  * cleared or equal to the account's, since the form then hides that field.
+ *
+ * `saved` is what the form opened with. A new amount or currency drops its account amount, unless
+ * the person typed another one since, because that amount was charged for the old values. Putting
+ * the saved amount or currency back brings it back, when the other one and the account are the
+ * saved ones too.
  */
 export function entryChange<T extends EntryFormLinks>(
   current: T,
   next: Partial<NoInfer<T>>,
   references: EntryFormReferences,
+  saved?: Pick<EntryFormLinks, "accountId" | "amount" | "currency" | "accountAmount">,
 ): T {
   const merged = { ...current, ...next }
   const categoryKind = merged.categoryId === null
@@ -139,6 +145,15 @@ export function entryChange<T extends EntryFormLinks>(
         return copy
       })
     }
+  }
+  if (
+    saved && next.accountAmount === undefined &&
+    (merged.amount !== current.amount || merged.currency !== current.currency) &&
+    (merged.accountAmount === null || merged.accountAmount === saved.accountAmount)
+  ) {
+    const putBack = merged.amount === saved.amount && merged.currency === saved.currency &&
+      merged.accountId === saved.accountId
+    merged.accountAmount = putBack ? saved.accountAmount : null
   }
   return merged
 }

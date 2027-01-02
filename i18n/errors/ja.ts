@@ -343,6 +343,8 @@ export default {
     "この口座には取引があるため、削除できません。代わりにアーカイブしてください。",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "定期取引がこの口座を使っているため、削除できません。代わりにアーカイブしてください。",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "削除済みの取引（定期取引を含む）が、まだこの口座を使っています。取引の削除から約30日後に、口座を削除できるようになります。それまではアーカイブしておいてください。",
   "Reason.RECURRING_RULE_NOT_FOUND": "この定期取引はもう存在しません。",
   "ImportIssue.categoryParentMissing": "親カテゴリがファイルのカテゴリの中にありません。",
   "ImportIssue.categoryParentArchived": "使用中ですが、親カテゴリがアーカイブ済みです。",

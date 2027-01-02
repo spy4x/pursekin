@@ -372,6 +372,8 @@ export default {
     "Dieses Konto hat Buchungen und lässt sich nicht löschen. Archiviere es stattdessen.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "Wiederkehrende Buchungen nutzen dieses Konto, daher lässt es sich nicht löschen. Archiviere es stattdessen.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "Gelöschte Buchungen, einmalige oder wiederkehrende, nutzen dieses Konto noch. Etwa 30 Tage, nachdem sie gelöscht wurden, kannst du auch das Konto löschen. Archiviere es vorerst.",
   "Reason.RECURRING_RULE_NOT_FOUND": "Diese wiederkehrende Buchung gibt es nicht mehr.",
   "ImportIssue.categoryParentMissing": "Ihre Oberkategorie fehlt unter den Kategorien der Datei.",
   "ImportIssue.categoryParentArchived":

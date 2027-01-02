@@ -478,9 +478,9 @@ no other switch. While a place is left:
 
 - Billing shows the group's owner the founding price with the regular one struck, the places left,
   and that the price is kept only on the same billing period.
-- `/features` shows the same on its plan cards. The website reads the count once while rendering,
-  and `/pricing` adds the question "What is the founding price?". Search descriptions and
-  structured data keep the regular prices.
+- The website's home page and `/pricing` show the same on their plan cards. The website reads the
+  count once while rendering, and `/pricing` adds the question "What is the founding price?". Search
+  descriptions and structured data keep the regular prices.
 - A checkout that finds the last place gone charges nothing. Billing says so, shows the regular
   price and waits for the owner to press again.
 

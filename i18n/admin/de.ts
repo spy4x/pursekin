@@ -2637,6 +2637,7 @@ export default {
       "Warnt, wenn ein Job länger als {count} Minuten wartet oder ein Job fehlgeschlagen ist.",
   },
   "AdminSystem.openJobs": "Jobs öffnen",
+  "AdminSystem.openRates": "Wechselkurse öffnen",
   "AdminSystem.dueNow": "Jetzt fällig",
   "AdminSystem.oldest": "· ältester <when></when>",
   "AdminSystem.running": "Läuft",
@@ -2679,6 +2680,13 @@ export default {
   "AdminSystem.integration.webStats": "Website-Berichte",
   "AdminSystem.integration.appStats": "App-Berichte",
   "AdminSystem.integration.catalogAi": "KI-Entwürfe für Katalogbeiträge",
+  "AdminSystem.integration.aiReview": "KI-Auswertungen",
+  "AdminSystem.integration.aiImports": "Kontoauszüge mit KI lesen",
+  "AdminSystem.integration.aiClips": "Einkäufe mit KI lesen",
+  "AdminSystem.integration.frankfurter": "Tageskurse (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Ersatzkurse (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Kryptokurse (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Wertpapierkurse (Twelve Data)",
   "AdminSystem.integration.telegram": "Telegram-Bot",
   "AdminSystem.integration.google": "Anmeldung mit Google",
   "AdminSystem.integration.github": "Anmeldung mit GitHub",
@@ -2698,8 +2706,34 @@ export default {
   "AdminSystem.reason.catalogOff": "Der Katalog ist ausgeschaltet.",
   "AdminSystem.reason.noAiKey": "Für die KI ist kein API-Schlüssel hinterlegt.",
   "AdminSystem.reason.ai": "Ein KI-Modell und ein API-Schlüssel sind eingerichtet.",
+  "AdminSystem.reason.aiHousehold":
+    "Ein KI-Anbieter ist eingerichtet. Jeder Haushalt muss die KI zusätzlich in seinen Einstellungen aktivieren.",
+  "AdminSystem.reason.aiSample":
+    "Ein KI-Anbieter ist eingerichtet. Ob die Stichprobe einer Datei gesendet wird, wird bei jeder Datei selbst entschieden.",
+  "AdminSystem.reason.noAiProvider": "Kein KI-Anbieter ist eingerichtet.",
+  "AdminSystem.reason.zeroAiLimit":
+    "Das monatliche Limit ist 0, daher werden keine Anfragen gesendet.",
+  "AdminSystem.reason.frankfurter":
+    "Kein Schlüssel nötig. Schlägt ein Abruf fehl, werden die zuletzt gespeicherten Kurse verwendet.",
+  "AdminSystem.reason.fallbackKey":
+    "Ein Schlüssel und ein monatliches Aufruflimit sind eingerichtet. Wird nur für Währungen genutzt, die in den kostenlosen Kursen fehlen.",
+  "AdminSystem.reason.noFallbackKey":
+    "Kein Schlüssel ist hinterlegt. Die kostenlosen Tageskurse funktionieren weiterhin.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "Das monatliche Aufruflimit ist 0, daher erfolgen keine Aufrufe. Die kostenlosen Tageskurse funktionieren weiterhin.",
+  "AdminSystem.reason.noFallbackCap":
+    "Ein Schlüssel ist ohne monatliches Aufruflimit hinterlegt. Der Worker startet erst, wenn eines festgelegt ist.",
+  "AdminSystem.reason.coinKey":
+    "Ein Schlüssel für Tageskurse der gehaltenen Kryptowährungen ist hinterlegt.",
+  "AdminSystem.reason.noCoinKey":
+    "Kein Schlüssel ist hinterlegt. Bei einer Krypto-Überweisung lassen sich weiterhin beide Beträge eingeben.",
+  "AdminSystem.reason.securityKey":
+    "Ein Schlüssel für Schlusskurse der gehaltenen Wertpapiere ist hinterlegt.",
+  "AdminSystem.reason.noSecurityKey":
+    "Kein Schlüssel ist hinterlegt. Gespeicherte Kurse bleiben, neue werden nicht abgerufen.",
   "AdminSystem.reason.telegram": "Token und Benutzername des Bots sind hinterlegt.",
-  "AdminSystem.reason.noTelegram": "Kein Bot-Token ist hinterlegt.",
+  "AdminSystem.reason.noTelegram":
+    "Kein Bot-Token ist hinterlegt. Buchungen lassen sich weiterhin in der App hinzufügen.",
   "AdminSystem.reason.oauth": "Client-ID und Client-Secret sind hinterlegt.",
   "AdminSystem.reason.noOauth": "Für die Anmeldung sind keine Zugangsdaten hinterlegt.",
   "AdminSystem.reason.partialOauth":

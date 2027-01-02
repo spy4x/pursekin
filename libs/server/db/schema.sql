@@ -1317,7 +1317,7 @@ CREATE TRIGGER blog_posts_slug_update
     FOR EACH ROW WHEN (OLD.slug IS DISTINCT FROM NEW.slug)
     EXECUTE FUNCTION keep_blog_slug_redirect();
 
--- #3026: the slugs of deleted mailed posts. See migration 2027_02_10_0016_blog_mailed_slugs.sql.
+-- #3026: the slugs of deleted mailed posts. See migration 2027_02_10_0020_blog_mailed_slugs.sql.
 CREATE TABLE blog_mailed_slugs (
     slug VARCHAR(100) PRIMARY KEY,
     sent_at TIMESTAMPTZ NOT NULL
@@ -1980,6 +1980,12 @@ CREATE TABLE transactions (
     import_batch_id UUID,
     -- #344: the statement import that replaced this entry with a transfer; see the migration.
     replaced_by_import_id UUID,
+    -- The original bank row a statement import read; bank_account_id has no foreign key so purging
+    -- a deleted account after moving its entries still works.
+    bank_account_id UUID,
+    bank_date DATE,
+    bank_amount BIGINT,
+    bank_memo VARCHAR(500),
     CONSTRAINT transactions_account_fkey FOREIGN KEY (group_id, account_id)
         REFERENCES accounts (group_id, id) DEFERRABLE INITIALLY IMMEDIATE,
     CONSTRAINT transactions_category_fkey FOREIGN KEY (group_id, category_id)
@@ -2002,7 +2008,19 @@ CREATE TABLE transactions (
     CONSTRAINT transactions_occurrence_check
         CHECK ((recurring_rule_id IS NULL) = (occurrence_date IS NULL)),
     CONSTRAINT transactions_bank_reference_check
-        CHECK (bank_reference IS NULL OR char_length(bank_reference) BETWEEN 1 AND 255)
+        CHECK (bank_reference IS NULL OR char_length(bank_reference) BETWEEN 1 AND 255),
+    CONSTRAINT transactions_bank_row_check CHECK (
+        (bank_account_id IS NULL) = (bank_date IS NULL)
+        AND (bank_account_id IS NULL) = (bank_amount IS NULL)
+        AND (bank_account_id IS NULL) = (bank_memo IS NULL)
+    ),
+    CONSTRAINT transactions_bank_amount_check CHECK (
+        bank_amount IS NULL
+        OR (bank_amount <> 0 AND bank_amount BETWEEN -9007199254740991 AND 9007199254740991)
+    ),
+    CONSTRAINT transactions_bank_memo_check CHECK (
+        bank_memo IS NULL OR char_length(bank_memo) <= 500
+    )
 );
 
 -- An account's balance on a day, and whether it has entries (the currency lock, the delete check).
@@ -2142,6 +2160,13 @@ ALTER TABLE transactions ADD CONSTRAINT transactions_replaced_by_import_fkey
     FOREIGN KEY (replaced_by_import_id) REFERENCES imports(id) ON DELETE SET NULL;
 CREATE INDEX idx_transactions_replaced_by_import
     ON transactions (replaced_by_import_id) WHERE replaced_by_import_id IS NOT NULL;
+-- The duplicate check of a statement import across the household's live entries.
+CREATE INDEX idx_transactions_group_bank_reference
+    ON transactions (group_id, bank_reference)
+    WHERE deleted_at IS NULL AND bank_reference IS NOT NULL;
+CREATE INDEX idx_transactions_group_bank_row
+    ON transactions (group_id, bank_account_id, bank_date)
+    WHERE deleted_at IS NULL AND bank_account_id IS NOT NULL;
 
 -- Budgets: a household's monthly limit on an expense category (docs/aggregates.md). A row holds one
 -- category's amount from one month on, and a month's limit is the latest row at or before it, so

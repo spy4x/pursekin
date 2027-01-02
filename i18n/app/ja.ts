@@ -771,6 +771,9 @@ export default {
   "ImportStatement.rowNoAmount": "出金と入金がどちらも空です。",
   "ImportStatement.rowBothAmounts":
     "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
+  "ImportStatement.chooseDateOrder": "日付の順序を選択",
+  "ImportStatement.dateOrderAmbiguous": "{value} に合う読み方を選択してください。",
+  "ImportStatement.rowBadCurrency": "「{value}」は EUR のような3文字の通貨コードではありません。",
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
   "ImportHistory.exportFirefly": "取引の CSV エクスポート",
@@ -908,25 +911,26 @@ export default {
   "GroupMembers.removeFailed": "メンバーを外せませんでした",
   "GroupMembers.leaveFailed": "グループを退出できませんでした",
   "GroupMoveAll.explanation":
-    "「<value>{name}</value>」のすべてのメモとタグが選んだグループに移動し、このグループのメンバーには表示されなくなります。移動先のグループのメンバーにはすぐに表示されます。各メモの編集履歴はそのまま残ります。途中で失敗した場合は、何も移動しません。",
+    "「<value>{name}</value>」のすべてのデータが選んだグループに移動します。口座、取引、振替、予算、貯金目標、定期取引、カテゴリ、タグも含まれます。このグループのメンバーには表示されなくなり、移動先のグループのメンバーにはすぐに表示されます。削除した取引と振替も移動し、移動先で復元できます。両方のグループに同じカテゴリ、同じ月の予算がある場合は、移動先のグループの予算だけが残ります。途中で失敗した場合は、何も移動しません。",
   "GroupMoveAll.to": "移動先",
   "GroupMoveAll.cancel": "キャンセル",
   "GroupMoveAll.moving": "移動しています…",
   "GroupMoveAll.submit": "すべて移動",
-  "GroupMoveAll.notes": {
-    "other": "メモ{count}件",
-  },
-  "GroupMoveAll.tags": {
-    "other": "タグ{count}件",
-  },
   "GroupMoveAll.done":
-    "{notes}を「<value>{from}</value>」から「<value>{to}</value>」に移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
-  "GroupMoveAll.doneWithTags":
-    "{notes}と{tags}を「<value>{from}</value>」から「<value>{to}</value>」に移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+    "「<value>{from}</value>」のすべてのデータを「<value>{to}</value>」に移動しました。",
   "GroupMoveAll.doneUnnamed":
-    "{notes}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "{notes}と{tags}を「<value>{from}</value>」から別のグループに移動しました。削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+    "「<value>{from}</value>」のすべてのデータを別のグループに移動しました。",
+  "GroupMoveAll.includes": "{items}などが含まれます。",
+  "GroupMoveAll.deletedEntries": "削除した取引と振替も移動し、件数に含まれています。",
+  "GroupMoveAll.deletedNotes":
+    "削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "両方のグループにあったカテゴリ{count}件を、それぞれ1つにまとめました。",
+  },
+  "GroupMoveAll.limitsKept": {
+    "other":
+      "カテゴリ{count}件では、両方のグループに同じ月の予算がありました。その月は移動先のグループの予算が残ります。",
+  },
   "GroupMoveAll.keep": "グループを残す",
   "GroupMoveAll.delete": "「{name}」を削除…",
   "GroupMoveAll.failed": "データを移動できませんでした",
@@ -2754,7 +2758,7 @@ export default {
   "AccountDelete.checking": "アカウントを確認しています…",
   "AccountDelete.explain": {
     "other":
-      "すべてのデバイスからすぐにログアウトされます。アカウントと、自分だけが使っているグループは{count}日後に完全に削除されます。それまでにログインすれば、アカウントを復元できます。他の人のグループに書いたメモはそのまま残り、作成者は「削除されたユーザー」と表示されます。",
+      "すべてのデバイスからすぐにログアウトされます。アカウントと、自分だけが使っているグループは{count}日後に完全に削除されます。それまでにログインすれば、アカウントを復元できます。他の人のグループに追加した取引、振替、予算、メモなどはそのまま残り、作成者は「削除されたユーザー」と表示されます。",
   },
   "AccountDelete.deleting": "削除しています…",
   "AccountDelete.blocked": "アカウントを削除する前に、以下の各項目に対応してください。",
@@ -3128,6 +3132,12 @@ export default {
   "Accounts.valueAsOf": "{date}時点の評価額",
   "Accounts.balanceAsOf": "{date}時点の残高",
   "Accounts.balanceTooLarge": "大きすぎて表示できません",
+  "Accounts.savedCopyTitle": "口座の保存済みコピー",
+  "Accounts.savedCopyBody":
+    "サーバーに接続できません。このデバイスに保存された残高と純資産を表示しています：{time}。それ以降の変更は含まれていません。",
+  "Accounts.waiting": {
+    "other": "取引の変更{count}件が送信待ちのため、この残高にはまだ反映されていません。",
+  },
   "Accounts.updateValue": "評価額を更新…",
   "Accounts.updateBalance": "残高を更新…",
   "AccountEditor.valueSummary": "評価額 {amount} · {date}時点",
@@ -3336,7 +3346,7 @@ export default {
   "GroupActivity.accountRestored": "<who>{who}</who>が口座「<value>{name}</value>」を復元しました",
   "GroupActivity.accountUnarchived":
     "<who>{who}</who>が口座「<value>{name}</value>」のアーカイブを解除しました",
-  "GroupImport.accounts": { "other": "口座 {count} 件" },
+  "GroupImport.accounts": { "other": "口座{count}件" },
   "OnboardingCard.accountAction": "口座を追加",
   "OnboardingCard.accountText": "財布、銀行口座、カードを、それぞれの通貨で。",
   "OnboardingCard.accountTitle": "最初の口座を追加しましょう",
@@ -3555,8 +3565,6 @@ export default {
   "AssignDialog.categoryRequired": "カテゴリを選んでください。",
   "AssignDialog.amount": "{month}の割り当て額",
   "AssignDialog.hint": "{month}だけの分です。残った分は翌月に繰り越されます。",
-  "AssignDialog.parentHint":
-    "どのサブカテゴリにも含まれない{name}のお金です。サブカテゴリにはそれぞれの袋があります。",
   "AssignDialog.amountRange": "0以上の金額を入力してください。",
   "AssignDialog.availableNow": "いま使える額{amount}",
   "AssignDialog.ready": "割り当て可能{amount}",
@@ -3731,9 +3739,9 @@ export default {
     "other":
       "<who>{who}</who>がカテゴリ「<value>{name}</value>」と{count}件のサブカテゴリのアーカイブを解除しました",
   },
-  "GroupImport.categories": { "other": "{count}件のカテゴリ" },
-  "GroupImport.transactions": { "other": "取引 {count} 件" },
-  "GroupImport.transfers": { "other": "振替 {count} 件" },
+  "GroupImport.categories": { "other": "カテゴリ{count}件" },
+  "GroupImport.transactions": { "other": "取引{count}件" },
+  "GroupImport.transfers": { "other": "振替{count}件" },
   "PlanRefusalNotice.categoriesTitle": "{group}はカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesTitleUnnamed": "このグループはカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesText": {
@@ -3856,6 +3864,8 @@ export default {
   "Transactions.showDeleted": "削除した取引を表示",
   "Transactions.deletedTitle": "削除した取引",
   "Transactions.deletedHint": "削除した取引は{days}日後に完全に消去されます。",
+  "Transactions.deletedFull":
+    "この一覧に表示されるのは、最新の取引{transactions}件と振替{transfers}件だけです。それより大きなインポートを元に戻すには、ファイルをもう一度インポートしてください。",
   "Transactions.deletedEmpty": "削除した取引はありません",
   "Transactions.back": "取引に戻る",
   "Transactions.deletedOn": "<date>{date}</date>に削除",
@@ -4059,6 +4069,8 @@ export default {
   "RecurringEditor.loading": "定期取引を読み込んでいます…",
   "RecurringEditor.notFound": "定期取引が見つかりません",
   "RecurringEditor.notFoundHint": "削除されたか、別の世帯のものかもしれません。",
+  "RecurringEditor.splitDropped":
+    "定期取引は分割できないため、分割はコピーされていません。全額が下のカテゴリに入ります。",
   "RecurringEditor.accountAmountHint": "空欄にすると、取引ごとにその日付のレートで換算します。",
   "RecurringEditor.repeat": "繰り返し",
   "RecurringEditor.every": "間隔",

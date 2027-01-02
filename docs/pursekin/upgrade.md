@@ -74,8 +74,8 @@ The deploy also refuses an env file in which a secret is empty or still the exam
 names each one.
 
 Upgrading with unchanged `AI_PROVIDER` and `AI_BASE_URL` keeps AI on for households that already
-had it on; changing `AI_PROVIDER` or `AI_BASE_URL` pauses AI until an admin or owner turns it back
-on.
+had it on; changing `AI_PROVIDER` or the origin of `AI_BASE_URL` pauses AI until an admin or owner
+turns it back on.
 
 ## When something goes wrong
 

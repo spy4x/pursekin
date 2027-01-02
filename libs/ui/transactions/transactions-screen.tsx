@@ -21,7 +21,12 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PlanRefusal } from "@domain/billing"
 import { CategoryKind } from "@domain/categories"
 import { amountDecimals } from "@domain/money"
-import { TRANSACTION_RESTORE_DAYS, TransactionKind } from "@domain/transactions"
+import {
+  TRANSACTION_DELETED_LIST_MAX,
+  TRANSACTION_RESTORE_DAYS,
+  TransactionKind,
+} from "@domain/transactions"
+import { TRANSFER_DELETED_LIST_MAX } from "@domain/transfers"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
 import {
   byDay,
@@ -63,6 +68,8 @@ export interface TransactionsScreenProps {
   rows: readonly ListRow[]
   /** The deleted entries and transfers while that view is shown, else `null`. */
   deleted: readonly ListRow[] | null
+  /** The server cut the deleted entries or transfers off at its limit, so the list says so. */
+  deletedFull?: boolean
   accounts: readonly TransactionAccount[]
   categories: readonly TransactionCategory[]
   /** The household's tags: a row shows its own, and the filter bar offers them. Left out, none. */
@@ -606,11 +613,20 @@ function Row(
   const meta = [row.memo, row.accountName, row.author].filter((part) => part)
   const problem = `transaction-problem-${row.id}`
   const tagged = `transaction-tags-${row.id}`
-  // The link's name is the row's summary; its tags' names (and a refusal) are read after it. The
-  // labels' own list is named "Tags", which a description would read instead of the names.
+  const details = `transaction-meta-${row.id}`
+  const converted = `transaction-account-amount-${row.id}`
+  const otherCurrency = row.currency !== row.accountCurrency
+  // The link's name is the row's summary; its memo line, the account's amount, its tags' names and
+  // a refusal are read after it. The labels' own list is named "Tags", which a description would
+  // read instead of the names.
   const tagNames = tags.filter((tag) => row.tagIds?.includes(tag.id)).map((tag) => tag.name)
   const shownTags = tagNames.length > 0
-  const describedBy = [shownTags && tagged, row.gone && problem].filter(Boolean).join(" ")
+  const describedBy = [
+    meta.length > 0 && details,
+    otherCurrency && converted,
+    shownTags && tagged,
+    row.gone && problem,
+  ].filter(Boolean).join(" ")
   return (
     <li data-e2e={`transaction-${row.id}`}>
       <Link
@@ -631,7 +647,11 @@ function Row(
             {row.otherParts ? rowCategory(t, row) : <bdi>{row.categoryName}</bdi>}
           </span>
           {meta.length > 0 && (
-            <span class="line-clamp-2 break-words text-sm text-muted" data-e2e="transaction-meta">
+            <span
+              id={details}
+              class="line-clamp-2 break-words text-sm text-muted"
+              data-e2e="transaction-meta"
+            >
               {meta.map((part, index) => (
                 <Fragment key={index}>
                   {index > 0 && " · "}
@@ -653,8 +673,8 @@ function Row(
             currency={row.currency}
             class="font-medium"
           />
-          {row.currency !== row.accountCurrency && (
-            <span class="text-sm text-muted" data-e2e="transaction-account-amount">
+          {otherCurrency && (
+            <span id={converted} class="text-sm text-muted" data-e2e="transaction-account-amount">
               {row.queued && row.converted
                 ? t.t(`Transactions.convertLater`)
                 : t.t(row.converted ? `Transactions.convertedIn` : `Transactions.amountIn`, {
@@ -755,9 +775,19 @@ function Trash(
   const rows = props.rows.filter((row) => !isTransfer(row) || row.fromCurrency !== ``)
   return (
     <>
-      <p class="text-sm text-muted" data-e2e="transactions-deleted-hint">
-        {t.t(`Transactions.deletedHint`, { days: TRANSACTION_RESTORE_DAYS })}
-      </p>
+      <div class="flex flex-col gap-2 text-sm text-muted">
+        <p data-e2e="transactions-deleted-hint">
+          {t.t(`Transactions.deletedHint`, { days: TRANSACTION_RESTORE_DAYS })}
+        </p>
+        {props.deletedFull && (
+          <p data-e2e="transactions-deleted-full">
+            {t.t(`Transactions.deletedFull`, {
+              transactions: TRANSACTION_DELETED_LIST_MAX,
+              transfers: TRANSFER_DELETED_LIST_MAX,
+            })}
+          </p>
+        )}
+      </div>
       {rows.length === 0
         ? (
           <ListEmpty

@@ -197,6 +197,7 @@ export function TransactionsView() {
           transfers: transfersStore.deleted.value ?? NONE,
         })
         : null}
+      deletedFull={store.deletedFull.value || transfersStore.deletedFull.value}
       accounts={accounts}
       categories={categories}
       tags={tags}

@@ -1,5 +1,6 @@
 import type postgres from "postgres"
 import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
+import { makeRoomForBudgetRows } from "./budget-merge.ts"
 
 /** What a budget move needs of the mover's context. */
 type BudgetMoveContext = Pick<
@@ -12,8 +13,8 @@ type BudgetMoveContext = Pick<
  * returns how many moved. Each keeps its id, its category, its month, its amount and currency, and
  * its author; its version grows by one and it is stamped with the target's change.
  *
- * A row goes wherever its category goes, and the categories' move takes all of them with their ids,
- * so a row never meets a target row of the same category and month
+ * A row goes wherever its category goes. A category the target has too becomes the target's, and
+ * `budget-merge.ts` ran first, so a row never meets a target row of the same category and month
  * (`budgets_group_category_month_key`). Rows and categories move in separate statements, so this
  * one defers the rows' category key to the move's commit (migration `2026_12_22_0001`) and must
  * run before the categories move.
@@ -66,14 +67,12 @@ export async function moveAllBudgetMoveRows(
   return moved.count
 }
 
-/** Budget rows in "move all of a group's data". See {@link moveAllBudgetRows}. */
-export const budgetMovable: MovableAggregate = {
-  kind: "budgets",
-  moveAll: (transaction, context) => moveAllBudgetRows(transaction, context),
-}
-
-/** Envelope moves in "move all of a group's data". See {@link moveAllBudgetMoveRows}. */
-export const budgetMoveMovable: MovableAggregate = {
-  kind: "budgetMoves",
-  moveAll: (transaction, context) => moveAllBudgetMoveRows(transaction, context),
-}
+/**
+ * A household's budgets in "move all of a group's data", in the order they move: room is made for
+ * the budget rows first ({@link makeRoomForBudgetRows}), then the rows and the envelope moves go.
+ */
+export const BUDGET_MOVABLES: readonly MovableAggregate[] = [
+  { kind: "limitsKept", moveAll: makeRoomForBudgetRows },
+  { kind: "budgets", moveAll: moveAllBudgetRows },
+  { kind: "budgetMoves", moveAll: moveAllBudgetMoveRows },
+]
