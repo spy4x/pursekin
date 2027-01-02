@@ -1,5 +1,7 @@
 import type postgres from "postgres"
 import type { EmailSender } from "@spy4x/email/sender"
+import { parseIsoDate } from "@spy4x/time/date"
+import { isoDateInTz } from "@spy4x/time/tz"
 import { billReminderMail } from "../mail/bill-reminder-mail.ts"
 import type { MailBrand } from "../mail/mail.ts"
 import { readMailReader } from "../mail/reader.ts"
@@ -23,6 +25,8 @@ export interface BillReminderMailDeps {
   log: (line: string) => void
   /** Signs the unsubscribe link; `null` without `SUBSCRIBERS_SECRET`: nothing is sent. */
   subscribers: SubscribersSetup | null
+  /** The clock; tests pass a fixed one. */
+  now?: () => Date
 }
 
 interface ReminderRow extends postgres.Row {
@@ -32,7 +36,8 @@ interface ReminderRow extends postgres.Row {
   title: string
   amount: string
   currency: string
-  days: number
+  date: string
+  timeZone: string
   email: string | null
 }
 
@@ -40,17 +45,19 @@ interface ReminderRow extends postgres.Row {
  * Mails the reminder the job names to its reader's first proven address, in their saved language
  * (spy4x/pursekin#421). It reads everything again by the sent record's id, so a rule deleted or
  * paused, a member gone, e-mail turned off in that group, or an account deleted or blocked since
- * the reminder was queued sends nothing. The days left are the member's current lead, the one the
- * reminder was sent for unless it changed in between. Mail off, no proven address and no secret to
- * sign the unsubscribe link with send nothing either. A failed send throws, so the job is retried.
+ * the reminder was queued sends nothing. The days left count from the household's date when the job
+ * runs, worked out here because Postgres refuses some time zones the app accepts; a bill already
+ * past its date sends nothing. Mail off, no proven address and no secret to sign the unsubscribe
+ * link with send nothing either. A failed send throws, so the job is retried.
  */
 export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
-  const { sql, log } = deps
+  const { sql, log, now = () => new Date() } = deps
   return async (event) => {
     const [row] = await sql<ReminderRow[]>`
       SELECT sent.user_id, groups.id AS group_id, groups.name AS group_name,
         COALESCE(NULLIF(rules.memo, ''), categories.name) AS title,
-        rules.amount::text AS amount, rules.currency, settings.days_before AS days, (
+        rules.amount::text AS amount, rules.currency, groups.time_zone,
+        to_char(sent.occurrence_date, 'YYYY-MM-DD') AS date, (
           SELECT auth_keys.proven_email FROM auth_keys
           WHERE auth_keys.user_id = sent.user_id AND auth_keys.proven_email IS NOT NULL
           ORDER BY auth_keys.id
@@ -68,6 +75,9 @@ export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
       WHERE sent.id = ${event.aggregateId}
     `
     if (!row || !deps.sender) return
+    const days = (parseIsoDate(row.date) - parseIsoDate(isoDateInTz(now(), row.timeZone))) /
+      86_400_000
+    if (days < 0) return
     if (!row.email) {
       return log(`warn: a bill reminder mail was not sent: its reader has no proven address`)
     }
@@ -84,7 +94,7 @@ export function billReminderMailJob(deps: BillReminderMailDeps): JobHandler {
       groupName: row.groupName,
       amount: Number(row.amount),
       currency: row.currency,
-      days: row.days,
+      days,
       unsubscribeLink: billReminderUnsubscribeLink(deps.brand.webAppUrl, token),
       reader: await readMailReader(sql, row.userId),
     }))

@@ -92,7 +92,9 @@ Search and filters run over the list the store holds, so they work the same on a
 read replaces the copy, so it cannot drift from the server.
 
 API tokens, app credentials and signed-in devices say when their list comes from the device, with
-the time it was saved. Old copies of those can mislead: a revoked token is still listed.
+the time it was saved. Old copies of those can mislead: a revoked token is still listed. The
+accounts page dates its balances and net worth the same way, and says how many changes to entries
+and transfers still wait on the device, because no balance counts them yet.
 
 ## Notes and tags: the changes pull
 

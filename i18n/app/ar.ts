@@ -3711,6 +3711,17 @@ export default {
   "Accounts.valueAsOf": "القيمة في {date}",
   "Accounts.balanceAsOf": "الرصيد في {date}",
   "Accounts.balanceTooLarge": "أكبر من أن يُعرض",
+  "Accounts.savedCopyTitle": "نسخة محفوظة من حساباتك",
+  "Accounts.savedCopyBody":
+    "تعذّر الوصول إلى الخادم. نعرض الأرصدة وصافي الثروة المحفوظة على هذا الجهاز: {time}. التغييرات التي أُجريت منذ ذلك الحين غير موجودة.",
+  "Accounts.waiting": {
+    "zero": "لا تغييرات على معاملاتك في انتظار الإرسال.",
+    "one": "تغيير واحد على معاملاتك في انتظار الإرسال، لذا لا تشمله هذه الأرصدة بعد.",
+    "two": "تغييران على معاملاتك في انتظار الإرسال، لذا لا تشملهما هذه الأرصدة بعد.",
+    "few": "{count} تغييرات على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+    "many": "{count} تغييرًا على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+    "other": "{count} تغيير على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+  },
   "Accounts.updateValue": "تحديث القيمة…",
   "Accounts.updateBalance": "تحديث الرصيد…",
   "AccountEditor.valueSummary": "القيمة {amount} · في {date}",
@@ -4214,7 +4225,6 @@ export default {
   "AssignDialog.categoryRequired": "اختر فئة.",
   "AssignDialog.amount": "المُخصَّص في {month}",
   "AssignDialog.hint": "لـ {month} فقط. ما يتبقى ينتقل إلى الشهر التالي.",
-  "AssignDialog.parentHint": "مال لـ {name} لا تغطيه أي فئة فرعية. للفئات الفرعية ظروفها الخاصة.",
   "AssignDialog.amountRange": "اكتب مبلغًا يساوي صفرًا أو أكثر.",
   "AssignDialog.availableNow": "المتاح الآن {amount}",
   "AssignDialog.ready": "الجاهز للتخصيص {amount}",
@@ -4614,6 +4624,8 @@ export default {
   "Transactions.showDeleted": "عرض المعاملات المحذوفة",
   "Transactions.deletedTitle": "المعاملات المحذوفة",
   "Transactions.deletedHint": "تُزال المعاملات المحذوفة نهائيًا بعد {days} يومًا.",
+  "Transactions.deletedFull":
+    "تعرض هذه القائمة أحدث {transactions} معاملة وأحدث {transfers} تحويل فقط. لاستعادة استيراد أكبر، استورد ملفه مرة أخرى.",
   "Transactions.deletedEmpty": "لا معاملات محذوفة",
   "Transactions.back": "العودة إلى المعاملات",
   "Transactions.deletedOn": "حُذفت <date>{date}</date>",
@@ -4814,6 +4826,8 @@ export default {
   "RecurringEditor.loading": "جارٍ تحميل المعاملة المتكررة…",
   "RecurringEditor.notFound": "لم يُعثر على المعاملة المتكررة",
   "RecurringEditor.notFoundHint": "ربما حُذفت، أو أنها تتبع منزلًا آخر.",
+  "RecurringEditor.splitDropped":
+    "لم يُنسخ التقسيم لأن المعاملة المتكررة لا يمكن تقسيمها. سيُحتسب المبلغ كاملًا في الفئة أدناه.",
   "RecurringEditor.accountAmountHint": "اتركه فارغًا لتحويل كل معاملة بسعر صرف تاريخها.",
   "RecurringEditor.repeat": "التكرار",
   "RecurringEditor.every": "كل",

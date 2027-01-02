@@ -8,6 +8,7 @@ import type { CategoryKind } from "@domain/categories"
 import {
   entryChange,
   entryDefaults,
+  TRANSACTION_DELETED_LIST_MAX,
   TRANSACTION_MEMO_MAX_LENGTH,
   TransactionKind,
 } from "@domain/transactions"
@@ -285,6 +286,8 @@ export function createTransactionsStore(
   const loaded = signal(false)
   /** The deleted entries while that view is shown, else `null`. */
   const deleted = signal<readonly TransactionItem[] | null>(null)
+  /** The last read of `deleted` came back at the server's limit, so older ones may be left out. */
+  const deletedFull = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
   /** The plan's refusal of the last restore, shown in place of `listError`. */
@@ -349,13 +352,19 @@ export function createTransactionsStore(
 
   async function readDeleted(id: string): Promise<void> {
     const rows = await dependencies.fetchDeleted(id)
-    if (groupId.value === id && deleted.value !== null) deleted.value = rows
+    if (groupId.value !== id || deleted.value === null) return
+    deleted.value = rows
+    deletedFull.value = rows.length >= TRANSACTION_DELETED_LIST_MAX
   }
 
   /** Shows or hides the deleted entries; showing them reads them from the server. */
   async function showDeleted(show: boolean): Promise<void> {
     const id = groupId.value
-    if (!show || id === null) return void (deleted.value = null)
+    if (!show || id === null) {
+      deleted.value = null
+      deletedFull.value = false
+      return
+    }
     if (deleted.value === null) deleted.value = []
     listError.value = null
     try {
@@ -367,15 +376,16 @@ export function createTransactionsStore(
 
   /**
    * Opens the editor for a new entry with `value` prefilled ({@link prefillEntry}), and with the
-   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency. `base`
-   * is what the entry first opened with, when `value` is a draft that was set aside.
+   * memo and amount of text handed over by {@link fillTyped}, read in `value`'s currency and
+   * unsaved like anything typed in the form. `base` is what the entry first opened with, when
+   * `value` is a draft that was set aside.
    */
   function startCreate(value: TransactionFormValue, base?: TransactionFormValue): void {
     const text = typed
     typed = null
     const filled = text === null ? value : { ...value, ...typedFields(text, value.currency) }
     draftId = dependencies.newId()
-    form.value = { id: null, ...filled, version: 0, base: base ?? filled }
+    form.value = { id: null, ...filled, version: 0, base: base ?? value }
     formErrors.value = NO_ERRORS
   }
 
@@ -405,13 +415,13 @@ export function createTransactionsStore(
 
   /**
    * Takes what the person changed, kept consistent by {@link entryChange}: the category, the
-   * currency and the stated account amount follow the kind and the account. A new account,
-   * currency or date drops the rate prompt.
+   * currency and the stated account amount follow the kind, the account and the amount. A new
+   * account, currency or date drops the rate prompt.
    */
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
     if (!current) return
-    const changed = entryChange(current, next, references)
+    const changed = entryChange(current, next, references, current.base)
     form.value = next.kind === undefined ? changed : {
       ...changed,
       parts: clearUnfitParts(changed.parts, changed.kind, references.categoryKind),
@@ -688,6 +698,7 @@ export function createTransactionsStore(
     transactions.value = []
     loaded.value = false
     deleted.value = null
+    deletedFull.value = false
     loading.value = false
     listError.value = null
     listPlan.value = null
@@ -703,6 +714,7 @@ export function createTransactionsStore(
     transactions,
     loaded,
     deleted,
+    deletedFull,
     byId,
     loading,
     listError,

@@ -453,8 +453,9 @@ export interface AssignDialogProps {
 
 /**
  * The assign dialog: the category's own amount for the month on screen in the main currency, what
- * it has and what is ready to assign, and what both become after this. 0 or an empty field clears
- * the assignment. Assigning more than is ready warns and still saves.
+ * it has itself and what is ready to assign, and what both become after this. A parent's figures
+ * leave out its subcategories', and the field's hint says so. 0 or an empty field clears the
+ * assignment. Assigning more than is ready warns and still saves.
  */
 export function AssignDialog(props: AssignDialogProps): JSX.Element {
   const { form, budgets, named, monthName, actions } = props
@@ -465,8 +466,10 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
   const row = budgets.rows.find((candidate) => candidate.categoryId === form.categoryId)
   const name = form.categoryId ? named.get(form.categoryId)?.name ?? `` : ``
   const parent = row !== undefined &&
-    budgets.rows.some((other) => other.parentId === row.categoryId)
-  const available = row?.envelope?.available ?? null
+    [...budgets.rows, ...budgets.archivedEnvelopes ?? []]
+      .some((other) => other.parentId === row.categoryId)
+  // The category's own balance: an assignment never changes its subcategories' money.
+  const available = ownFigures(budgets, "available").get(form.categoryId ?? ``) ?? null
   const ready = budgets.readyToAssign ?? null
   const delta = form.base === null ? null : (form.amount ?? 0) - form.base
   // The dialog assigns in the main currency: last month's amount in another one is not offered.
@@ -535,9 +538,7 @@ export function AssignDialog(props: AssignDialogProps): JSX.Element {
               id="assign-amount"
               label={t.t(`AssignDialog.amount`, { month: monthName })}
               hint={parent
-                ? `${t.t(`AssignDialog.parentHint`, { name: isolate(name) })} ${
-                  t.t(`AssignDialog.hint`, { month: monthName })
-                }`
+                ? `${t.t(`AssignDialog.hint`, { month: monthName })} ${t.t(`MoveDialog.ownHint`)}`
                 : t.t(`AssignDialog.hint`, { month: monthName })}
             >
               {(wiring) => (

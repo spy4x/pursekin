@@ -3,7 +3,7 @@ import { useLocation } from "wouter-preact"
 import { canWrite } from "@domain/groups"
 import { TagsScreen } from "@ui/notes/tags-screen.tsx"
 import { groupsStore } from "../state/groups.ts"
-import { reviewChanges } from "./review-changes.ts"
+import { reviewGroup } from "./review-entries.ts"
 import { notesStore } from "../state/notes.ts"
 import { selectionStore } from "../state/selection.ts"
 import { tagsStore } from "../state/tags.ts"
@@ -36,7 +36,7 @@ export function TagsView() {
           groupId={groupId}
           groups={groupsStore.groups.value}
           onResolved={() => void store.refresh().catch(() => {})}
-          onReview={(id) => reviewChanges(id, navigate)}
+          onReview={(id, reviewAt) => reviewGroup(id, reviewAt, navigate)}
         />
       )}
       group={membership ? { id: membership.id, name: membership.name, canWrite: writable } : null}

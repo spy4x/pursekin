@@ -356,6 +356,8 @@ export default {
   "Reason.ACCOUNT_HAS_TRANSACTIONS": "لهذا الحساب معاملات، لذلك لا يمكن حذفه. أرشفه بدلًا من ذلك.",
   "Reason.ACCOUNT_HAS_RECURRING_RULES":
     "تستخدم معاملات متكررة هذا الحساب، لذلك لا يمكن حذفه. أرشفه بدلًا من ذلك.",
+  "Reason.ACCOUNT_HAS_DELETED_ITEMS":
+    "لا تزال معاملات محذوفة، سواء كانت متكررة أم لا، تستخدم هذا الحساب. يمكنك حذف الحساب بعد نحو 30 يومًا من حذفها. أرشفه في الوقت الحالي.",
   "Reason.RECURRING_RULE_NOT_FOUND": "هذه المعاملة المتكررة لم تعد موجودة.",
   "ImportIssue.categoryParentMissing": "فئتها الأم ليست ضمن فئات الملف.",
   "ImportIssue.categoryParentArchived": "هي قيد الاستخدام، لكن فئتها الأم مؤرشفة.",

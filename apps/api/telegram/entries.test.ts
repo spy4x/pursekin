@@ -75,6 +75,8 @@ const AT = new Date(`2026-11-02T10:00:00.000Z`)
 const EN = entryText(`en`)
 /** A value as the bot isolates it inside a message: between FSI and PDI. */
 const iso = (value: string) => `⁨${value}⁩`
+/** What the bot says once 12.50 dollars for groceries are saved. */
+const SAVED = `Expense: $12.50 · ${iso(`Cash`)} · ${iso(`Groceries`)} · today\n${EN.saved}`
 
 function account(
   groupId: string,
@@ -915,22 +917,75 @@ describe(`/expense and /income in the Telegram bot`, () => {
 
       // The bot runs one person's updates in order, so the second press finds the talk saved.
       expect(bot.entries()).toHaveLength(2)
-      expect(bot.shown().filter((text) => text.endsWith(EN.saved))).toHaveLength(1)
-      expect(bot.shown().at(-1)).toBe(EN.stale)
+      expect(bot.shown().slice(-2)).toEqual([SAVED, SAVED])
     })
 
-    it(`answers a second Save after the first as stale, and saves once`, async () => {
+    for (const second of [EN.save, EN.cancel]) {
+      it(`keeps the confirmation when ${second} is pressed after Save, and saves once (spy4x/pursekin#941)`, async () => {
+        const bot = entryBot()
+        await bot.earlier(OWNER, bot.f.cash.id, bot.f.groceries.id)
+        await bot.send(`/expense`)
+        await bot.send(`12.50`)
+        const save = bot.data(EN.save)
+        const later = bot.data(second)
+
+        await bot.press(save)
+        await bot.press(later)
+
+        expect(bot.shown().slice(-2)).toEqual([SAVED, SAVED])
+        expect(bot.entries()).toHaveLength(2)
+        expect(bot.counted).toHaveLength(1)
+      })
+    }
+
+    it(`answers a Save pressed after the saved talk expired as stale, and saves once`, async () => {
       const bot = entryBot()
       await bot.earlier(OWNER, bot.f.cash.id, bot.f.groceries.id)
       await bot.send(`/expense`)
       await bot.send(`12.50`)
       const save = bot.data(EN.save)
+      await bot.press(save)
+      bot.store.values.clear()
 
       await bot.press(save)
-      await bot.press(save)
 
-      expect(bot.entries()).toHaveLength(2)
       expect(bot.shown().at(-1)).toBe(EN.stale)
+      expect(bot.entries()).toHaveLength(2)
+    })
+
+    it(`answers a button of an older talk as stale after a newer talk is saved`, async () => {
+      const bot = entryBot()
+      await bot.earlier(OWNER, bot.f.cash.id, bot.f.groceries.id)
+      await bot.send(`/expense`)
+      await bot.send(`7`)
+      const older = bot.data(EN.save)
+      await bot.send(`/expense 12.50`)
+
+      await bot.press(older)
+
+      expect(bot.shown().slice(-2)).toEqual([SAVED, EN.stale])
+      expect(bot.entries()).toHaveLength(2)
+    })
+
+    it(`refuses Save in an account archived after the summary, and saves in the one picked next (spy4x/pursekin#941)`, async () => {
+      const bot = entryBot()
+      await bot.earlier(OWNER, bot.f.cash.id, bot.f.groceries.id)
+      await bot.send(`/expense`)
+      await bot.send(`12.50`)
+      const save = bot.data(EN.save)
+      bot.accounts.accounts.set(bot.f.cash.id, { ...bot.f.cash, archivedAt: AT })
+
+      await bot.press(save)
+
+      expect(bot.shown().at(-1)).toBe(EN.unavailable)
+      expect(bot.entries()).toHaveLength(1)
+      expect(bot.counted).toEqual([])
+
+      await bot.press(bot.data(EN.account))
+      await bot.press(bot.data(`Bank · BHD`))
+      await bot.press(bot.data(EN.save))
+
+      expect(bot.entries().slice(1)).toMatchObject([{ accountId: bot.f.bank.id, amount: -12500 }])
     })
 
     it(`answers Save as saved, and stores nothing new, when an earlier Save of the talk stored it the day before`, async () => {
@@ -941,7 +996,7 @@ describe(`/expense and /income in the Telegram bot`, () => {
       const draft = [...bot.store.values.values()]
         .map((raw) => JSON.parse(raw) as { id?: string; amount?: number })
         .find((value) => value.id && value.amount === 1250)!
-      // The first Save stored it before midnight and never got to drop the draft; the server's
+      // The first Save stored it before midnight and never got to finish the draft; the server's
       // today has moved on since, so the same id now names a different entry.
       await bot.transactions.create({
         groupId: HOME,
@@ -962,7 +1017,6 @@ describe(`/expense and /income in the Telegram bot`, () => {
         `Expense: $12.50 · ${iso(`Cash`)} · ${iso(`Groceries`)} · today\n${EN.saved}`,
       )
       expect(bot.entries()).toHaveLength(2)
-      expect(bot.store.values.size).toBe(0)
       // Recorded again under the same id: the count's table keeps it once.
       expect(bot.counted).toEqual([{ id: draft.id, kind: BotEntryKind.EXPENSE }])
     })

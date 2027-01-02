@@ -608,9 +608,9 @@ account list, or from the palette's "Import from another app".
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
   an expense category is a refund); else one is created per name and kind. An entry without a
   category goes to "Uncategorized". A matched category that an import's undo archived becomes active
-  again with the save, and counts towards the caps as a new one does; one that a person archived
-  stays archived. The review suggests each row's `accountId`, `toAccountId` and
-  `categoryId`, or `new`.
+  again with the save, and counts towards the caps as a new one does; one that a person archived,
+  or edited since the undo, stays archived. The review suggests each row's `accountId`,
+  `toAccountId` and `categoryId`, or `new`.
 - **Review.** A row is skipped as "Saved before" when a live entry or transfer has its accounts,
   date, amounts and memo, each stored one matching one row. A row in another currency than its
   account is skipped with that reason, and so is a transfer whose sides are one account.
@@ -621,13 +621,13 @@ account list, or from the palette's "Import from another app".
   are not imported. The import's `savedCount` is its rows saved, entries and transfers, as every
   kind's is: the new accounts and categories go into `import_records` for the undo, but are not
   counted, so "3 entries imported" follows "Import 3 entries".
-- **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones,
-  then deletes the accounts and archives the categories the import created. An account or category
-  that the household used since (an entry or transfer outside the batch, a budget, a recurring
-  rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
-  matches what it removed: it says the entries were removed and the accounts and categories used
-  since stay. Restoring a removed entry or transfer also restores the accounts it names, within the
-  plan's account cap.
+- **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones, then
+  deletes the accounts and archives the categories the import created. An account or category that
+  the household used since (an entry, a part of a split one or a transfer outside the batch, a
+  budget, a recurring rule, a subcategory) is kept. The line after an undo gives no total, since no
+  stored number matches what it removed: it says the entries were removed and the accounts and
+  categories used since stay. Restoring a removed entry or transfer also restores the accounts it
+  names, within the plan's account cap.
 
 An export leaves both new columns out; a move between households keeps them.
 
