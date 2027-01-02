@@ -877,6 +877,9 @@ export default {
   "ImportStatement.rowNoAmount": "Ausgang und Eingang sind beide leer.",
   "ImportStatement.rowBothAmounts":
     "Ausgang und Eingang sind beide ausgefüllt. Eine Zeile kann nur eins davon haben.",
+  "ImportStatement.chooseDateOrder": "Datumsreihenfolge wählen",
+  "ImportStatement.dateOrderAmbiguous": "Wähle, welche Lesart zu {value} passt.",
+  "ImportStatement.rowBadCurrency": "„{value}“ ist kein 3-stelliger Währungscode, wie EUR.",
   "ImportHistory.title": "Aus einer anderen App importieren",
   "ImportHistory.apps": "Lade die Exportdatei einer dieser Apps hoch:",
   "ImportHistory.exportFirefly": "der Export der Buchungen als CSV",

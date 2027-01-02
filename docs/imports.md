@@ -399,8 +399,11 @@ from the bytes, never the file name.
   keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
   layout whose header the file has, or `null`. The header, the rows and the guess come from the
   file's first 65,536 characters, cut at the end of a whole row, and the encoding from the whole
-  file. An answer for a built-in layout's header keeps that layout's currency, so a row in another
-  currency than the account's is refused. `aiProvider`, the server's AI provider's name,
+  file. An answer for a built-in layout's header keeps that layout's currency unless the answer
+  names a currency column, so a row in another currency than the account's is refused.
+  `datePatterns` is set when two or more date orders fit the sample's dates with different
+  readings; `guess` then omits `datePattern` so the person must pick one. `aiProvider`, the
+  server's AI provider's name,
   is there only when `AI_PROVIDER` is set, so the page offers the AI read below; the worker builds
   the question, so it gets that name and nothing else of the AI settings. A header too long to fit
   the payload alone fails the import in words. A saved format whose read has rows it cannot read or

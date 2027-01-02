@@ -771,6 +771,9 @@ export default {
   "ImportStatement.rowNoAmount": "出金と入金がどちらも空です。",
   "ImportStatement.rowBothAmounts":
     "出金と入金の両方に値があります。1行に入るのはどちらか一方だけです。",
+  "ImportStatement.chooseDateOrder": "日付の順序を選択",
+  "ImportStatement.dateOrderAmbiguous": "{value} に合う読み方を選択してください。",
+  "ImportStatement.rowBadCurrency": "「{value}」は EUR のような3文字の通貨コードではありません。",
   "ImportHistory.title": "ほかのアプリからインポート",
   "ImportHistory.apps": "次のいずれかのアプリのエクスポートファイルをアップロードしてください：",
   "ImportHistory.exportFirefly": "取引の CSV エクスポート",
