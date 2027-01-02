@@ -1,9 +1,9 @@
 /**
  * The bank statement kind's answer to the question {@link MAP_COLUMNS} (`docs/imports.md`, "The
  * bank statement kind"): which column of an unknown CSV holds the date, the amount or money out and
- * money in, the payee, the memo and the balance, with the file's date order and number format, and
- * a preview of the first rows read the way the server will read them. The page around it, with
- * "Read again", is the generic one (`NeedsInput` in `import-screen.tsx`).
+ * money in, the currency, the payee, the memo and the balance, with the file's date order and
+ * number format, and a preview of the first rows read the way the server will read them. The page
+ * around it, with "Read again", is the generic one (`NeedsInput` in `import-screen.tsx`).
  *
  * @module
  */
@@ -275,16 +275,16 @@ function rivalDatePatterns(rows: readonly (readonly string[])[], column: number)
   return rivals
 }
 
-/** First non-empty cell in `column` read differently by `rivals`, or the first non-empty cell. */
+/** First non-empty cell in `column` read differently by `rivals`, or `null` if none does. */
 function distinguishingDateCell(
   rows: readonly (readonly string[])[],
   column: number,
   rivals: readonly DatePattern[],
-): string {
+): string | null {
   const cells = rows.map((row) => (row[column] ?? ``).trim()).filter((cell) => cell !== ``)
   return cells.find((cell) =>
     new Set(rivals.map((pattern) => parseDateWithPattern(cell, pattern))).size > 1
-  ) ?? cells[0] ?? ``
+  ) ?? null
 }
 
 /** The currency of the import's account: the account's own, else the one the server stored. */
@@ -360,7 +360,7 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
   const ambiguous = dateRivals.length > 1 && value.dateColumn !== undefined
   const sampleCell = ambiguous
     ? distinguishingDateCell(question.rows, Number(value.dateColumn), dateRivals)
-    : ``
+    : null
   const datePatternSetting: ImportSetting = ambiguous
     ? {
       key: `datePattern`,
@@ -372,19 +372,25 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
           : []),
         ...dateRivals.map((pattern) => ({
           value: pattern,
-          label: `${utc.date(`${parseDateWithPattern(sampleCell, pattern)!}T00:00:00Z`)} (${
-            isolated(sampleCell)
-          })`,
+          label: sampleCell === null
+            ? datePatternLabel(pattern)
+            : `${utc.date(`${parseDateWithPattern(sampleCell, pattern)!}T00:00:00Z`, `long`)} (${
+              isolated(sampleCell)
+            })`,
         })),
       ],
       ...(!value.datePattern
-        ? { error: t.t(`ImportStatement.dateOrderAmbiguous`, { value: isolated(sampleCell) }) }
+        ? {
+          error: sampleCell === null
+            ? t.t(`ImportStatement.chooseDateOrder`)
+            : t.t(`ImportStatement.dateOrderAmbiguous`, { value: isolated(sampleCell) }),
+        }
         : {}),
     }
     : {
       key: `datePattern`,
       label: t.t(`ImportStatement.dateOrder`),
-      value: value.datePattern ?? DATE_PATTERNS[0],
+      value: value.datePattern || DATE_PATTERNS[0],
       options: DATE_PATTERNS.map((pattern) => ({
         value: pattern,
         label: datePatternLabel(pattern),
@@ -418,12 +424,18 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
     if (column === null) delete next[key]
     else next[key] = String(column)
     // A date column with rival readings requires picking one; otherwise take the only fit.
-    if (key === `dateColumn` && column !== null) {
-      const rivals = rivalDatePatterns(question.rows, column)
-      if (rivals.length > 1) {
-        next.datePattern = ``
-      } else if (rivals.length === 1 && !rivals.includes(next.datePattern as DatePattern)) {
-        next.datePattern = rivals[0]
+    if (key === `dateColumn`) {
+      if (column === null) {
+        if (!next.datePattern) next.datePattern = DATE_PATTERNS[0]
+      } else {
+        const rivals = rivalDatePatterns(question.rows, column)
+        if (rivals.length > 1) {
+          next.datePattern = ``
+        } else if (rivals.length === 1 && !rivals.includes(next.datePattern as DatePattern)) {
+          next.datePattern = rivals[0]
+        } else if (rivals.length === 0 && !next.datePattern) {
+          next.datePattern = DATE_PATTERNS[0]
+        }
       }
     }
     onChange(next)
@@ -474,7 +486,11 @@ function ColumnsStep(props: ColumnsFormProps): JSX.Element {
   const { data, question, onChange, disabled } = props
   const [drawn, setDrawn] = useState(0)
   const guess = (guess: Record<string, string>) => {
-    onChange(columnsInitial(data.saved, MAP_COLUMNS, { ...question, guess }))
+    const nextQuestion = { ...question, guess }
+    if (guess.dateColumn !== question.guess?.dateColumn || guess.datePattern !== undefined) {
+      delete nextQuestion.datePatterns
+    }
+    onChange(columnsInitial(data.saved, MAP_COLUMNS, nextQuestion))
     setDrawn((count) => count + 1)
   }
   return (

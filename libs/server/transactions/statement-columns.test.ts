@@ -223,7 +223,7 @@ Deno.test("statement read: an ambiguous CSV omits datePattern from guess and sen
 
 Deno.test("statement read: a built-in layout fallback with ambiguous dates omits datePattern and sends rival datePatterns", async () => {
   const text = `${SIGNED_HEADER}\n03/05/2026,Salary,2500.00,EUR,3500.00\n` +
-    `04/06/2026,Shop,-84.37,EUR,3415.63\n`
+    `04/06/2026,Shop,-84.37,EUR,3415.63\nTotal,,2415.63,,\n`
   const payload = await question(text)
   expect(payload.datePatterns).toEqual([`DD/MM/YYYY`, `MM/DD/YYYY`])
   expect(payload.guess?.datePattern).toBeUndefined()

@@ -255,15 +255,6 @@ export interface CsvLayout {
   encoding: TextFileEncoding
 }
 
-/**
- * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
- * line `guessProfile` finds, else those of the built-in profile with its header, or the sniffed
- * delimiter and line 1 when there is neither, and that guess, a built-in one with the date order
- * of the rows' dates when its own does not fit them; the header on `line` instead when
- * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
- * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
- * when the sample is no CSV `parseCsv` reads, or has no `line`.
- */
 /** Distinct readings among `fits`, keeping the first pattern for each reading sequence. */
 function rivalDatePatterns(dates: readonly string[], fits: readonly DatePattern[]): DatePattern[] {
   const seen = new Set<string>()
@@ -277,6 +268,15 @@ function rivalDatePatterns(dates: readonly string[], fits: readonly DatePattern[
   return rivals
 }
 
+/**
+ * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
+ * line `guessProfileAndDates` finds, else those of the built-in profile with its header, or the
+ * sniffed delimiter and line 1 when there is neither, and that guess, a built-in one with the date
+ * order of the rows' dates when its own does not fit them; the header on `line` instead when
+ * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
+ * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
+ * when the sample is no CSV `parseCsv` reads, or has no `line`.
+ */
 function csvLayout(
   bytes: Uint8Array,
   currency: string,

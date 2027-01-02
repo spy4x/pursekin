@@ -392,7 +392,7 @@ from the bytes, never the file name.
   when that layout reads every line. Any other CSV is read through the person's answer when it names
   the file's header key, else through the household's saved format for that header, when there is
   one. Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
-  header, rows, guess }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
+  header, rows, guess, datePatterns? }` (`columnQuestionSchema` in `libs/domain/transactions`): the header key is
   the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the header is the
   line the library's guess names, or line 1 when it has none, and `headerLine` is that line, counted
   from 1, so a page can name each row's line in the file; `rows` are as many of the first rows as
@@ -411,7 +411,7 @@ from the bytes, never the file name.
   holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
-  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `currencyColumn`, `payeeColumn`, `memoColumn`,
   `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`,
   `.`, a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a
   tab or `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it
@@ -435,10 +435,13 @@ from the bytes, never the file name.
   as the server will read them, with a sentence for each row that would not read. It starts on the
   guess, without its `headerLine`, since it answers on the asked line, and always carries the
   upload's account and categories, since the answer replaces the stored options. "Read again" stays
-  off until the date and the amount columns are chosen, each column once.
+  off until the date and the amount columns are chosen, each column once, and until an ambiguous
+  date order is chosen.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it and makes its saver the format's author. A saved format reads the header on the line
+  replaces it and makes its saver the format's author. A format saved with `currencyColumn` keeps
+  checking each row's currency rather than using the account's currency. A saved format reads the
+  header on the line
   where this file has the key's header, unless its answer named another line; then it keeps that
   line. Only the household's own formats are read. They go into a household's export file
   (`statementFormats`, each imported with a new id and the importer as author), move with "move all
