@@ -2,15 +2,20 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { Hono } from "hono"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
+import { FREE_PLAN_ID, PLANS, PRO_PLAN_ID } from "@domain/billing"
 import { GroupRole } from "@domain/groups"
 import type { AiReviewCounter } from "@domain/insights"
 import { CLIP_TEXT_MAX_CHARS, ClipReadCommand } from "@domain/transactions"
 import { readAiSetup } from "@server/money/ai-setup.ts"
+import { testUsage } from "../../../../libs/domain/billing/test-plans.ts"
+import { createEntitlementGate } from "../../cqrs/entitlement-gate.ts"
+import { ENTITLEMENT_NEEDS } from "../../cqrs/entitlement-needs.ts"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { tokenMessagesOf } from "../../cqrs/token-scope.ts"
 import { OpenReads } from "../../middlewares/open-reads.ts"
 import { createTokenApiRoute } from "../../routes/token-api.ts"
 import type { APIContext } from "../../_types.ts"
+import { apiError } from "../../_testing/api-error.ts"
 import {
   API,
   errorCode,
@@ -47,6 +52,7 @@ const REPLY = {
 interface AppOptions {
   aiReview?: boolean
   perHousehold?: string
+  plan?: string
   reply?: () => Response | Promise<Response>
 }
 
@@ -72,9 +78,12 @@ function buildApp(options: AppOptions = {}) {
       })[name],
   }, (input) => (sent.push(input), Promise.resolve(reply())))
   let reads = 0
+  let reserved = 0
   const counter: AiReviewCounter = {
-    reserve: (_group, _month, caps) =>
-      Promise.resolve(reads >= caps.perHousehold ? `household` : (reads++, `ok`)),
+    reserve: (_group, _month, caps) => {
+      reserved++
+      return Promise.resolve(reads >= caps.perHousehold ? `household` : (reads++, `ok`))
+    },
   }
   const roles: Record<string, GroupRole> = {
     [`${groupId}:${OWNER}`]: GroupRole.OWNER,
@@ -83,6 +92,13 @@ function buildApp(options: AppOptions = {}) {
   const resources = [createClipsTokenResource()]
   const commands = new CommandBus()
   commands.use(createSessionGate([], tokenMessagesOf(resources)))
+  commands.use(createEntitlementGate({
+    billingEnabled: options.plan !== undefined,
+    plans: PLANS,
+    planOf: () => Promise.resolve(options.plan ?? PRO_PLAN_ID),
+    roleOf: (group, user) => Promise.resolve(roles[`${group}:${user}`] ?? null),
+    usage: testUsage({}),
+  }, ENTITLEMENT_NEEDS))
   commands.register(
     ClipReadCommand,
     createClipReadHandler({
@@ -120,7 +136,7 @@ function buildApp(options: AppOptions = {}) {
       headers: headers(token),
       body: typeof body === `string` ? body : JSON.stringify(body),
     })
-  return { read, sent, lookups }
+  return { read, sent, lookups, reserved: () => reserved }
 }
 
 describe(`clip read token route`, () => {
@@ -187,5 +203,21 @@ describe(`clip read token route`, () => {
     const failed = await buildApp({ reply: () => new Response(`down`, { status: 500 }) })
       .read(WRITER, { text: PAGE })
     expect([failed.status, await errorCode(failed)]).toEqual([409, `PROVIDER_FAILED`])
+  })
+
+  it(`answers 402 PLAN_FEATURE_MISSING for aiReads on the free plan, counting and sending nothing`, async () => {
+    const app = buildApp({ plan: FREE_PLAN_ID })
+    const response = await app.read(WRITER, { text: PAGE })
+    expect(response.status).toBe(402)
+    expect(await apiError(response)).toMatchObject({
+      reason: `PLAN_FEATURE_MISSING`,
+      details: {
+        code: `PLAN_FEATURE_MISSING`,
+        entitlement: `aiReads`,
+        limit: null,
+        canUpgrade: true,
+      },
+    })
+    expect([app.reserved(), app.sent]).toEqual([0, []])
   })
 })

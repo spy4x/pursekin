@@ -40,6 +40,32 @@ for (const selling of [true, false]) {
   }
 }
 
+for (const selling of [true, false]) {
+  for (const canUpgrade of [true, false]) {
+    const viewer = `${canUpgrade ? `owner` : `member`} with selling ${selling ? `on` : `off`}`
+    it(`shows no paid plan for missing aiReads to the ${viewer}`, () => {
+      const html = renderToString(
+        <SellingContext.Provider value={selling}>
+          <PlanRefusalNotice
+            groupId="019a0000-0000-7000-8000-000000000001"
+            refusal={{
+              code: `PLAN_FEATURE_MISSING`,
+              entitlement: `aiReads`,
+              limit: null,
+              canUpgrade,
+            }}
+          />
+        </SellingContext.Provider>,
+      )
+      expect(html).toContain(`This group has no paid plan`)
+      expect(html).toContain(`Choose a plan to start adding.`)
+      expect(html.includes(`Open the Billing tab`)).toBe(selling && canUpgrade)
+      expect(html.includes(`href=`)).toBe(selling && canUpgrade)
+      expect(html.includes(`ask-owner`)).toBe(selling && !canUpgrade)
+    })
+  }
+}
+
 for (
   const [entitlement, things] of [
     [`maxTransactions`, `transactions`],

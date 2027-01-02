@@ -72,6 +72,8 @@ const REFUSAL_KEYS: Record<FeatureKey | LimitKey, RefusalKeys> = {
   },
   // Only the paid plan sets a budget, so the refusal asks for a plan, as a cap of 0 does.
   budgets: NO_PLAN_KEYS,
+  // Only the paid plan includes AI reads, so the refusal asks for a plan, as a cap of 0 does.
+  aiReads: NO_PLAN_KEYS,
   maxRecurringRules: {
     named: `PlanRefusalNotice.recurringTitle`,
     unnamed: `PlanRefusalNotice.recurringTitleUnnamed`,

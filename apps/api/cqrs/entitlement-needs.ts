@@ -10,7 +10,13 @@ import {
 import { NoteCreateCommand, NoteMoveCommand, NoteRestoreCommand } from "@domain/notes"
 import { CategoryArchiveCommand, CategoryCreateCommand } from "@domain/categories"
 import { AccountCreateCommand, AccountRestoreCommand } from "@domain/accounts"
-import { TransactionCreateCommand, TransactionRestoreCommand } from "@domain/transactions"
+import {
+  ClipReadCommand,
+  EntryReadCommand,
+  StatementAiSendCommand,
+  TransactionCreateCommand,
+  TransactionRestoreCommand,
+} from "@domain/transactions"
 import { TransferCreateCommand, TransferRestoreCommand } from "@domain/transfers"
 import { RecurringRuleCreateCommand, RecurringRuleRestoreCommand } from "@domain/recurring"
 import {
@@ -24,7 +30,8 @@ import { type EntitlementNeeds, needsFeature, needsRoom } from "./entitlement-ga
 
 /**
  * Every command a plan can refuse, in one list (`docs/billing-plans.md`, "What each plan allows").
- * A command not listed here is never refused for its plan, and no query is.
+ * A command not listed here is never refused for its plan. Queries are not checked by the command
+ * bus; `InsightsReviewQuery` checks its plan inside its handler.
  */
 export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
   needsRoom(
@@ -167,6 +174,26 @@ export const ENTITLEMENT_NEEDS: EntitlementNeeds = new Map([
   needsFeature(
     BudgetAssignSameCommand,
     "budgets",
+    (command) => command.data.groupId,
+    (actor) => canWrite(actor),
+  ),
+  // AI reads spend the server's shared monthly allowance and require the paid plan. A viewer or
+  // stranger is not judged: the handler answers 403 or 404 before the plan answers 402.
+  needsFeature(
+    ClipReadCommand,
+    "aiReads",
+    (command) => command.data.groupId,
+    (actor) => canWrite(actor),
+  ),
+  needsFeature(
+    EntryReadCommand,
+    "aiReads",
+    (command) => command.data.groupId,
+    (actor) => canWrite(actor),
+  ),
+  needsFeature(
+    StatementAiSendCommand,
+    "aiReads",
     (command) => command.data.groupId,
     (actor) => canWrite(actor),
   ),
