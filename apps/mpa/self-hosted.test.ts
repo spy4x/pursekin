@@ -229,6 +229,19 @@ describe(`the website of a self-hosted copy, with billing off`, () => {
     }
   })
 
+  it(`says on /privacy what is kept of a receipt and that operators see its memo, on a copy and the cloud`, async () => {
+    for (const billing of [false, true]) {
+      const html = readable(await (await website(billing)(`/privacy`)).text())
+      for (
+        const words of [
+          `Receipts you attach to a transaction: the file, its name, type and size`,
+          `The only memo they show is that of a transaction with a receipt`,
+        ]
+      ) expect(html, `billing ${billing}`).toContain(words)
+      expect(html, `billing ${billing}`).not.toContain(`no memos`)
+    }
+  })
+
   it(`says on /privacy which notifications a linked Telegram chat receives, on a copy and the cloud`, async () => {
     for (const billing of [false, true]) {
       const html = readable(await (await website(billing)(`/privacy`)).text())

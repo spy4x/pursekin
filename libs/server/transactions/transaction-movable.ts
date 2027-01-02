@@ -1,5 +1,9 @@
 import type postgres from "postgres"
+import { assertRoomFor } from "@domain/billing"
+import { groupAttachmentUsage } from "@server/attachments/postgres-attachment-repository.ts"
+import { attachmentKinds } from "@server/attachments/registry.ts"
 import type { MovableAggregate, MoveAllContext } from "@server/groups/movable.ts"
+import { NOTES_ON } from "@server/notes/setup.ts"
 import { assertRoomForPlanTransactions } from "./plan-count.ts"
 
 /**
@@ -17,7 +21,9 @@ import { assertRoomForPlanTransactions } from "./plan-count.ts"
  * account and category keys to the move's commit (migration `2026_12_16_0009`) and must run before
  * the accounts and categories move. The target's plan cap, `maxTransactions`, counts its live
  * entries and live transfers together after the move ({@link assertRoomForPlanTransactions}); a
- * move that passes it is refused whole with `PLAN_LIMIT_REACHED`.
+ * move that passes it is refused whole with `PLAN_LIMIT_REACHED`. Receipts travel with their
+ * entries, so a move that takes any also checks the target's `maxAttachments` and
+ * `storageBytes`, over every kind's files.
  */
 export async function moveAllTransactionRows(
   transaction: postgres.TransactionSql,
@@ -31,6 +37,12 @@ export async function moveAllTransactionRows(
     SET CONSTRAINTS transactions_account_fkey, transactions_category_fkey,
       transaction_parts_category_fkey DEFERRED
   `
+  const [receipt] = await transaction`
+    SELECT 1 FROM transaction_attachments a
+    JOIN transactions t ON t.id = a.transaction_id
+    WHERE t.group_id = ${fromGroupId}
+    LIMIT 1
+  `
   await transaction`UPDATE transaction_parts SET group_id = ${toGroupId} WHERE group_id = ${fromGroupId}`
   const moved = await transaction<{ live: boolean }[]>`
     UPDATE transactions
@@ -43,7 +55,21 @@ export async function moveAllTransactionRows(
     RETURNING deleted_at IS NULL AS live
   `
   if (moved.some((row) => row.live)) await assertRoomForPlanTransactions(transaction, context)
+  if (receipt) await assertRoomForFiles(transaction, context)
   return moved.length
+}
+
+/** Refuses the move when the target's files, the moved receipts included, pass a cap. */
+async function assertRoomForFiles(
+  transaction: postgres.TransactionSql,
+  { toGroupId, allowances, targetRole }: Pick<
+    MoveAllContext,
+    "toGroupId" | "allowances" | "targetRole"
+  >,
+): Promise<void> {
+  const usage = await groupAttachmentUsage(transaction, attachmentKinds(NOTES_ON), toGroupId)
+  assertRoomFor("maxAttachments", allowances.maxAttachments ?? null, usage.files - 1, targetRole)
+  assertRoomFor("storageBytes", allowances.storageBytes ?? null, usage.bytes - 1, targetRole)
 }
 
 /** Entries in "move all of a group's data". See {@link moveAllTransactionRows}. */

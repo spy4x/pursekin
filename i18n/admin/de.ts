@@ -2085,9 +2085,9 @@ export default {
   "AdminGroup.openUploader": "Konto der hochladenden Person öffnen",
   "AdminGroup.fileInNote": "{uploader} · {date} · in „{title}“",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · in „{title}“ (im Papierkorb)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · in einer Notiz ohne Titel",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · in einem Eintrag ohne Titel",
   "AdminGroup.fileInUntitledTrash":
-    "{uploader} · {date} · in einer Notiz ohne Titel (im Papierkorb)",
+    "{uploader} · {date} · in einem Eintrag ohne Titel (im Papierkorb)",
   "AdminGroup.filesTotal": {
     "one": "{count} Datei",
     "other": "{count} Dateien",
@@ -2135,7 +2135,7 @@ export default {
   "AdminGroup.removeFileTitle": "„{name}“ entfernen?",
   "AdminGroup.removeFileTitleUnknown": "Diese Datei entfernen?",
   "AdminGroup.removeFileText":
-    "Die Mitglieder von <group>{group}</group> sehen sie dann nicht mehr. Die Notiz bleibt, und die Aktivität der Gruppe zeigt, dass der Support sie entfernt hat.",
+    "Die Mitglieder von <group>{group}</group> sehen sie dann nicht mehr. Der Eintrag, an den sie angehängt war, bleibt, und die Aktivität der Gruppe zeigt, dass der Support sie entfernt hat.",
   "AdminGroup.transferTitle": "{group} übertragen",
   "AdminGroup.transferText":
     "Das gewählte Mitglied wird Inhaber und bekommt eine Benachrichtigung. <name>{name}</name> bleibt als Admin in der Gruppe.",

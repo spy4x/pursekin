@@ -886,7 +886,7 @@ describe(`one group in the admin app`, () => {
     expect(pdf.querySelector(`img`)).toBe(null)
     expect(image.querySelector(`button`)!.getAttribute(`aria-label`)).toBe(`Open IMG_0001.png`)
     expect(image.textContent).toContain(`A deleted account`)
-    expect(image.textContent).toContain(`in an untitled note (in trash)`)
+    expect(image.textContent).toContain(`in an untitled record (in trash)`)
     expect(image.querySelector(`img`)!.getAttribute(`src`)).toBe(
       `/api/admin/groups/${GROUP_ID}/files/${IMAGE_ID}/thumbnail`,
     )

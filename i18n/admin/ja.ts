@@ -1953,8 +1953,8 @@ export default {
   "AdminGroup.openUploader": "アップロードしたユーザーを開く",
   "AdminGroup.fileInNote": "{uploader} · {date} · 「{title}」内",
   "AdminGroup.fileInNoteTrash": "{uploader} · {date} · 「{title}」内（ゴミ箱）",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · 無題のメモ内",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · 無題のメモ内（ゴミ箱）",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · 無題の項目内",
+  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · 無題の項目内（ゴミ箱）",
   "AdminGroup.filesTotal": {
     "other": "{count}件のファイル",
   },
@@ -2000,7 +2000,7 @@ export default {
   "AdminGroup.removeFileTitle": "「{name}」を削除しますか？",
   "AdminGroup.removeFileTitleUnknown": "このファイルを削除しますか？",
   "AdminGroup.removeFileText":
-    "<group>{group}</group>のメンバーには表示されなくなります。メモはそのまま残り、グループのアクティビティにはサポートが削除したことが表示されます。",
+    "<group>{group}</group>のメンバーには表示されなくなります。添付先の項目はそのまま残り、グループのアクティビティにはサポートが削除したことが表示されます。",
   "AdminGroup.transferTitle": "{group}を譲渡",
   "AdminGroup.transferText":
     "選んだメンバーがオーナーになり、本人に通知されます。<name>{name}</name>は管理者としてグループに残ります。",

@@ -1115,7 +1115,11 @@ Deno.test("a visitor who signs up to the demo gets sample groups once and opens 
     const sampleFiles = sample.flatMap((group) => group.notes.flatMap((note) => note.files ?? []))
     expect(sampleFiles.length).toBeGreaterThan(0)
     expect(attached.length).toBe(sampleFiles.length)
-    expect([...files.stored.keys()].sort()).toEqual(attached.map((row) => row.objectKey).sort())
+    const receipts = await receiptsOf(sql, userId)
+    expect(receipts.length).toBeGreaterThan(0)
+    expect([...files.stored.keys()].sort()).toEqual(
+      [...attached, ...receipts].map((row) => row.objectKey).sort(),
+    )
     // One saved statement import in the visitor's name, on their own group, its file gone and
     // each of its entries linked to it with a bank reference.
     const statements = await sql<
@@ -1375,6 +1379,11 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     `
     const keys = await sql<{ objectKey: string }[]>`SELECT object_key FROM note_attachments`
     expect(keys.length).toBeGreaterThan(0)
+    const receiptKeys = await sql<{ objectKey: string }[]>`
+      SELECT object_key FROM transaction_attachments
+    `
+    expect(receiptKeys.length).toBeGreaterThan(0)
+    keys.push(...receiptKeys)
     // A profile picture's object is queued too; the seed gives nobody one.
     const picture = uuidV7()
     await sql`
@@ -2156,7 +2165,26 @@ Deno.test("with notes off, the demo seed writes every person and group but no no
   })
 })
 
-Deno.test("with notes off, a visitor's sample groups have members but no notes, tags or files", async () => {
+/**
+ * The receipts on the entries of `userId`'s groups, each with whether its row and its activity
+ * line are dated as the entry was written.
+ */
+async function receiptsOf(sql: postgres.Sql, userId: number) {
+  return await sql<
+    { objectKey: string; name: string; memo: string; dated: boolean }[]
+  >`
+    SELECT a.object_key, a.name, t.memo,
+      (a.created_at = t.created_at AND EXISTS (
+        SELECT 1 FROM audit_events e
+        WHERE e.entity_id = t.id AND e.event_kind = 'transaction.attachment.added'
+          AND e.created_at = t.created_at
+      )) AS dated
+    FROM transaction_attachments a JOIN transactions t ON t.id = a.transaction_id
+    WHERE t.group_id IN (SELECT group_id FROM group_members WHERE user_id = ${userId})
+  `
+}
+
+Deno.test("with notes off, a visitor's sample groups have members and receipts but no notes or tags", async () => {
   await withSchema(async (sql) => {
     await seedDemo(sql, { ...OPTIONS, notes: NOTES_OFF })
     const userId = await signUpVisitor(sql, "visitor@example.net")
@@ -2173,7 +2201,14 @@ Deno.test("with notes off, a visitor's sample groups have members but no notes, 
     `
     expect(members).toBeGreaterThan(groups.length)
     expect(await notesRows(sql)).toEqual(NO_NOTES)
-    expect(files.stored.size).toBe(0)
+    const receipts = await receiptsOf(sql, userId)
+    const expected = fakeWorkspace(OPTIONS.dataSeed)
+      .flatMap((group) => group.entries.flatMap((entry) => entry.files ?? []))
+    expect(expected.length).toBeGreaterThan(0)
+    expect(receipts.map(({ name, memo, dated }) => ({ name, memo, dated }))).toEqual(
+      expected.map(() => ({ name: `supermarket-receipt.pdf`, memo: `Supermarket`, dated: true })),
+    )
+    expect([...files.stored.keys()].sort()).toEqual(receipts.map((row) => row.objectKey).sort())
   })
 })
 

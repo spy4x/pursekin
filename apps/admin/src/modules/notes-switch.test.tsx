@@ -201,11 +201,15 @@ describe(`the admin pages with the notes on, off and not known yet`, () => {
     }
   })
 
-  it(`offers the tag events but no note or file event in the audit filter with the notes off`, async () => {
+  it(`offers the tag and receipt events but no note event in the audit filter with the notes off`, async () => {
     await open(auditModule, `/audit`, OFF)
     const labels = await eventLabels()
     expect(labels).toContain(`Group: Group renamed`)
     expect(labels).toContain(`Group: Tag deleted`)
-    expect(labels.filter((label) => /\b(notes?|files?)\b/i.test(label))).toEqual([])
+    // The two left are the receipts', which stay on without the notes.
+    expect(labels.filter((label) => /\b(notes?|files?)\b/i.test(label))).toEqual([
+      `Group: File attached`,
+      `Group: File removed`,
+    ])
   })
 })

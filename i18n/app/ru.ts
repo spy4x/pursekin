@@ -195,16 +195,16 @@ export default {
   "GroupActivity.notesMovedInUncounted":
     "<who>{who}</who> переместил(а) сюда несколько заметок из другой группы",
   "GroupActivity.fileAdded":
-    "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>» к заметке «<value>{title}</value>»",
+    "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>» к записи «<value>{title}</value>»",
   "GroupActivity.fileAddedNoNote": "<who>{who}</who> прикрепил(а) файл «<value>{name}</value>»",
   "GroupActivity.fileAddedUnnamed":
-    "<who>{who}</who> прикрепил(а) файл к заметке «<value>{title}</value>»",
+    "<who>{who}</who> прикрепил(а) файл к записи «<value>{title}</value>»",
   "GroupActivity.fileAddedUnnamedNoNote": "<who>{who}</who> прикрепил(а) файл",
   "GroupActivity.fileRemoved":
-    "<who>{who}</who> убрал(а) файл «<value>{name}</value>» из заметки «<value>{title}</value>»",
+    "<who>{who}</who> убрал(а) файл «<value>{name}</value>» из записи «<value>{title}</value>»",
   "GroupActivity.fileRemovedNoNote": "<who>{who}</who> убрал(а) файл «<value>{name}</value>»",
   "GroupActivity.fileRemovedUnnamed":
-    "<who>{who}</who> убрал(а) файл из заметки «<value>{title}</value>»",
+    "<who>{who}</who> убрал(а) файл из записи «<value>{title}</value>»",
   "GroupActivity.fileRemovedUnnamedNoNote": "<who>{who}</who> убрал(а) файл",
   "GroupActivity.tagCreated": "<who>{who}</who> добавил(а) метку «<value>{name}</value>»",
   "GroupActivity.tagCreatedUnnamed": "<who>{who}</who> добавил(а) метку",

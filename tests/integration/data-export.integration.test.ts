@@ -1310,14 +1310,32 @@ async function notesOf(sql: postgres.Sql, groupId: string, userId: number) {
   `
 }
 
-Deno.test("data export: with the notes off, the build job writes the person's tags and no note or attachment", async () => {
+/** An entry with a receipt, both the person's own. */
+async function receiptOf(sql: postgres.Sql, groupId: string, userId: number) {
+  const ids = {
+    groupId,
+    userId,
+    accountId: await account(sql, groupId, userId, `My account`),
+    categoryId: await category(sql, groupId, userId, `My category`),
+  }
+  const receipt = uuidV7()
+  await sql`
+    INSERT INTO transaction_attachments (
+      id, transaction_id, object_key, name, content_type, size_bytes, created_by_user_id
+    ) VALUES (${receipt}, ${await entry(sql, ids, `My own lunch`)}, ${`receipts/${receipt}`},
+      'my-receipt.pdf', 'application/pdf', 700, ${userId})
+  `
+}
+
+Deno.test("data export: with the notes off, the build job writes the person's tags and receipts and no note or note file", async () => {
   await withSchema(async (sql) => {
     const { groupId, editor } = await team(sql)
     await notesOf(sql, groupId, editor)
+    await receiptOf(sql, groupId, editor)
 
     const files = await exportThroughRegistry(sql, editor, NOTES_OFF)
 
-    const left = [`notes`, `attachments`]
+    const left = [`notes`]
     const kept = DATA_EXPORT_SECTIONS.filter((section) => !left.includes(section.name))
     expect(Object.keys(files).sort()).toEqual(
       [`README.txt`, `data.json`, ...kept.map((section) => `${section.name}.csv`)].sort(),
@@ -1326,6 +1344,9 @@ Deno.test("data export: with the notes off, the build job writes the person's ta
       kept.map((section) => section.name),
     )
     expect(files[`tags.csv`]).toContain(`My own tag`)
+    expect(JSON.parse(files[`data.json`]).sections.attachments).toEqual([
+      expect.objectContaining({ kind: `transaction`, name: `my-receipt.pdf` }),
+    ])
     expect(files[`README.txt`]).toContain(`Tags are the ones you created`)
     const text = Object.values(files).join(`\n`)
     for (const word of [`My own note`, `my-scan.pdf`, `Notes and tags`]) {

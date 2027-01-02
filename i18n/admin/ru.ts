@@ -2177,10 +2177,10 @@ export default {
   "AdminGroup.usageBytesOf": "{used} из {max}",
   "AdminGroup.deletedAccount": "Удалённый аккаунт",
   "AdminGroup.openUploader": "Открыть профиль загрузившего файл",
-  "AdminGroup.fileInNote": "{uploader} · {date} · в заметке «{title}»",
-  "AdminGroup.fileInNoteTrash": "{uploader} · {date} · в заметке «{title}» (в корзине)",
-  "AdminGroup.fileInUntitled": "{uploader} · {date} · в заметке без названия",
-  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · в заметке без названия (в корзине)",
+  "AdminGroup.fileInNote": "{uploader} · {date} · в записи «{title}»",
+  "AdminGroup.fileInNoteTrash": "{uploader} · {date} · в записи «{title}» (в корзине)",
+  "AdminGroup.fileInUntitled": "{uploader} · {date} · в записи без названия",
+  "AdminGroup.fileInUntitledTrash": "{uploader} · {date} · в записи без названия (в корзине)",
   "AdminGroup.filesTotal": {
     "one": "{count} файл",
     "few": "{count} файла",
@@ -2232,7 +2232,7 @@ export default {
   "AdminGroup.removeFileTitle": "Убрать «{name}»?",
   "AdminGroup.removeFileTitleUnknown": "Убрать этот файл?",
   "AdminGroup.removeFileText":
-    "Участники группы <group>{group}</group> больше его не увидят. Заметка останется, а в событиях группы будет видно, что файл убрала поддержка.",
+    "Участники группы <group>{group}</group> больше его не увидят. Запись, к которой он был прикреплён, останется, а в событиях группы будет видно, что файл убрала поддержка.",
   "AdminGroup.transferTitle": "Передать группу {group}",
   "AdminGroup.transferText":
     "Выбранный участник станет владельцем и получит уведомление. <name>{name}</name> останется в группе администратором.",

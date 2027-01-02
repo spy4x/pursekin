@@ -9,12 +9,16 @@
 
 import { noteAttachmentKind } from "../notes/attachment-kind.ts"
 import type { NotesSetup } from "../notes/setup.ts"
+import { transactionAttachmentKind } from "../transactions/attachment-kind.ts"
 import { type AttachmentKind, attachmentKindList } from "./kind.ts"
 
 /**
- * The kinds the API serves and the worker reads. With the notes off (`NOTES=false`) the notes'
- * kind is left out, so `attachment.*` is refused as unknown; any other kind still works.
+ * The kinds the API serves and the worker reads: the receipts always, and the notes' kind while
+ * the notes are on. With them off (`NOTES=false`) `attachment.*` is refused as unknown.
  */
 export function attachmentKinds(notes: NotesSetup): readonly AttachmentKind[] {
-  return attachmentKindList(notes.on ? [noteAttachmentKind] : [])
+  return attachmentKindList([
+    ...(notes.on ? [noteAttachmentKind] : []),
+    transactionAttachmentKind,
+  ])
 }

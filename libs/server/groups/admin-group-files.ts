@@ -104,7 +104,7 @@ export interface AdminGroupStoredFile {
   name: string
   contentType: string
   objectKey: string
-  /** The attachment kind of the file's record: `note`. */
+  /** The attachment kind of the file's record: `note` or `transaction`. */
   kind: string
   recordId: string
 }
