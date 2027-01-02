@@ -2460,6 +2460,7 @@ export default {
     "other": "ジョブの待ち時間が{count}分を超えるか、失敗したジョブがあると警告します。",
   },
   "AdminSystem.openJobs": "ジョブを開く",
+  "AdminSystem.openRates": "為替レートを開く",
   "AdminSystem.dueNow": "実行待ち",
   "AdminSystem.oldest": "· 最も古いもの：<when></when>",
   "AdminSystem.running": "実行中",
@@ -2500,6 +2501,13 @@ export default {
   "AdminSystem.integration.webStats": "ウェブサイトのレポート",
   "AdminSystem.integration.appStats": "アプリのレポート",
   "AdminSystem.integration.catalogAi": "カタログ投稿の下書きをAIで作成",
+  "AdminSystem.integration.aiReview": "AIレビュー",
+  "AdminSystem.integration.aiImports": "AIによる明細の読み取り",
+  "AdminSystem.integration.aiClips": "AIによる購入内容の読み取り",
+  "AdminSystem.integration.frankfurter": "日次レート（Frankfurter）",
+  "AdminSystem.integration.exchangeRateApi": "予備レート（ExchangeRate-API）",
+  "AdminSystem.integration.coinGecko": "暗号資産の価格（CoinGecko）",
+  "AdminSystem.integration.twelveData": "証券の価格（Twelve Data）",
   "AdminSystem.integration.telegram": "Telegramボット",
   "AdminSystem.integration.google": "Googleでログイン",
   "AdminSystem.integration.github": "GitHubでログイン",
@@ -2519,8 +2527,30 @@ export default {
   "AdminSystem.reason.catalogOff": "カタログはオフです。",
   "AdminSystem.reason.noAiKey": "AIのAPIキーは未設定です。",
   "AdminSystem.reason.ai": "AIモデルとAPIキーは設定済みです。",
+  "AdminSystem.reason.aiHousehold":
+    "AIプロバイダーは設定済みです。各世帯も設定でAIをオンにする必要があります。",
+  "AdminSystem.reason.aiSample":
+    "AIプロバイダーは設定済みです。ファイルごとにサンプルを送るかどうかは利用者が選びます。",
+  "AdminSystem.reason.noAiProvider": "AIプロバイダーは未設定です。",
+  "AdminSystem.reason.zeroAiLimit": "月間上限が0のため、リクエストは送信されません。",
+  "AdminSystem.reason.frankfurter":
+    "キーは不要です。取得に失敗した場合は、保存済みの最新レートを使います。",
+  "AdminSystem.reason.fallbackKey":
+    "キーと月間呼び出し上限は設定済みです。無料のレートにない通貨にのみ使います。",
+  "AdminSystem.reason.noFallbackKey": "キーは未設定です。無料の日次レートは引き続き使えます。",
+  "AdminSystem.reason.zeroFallbackCap":
+    "月間呼び出し上限が0のため、呼び出しは行いません。無料の日次レートは引き続き使えます。",
+  "AdminSystem.reason.noFallbackCap":
+    "キーは設定されていますが、月間呼び出し上限がありません。設定するまでワーカーは起動しません。",
+  "AdminSystem.reason.coinKey": "保有されている暗号資産の日次価格を取得するキーは設定済みです。",
+  "AdminSystem.reason.noCoinKey":
+    "キーは未設定です。暗号資産の振替は、引き続き両方の金額を入力できます。",
+  "AdminSystem.reason.securityKey": "保有されている証券の終値を取得するキーは設定済みです。",
+  "AdminSystem.reason.noSecurityKey":
+    "キーは未設定です。保存済みの価格は残りますが、新しい価格は取得しません。",
   "AdminSystem.reason.telegram": "ボットのトークンとユーザー名は設定済みです。",
-  "AdminSystem.reason.noTelegram": "ボットのトークンは未設定です。",
+  "AdminSystem.reason.noTelegram":
+    "ボットのトークンは未設定です。アプリでは引き続き記録を追加できます。",
   "AdminSystem.reason.oauth": "クライアントIDとシークレットは設定済みです。",
   "AdminSystem.reason.noOauth": "ログイン用の認証情報は未設定です。",
   "AdminSystem.reason.partialOauth": "ログインにはクライアントIDとシークレットの両方が必要です。",

@@ -153,6 +153,60 @@ describe("system screen", () => {
     ])
   })
 
+  it(`shows each AI and rate source row with its state and reason, and Unknown when missing`, async () => {
+    const integrations = {
+      aiReview: `aiHousehold`,
+      aiImports: `aiSample`,
+      aiClips: `zeroAiLimit`,
+      frankfurter: `frankfurter`,
+      exchangeRateApi: `noFallbackCap`,
+      coinGecko: `noCoinKey`,
+    } as const
+    await mount(<AdminSystemScreen {...props([], { snapshot: { ...snapshot, integrations } })} />)
+    const rows = [...find(`[data-e2e=admin-system-integrations]`).querySelectorAll(`dl > div`)]
+    const cells = rows.map((row) => [...row.children].map((cell) => cell.textContent))
+    expect(cells.slice(6, 13)).toEqual([
+      [
+        `AI reviews`,
+        `On`,
+        `An AI provider is configured. Each household must also turn on AI in its settings.`,
+      ],
+      [
+        `AI statement reading`,
+        `On`,
+        `An AI provider is configured. People choose whether to send each file’s sample.`,
+      ],
+      [`AI purchase reading`, `Off`, `Its monthly limit is 0, so no requests are sent.`],
+      [
+        `Daily rates (Frankfurter)`,
+        `On`,
+        `No key is needed. If a fetch fails, the latest stored rates are used.`,
+      ],
+      [
+        `Fallback rates (ExchangeRate-API)`,
+        `Incomplete`,
+        `A key is set without a monthly call limit. The worker won’t start until one is set.`,
+      ],
+      [
+        `Coin prices (CoinGecko)`,
+        `Off`,
+        `No key is set. People can still enter both amounts of a coin transfer.`,
+      ],
+      [`Security prices (Twelve Data)`, `Unknown`, `The server didn’t report this setting.`],
+    ])
+    // On and Off are settings, not faults: the same quiet badge.
+    const tone = (index: number) => rows[index].querySelector(`dd > *`)!.getAttribute(`class`)
+    expect(tone(6)).toBe(tone(8))
+  })
+
+  it(`opens the Exchange rates page from the list`, async () => {
+    const calls: unknown[][] = []
+    await mount(<AdminSystemScreen {...props(calls)} />)
+    await click(`[data-e2e=admin-system-open-rates]`)
+    expect(calls).toEqual([[`navigate`, `/rates`]])
+    expect(find(`[data-e2e=admin-system-open-rates]`).textContent).toBe(`Open exchange rates`)
+  })
+
   it("badges each part of the stack OK, Warning or Error, in words", async () => {
     await mount(<AdminSystemScreen {...props([])} />)
 
