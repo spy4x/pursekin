@@ -251,6 +251,7 @@ const TRANSACTION_ERROR_CODES: Record<
   INVALID_CURSOR: "bad_request",
   INVALID_REQUEST: "bad_request",
   NO_RATE: "conflict",
+  REPLACED_BY_TRANSFER: "conflict",
   ROLE_INSUFFICIENT: "forbidden",
   TRANSACTION_NOT_FOUND: "not_found",
   VERSION_CONFLICT: "conflict",

@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { Hono } from "hono"
 import { drainMicrotasks, FakeClock, FakeSocket } from "@spy4x/realtime/testing"
 import { CommandBus, QueryBus } from "@spy4x/platform/cqrs"
 import { FREE_PLAN_ID } from "@domain/billing"
@@ -12,6 +13,7 @@ import {
   TransactionCategoryWidgetQuery,
   TransactionCreateCommand,
   TransactionDeleteCommand,
+  TransactionError,
   TransactionGetQuery,
   TransactionKind,
   TransactionLedgerQuery,
@@ -34,6 +36,8 @@ import {
 } from "../../_testing/mutation-requests.ts"
 import { createCallRoute } from "../../routes/call.ts"
 import { Realtime, toRequestError } from "../../services/realtime.ts"
+import type { APIContext } from "../../_types.ts"
+import { transactionErrorResponse } from "./errors.ts"
 import {
   createTransactionCategoryWidgetHandler,
   createTransactionCreateHandler,
@@ -748,5 +752,25 @@ describe("the locks entries put on accounts and categories", () => {
     ].map((error) => toRequestError(error))
 
     expect(answers.map((answer) => answer?.code)).toEqual(["conflict", "conflict", "conflict"])
+  })
+
+  it("maps REPLACED_BY_TRANSFER to HTTP 409 conflict with its reason", async () => {
+    const app = new Hono<APIContext>()
+    app.get(
+      "/test",
+      (c) =>
+        transactionErrorResponse(
+          c,
+          new TransactionError("REPLACED_BY_TRANSFER", "replaced"),
+        ),
+    )
+    const response = await app.request("/test")
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({
+      error: {
+        code: "conflict",
+        reason: "REPLACED_BY_TRANSFER",
+      },
+    })
   })
 })

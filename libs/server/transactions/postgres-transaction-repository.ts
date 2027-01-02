@@ -43,6 +43,7 @@ import { PostgresRateRepository } from "@server/money/postgres-rate-repository.t
 import { tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
+import { lockRestorableTransaction } from "./restore-guard.ts"
 import { countPlanTransactions } from "./plan-count.ts"
 import { asPool } from "../db/as-pool.ts"
 
@@ -452,7 +453,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP,
-            replaced_by_import_id = NULL
+            replaced_by_import_id = NULL,
+            replaced_by_transfer_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
           AND version = ${input.expectedVersion}
         RETURNING id
@@ -479,21 +481,23 @@ export class PostgresTransactionRepository implements TransactionRepository {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
       const repository = new PostgresTransactionRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
+      const accountId = await lockRestorableTransaction(transaction, input.groupId, input.id)
       // Restored by hand, the entry no longer waits on the import that replaced it, so a later
       // delete by hand is not undone by that import's Undo.
-      const [row] = await transaction<{ accountId: string }[]>`
+      const [row] = await transaction<{ id: string }[]>`
         UPDATE transactions
         SET deleted_at = NULL,
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP,
-            replaced_by_import_id = NULL
+            replaced_by_import_id = NULL,
+            replaced_by_transfer_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
-        RETURNING account_id AS "accountId"
+        RETURNING id
       `
       if (!row) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
       await repository.assertRoom(input.groupId, input.allowance, role)
-      await restoreNamedAccounts(transaction, input, [row.accountId], actorId)
+      await restoreNamedAccounts(transaction, input, [accountId], actorId)
       return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.restored)
     })
   }

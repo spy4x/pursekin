@@ -347,6 +347,8 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH": "Un gasto necesita una categoría de gastos. Elige otra.",
   "Reason.NO_RATE":
     "Todavía no hay tipo de cambio para esta fecha. Indica también el importe en la moneda de la cuenta.",
+  "Reason.REPLACED_BY_TRANSFER":
+    "Este movimiento fue reemplazado por una transferencia. Elimina la transferencia o deshaz la importación primero.",
   "Reason.CURRENCY_LOCKED":
     "Hay movimientos o movimientos recurrentes que ya usan esta cuenta, así que su moneda no se puede cambiar.",
   "Reason.KIND_LOCKED":

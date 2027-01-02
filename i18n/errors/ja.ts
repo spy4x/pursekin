@@ -333,6 +333,8 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH":
     "支出には支出カテゴリーが必要です。別のカテゴリーを選んでください。",
   "Reason.NO_RATE": "この日付の為替レートはまだありません。口座の通貨での金額も入力してください。",
+  "Reason.REPLACED_BY_TRANSFER":
+    "この取引は振替に置き換えられています。先に振替を削除するか、インポートを取り消してください。",
   "Reason.CURRENCY_LOCKED":
     "取引または定期取引がすでにこの口座を使っているため、通貨を変更できません。",
   "Reason.KIND_LOCKED":

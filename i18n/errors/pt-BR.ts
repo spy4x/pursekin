@@ -339,6 +339,8 @@ export default {
     "Uma despesa precisa de uma categoria de despesas. Escolha outra.",
   "Reason.NO_RATE":
     "Ainda não há taxa de câmbio para esta data. Informe também o valor na moeda da conta.",
+  "Reason.REPLACED_BY_TRANSFER":
+    "Este lançamento foi substituído por uma transferência. Exclua a transferência ou desfaça a importação primeiro.",
   "Reason.CURRENCY_LOCKED":
     "Lançamentos ou lançamentos recorrentes já usam esta conta, então a moeda dela não pode mudar.",
   "Reason.KIND_LOCKED":

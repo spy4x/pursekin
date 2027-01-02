@@ -53,6 +53,10 @@ const ERROR_DEFINITIONS: Record<TransactionFeatureErrorCode, ErrorDefinition> = 
   MFA_REQUIRED: { status: 401, message: "Complete MFA to access entries" },
   VIEW_ONLY: { status: 403, message: VIEW_ONLY_MESSAGE },
   NO_RATE: { status: 409, message: "No exchange rate is known for the entry's date" },
+  REPLACED_BY_TRANSFER: {
+    status: 409,
+    message: "This entry was replaced by a transfer; delete the transfer or undo the import first",
+  },
   ROLE_INSUFFICIENT: { status: 403, message: "Only an editor can change entries" },
   TRANSACTION_NOT_FOUND: { status: 404, message: "Entry not found" },
   VERSION_CONFLICT: { status: 409, message: "The entry was changed by someone else" },
