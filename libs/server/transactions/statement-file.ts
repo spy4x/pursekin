@@ -24,6 +24,7 @@ import {
   type StatementFormat,
   type StatementProfile,
   statementProfile,
+  type StatementRow,
   verifyStatement,
 } from "@spy4x/bank-statements"
 import {
@@ -37,7 +38,7 @@ import {
 import { detectNumberFormat, NEGATIVE_STYLES } from "@spy4x/platform/universal/money"
 import { err, ok, type Result } from "@spy4x/platform/universal/result"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { DATE_PATTERNS, type DatePattern } from "@spy4x/time/date"
+import { DATE_PATTERNS, type DatePattern, detectDatePatterns } from "@spy4x/time/date"
 import { encodeHex } from "@std/encoding/hex"
 import {
   type ImportNeedsInput,
@@ -62,8 +63,8 @@ export { MAP_COLUMNS }
 /** A 0-based column in an answer, as text: below 1,000, as a statement profile takes. */
 const COLUMN = /^(0|[1-9][0-9]{0,2})$/
 
-/** How much of a CSV file the format check, the question and the header key read. */
-const SAMPLE_BYTES = 65_536
+/** How many characters of a CSV file the question and the header key read. */
+const SAMPLE_CHARACTERS = 65_536
 
 /** The upload options of an answer to {@link MAP_COLUMNS}, all optional, as `readOptions` takes them. */
 export const COLUMN_OPTIONS = {
@@ -130,11 +131,18 @@ export interface ColumnMapping {
   learnedByAi?: true
 }
 
+/** The built-in profile whose header `text`, a decoded CSV, matches in full, else `null`. */
+function builtInProfile(text: string): StatementProfile | null {
+  return matchProfile(text, builtInProfiles).find((match) => match.score === 1)?.profile ?? null
+}
+
 /**
  * Reads a statement file: its format by content; a CSV through the built-in profile whose header
- * it matches in full, else through the household's saved format or the person's answer for its
- * header ({@link csvProfile}), else the read asks for its columns; then the balance check. The
- * question names `aiProvider`, the server's AI provider, `null` for none.
+ * it matches in full, when that reads every line, else through the household's saved format or the
+ * person's answer for its header ({@link csvProfile}), else the read asks for its columns; then the
+ * balance check. Lines that the person's answer cannot read stay in the statement's `rowErrors`,
+ * which the import lists for the person to leave out; any other unread line refuses the file or asks
+ * again. The question names `aiProvider`, the server's AI provider, `null` for none.
  */
 export async function readStatementFile(
   bytes: Uint8Array,
@@ -146,36 +154,78 @@ export async function readStatementFile(
     return err(`PDF statements cannot be imported yet. ${FORMATS}`)
   }
   if (format === `unknown`) return err(`The file is not a bank statement. ${FORMATS}`)
-  let profile
-  let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
-  if (format === `csv`) {
-    const sample = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES)).text
-    profile = matchProfile(sample, builtInProfiles).find((match) => match.score === 1)?.profile
-    if (!profile) {
-      const chosen = await csvProfile(bytes, context, aiProvider)
-      if (`needsInput` in chosen || !chosen.ok) return chosen
-      ;({ profile, askAgain } = chosen.value)
+  const read = (profile?: StatementProfile): Result<ParsedStatement, string> => {
+    try {
+      return ok(readStatement(bytes, {
+        profile,
+        currency: QIF_READ_CURRENCY,
+        maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
+        maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows,
+      }))
+    } catch (error) {
+      if (error instanceof StatementError) return err(statementProblem(error, format))
+      throw error
     }
   }
-  let statement: ParsedStatement
-  try {
-    statement = readStatement(bytes, {
-      profile,
-      currency: QIF_READ_CURRENCY,
-      maxBytes: BANK_STATEMENT_IMPORT_KIND.maxBytes,
-      maxRows: BANK_STATEMENT_IMPORT_KIND.maxRows,
-    })
-  } catch (error) {
-    if (error instanceof StatementError) return err(statementProblem(error, format))
-    throw error
-  }
-  const verification = verifyStatement(statement)
-  if (verification.status === `failed`) {
-    const problem = balanceProblem(verification.failures)
+  let parsed: Result<ParsedStatement, string> | null
+  let answered = false
+  let askAgain: ((problem: string) => Result<never, string> | ImportNeedsInput) | undefined
+  if (format === `csv`) {
+    const known = builtInProfile(decodeTextFile(bytes).text)
+    parsed = known && read(known)
+    if (!parsed || (parsed.ok && parsed.value.rowErrors.length > 0)) {
+      const chosen = await csvProfile(bytes, context, aiProvider)
+      if (`needsInput` in chosen || !chosen.ok) return chosen
+      const { profile } = chosen.value
+      askAgain = chosen.value.askAgain
+      answered = !askAgain
+      // The question asks no currency, so what a built-in layout's header says of it still counts.
+      const sameHeader = known?.headerLine === profile.headerLine &&
+        known.delimiter === profile.delimiter
+      parsed = read(sameHeader ? { ...profile, currency: known.currency } : profile)
+    }
+  } else parsed = read()
+  if (!parsed.ok) return parsed
+  const statement = parsed.value
+  const leavesOut = answered &&
+    !statement.rowErrors.some((error) => mayHoldEntry(error.reason))
+  const failures = (leavesOut ? runsBetweenErrors(statement) : [statement]).flatMap((run) => {
+    const verification = verifyStatement(run)
+    return verification.status === `failed` ? verification.failures : []
+  })
+  if (failures.length > 0) {
+    const problem = balanceProblem(failures)
     return askAgain ? askAgain(problem) : err(problem)
   }
   if (statement.rows.length === 0) return err(`The statement has no entries to import.`)
   return ok({ statement })
+}
+
+/**
+ * Whether a CSV line unread for `reason`, in the library's words, may hold an entry rather than a
+ * total: a broken quote can swallow the lines after it, and a date or an amount that reads in
+ * another format says the answer's format is wrong. Such a line is never left out.
+ */
+function mayHoldEntry(reason: string): boolean {
+  if (reason.startsWith(`csv: `)) return true
+  const [, field, quoted] = /^(date|amount|debit|credit|balance) (".*") is not /.exec(reason) ?? []
+  if (!field) return false
+  const cell = JSON.parse(quoted)
+  return (field === `date` ? detectDatePatterns([cell]) : detectNumberFormat([cell])).length > 0
+}
+
+/**
+ * A CSV `statement` split at its unread lines. An unread line may have moved the balance, so only
+ * the rows between two of them must add up.
+ */
+function runsBetweenErrors(statement: ParsedStatement): ParsedStatement[] {
+  const runs: StatementRow[][] = [[]]
+  let next = 0
+  for (const row of statement.rows) {
+    for (; statement.rowErrors[next]?.line < row.line; next++) runs.push([])
+    runs[runs.length - 1].push(row)
+  }
+  return runs.map((rows) => ({ ...statement, rows, rowErrors: [] }))
 }
 
 /** The formats the kind reads, for a refusal. */
@@ -184,7 +234,7 @@ const FORMATS = `Use a CSV, OFX, QIF, CAMT.053 or MT940 export from the bank.`
 /** What a column choice reads of a CSV: its header row and the rows after it, in the sample. */
 export interface CsvLayout {
   header: string[]
-  /** The rows after the header in the file's first {@link SAMPLE_BYTES}. */
+  /** The rows after the header in the file's first {@link SAMPLE_CHARACTERS}. */
   rows: string[][]
   delimiter: CsvDelimiter
   /** The 1-based line of the header. */
@@ -193,12 +243,13 @@ export interface CsvLayout {
 }
 
 /**
- * The layout of a CSV file, read from its first {@link SAMPLE_BYTES}: the delimiter and header
- * line `guessProfile` finds, or the sniffed delimiter and line 1 when it finds no profile, and
- * that guess; the header on `line` instead when given, and the given `delimiter` over both.
- * Without a profile the delimiter is sniffed from the header line on, so the lines above it (a
- * title, an account block) never outvote the table. `null` when the sample is no CSV `parseCsv`
- * reads, or has no `line`.
+ * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
+ * line `guessProfile` finds, else those of the built-in profile with its header, or the sniffed
+ * delimiter and line 1 when there is neither, and that guess, a built-in one with the date order
+ * of the rows' dates when its own does not fit them; the header on `line` instead when
+ * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
+ * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
+ * when the sample is no CSV `parseCsv` reads, or has no `line`.
  */
 function csvLayout(
   bytes: Uint8Array,
@@ -206,19 +257,44 @@ function csvLayout(
   line?: number,
   given?: CsvDelimiter,
 ): { layout: CsvLayout; guess: StatementProfile | null } | null {
-  const decoded = decodeTextFile(bytes.subarray(0, SAMPLE_BYTES))
+  // Decoded whole, since a cut inside a letter would make the sample look like another encoding.
+  const decoded = decodeTextFile(bytes)
+  const cut = decoded.text.length > SAMPLE_CHARACTERS
+  let text = decoded.text.slice(0, SAMPLE_CHARACTERS)
   // A sample cut inside a line ends at the last whole one.
-  const text = bytes.length > SAMPLE_BYTES
-    ? decoded.text.slice(0, decoded.text.lastIndexOf(`\n`) + 1)
-    : decoded.text
-  const guess = guessProfile(text, currency)
+  if (cut) text = text.slice(0, text.lastIndexOf(`\n`) + 1)
+  const guessed = guessProfile(text, currency)
+  const known = guessed ? null : builtInProfile(text)
+  let guess = guessed ?? known
   const headerLine = line ?? guess?.headerLine ?? 1
-  const table = text.split(`\n`).slice(headerLine - 1).join(`\n`)
+  const below = text.split(`\n`).slice(headerLine - 1).join(`\n`)
+  const table = cut ? wholeRows(below) : below
   const delimiter = given ?? guess?.delimiter ?? sniffCsv(table).delimiter
   const parsed = parseCsv(table, { delimiter })
   if (!parsed.ok || parsed.value.length === 0) return null
   const [header, ...rows] = parsed.value
+  if (known) {
+    const { column, pattern } = known.date
+    const dates = rows.map((row) => row[column] ?? ``)
+      .filter((cell) => detectDatePatterns([cell]).length > 0)
+    const fits = detectDatePatterns(dates)
+    // The layout's own order wins when it fits: days of 12 or lower read in another one too.
+    if (fits.length > 0 && !fits.includes(pattern)) {
+      guess = { ...known, date: { column, pattern: fits[0] } }
+    }
+  }
   return { layout: { header, rows, delimiter, headerLine, encoding: decoded.encoding }, guess }
+}
+
+/** `table` up to its last line break outside a quoted cell, so it ends with a whole row. */
+function wholeRows(table: string): string {
+  let end = 0
+  let quoted = false
+  for (let at = 0; at < table.length; at++) {
+    if (table[at] === `"`) quoted = !quoted
+    else if (table[at] === `\n` && !quoted) end = at + 1
+  }
+  return table.slice(0, end)
 }
 
 /**
@@ -232,7 +308,7 @@ async function headerKeyOf(layout: CsvLayout): Promise<string> {
 }
 
 /**
- * The profile a CSV no built-in profile reads goes through: the person's answer when it names this
+ * The profile for a CSV that no built-in profile reads whole: the person's answer when it names this
  * header, else the household's saved format for its header, else the question {@link MAP_COLUMNS}.
  * A saved format reads in the import account's currency, since it was made for an account's, and
  * comes with `askAgain`, the question with it as the guess, for a read it fails. Only the import's
@@ -377,7 +453,7 @@ export function answerOf(guess: StatementProfile, headerKey: string): Record<str
  * The statement profile of a column choice for a CSV of `layout`, in `currency`: the amounts'
  * number format is the chosen decimal mark with the chosen group when the choice names one, else
  * the first `detectNumberFormat` finds in the sample's amount and balance cells with that mark,
- * else that mark with no grouping.
+ * else that mark with no grouping. A cell that is no amount, as in a total line, does not count.
  */
 export function statementFormat(
   columns: ColumnMapping,
@@ -391,6 +467,7 @@ export function statementFormat(
     ...(columns.balance === undefined ? [] : [columns.balance]),
   ]
   const cells = numeric.flatMap((column) => layout.rows.map((row) => row[column] ?? ``))
+    .filter((cell) => detectNumberFormat([cell]).length > 0)
   const numberFormat = columns.group !== undefined
     ? { decimal: columns.decimalMark ?? `.`, group: columns.group }
     : detectNumberFormat(cells).find((format) =>
