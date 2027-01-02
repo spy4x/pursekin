@@ -113,7 +113,11 @@ function harness(cache: TransactionsCache = createMemoryTransactionsCache()) {
     newId: () => "unused",
   }
   const layer = {
-    copy: { pull: (): Promise<void> => Promise.resolve(), drop: () => cache.clear() },
+    copy: {
+      pull: (_id: string): Promise<void> => Promise.resolve(),
+      drop: () => cache.clear(),
+      cursor: (_id: string): Promise<number | undefined> => Promise.resolve(1),
+    },
     transactionsCache: cache,
     transactions,
   }
@@ -227,6 +231,91 @@ describe("opening the entries", () => {
       await opening
       expect(store.transactions.value.map((row) => row.id)).toEqual(["first"])
     }
+  })
+
+  it("marks a missing copy offline as unavailable, without an error", async () => {
+    const { dependencies, copy } = harness()
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    copy.cursor = () => Promise.resolve(undefined)
+    const store = createTransactionsStore(dependencies, references)
+
+    await store.open(groupId)
+
+    expect(store.transactions.value).toEqual([])
+    expect(store.offlineUnavailable.value).toBe(true)
+    expect(store.loaded.value).toBe(false)
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("treats a saved empty copy offline as loaded and available", async () => {
+    const { dependencies, copy } = harness()
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    copy.cursor = () => Promise.resolve(5)
+    const store = createTransactionsStore(dependencies, references)
+
+    await store.open(groupId)
+
+    expect(store.transactions.value).toEqual([])
+    expect(store.offlineUnavailable.value).toBe(false)
+    expect(store.loaded.value).toBe(true)
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("shows a queued entry on a missing copy offline as available", async () => {
+    const { dependencies, copy, state } = harness()
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    copy.cursor = () => Promise.resolve(undefined)
+    state.online = false
+    await dependencies.create(typed)
+    const store = createTransactionsStore(dependencies, references)
+
+    await store.open(groupId)
+
+    expect(store.transactions.value.map((row) => row.id)).toEqual(["t-new"])
+    expect(store.offlineUnavailable.value).toBe(false)
+    expect(store.loaded.value).toBe(true)
+    expect(store.listError.value).toBeNull()
+  })
+
+  it("ignores a late unavailable signal after switching to another group", async () => {
+    const { dependencies, copy } = harness()
+    let releaseFirst!: () => void
+    copy.pull = (id) =>
+      id === "g-1"
+        ? new Promise<void>((_, reject) => {
+          releaseFirst = () => reject(new ConnectionLostError("offline"))
+        })
+        : Promise.resolve()
+    copy.cursor = (id) => Promise.resolve(id === "g-1" ? undefined : 1)
+    const store = createTransactionsStore(dependencies, references)
+
+    const firstOpen = store.open("g-1")
+    await store.open("g-2")
+    releaseFirst()
+    await firstOpen
+
+    expect(store.groupId.value).toBe("g-2")
+    expect(store.offlineUnavailable.value).toBe(false)
+    expect(store.loaded.value).toBe(true)
+  })
+
+  it("recovers from a missing copy offline once back online", async () => {
+    const { dependencies, copy, cache } = harness()
+    copy.pull = () => Promise.reject(new ConnectionLostError("offline"))
+    copy.cursor = () => Promise.resolve(undefined)
+    const store = createTransactionsStore(dependencies, references)
+
+    await store.open(groupId)
+    expect(store.offlineUnavailable.value).toBe(true)
+    expect(store.loaded.value).toBe(false)
+
+    copy.pull = () => cache.put(entry("back"))
+    copy.cursor = () => Promise.resolve(1)
+    await store.refresh()
+
+    expect(store.transactions.value.map((row) => row.id)).toEqual(["back"])
+    expect(store.offlineUnavailable.value).toBe(false)
+    expect(store.loaded.value).toBe(true)
   })
 })
 

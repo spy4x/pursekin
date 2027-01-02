@@ -216,7 +216,7 @@ export function transactionsCollection(
 
 /** What the entries dependencies need of the running layer. */
 export interface TransactionsLayer {
-  copy: Pick<DeviceCopy, "pull" | "drop">
+  copy: Pick<DeviceCopy, "pull" | "drop" | "cursor">
   transactionsCache: TransactionsCache
   transactions: TransactionsCollection
 }
@@ -276,12 +276,16 @@ export function offlineTransactions(
 
   return {
     ...online,
-    async fetchList(groupId, publish) {
+    async fetchList(groupId, publish, onUnavailable) {
       const layer = current()
       if (!layer) return await online.fetchList(groupId)
       publish?.(await ops.list(layer, groupId))
-      await pullOrKeep(layer, groupId, true)
-      return await ops.list(layer, groupId)
+      const pulled = await pullOrKeep(layer, groupId, true)
+      const rows = await ops.list(layer, groupId)
+      if (!pulled && rows.length === 0 && await layer.copy.cursor(groupId) === undefined) {
+        onUnavailable?.()
+      }
+      return rows
     },
     readSent: (groupId, id) => ops.readSent(current(), groupId, id),
     async create(input) {

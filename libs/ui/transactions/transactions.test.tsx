@@ -682,6 +682,40 @@ describe("TransactionsScreen", () => {
     expect(has("[data-e2e=transactions-no-copy]")).toBe(true)
   })
 
+  it("shows no-copy when offlineUnavailable is true even if loaded is false and offline is false", async () => {
+    await mount(
+      <TransactionsScreen {...listDefaults} rows={[]} loaded={false} offlineUnavailable />,
+    )
+    expect(has("[data-e2e=transactions-no-copy]")).toBe(true)
+  })
+
+  it("shows the normal empty state for a saved empty copy offline", async () => {
+    await mount(
+      <TransactionsScreen
+        {...listDefaults}
+        rows={[]}
+        loaded
+        offline
+        offlineUnavailable={false}
+      />,
+    )
+    expect(has("[data-e2e=transactions-no-copy]")).toBe(false)
+    expect(has("[data-e2e=transactions-empty]")).toBe(true)
+  })
+
+  it("shows filtered-empty instead of no-copy when offline has rows that filters hide", async () => {
+    await mount(
+      <TransactionsScreen
+        {...listDefaults}
+        loaded={false}
+        offline
+        filters={{ ...NO_FILTERS, from: "2027-01-01" }}
+      />,
+    )
+    expect(has("[data-e2e=transactions-no-copy]")).toBe(false)
+    expect(has("[data-e2e=transactions-filtered-empty]")).toBe(true)
+  })
+
   it("lists deleted entries with Restore, naming each, and restores the one pressed", async () => {
     const restored: string[] = []
     await mount(
