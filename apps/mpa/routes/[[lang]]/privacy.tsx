@@ -642,7 +642,11 @@ export function StoredData({ approval = `I approve` }: { approval?: string }) {
           sent it from, stored with your account. Ticking "You may quote me on the website" is
           optional. If you do, Pursekin also keeps the name you want shown, if any, and whether your
           profile picture may appear. Even then, nothing you send is shown publicly unless{" "}
-          {approval} it first.
+          {approval}{" "}
+          it first. An approved quote can appear on the website with your message, the name you
+          chose (if any) and your profile picture, if you allowed it and it is still the same
+          picture. Your email address, rating and page are never shown. Changing or removing your
+          profile picture removes it from the quote.
         </li>
         <li>
           Comments you write under a blog post. An operator reads each one before it appears; once

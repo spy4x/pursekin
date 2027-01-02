@@ -61,6 +61,8 @@ export default {
   "SubscribeForm.botCheckRefused": "أكّد أنك إنسان، ثم حاول مرة أخرى.",
   "SubscribeForm.botCheckNoScript":
     "يحتاج التحقق من الروبوتات إلى JavaScript. فعّله في متصفحك لتشترك.",
+  "SubscribeForm.ticketRefused":
+    "لم يكن هذا النموذج جاهزًا، لذلك لم يُرسل شيء. انتظر بضع ثوانٍ ثم اضغط «اشترك» مرة أخرى.",
   "SubscriptionConfirm.askAgain": "اطلب رابطًا جديدًا",
   "SubscriptionConfirm.doneTitle": "تم اشتراكك",
   "SubscriptionConfirm.doneText":
@@ -104,6 +106,8 @@ export default {
     "لتعرف متى يتغيّر {site}، تابع إصداراته على GitHub. أو اطّلع على ما يقدّمه اليوم.",
   "NewsletterOff.releases": "الإصدارات على GitHub",
   "CtaBand.title": "شاهده يعمل خلال دقيقة",
+  "CtaBand.signInTitle": "هل لديك حساب بالفعل؟",
+  "CtaBand.invitation": "تحتاج إلى دعوة لإنشاء حساب.",
   "CtaBand.lead": "تجوّل فيه وانظر إن كان يناسبك.",
   "CtaBand.seedLead": "افتح العرض من دون إنشاء حساب: يبدأ حساب الضيف لديك ببيانات تجريبية.",
   "CtaBand.signUp": "إنشاء حساب",
@@ -1959,4 +1963,8 @@ export default {
   "ContactCompany.title": "الشركة",
   "ContactCompany.text":
     "تدير سحابة Pursekin شركة NeatSoft PTE LTD في سنغافورة. والخادم الذي يحفظ بياناتك موجود في فيتنام.",
+  "Testimonials.eyebrow": "بكلماتهم هم",
+  "Testimonials.title": "آراء أشخاص جرّبوا Seed",
+  "Testimonials.lead": "آراء مختارة مما أُرسل من داخل تطبيق Seed، ننشرها كاملةً بإذن أصحابها.",
+  "Testimonials.pictureAlt": "صورة الملف الشخصي لصاحب الاقتباس",
 } satisfies Catalog

@@ -1372,6 +1372,8 @@ export default {
     "other": "С {count} участниками группа <group>{group}</group> будет платить {total} в год.",
   },
   "GroupBillingPanel.saving": "Это на {amount} меньше, чем при помесячной оплате.",
+  "GroupBillingPanel.savingMember":
+    "Это на {amount} меньше за каждого участника, чем при помесячной оплате.",
   "GroupBillingPanel.finePrintYear":
     "Оплата раз в год за каждого участника. Отменить можно в любой момент — {plan} останется до конца оплаченного периода.",
   "GroupBillingPanel.trialThenYear":
@@ -1433,7 +1435,8 @@ export default {
     "other": "Передумали? Попросите о возврате в течение {count} дня — вернём всю сумму.",
   },
   "GroupBillingPanel.yearlyOffer": "Или {price} за год — на {amount} меньше.",
-  "GroupBillingPanel.yearlyOfferMember": "Или {price} в год за участника — на {amount} меньше.",
+  "GroupBillingPanel.yearlyOfferMember":
+    "Или {price} в год за участника — на {amount} меньше за каждого участника.",
   "GroupBillingPanel.continueToPaymentYear": "Перейти к оплате за год",
   "GroupBillingPanel.upgradeYear": "Перейти на {plan} с оплатой за год",
   "GroupBillingPanel.renewsYear":
@@ -1903,6 +1906,17 @@ export default {
     "Из гостевого аккаунта удалится всё: {groups} со всеми счетами и операциями, а вы войдёте в <email>{email}</email>. Отменить это нельзя.",
   "GuestScreens.confirmAccount":
     "Из гостевого аккаунта удалится всё: {groups} со всеми счетами и операциями, а вы войдёте в тот аккаунт. Отменить это нельзя.",
+  "GuestScreens.sendTitle": "Сначала отправить последние изменения?",
+  "GuestScreens.sendText":
+    "Часть изменений сохранена только на этом устройстве. Мы отправим их в гостевой аккаунт, а затем вы войдёте в другой аккаунт и ваши группы перенесутся туда.",
+  "GuestScreens.sendAndSwitch": "Отправить и войти",
+  "GuestScreens.moveConflict":
+    "Некоторые ваши изменения конфликтуют с более новыми, поэтому ничего не перенесено. Выберите в заметках или метках, какую версию оставить, и попробуйте ещё раз.",
+  "GuestScreens.moveBlocked":
+    "Не удалось убедиться, что последние изменения отправлены, поэтому ничего не перенесено. Проверьте подключение к интернету и попробуйте ещё раз. Если это повторяется, обновите страницу.",
+  "GuestScreens.deleteUnsent": "Изменения, которые ещё не отправлены, тоже пропадут.",
+  "GuestScreens.deleteUnchecked":
+    "Не удалось проверить, остались ли неотправленные изменения. Если они есть, они пропадут.",
   "GuestScreens.signOutTitle": "Выйти из гостевого аккаунта?",
   "GuestScreens.signOutAnyway": "Всё равно выйти",
   "GuestScreens.signOutText":
@@ -2508,6 +2522,11 @@ export default {
   "ProfileSecurity.noPassword": "Нет. Вы входите через {names}.",
   "ProfileSecurity.passwordAsked": "Нужен при входе на новом устройстве.",
   "ProfileSecurity.twoFactor": "Двухфакторная защита",
+  "ProfileSecurity.saveCodes": "Сохраните резервные коды",
+  "ProfileSecurity.codesHint":
+    "Если потеряете доступ к приложению-аутентификатору, войдите с помощью одного из этих кодов. Каждый код можно использовать только один раз. Сохраните коды в надёжном месте. Больше вы их не увидите.",
+  "ProfileSecurity.downloadCodes": "Скачать коды",
+  "ProfileSecurity.savedCodes": "Коды у меня",
   "ProfileSecurity.twoFactorText":
     "При входе нужен ещё и код из приложения-аутентификатора, так что одного украденного пароля мало.",
   "ProfileSecurity.app": "Приложение-аутентификатор",
@@ -2742,6 +2761,15 @@ export default {
   "SignInReview.removedHere": "На этом устройстве сеанс тоже завершён. Войдите с паролем.",
   "SignInReview.kept": "Ничего не убрано",
   "SignInReview.keptBody": "Убрать способ входа можно в любой момент в профиле.",
+  "SupportView.viewing": "Открыт аккаунт: <person>{person}</person>",
+  "SupportView.user": "пользователь №{id}",
+  "SupportView.by":
+    "Только просмотр, оператор: <operator>{operator}</operator>. Ничего изменить нельзя.",
+  "SupportView.byId": "Только просмотр, оператор №{id}. Ничего изменить нельзя.",
+  "SupportView.leave": "Выйти из просмотра",
+  "SupportView.leaving": "Выходим…",
+  "SupportView.leaveFailed":
+    "Не удалось выйти из просмотра. Проверьте подключение и попробуйте ещё раз.",
   "SignUpCodeScreen.checkFailed": "Не удалось проверить код",
   "SignUpCodeScreen.offline": "Сервер недоступен. Попробуйте ещё раз.",
   "SignUpCodeScreen.title": "Проверьте почту",
@@ -3304,7 +3332,18 @@ export default {
   "ApprovalPage.passwordMissing": "Введите пароль, чтобы разрешить доступ.",
   "ApprovalPage.codeMissing": "Введите пароль ещё раз и код из приложения-аутентификатора.",
   "ApprovalPage.codeInvalid": "Код не подошёл. Введите пароль ещё раз и новый код.",
-  "ApprovalPage.locked": "Слишком много неверных попыток. Подождите немного и попробуйте ещё раз.",
+  "ApprovalPage.lockedMinutes": {
+    "one": "Слишком много неверных попыток. Попробуйте ещё раз через {count} минуту.",
+    "few": "Слишком много неверных попыток. Попробуйте ещё раз через {count} минуты.",
+    "many": "Слишком много неверных попыток. Попробуйте ещё раз через {count} минут.",
+    "other": "Слишком много неверных попыток. Попробуйте ещё раз через {count} минуты.",
+  },
+  "ApprovalPage.lockedHours": {
+    "one": "Слишком много неверных попыток. Попробуйте ещё раз через {count} час.",
+    "few": "Слишком много неверных попыток. Попробуйте ещё раз через {count} часа.",
+    "many": "Слишком много неверных попыток. Попробуйте ещё раз через {count} часов.",
+    "other": "Слишком много неверных попыток. Попробуйте ещё раз через {count} часа.",
+  },
   "ApprovalPage.failed":
     "Что-то пошло не так на нашей стороне. Доступ не разрешён. Попробуйте ещё раз.",
   "ApprovalPage.expiredTitle": "Срок действия запроса истёк",
@@ -3315,6 +3354,9 @@ export default {
   "ApprovalPage.unreachableTitle": "Не удалось проверить приложение",
   "ApprovalPage.unreachableText":
     "Приложение {app} не прислало нужные нам данные. Подождите несколько минут и подключите его снова.",
+  "ApprovalPage.untrustedTitle": "Это приложение нельзя подключить таким способом",
+  "ApprovalPage.untrustedText":
+    "Приложения {app} нет в списке доверенных на этом сервере. Если в нём можно ввести Client ID и Client secret, создайте для него учётные данные в профиле.",
   "ApprovalPage.redirectTitle": "Адрес перенаправления не совпадает",
   "ApprovalPage.redirectText":
     "Мы остановились здесь, чтобы защитить ваши данные. Подключите приложение снова. Если это повторяется, сообщите его разработчикам.",
@@ -3382,11 +3424,20 @@ export default {
   "AuthScreen.signedInText": "Здесь ничего делать не нужно.",
   "AuthScreen.newHere": "Впервые здесь? <link>Создайте аккаунт</link>",
   "AuthScreen.haveAccount": "Уже есть аккаунт? <link>Войти</link>",
-  "AuthScreen.lostDevice": "Потеряли устройство? <link>Вернуться ко входу</link>",
+  "AuthScreen.lostDevice": "Потеряли устройство? Войти по резервному коду",
+  "AuthScreen.recoveryTitle": "Вход по резервному коду",
+  "AuthScreen.recoveryHint":
+    "Введите один из кодов, которые вы сохранили при настройке двухфакторной защиты. Каждый код можно использовать только один раз.",
+  "AuthScreen.recoveryCode": "Резервный код",
+  "AuthScreen.recoveryMissing": "Введите резервный код.",
+  "AuthScreen.recoveryRejected":
+    "Код неверный или его уже использовали. Проверьте код или попробуйте другой резервный код.",
+  "AuthScreen.useAuthenticator": "Войти по коду из приложения-аутентификатора",
   "AuthScreen.sending": "Отправляем…",
   "AuthScreen.orCreate": "или создайте аккаунт",
   "AuthScreen.price": "Чтобы вести учёт в новом домохозяйстве, нужен платный тариф.",
   "AuthScreen.seePricing": "Посмотреть цены",
+  "AuthScreen.dataProtection": "Как защищены ваши данные",
   "AuthScreen.createAccount": "Создать аккаунт",
   "AuthScreen.connectSignIn": "Войдите, чтобы продолжить подключение приложения.",
   "AuthScreen.connectSignUp": "Создайте аккаунт, чтобы продолжить подключение приложения.",

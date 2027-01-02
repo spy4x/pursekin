@@ -1,5 +1,5 @@
 import type { JSX, RefObject } from "preact"
-import { useEffect, useRef } from "preact/hooks"
+import { useEffect, useId, useRef } from "preact/hooks"
 import { Button } from "@spy4x/preact-ui/button"
 import { Field } from "@spy4x/preact-ui/field"
 import { FileInput } from "@spy4x/preact-ui/file-input"
@@ -31,7 +31,7 @@ export type GroupImportState =
   /** The file does not fit the plan a new group starts on. */
   | { step: "plan"; refusal: PlanRefusal; notes: number }
   /** The check did not answer: the network, or the server. The same file can be checked again. */
-  | { step: "unchecked" }
+  | { step: "unchecked"; viewOnly?: boolean }
 
 export interface GroupImportScreenProps {
   state: GroupImportState
@@ -87,7 +87,10 @@ function planText(t: Translator<string>, refusal: PlanRefusal, notes: number): s
   return t.t(PLAN_KEYS[limit], { count, size: megabytes(count) })
 }
 
-/** `124 notes`, `1 tag` in the person's language, or `null` for a kind this app has no words for. */
+/**
+ * `124 notes`, `1 tag` in the person's language (a kind Seed or a product names via
+ * `ImportKind.<kind>` in `errors`), or `null` for a kind this app has no words for.
+ */
 export function countedKind(t: Translator<string>, kind: string, count: number): string | null {
   if (kind === `notes`) return t.t(`GroupImport.notes`, { count })
   if (kind === `tags`) return t.t(`GroupImport.tags`, { count })
@@ -95,6 +98,8 @@ export function countedKind(t: Translator<string>, kind: string, count: number):
   if (kind === `categories`) return t.t(`GroupImport.categories`, { count })
   if (kind === `transactions`) return t.t(`GroupImport.transactions`, { count })
   if (kind === `transfers`) return t.t(`GroupImport.transfers`, { count })
+  const key = `ImportKind.${kind}`
+  if (known(key)) return t.t(key, { count })
   return null
 }
 
@@ -106,9 +111,11 @@ function counted(t: Translator<string>, part: GroupFilePart): string {
 
 /**
  * `124 notes, 9 tags, settings` and `124 notes and 9 tags`: the parts of a file as a sentence says
- * them, in the person's language. A `list` ends with "and"; a `unit` list, a run of amounts, does
- * not. `settings` adds the group's settings as the last part. A kind the file has none of is left
- * out, so a small file reads short; a file with nothing at all still says so (`0 notes`).
+ * them, in the person's language. A `list` ends with "and". A `unit` list is the short form: it
+ * has a separator in every language, a comma in most, and "und", "y" or "و" before the last or each
+ * part in German, Spanish and Arabic. `settings` adds the group's settings as the last part. A kind
+ * the file has none of is left out, so a small file reads short; a file with nothing at all still
+ * says so (`0 notes`).
  */
 export function fileContents(
   t: Translator<string>,
@@ -120,8 +127,8 @@ export function fileContents(
   const words = (held.length > 0 || settings ? held : parts).map((part) => counted(t, part))
   if (settings) words.push(t.t(`GroupImport.settings`))
   const format = new Intl.ListFormat(t.language, {
-    style: `long`,
-    type: type === `list` ? `conjunction` : `unit`,
+    style: type === `list` ? `long` : `narrow`,
+    type: `conjunction`,
   })
   return format.format(words)
 }
@@ -169,7 +176,7 @@ function megabytes(bytes: number): string {
   return String(Math.round(bytes / (1024 * 1024)))
 }
 
-/** What the polite live region says for each step: one sentence, the step's heading. */
+/** The step's heading, also announced before any skipped items. */
 function statusOf(t: Translator<string>, state: GroupImportState): string {
   switch (state.step) {
     case "choose":
@@ -210,6 +217,9 @@ export function GroupImportScreen(props: GroupImportScreenProps): JSX.Element {
     picker.current?.querySelector<HTMLInputElement>("input[type=file]")?.focus()
   }, [props.attempt])
   const status = statusOf(t, state)
+  const warning = state.step === "checked" && state.summary.skipped.some((part) => part.count > 0)
+    ? t.t(`GroupImport.skipped`, { contents: fileContents(t, state.summary.skipped, `list`) })
+    : undefined
   return (
     <Stack gap="xl">
       <PageHeader
@@ -248,10 +258,10 @@ export function GroupImportScreen(props: GroupImportScreenProps): JSX.Element {
           />
         </div>
         <p role="status" aria-live="polite" class="sr-only" data-e2e="group-import-status">
-          {status}
+          {warning ? `${status} ${warning}` : status}
         </p>
         {state.step !== "choose" && (
-          <Step {...props} heading={heading} status={status} offline={offline} />
+          <Step {...props} heading={heading} status={status} warning={warning} offline={offline} />
         )}
       </Stack>
     </Stack>
@@ -263,10 +273,12 @@ function Step(
   props: GroupImportScreenProps & {
     heading: RefObject<HTMLHeadingElement>
     status: string
+    warning: string | undefined
     offline: boolean
   },
 ): JSX.Element | null {
-  const { state, heading, status, offline, importing = false } = props
+  const { state, heading, status, warning, offline, importing = false } = props
+  const warningId = useId()
   const t = useAppText()
   // The heading is the step's title and where focus goes; the live region above has said it, so
   // the notices under it are no live regions of their own.
@@ -315,7 +327,7 @@ function Step(
               </Button>
             }
           >
-            {t.t(`GroupImport.uncheckedHint`)}
+            {t.t(state.viewOnly ? `Reason.VIEW_ONLY` : `GroupImport.uncheckedHint`)}
           </Notice>
         </Stack>
       )
@@ -367,11 +379,9 @@ function Step(
         <ScreenForm pending={importing} onSubmit={() => props.onImport?.()}>
           <Stack>
             <div data-e2e="group-import-checked">{title}</div>
-            {state.summary.skipped.length > 0 && (
-              <p class="text-muted" data-e2e="group-import-skipped">
-                {t.t(`GroupImport.skipped`, {
-                  contents: fileContents(t, state.summary.skipped, `list`),
-                })}
+            {warning && (
+              <p id={warningId} class="text-muted" data-e2e="group-import-skipped">
+                {warning}
               </p>
             )}
             {
@@ -407,6 +417,7 @@ function Step(
                 busy={importing}
                 busyLabel={t.t(`GroupImport.importing`)}
                 disabled={offline}
+                aria-describedby={warning ? warningId : undefined}
                 data-e2e="group-import-submit"
               >
                 {t.t(`GroupImport.submit`)}

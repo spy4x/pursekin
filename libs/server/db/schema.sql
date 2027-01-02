@@ -237,6 +237,7 @@ CREATE TABLE user_totp (
     failed_attempts INT4 DEFAULT 0 NOT NULL,
     locked_until TIMESTAMPTZ,
     last_failure_at TIMESTAMPTZ,
+    recovery_code_hashes TEXT[] DEFAULT '{}' NOT NULL,
     CONSTRAINT user_totp_secret_check CHECK (length(secret) BETWEEN 1 AND 256),
     CONSTRAINT user_totp_last_accepted_step_check CHECK (last_accepted_step >= 0),
     CONSTRAINT user_totp_failed_attempts_check CHECK (failed_attempts >= 0)
@@ -1315,6 +1316,12 @@ CREATE TRIGGER blog_posts_slug_update
     AFTER UPDATE OF slug ON blog_posts
     FOR EACH ROW WHEN (OLD.slug IS DISTINCT FROM NEW.slug)
     EXECUTE FUNCTION keep_blog_slug_redirect();
+
+-- #3026: the slugs of deleted mailed posts. See migration 2027_02_10_0020_blog_mailed_slugs.sql.
+CREATE TABLE blog_mailed_slugs (
+    slug VARCHAR(100) PRIMARY KEY,
+    sent_at TIMESTAMPTZ NOT NULL
+);
 
 -- #418: a post's earlier versions. See migration 2026_12_14_0001_blog_post_revisions.sql.
 CREATE TABLE blog_post_revisions (

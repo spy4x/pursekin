@@ -1494,6 +1494,7 @@ export default {
     "other": "مع {count} عضو، ستدفع <group>{group}</group> {total} سنويًا.",
   },
   "GroupBillingPanel.saving": "أقل بمقدار {amount} من الدفع الشهري.",
+  "GroupBillingPanel.savingMember": "أقل بمقدار {amount} لكل عضو من الدفع الشهري.",
   "GroupBillingPanel.finePrintYear":
     "تُدفع سنويًا لكل عضو. ألغِ متى شئت، وتبقى خطة {plan} معك حتى نهاية الفترة.",
   "GroupBillingPanel.trialThenYear":
@@ -1560,7 +1561,8 @@ export default {
     "other": "غيّرت رأيك؟ اطلب استرداد المبلغ كاملًا خلال {count} يوم.",
   },
   "GroupBillingPanel.yearlyOffer": "أو {price} سنويًا، أي أقل بمقدار {amount}.",
-  "GroupBillingPanel.yearlyOfferMember": "أو {price} لكل عضو سنويًا، أي أقل بمقدار {amount}.",
+  "GroupBillingPanel.yearlyOfferMember":
+    "أو {price} لكل عضو سنويًا، أي أقل بمقدار {amount} لكل عضو.",
   "GroupBillingPanel.continueToPaymentYear": "المتابعة إلى الدفع السنوي",
   "GroupBillingPanel.upgradeYear": "الترقية إلى {plan} سنويًا",
   "GroupBillingPanel.renewsYear": "{amount} اليوم، ثم {amount} كل سنة حتى تُلغي الاشتراك.",
@@ -2018,6 +2020,16 @@ export default {
     "سيُحذف ما فيه من {groups}، بكل الحسابات والمعاملات المسجّلة، وستسجّل الدخول إلى <email>{email}</email>. لا يمكن التراجع عن ذلك.",
   "GuestScreens.confirmAccount":
     "سيُحذف ما فيه من {groups}، بكل الحسابات والمعاملات المسجّلة، وستسجّل الدخول إلى حساب المستخدم ذلك. لا يمكن التراجع عن ذلك.",
+  "GuestScreens.sendTitle": "هل تريد إرسال أحدث تغييراتك أولًا؟",
+  "GuestScreens.sendText":
+    "بعض التغييرات محفوظة على هذا الجهاز فقط. سنرسلها إلى حساب الضيف، ثم نبدّل الحساب وننقل مجموعاتك.",
+  "GuestScreens.sendAndSwitch": "إرسال وتبديل",
+  "GuestScreens.moveConflict":
+    "بعض تغييراتك تتعارض مع تغييرات أحدث، لذا لم يُنقل أي شيء. اختر النسخة التي تريد الاحتفاظ بها في ملاحظاتك أو وسومك، ثم حاول مجددًا.",
+  "GuestScreens.moveBlocked":
+    "تعذّر التأكد من إرسال أحدث تغييراتك، لذا لم يُنقل أي شيء. تحقّق من اتصالك وحاول مجددًا. إذا تكرر ذلك، فأعد تحميل الصفحة.",
+  "GuestScreens.deleteUnsent": "ستفقد أيضًا التغييرات التي لم تُرسَل بعد.",
+  "GuestScreens.deleteUnchecked": "تعذّر التحقق من وجود تغييرات لم تُرسَل بعد. إن وُجدت، فستفقدها.",
   "GuestScreens.signOutTitle": "تسجيل الخروج من حساب ضيف؟",
   "GuestScreens.signOutAnyway": "تسجيل الخروج على أي حال",
   "GuestScreens.signOutText":
@@ -2619,6 +2631,11 @@ export default {
   "ProfileSecurity.noPassword": "لا توجد. أنت تسجّل الدخول عبر {names}.",
   "ProfileSecurity.passwordAsked": "تُطلب عند تسجيل الدخول من جهاز جديد.",
   "ProfileSecurity.twoFactor": "التحقق بخطوتين",
+  "ProfileSecurity.saveCodes": "احفظ رموز الاسترداد",
+  "ProfileSecurity.codesHint":
+    "إذا تعذّر عليك الوصول إلى تطبيق المصادقة، فاستخدم أحد هذه الرموز لتسجيل الدخول. كل رمز صالح لمرة واحدة. احتفظ بالرموز في مكان آمن، فلن تظهر لك مرة أخرى.",
+  "ProfileSecurity.downloadCodes": "تنزيل الرموز",
+  "ProfileSecurity.savedCodes": "حفظت رموزي",
   "ProfileSecurity.twoFactorText":
     "يطلب تسجيل الدخول أيضًا رمزًا من تطبيق المصادقة، فلا تكفي كلمة مرور مسرّبة وحدها.",
   "ProfileSecurity.app": "تطبيق المصادقة",
@@ -2855,6 +2872,13 @@ export default {
   "SignInReview.removedHere": "سُجّل خروج هذا الجهاز أيضًا. سجّل الدخول بكلمة المرور.",
   "SignInReview.kept": "لم يُزَل شيء",
   "SignInReview.keptBody": "يمكنك إزالة أي طريقة لتسجيل الدخول متى شئت من ملفك الشخصي.",
+  "SupportView.viewing": "أنت تعرض حساب <person>{person}</person>",
+  "SupportView.user": "المستخدم رقم {id}",
+  "SupportView.by": "عرض للقراءة فقط فتحه <operator>{operator}</operator>. لا يمكن تغيير أي شيء.",
+  "SupportView.byId": "عرض للقراءة فقط فتحه المشغّل رقم {id}. لا يمكن تغيير أي شيء.",
+  "SupportView.leave": "مغادرة العرض",
+  "SupportView.leaving": "جارٍ المغادرة…",
+  "SupportView.leaveFailed": "تعذّرت مغادرة العرض. تحقق من اتصالك وحاول مجددًا.",
   "SignUpCodeScreen.checkFailed": "تعذّر التحقق من الرمز",
   "SignUpCodeScreen.offline": "تعذّر الوصول إلى الخادم. حاول مجددًا.",
   "SignUpCodeScreen.title": "تفقّد بريدك الوارد",
@@ -3413,7 +3437,22 @@ export default {
   "ApprovalPage.passwordMissing": "أدخل كلمة المرور للموافقة على الوصول.",
   "ApprovalPage.codeMissing": "أدخل كلمة المرور مرة أخرى مع الرمز من تطبيق المصادقة.",
   "ApprovalPage.codeInvalid": "لم ينجح هذا الرمز. أدخل كلمة المرور مرة أخرى مع رمز جديد.",
-  "ApprovalPage.locked": "محاولات خاطئة كثيرة. انتظر قليلًا وحاول مرة أخرى.",
+  "ApprovalPage.lockedMinutes": {
+    "zero": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد أقل من دقيقة.",
+    "one": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد دقيقة واحدة.",
+    "two": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد دقيقتين.",
+    "few": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} دقائق.",
+    "many": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} دقيقة.",
+    "other": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} دقيقة.",
+  },
+  "ApprovalPage.lockedHours": {
+    "zero": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد أقل من ساعة.",
+    "one": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد ساعة واحدة.",
+    "two": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد ساعتين.",
+    "few": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} ساعات.",
+    "many": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} ساعة.",
+    "other": "محاولات خاطئة كثيرة. حاول مرة أخرى بعد {count} ساعة.",
+  },
   "ApprovalPage.failed": "حدث خطأ من جانبنا. لم تتم الموافقة على أي شيء. حاول مرة أخرى.",
   "ApprovalPage.expiredTitle": "انتهت صلاحية هذا الطلب",
   "ApprovalPage.expiredText": "لم تتم الموافقة على أي شيء هنا. ارجع إلى التطبيق ووصّله مرة أخرى.",
@@ -3423,6 +3462,9 @@ export default {
   "ApprovalPage.unreachableTitle": "تعذّر التحقق من هذا التطبيق",
   "ApprovalPage.unreachableText":
     "لم يرسل {app} التفاصيل التي نحتاجها. انتظر بضع دقائق، ثم حاول التوصيل مرة أخرى من التطبيق.",
+  "ApprovalPage.untrustedTitle": "لا يمكن توصيل هذا التطبيق بهذه الطريقة",
+  "ApprovalPage.untrustedText":
+    "{app} ليس ضمن قائمة التطبيقات الموثوقة على هذا الخادم. إذا كان يتيح لك إدخال Client ID وClient secret، فأنشئ له بيانات اعتماد في ملفك الشخصي.",
   "ApprovalPage.redirectTitle": "عنوان إعادة التوجيه غير مطابق",
   "ApprovalPage.redirectText":
     "توقفنا هنا لحماية بياناتك. حاول التوصيل مرة أخرى من التطبيق. إذا تكرر ذلك، فأبلغ مطوّريه.",
@@ -3488,11 +3530,20 @@ export default {
   "AuthScreen.signedInText": "لا شيء مطلوب منك هنا.",
   "AuthScreen.newHere": "جديد هنا؟ <link>أنشئ حسابًا</link>",
   "AuthScreen.haveAccount": "لديك حساب مستخدم بالفعل؟ <link>سجّل الدخول</link>",
-  "AuthScreen.lostDevice": "فقدت جهازك؟ <link>العودة إلى تسجيل الدخول</link>",
+  "AuthScreen.lostDevice": "فقدت جهازك؟ استخدم رمز استرداد",
+  "AuthScreen.recoveryTitle": "استخدم رمز استرداد",
+  "AuthScreen.recoveryHint":
+    "أدخل أحد الرموز التي حفظتها عند إعداد التحقق بخطوتين. كل رمز صالح لمرة واحدة.",
+  "AuthScreen.recoveryCode": "رمز الاسترداد",
+  "AuthScreen.recoveryMissing": "أدخل رمز استرداد.",
+  "AuthScreen.recoveryRejected":
+    "هذا الرمز غير صحيح أو سبق استخدامه. تحقّق منه أو جرّب رمز استرداد آخر.",
+  "AuthScreen.useAuthenticator": "استخدم رمزًا من تطبيق المصادقة بدلًا من ذلك",
   "AuthScreen.sending": "جارٍ الإرسال…",
   "AuthScreen.orCreate": "أو أنشئ حسابًا",
   "AuthScreen.price": "تسجيل المعاملات في أسرة جديدة يحتاج إلى خطة مدفوعة.",
   "AuthScreen.seePricing": "عرض الأسعار",
+  "AuthScreen.dataProtection": "كيف نحمي بياناتك",
   "AuthScreen.createAccount": "إنشاء حساب",
   "AuthScreen.connectSignIn": "سجّل الدخول لمتابعة توصيل التطبيق.",
   "AuthScreen.connectSignUp": "أنشئ حسابًا لمتابعة توصيل التطبيق.",

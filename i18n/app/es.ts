@@ -1289,6 +1289,7 @@ export default {
     "other": "Con {count} miembros, <group>{group}</group> pagaría {total} al año.",
   },
   "GroupBillingPanel.saving": "{amount} menos que pagando cada mes.",
+  "GroupBillingPanel.savingMember": "{amount} menos por miembro que pagando cada mes.",
   "GroupBillingPanel.finePrintYear":
     "Se cobra cada año por miembro. Cancela cuando quieras y conserva {plan} hasta que termine el periodo.",
   "GroupBillingPanel.trialThenYear":
@@ -1346,7 +1347,8 @@ export default {
     "other": "¿Cambiaste de opinión? Pide el reembolso completo en un plazo de {count} días.",
   },
   "GroupBillingPanel.yearlyOffer": "O {price} al año, {amount} menos.",
-  "GroupBillingPanel.yearlyOfferMember": "O {price} por miembro al año, {amount} menos.",
+  "GroupBillingPanel.yearlyOfferMember":
+    "O {price} por miembro al año, {amount} menos por miembro.",
   "GroupBillingPanel.continueToPaymentYear": "Continuar al pago anual",
   "GroupBillingPanel.upgradeYear": "Pasar a {plan} anual",
   "GroupBillingPanel.renewsYear": "{amount} hoy y luego {amount} cada año hasta que canceles.",
@@ -1526,7 +1528,7 @@ export default {
     "Tu cuenta de usuario: tu nombre, tu contraseña, la verificación en dos pasos y los dispositivos, el tema y «Cerrar sesión».",
   "OnboardingCard.goTo": "Ir a {place}",
   "OnboardingCard.goToHighlighted": "Ir al control resaltado",
-  "OnboardingCard.title": "Primeros pasos",
+  "OnboardingCard.title": "Para empezar",
   "OnboardingCard.tourOffer": "¿Primera vez aquí? Haz un recorrido rápido.",
   "OnboardingCard.tourStart": "Hacer el recorrido",
   "OnboardingCard.tourSkip": "Saltar el recorrido",
@@ -1788,6 +1790,17 @@ export default {
     "Esto elimina {groups}, con todas sus cuentas y movimientos, e inicia sesión en <email>{email}</email>. No se puede deshacer.",
   "GuestScreens.confirmAccount":
     "Esto elimina {groups}, con todas sus cuentas y movimientos, e inicia sesión en esa cuenta de usuario. No se puede deshacer.",
+  "GuestScreens.sendTitle": "¿Enviar primero tus últimos cambios?",
+  "GuestScreens.sendText":
+    "Algunos cambios están guardados solo en este dispositivo. Los enviaremos a tu cuenta de invitado y después cambiaremos de cuenta y moveremos tus grupos.",
+  "GuestScreens.sendAndSwitch": "Enviar y cambiar",
+  "GuestScreens.moveConflict":
+    "Algunos de tus cambios entran en conflicto con otros más recientes, así que no se ha movido nada. Elige en tus notas o etiquetas qué versión conservar y vuelve a intentarlo.",
+  "GuestScreens.moveBlocked":
+    "No pudimos confirmar que se enviaran tus últimos cambios, así que no se ha movido nada. Revisa tu conexión y vuelve a intentarlo. Si sigue pasando, recarga la página.",
+  "GuestScreens.deleteUnsent": "También perderás los cambios que aún no se han enviado.",
+  "GuestScreens.deleteUnchecked":
+    "No pudimos comprobar si quedan cambios sin enviar. Si los hay, los perderás.",
   "GuestScreens.signOutTitle": "¿Cerrar sesión en una cuenta de invitado?",
   "GuestScreens.signOutAnyway": "Cerrar sesión igualmente",
   "GuestScreens.signOutText":
@@ -2383,6 +2396,11 @@ export default {
   "ProfileSecurity.noPassword": "Ninguna. Inicias sesión con {names}.",
   "ProfileSecurity.passwordAsked": "Se te pide cuando inicias sesión en un dispositivo nuevo.",
   "ProfileSecurity.twoFactor": "Verificación en dos pasos",
+  "ProfileSecurity.saveCodes": "Guarda tus códigos de recuperación",
+  "ProfileSecurity.codesHint":
+    "Si pierdes el acceso a tu app de autenticación, usa uno de estos códigos para iniciar sesión. Cada código solo se puede usar una vez. Guárdalos en un lugar seguro. No volverás a verlos.",
+  "ProfileSecurity.downloadCodes": "Descargar códigos",
+  "ProfileSecurity.savedCodes": "Ya guardé mis códigos",
   "ProfileSecurity.twoFactorText":
     "Al iniciar sesión también se pide un código de una app de autenticación, así que una contraseña filtrada no basta.",
   "ProfileSecurity.app": "App de autenticación",
@@ -2621,6 +2639,16 @@ export default {
   "SignInReview.kept": "No se quitó nada",
   "SignInReview.keptBody":
     "Puedes quitar un método de inicio de sesión cuando quieras desde tu perfil.",
+  "SupportView.viewing": "Cuenta que estás viendo: <person>{person}</person>",
+  "SupportView.user": "usuario n.º {id}",
+  "SupportView.by":
+    "Vista de solo lectura abierta por <operator>{operator}</operator>. No se puede cambiar nada.",
+  "SupportView.byId":
+    "Vista de solo lectura abierta por el operador n.º {id}. No se puede cambiar nada.",
+  "SupportView.leave": "Salir de la vista",
+  "SupportView.leaving": "Saliendo…",
+  "SupportView.leaveFailed":
+    "No se pudo salir de la vista. Comprueba tu conexión y vuelve a intentarlo.",
   "SignUpCodeScreen.checkFailed": "No se pudo comprobar el código",
   "SignUpCodeScreen.offline": "No se puede conectar con el servidor. Vuelve a intentarlo.",
   "SignUpCodeScreen.title": "Revisa tu bandeja de entrada",
@@ -3161,7 +3189,16 @@ export default {
     "Vuelve a escribir tu contraseña y el código de tu app de autenticación.",
   "ApprovalPage.codeInvalid":
     "Ese código no funcionó. Vuelve a escribir tu contraseña y un código nuevo.",
-  "ApprovalPage.locked": "Demasiados intentos fallidos. Espera un rato y vuelve a intentarlo.",
+  "ApprovalPage.lockedMinutes": {
+    "one": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} minuto.",
+    "many": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} minutos.",
+    "other": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} minutos.",
+  },
+  "ApprovalPage.lockedHours": {
+    "one": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} hora.",
+    "many": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} horas.",
+    "other": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {count} horas.",
+  },
   "ApprovalPage.failed": "Algo falló de nuestro lado. No se aprobó nada. Vuelve a intentarlo.",
   "ApprovalPage.expiredTitle": "Esta solicitud ha caducado",
   "ApprovalPage.expiredText": "Aquí no se aprobó nada. Vuelve a la app y conéctala de nuevo.",
@@ -3171,6 +3208,9 @@ export default {
   "ApprovalPage.unreachableTitle": "No pudimos comprobar esta app",
   "ApprovalPage.unreachableText":
     "{app} no envió los datos que necesitamos. Espera unos minutos y vuelve a conectar desde la app.",
+  "ApprovalPage.untrustedTitle": "Esta app no se puede conectar así",
+  "ApprovalPage.untrustedText":
+    "{app} no está en la lista de apps de confianza de este servidor. Si te permite introducir un Client ID y un Client secret, crea credenciales para ella en tu perfil.",
   "ApprovalPage.redirectTitle": "La dirección de redirección no coincide",
   "ApprovalPage.redirectText":
     "Nos detuvimos aquí para proteger tus datos. Vuelve a conectar desde la app. Si sigue pasando, avisa a quienes la desarrollan.",
@@ -3241,11 +3281,20 @@ export default {
   "AuthScreen.signedInText": "No hay nada que hacer aquí.",
   "AuthScreen.newHere": "¿Primera vez aquí? <link>Crea una cuenta</link>",
   "AuthScreen.haveAccount": "¿Ya tienes una cuenta de usuario? <link>Inicia sesión</link>",
-  "AuthScreen.lostDevice": "¿Perdiste tu dispositivo? <link>Volver a iniciar sesión</link>",
+  "AuthScreen.lostDevice": "¿Perdiste tu dispositivo? Usa un código de recuperación",
+  "AuthScreen.recoveryTitle": "Usar un código de recuperación",
+  "AuthScreen.recoveryHint":
+    "Escribe uno de los códigos que guardaste al configurar la verificación en dos pasos. Cada código solo se puede usar una vez.",
+  "AuthScreen.recoveryCode": "Código de recuperación",
+  "AuthScreen.recoveryMissing": "Escribe un código de recuperación.",
+  "AuthScreen.recoveryRejected":
+    "Este código es incorrecto o ya se usó. Revísalo o prueba con otro código de recuperación.",
+  "AuthScreen.useAuthenticator": "Usar un código de tu app de autenticación",
   "AuthScreen.sending": "Enviando…",
   "AuthScreen.orCreate": "o crea una cuenta",
   "AuthScreen.price": "Para registrar movimientos en un hogar nuevo hace falta un plan de pago.",
   "AuthScreen.seePricing": "Ver precios",
+  "AuthScreen.dataProtection": "Cómo protegemos tus datos",
   "AuthScreen.createAccount": "Crear cuenta",
   "AuthScreen.connectSignIn": "Inicia sesión para seguir conectando la app.",
   "AuthScreen.connectSignUp": "Crea una cuenta para seguir conectando la app.",

@@ -765,6 +765,11 @@ services:
       - ENABLE_ORGANIZATION_CREATION=false
       # Uptime checks are Gatus' job.
       - GLITCHTIP_ENABLE_UPTIME=false
+      # Alert mail. GlitchTip turns mail on when EMAIL_URL is merely present, even empty, so
+      # EMAIL_ENABLED says off (empty) unless EMAIL_URL is set.
+      - EMAIL_URL=${EMAIL_URL:-}
+      - EMAIL_ENABLED=${EMAIL_URL:+true}
+      - DEFAULT_FROM_EMAIL=${SMTP_FROM:-webmaster@localhost}
     depends_on:
       errors-db:
         condition: service_completed_successfully
@@ -1388,6 +1393,8 @@ services:
       # The app's events (docs/analytics.md): the website's Umami, under a website id of its own.
       - SPA_UMAMI_ORIGIN=${MPA_UMAMI_ORIGIN:-}
       - SPA_UMAMI_WEBSITE_ID=${SPA_UMAMI_WEBSITE_ID:-}
+      # The website's page on how data is protected, which sign-up links to.
+      - SPA_SECURITY_PAGE=${SECURITY_PAGE:-}
     user: "1000:1000"
     deploy:
       resources:
@@ -1443,6 +1450,9 @@ services:
       - MPA_UMAMI_WEBSITE_ID=${MPA_UMAMI_WEBSITE_ID:-}
       # IndexNow (docs/blog.md): served at /<key>.txt, the same key the worker pings with.
       - INDEXNOW_KEY=${INDEXNOW_KEY:-}
+      # Optional: /.well-known/security.txt and the page it names as policy (docs/apps.md).
+      - SECURITY_CONTACT=${SECURITY_CONTACT:-}
+      - SECURITY_PAGE=${SECURITY_PAGE:-}
       # The bot check's public key, for the subscribe form (docs/bot-check.md).
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       # The public demo (docs/demo.md): the `/admin` page publishes the demo's admin account and
@@ -1450,7 +1460,10 @@ services:
       - DEMO_MODE=${DEMO_MODE:-}
       - ADMIN_DOMAIN=${ADMIN_DOMAIN:-}
       # A demo on its own host (docs/demo.md): the try links go to its /try. Empty: the app's.
+      - GUEST_MODE=${GUEST_MODE:-}
       - DEMO_ORIGIN=${DEMO_ORIGIN:-}
+      # Who may sign up (docs/deploy.md): `invite` turns the sign-up and guest links into sign-in.
+      - SIGN_UP=${SIGN_UP:-}
       # The notes example (docs/start-a-product.md): `false` takes the notes' token-API reference away.
       - NOTES=${NOTES:-}
       # Referrals (docs/billing.md): with both on, the pages and the search name the reward.

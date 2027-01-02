@@ -58,6 +58,8 @@ export default {
     "还差一步：下方的验证通过后，本页会自动提交订阅。如果没有反应，请点击“上线时通知我”。",
   "SubscribeForm.botCheckRefused": "请先完成人机验证，然后重试。",
   "SubscribeForm.botCheckNoScript": "人机验证需要 JavaScript。请在浏览器中启用它后再订阅。",
+  "SubscribeForm.ticketRefused":
+    "表单尚未准备好，因此没有发送任何内容。请等几秒钟后再次点击“订阅”。",
   "SubscriptionConfirm.askAgain": "重新获取链接",
   "SubscriptionConfirm.doneTitle": "订阅成功",
   "SubscriptionConfirm.doneText": "谢谢！欢迎邮件正在路上，里面附有退订链接。",
@@ -99,6 +101,8 @@ export default {
     "想了解 {site} 的更新，可以在 GitHub 上关注它的版本发布，或者看看它现在能做什么。",
   "NewsletterOff.releases": "GitHub 上的版本发布",
   "CtaBand.title": "一分钟看它跑起来",
+  "CtaBand.signInTitle": "已有账号？",
+  "CtaBand.invitation": "创建账号需要邀请。",
   "CtaBand.lead": "随意逛逛，看看它适不适合你。",
   "CtaBand.seedLead": "无需注册即可打开演示：你的访客账号自带示例数据。",
   "CtaBand.signUp": "注册账号",
@@ -1858,4 +1862,8 @@ export default {
   "ContactCompany.title": "公司",
   "ContactCompany.text":
     "Pursekin 云端由新加坡的公司 NeatSoft PTE LTD 运营。存放你数据的服务器在越南。",
+  "Testimonials.eyebrow": "听听他们怎么说",
+  "Testimonials.title": "试用过 Seed 的人这样评价",
+  "Testimonials.lead": "从 Seed 应用里收到的反馈中挑选，经作者同意后全文刊出。",
+  "Testimonials.pictureAlt": "评价者的头像",
 } satisfies Catalog

@@ -147,3 +147,7 @@ libs/server/db/migrations/2027_02_09_0005_starter_data_language.sql
 libs/server/db/migrations/2027_02_10_0011_import_plan_refusal.sql
 apps/spa/src/guest-task.ts
 apps/spa/src/guest-task.test.ts
+SECURITY.md
+.woodpecker/e2e-full.yml
+apps/mpa/sign-up-language.test.ts
+apps/mpa/testimonials.test.ts

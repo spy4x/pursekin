@@ -72,8 +72,8 @@ const workflow = async (path = CI) => parse(await read(path)) as Workflow
 const browserWorkflow = () => workflow(BROWSER)
 
 /**
- * The steps both CI workflows run for `event` on `main` when `changed` files changed, as one list.
- * A workflow whose own `when` does not hold for the event is not created and runs nothing.
+ * The steps the three test workflows here run for `event` on `main` when `changed` files changed,
+ * as one list. A workflow whose own `when` does not hold for the event runs nothing.
  */
 async function ranInCi(event: string, changed: string[] = []): Promise<string[]> {
   const ran: string[] = []
@@ -379,12 +379,12 @@ Deno.test("only scheduled runs run the whole suite, and they skip the smoke set"
   expect(blockingSteps(full, SUITE, "cron", "main")).toEqual(["e2e-full"])
   expect(blockingSteps(ci, SUITE, "cron", "main")).toEqual([])
   expect(blockingSteps(ci, SMOKE, "cron", "main")).toEqual([])
-  // A push to main would be cancelled by the next merge before the suite ends.
-  for (const event of [`push`, `pull_request`, `pull_request_metadata`, `tag`]) {
-    expect({ event, ran: blockingSteps(full, SUITE, event, "main") }).toEqual({ event, ran: [] })
+  // The workflow itself must not start, or a pull request would report its status. A push to main
+  // would be cancelled by the next merge before the suite ends.
+  for (const event of [`pull_request`, `pull_request_metadata`, `push`, `tag`]) {
+    expect({ event, starts: runsFor(full, event, `main`) }).toEqual({ event, starts: false })
   }
-  // A release waits for ci-browser: the whole suite must not stand between a tag and its images,
-  // and the smoke set must.
+  // A release waits for ci-browser, where the smoke set must run.
   expect(blockingSteps(ci, SMOKE, "tag", "main")).toEqual(["e2e-smoke"])
 })
 

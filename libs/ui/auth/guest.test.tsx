@@ -231,7 +231,10 @@ function takenProps(over: Partial<GuestTakenScreenProps> = {}) {
     state: TAKEN,
     busy: false,
     error: null,
+    confirming: null,
     onSwitch: (choice, password, otp) => calls.push([choice, password, otp]),
+    onConfirm: () => calls.push(["confirm"]),
+    onCancel: () => calls.push(["cancel"]),
     onKeep: () => calls.push(["keep"]),
     ...over,
   }
@@ -281,12 +284,19 @@ describe("GuestTakenScreen", () => {
     await pick("delete")
     await type("[data-e2e=taken-password]", "their password")
     await submit("[data-e2e=taken-submit]")
-    expect(calls).toEqual([])
+    expect(calls).toEqual([["delete", "their password", undefined]])
+    await act(() =>
+      render(
+        <GuestTakenScreen {...props} confirming={{ choice: "delete", queue: "empty" }} />,
+        root!,
+      )
+    )
     expect(find("[data-e2e=taken-confirm]").textContent).toContain(
       "1 group, with every account and entry",
     )
+    expect(document.querySelector("[data-e2e=taken-unsent]")).toBeNull()
     await click("[data-e2e=taken-confirm] [data-e2e=confirm-dialog-confirm]")
-    expect(calls).toEqual([["delete", "their password", undefined]])
+    expect(calls.slice(1)).toEqual([["confirm"]])
   })
 
   it("keeps the guest account without asking for a password", async () => {

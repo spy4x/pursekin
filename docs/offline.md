@@ -117,6 +117,9 @@ from these steps.
    changes in `apps/spa/src/views/AccountsView.test.tsx`. With no device copy, the search palette
    finds entries and tags only in the lists the stores hold.
 5. In `apps/spa/src/app.tsx`, change `bootstrapSession(recallUser)` to `bootstrapSession()`.
+   In `apps/spa/src/views/GuestViews.tsx`, change `startGuest(recallUser)` to `startGuest()`, and
+   in `apps/spa/src/views/try-view.test.tsx`, delete the test about the guest this device remembers
+   and the `rememberUser` import.
    In `apps/spa/src/app-session.ts`, drop `rememberUser` and set `cleanup` to the promise
    returned by `api.clearBrowserStorage()` where the app wipes the device on
    ordinary sign-out. Keep the support view exempt. Give `reads` a no-op `flushOutbox` and
@@ -163,12 +166,16 @@ from these steps.
     that calls it `false`. In `apps/spa/src/notes-off.test.tsx`, delete the test "gives the notes
     store no device copy or queue while it is off, and the tags store keeps its own" and the
     `offlineNotes`, `offlineTags`, `NotesDependencies` and `TagsDependencies` imports.
-12. Delete the specs `e2e/offline.e2e.ts`, `e2e/local-data.e2e.ts`, `e2e/search-offline.e2e.ts`,
+12. In `apps/spa/src/views/GuestViews.tsx`, delete the `checkGuestQueue` import and make the queue
+    `GuestTakenView` reads always `empty`. In `libs/ui/auth/guest-keep-screens.tsx`, the question
+    before a move and the line about unsent changes in the delete question can then go. In
+    `e2e/guest.e2e.ts`, delete the test about a guest with an unsent edit.
+13. Delete the specs `e2e/offline.e2e.ts`, `e2e/local-data.e2e.ts`, `e2e/search-offline.e2e.ts`,
     `e2e/tags-offline.e2e.ts` and `e2e/notes-restore-offline.e2e.ts`, and their names in
     `OFFLINE_SPECS` of `infra/scripts/e2e-local-plan.ts`. Delete `e2e/transactions-offline.e2e.ts`
     and `e2e/transfers-offline.e2e.ts` too; they start online, so `OFFLINE_SPECS` does not name
     them.
-13. Delete `tests/offline-removal.test.ts` and its group in `infra/scripts/test.ts`.
+14. Delete `tests/offline-removal.test.ts` and its group in `infra/scripts/test.ts`.
 
 The app then reads and writes over the network only. The server's changes read (`group.changes`)
 stays and is not called; the notes store pages the REST list instead.

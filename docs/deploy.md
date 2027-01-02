@@ -33,11 +33,19 @@ Point the app's DNS at that server.
 4. Run `docker compose up -d`. The `migrate` service creates the Web Push keys once and applies
    pending database migrations. The API and worker start only after it exits successfully. If it
    fails, check `docker compose logs migrate`. Visit your app over HTTPS and sign up.
+5. Once you have your first account, set [`SIGN_UP=invite`](#who-may-sign-up) in `.env` to
+   require invitations and disable guest accounts. To keep sign-up open but disable guests,
+   set `GUEST_MODE=false` instead. Run `docker compose up -d` again to apply the change.
 
 Keep `PROJECT` stable and back up `.env` and the `postgres` and `vapid` named volumes. Changing
 `TAG` and running `docker compose up -d` again reuses those volumes. Take the new release's
-`compose.images.yml` with its `TAG`, because a release can add a route or a setting. File storage
-is off in this stack. The remaining instructions cover a deployment from source.
+`compose.images.yml` with its `TAG`, because a release can add a route or a setting.
+
+This stack leaves out billing, file storage, Google and GitHub sign-in, Turnstile, analytics
+and the monitoring and backup services. The remaining instructions cover a deployment from source.
+
+Before your first deploy from source, follow the [product checklist](start-a-product.md).
+Replace Seed's branding, site content and MCP server name before you set up the server.
 
 ## The server
 
@@ -124,7 +132,15 @@ Let's Encrypt checks each host over port 80, so the records must resolve before 
 
 ## The env file
 
-1. On your machine, copy the example:
+**Existing installation:** Reuse the product's key and local `infra/envs/.env.prod`, including
+all its secrets. If the file is missing, restore the original key in a fresh checkout of the
+product and run `deno task env:decrypt` there. It overwrites every matching plaintext env file.
+Skip the new product steps below.
+
+**New product only:**
+
+1. On your machine, remove only the [encrypted files inherited from Seed](development.md#env-files).
+   Copy the example:
 
    ```sh
    cp infra/envs/.env.example infra/envs/.env.prod
@@ -139,6 +155,8 @@ Let's Encrypt checks each host over port 80, so the records must resolve before 
    | `DB_NAME`                              | `app`. Not the development name, or `db:reset` refuses to run.      |
    | `DOMAIN`, `MPA_DOMAIN`, `ADMIN_DOMAIN` | The hosts from the DNS step.                                        |
    | `TRAEFIK_ACME_EMAIL`                   | A real address for certificate notices.                             |
+   | `DEV_EMAIL`                            | Your product's contact address for web push.                        |
+   | `ALERT_NTFY_URL`                       | Optional ntfy URL for `monitoring`. Empty sends alerts nowhere.     |
    | `SSH_TO_SERVER`                        | `deploy@192.0.2.10`                                                 |
    | `PATH_ON_SERVER`                       | The app's directory on the server.                                  |
    | `PROXY_HTTPS_HOST_PORT`                | `443`                                                               |
@@ -159,11 +177,14 @@ Let's Encrypt checks each host over port 80, so the records must resolve before 
    | `KV_PASSWORD`, `GRAFANA_PASS`                                                               | `openssl rand -hex 24`          |
    | `S3_ACCESS_KEY_ID`                                                                          | `GK` and `openssl rand -hex 12` |
 
-5. Encrypt the file into the repository, and keep its key in a password manager:
+5. Run `deno task env:keygen` once for the product. Back up the key in a password manager,
+   then encrypt the file:
 
    ```sh
    deno task env:encrypt
    ```
+
+   Commit only `infra/envs/.env.prod.age` for production. Never commit the plaintext or the key.
 
 Set up mail ([Mail](settings.md#mail)) before anyone signs up. A password sign-up, a sign-in code,
 a password reset and an address change all wait for a code mailed to the address, so without mail
@@ -211,6 +232,10 @@ shows that line and the way to sign in instead of a form. A signed-out person wh
 invitation link lands on the sign-up page with the invitation in `next`: there the form and the
 provider buttons stay, and every way of signing up sends the invitation's token. The new account
 then opens the app with the invitation's group selected.
+
+The website gets the same value. With `invite` it links to no sign-up page: a button that asked for
+an account says "Sign in" instead. Its "try" links go too, unless `DEMO_ORIGIN` names a
+[demo on its own host](demo.md#a-demo-on-its-own-host).
 
 Any value other than `open` or `invite` stops the API at start-up with a message naming `SIGN_UP`.
 
