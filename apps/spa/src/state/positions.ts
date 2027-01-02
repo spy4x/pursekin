@@ -144,9 +144,11 @@ export function createPositionsStore(
     open,
     refresh,
     reset,
-    /** Adds a position with a new id; returns it as the server saved it. */
-    async create(input: { groupId: string; accountId: string } & PositionFields) {
-      return show((await dependencies.create({ ...input, id: dependencies.newId() })).position)
+    /** Adds a position with a new id (or the caller's retry id); returns it as the server saved it. */
+    async create(input: { groupId: string; accountId: string; id?: string } & PositionFields) {
+      return show(
+        (await dependencies.create({ ...input, id: input.id ?? dependencies.newId() })).position,
+      )
     },
     /** Saves `fields` over `position` at the version it was read at. */
     async update(position: PositionItem, fields: PositionFields): Promise<PositionItem> {
