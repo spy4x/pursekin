@@ -371,6 +371,15 @@ Deno.test("statement read: a total line under a built-in layout's header leaves 
   expect(guess).toMatchObject({ datePattern: `DD/MM/YYYY`, amountColumn: `2` })
 })
 
+Deno.test("statement read: a built-in layout's own date order stays the guess beside a total line when it reads every date", async () => {
+  // Every day is 12 or lower, so day first fits too and would save 5 March as 3 May.
+  const text = `Card export\nAccount 1\n\n` +
+    `Posted Date,Payee,Reference,Amount,Original Amount,Original Currency\n` +
+    `03/05/2026,Shop,R1,-5.00,,\n03/09/2026,Cafe,R2,-6.00,,\nTotal,,,-11.00,,\n`
+  const { guess } = await question(text, { ...EUR, currency: `USD` })
+  expect(guess).toMatchObject({ datePattern: `MM/DD/YYYY`, headerLine: `4` })
+})
+
 Deno.test("statement read: a stray quote that swallows the lines after it refuses the file, since only its first line could be named", async () => {
   const header = `Datum;Text;Betrag;Saldo`
   const { headerKey } = await question(UNKNOWN)
