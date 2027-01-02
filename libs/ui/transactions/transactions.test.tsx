@@ -1138,21 +1138,18 @@ describe("TransactionEditorScreen, split into parts", () => {
     expect(has("[data-e2e=transaction-split]")).toBe(false)
   })
 
-  it("keeps Save disabled while the parts do not add up, and says how much is left", async () => {
+  it("says how much is left while the parts do not add up", async () => {
     await mountSplit([part(coffee.id, 600), part(travel.id, 300)], { dirty: true })
-    expect(saveOf().disabled).toBe(true)
     expect(left()).toBe("Left to assign: €1.00")
   })
 
-  it("keeps Save disabled while the parts add up to more than the entry, and says by how much", async () => {
+  it("says by how much the parts add up to more than the entry", async () => {
     await mountSplit([part(coffee.id, 600), part(travel.id, 450)])
-    expect(saveOf().disabled).toBe(true)
     expect(left()).toBe("€0.50 over")
   })
 
-  it("enables Save when the parts add up to the entry", async () => {
+  it("says nothing is left when the parts add up to the entry", async () => {
     await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
-    expect(saveOf().disabled).toBe(false)
     expect(left()).toBe("Left to assign: €0.00")
   })
 
@@ -1162,33 +1159,20 @@ describe("TransactionEditorScreen, split into parts", () => {
       .toBe("polite")
   })
 
-  it("keeps Save disabled while a part has no amount", async () => {
-    await mountSplit([part(coffee.id, 1000), part(travel.id, null)])
-    expect(saveOf().disabled).toBe(true)
-  })
-
-  it("keeps Save disabled while a part has no category", async () => {
-    await mountSplit([part(coffee.id, 600), part(null, 400)])
-    expect(saveOf().disabled).toBe(true)
-  })
-
-  it("keeps Save disabled and names the row when a category is used twice", async () => {
+  it("names the row when a category is used twice", async () => {
     await mountSplit([part(coffee.id, 600), part(coffee.id, 400)])
-    expect(saveOf().disabled).toBe(true)
     const rows = [...document.querySelectorAll("[data-e2e=transaction-part]")]
     expect(text(rows[0])).not.toContain("already in another part")
     expect(text(rows[1])).toContain("This category is already in another part.")
   })
 
-  it("shows nothing to assign, and a disabled Save, while the entry has no amount", async () => {
+  it("shows nothing to assign while the entry has no amount", async () => {
     await mountSplit([part(coffee.id, 600), part(travel.id, 400)], {}, { amount: null })
-    expect(saveOf().disabled).toBe(true)
     expect(left()).toBe("")
   })
 
-  it("follows a changed entry amount: what is left updates and Save stays off until it adds up", async () => {
+  it("follows a changed entry amount: what is left updates", async () => {
     await mountSplit([part(coffee.id, 600), part(travel.id, 400)])
-    expect(saveOf().disabled).toBe(false)
     await act(() =>
       render(
         <FormatContext.Provider value={britishFormat}>
@@ -1200,7 +1184,6 @@ describe("TransactionEditorScreen, split into parts", () => {
         root!,
       )
     )
-    expect(saveOf().disabled).toBe(true)
     expect(left()).toBe("Left to assign: €2.50")
   })
 
@@ -1299,20 +1282,45 @@ describe("TransactionEditorScreen, split into parts", () => {
     [...partSelect(at).querySelectorAll("option")].some((option) => option.value === id)
   const gone = "This category no longer exists. Pick another one."
   const required = "Choose a category."
+  const noAmount = "Type an amount."
+  const partAmount = (at: number) =>
+    document.querySelector<HTMLInputElement>(`#transaction-part-amount-${at}`)!
+  /** Mounts the split and resolves how many saves it asked for. */
+  const mountSaving = async (
+    parts: ReturnType<typeof part>[],
+    over: Partial<TransactionEditorScreenProps["value"]> = {},
+    props: Partial<TransactionEditorScreenProps> = {},
+  ) => {
+    let saves = 0
+    await mountSplit(parts, { onSave: () => void saves++, ...props }, over)
+    return () => saves
+  }
+  /** What Enter in a field and a press of Save both do, as the browser does: nothing when off. */
+  const submit = async () => {
+    if (saveOf().disabled) return
+    await act(async () => {
+      document.querySelector("form")!.dispatchEvent(
+        new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+      )
+      await Promise.resolve()
+    })
+  }
 
-  it("offers a later part its archived category and leaves Save on", async () => {
-    await mountSplit([part(coffee.id, 600), part(oldHobby.id, 400)])
+  it("offers a later part its archived category and saves it", async () => {
+    const saves = await mountSaving([part(coffee.id, 600), part(oldHobby.id, 400)])
     expect(offers(1, oldHobby.id)).toBe(true)
-    expect(saveOf().disabled).toBe(false)
+    await submit()
+    expect(saves()).toBe(1)
     expect(rowText(1)).not.toContain(gone)
   })
 
-  it("offers the first part its archived category and leaves Save on", async () => {
-    await mountSplit([part(oldHobby.id, 600), part(travel.id, 400)], {}, {
+  it("offers the first part its archived category and saves it", async () => {
+    const saves = await mountSaving([part(oldHobby.id, 600), part(travel.id, 400)], {
       categoryId: oldHobby.id,
     })
     expect(offers(0, oldHobby.id)).toBe(true)
-    expect(saveOf().disabled).toBe(false)
+    await submit()
+    expect(saves()).toBe(1)
   })
 
   it("offers one part's archived category to no other part", async () => {
@@ -1324,26 +1332,101 @@ describe("TransactionEditorScreen, split into parts", () => {
     it(`says next to ${name} part that its deleted category is gone`, async () => {
       const ids = [coffee.id, travel.id]
       ids[at] = "c-deleted"
-      await mountSplit([part(ids[0], 600), part(ids[1], 400)], {}, { categoryId: ids[0] })
-      expect(saveOf().disabled).toBe(true)
+      const saves = await mountSaving([part(ids[0], 600), part(ids[1], 400)], {
+        categoryId: ids[0],
+      })
       expect(rowText(at)).toContain(gone)
       expect(rowText(1 - at)).not.toContain(gone)
       expect(partSelect(at).getAttribute("aria-invalid")).toBe("true")
+      await submit()
+      expect(saves()).toBe(0)
+      expect(rowText(at)).toContain(gone)
+      expect(document.activeElement?.id).toBe(partSelect(at).id)
     })
   }
 
-  it("asks for a category next to a part that has an amount and none", async () => {
-    await mountSplit([part(coffee.id, 600), part(null, 400)])
-    expect(saveOf().disabled).toBe(true)
-    expect(rowText(1)).toContain(required)
-    expect(partSelect(1).getAttribute("aria-invalid")).toBe("true")
-  })
-
-  it("shows no error on a part with neither category nor amount", async () => {
-    await mountSplit([part(coffee.id, 1000), part(null, null)])
-    expect(saveOf().disabled).toBe(true)
+  it("says nothing about an unfinished part before Save is pressed", async () => {
+    await mountSplit([part(coffee.id, null), part(null, 400)])
+    expect(saveOf().disabled).toBe(false)
+    expect(rowText(0)).not.toContain(noAmount)
+    expect(partAmount(0).getAttribute("aria-invalid")).not.toBe("true")
     expect(rowText(1)).not.toContain(required)
     expect(partSelect(1).getAttribute("aria-invalid")).toBe("false")
+  })
+
+  it("asks for the missing category on its part when Save is pressed, and goes there", async () => {
+    const saves = await mountSaving([part(coffee.id, 600), part(null, 400)])
+    await submit()
+    expect(saves()).toBe(0)
+    expect(rowText(0)).not.toContain(required)
+    expect(rowText(1)).toContain(required)
+    expect(rowText(1)).not.toContain(noAmount)
+    expect(partSelect(1).getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement?.id).toBe(partSelect(1).id)
+  })
+
+  it("asks for the missing amount on its part when Save is pressed, and goes there", async () => {
+    const saves = await mountSaving([part(coffee.id, 1000), part(travel.id, null)])
+    await submit()
+    expect(saves()).toBe(0)
+    expect(rowText(0)).not.toContain(noAmount)
+    expect(rowText(1)).toContain(noAmount)
+    expect(partAmount(1).getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement?.id).toBe(partAmount(1).id)
+  })
+
+  it("names every unfinished part and goes to the first, again on each press", async () => {
+    await mountSaving([part(coffee.id, 0), part(null, null)])
+    for (let press = 0; press < 2; press++) {
+      await submit()
+      expect(rowText(0)).toContain(noAmount)
+      expect(rowText(1)).toContain(required)
+      expect(rowText(1)).toContain(noAmount)
+      expect(document.activeElement?.id).toBe(partAmount(0).id)
+      await act(() => saveOf().focus())
+    }
+  })
+
+  it("goes to a category used twice when Save is pressed", async () => {
+    const saves = await mountSaving([part(coffee.id, 600), part(coffee.id, 400)])
+    await submit()
+    expect(saves()).toBe(0)
+    expect(document.activeElement?.id).toBe(partSelect(1).id)
+  })
+
+  for (const [amount, words] of [[300, "Left to assign: €1.00"], [450, "€0.50 over"]] as const) {
+    it(`goes to "${words}" when Save is pressed and only the total is wrong`, async () => {
+      const saves = await mountSaving([part(coffee.id, 600), part(travel.id, amount)])
+      await submit()
+      expect(saves()).toBe(0)
+      expect(text(document.activeElement)).toBe(words)
+    })
+  }
+
+  it("saves a finished split", async () => {
+    const saves = await mountSaving([part(coffee.id, 600), part(travel.id, 400)])
+    await submit()
+    expect(saves()).toBe(1)
+  })
+
+  it("leaves a missing entry amount or currency to the save, which says so", async () => {
+    for (const over of [{ amount: null }, { amount: 0 }, { currency: null }]) {
+      const saves = await mountSaving([part(coffee.id, 600), part(null, null)], over)
+      await submit()
+      expect(saves()).toBe(1)
+      expect(rowText(1)).toContain(required)
+      await act(() => render(null, root!))
+    }
+  })
+
+  it("says a missing category or amount on its part only, not again under the parts", async () => {
+    for (const key of ["categoryRequired", "amountRequired"]) {
+      await mountSplit([part(coffee.id, 600), part(null, null)], {
+        errors: { ...noErrors, parts: `TransactionMessages.${key}` },
+      })
+      expect(has("#transaction-parts-error")).toBe(false)
+      await act(() => render(null, root!))
+    }
   })
 
   it("says only that a category is in another part when it is a duplicate", async () => {
@@ -1355,19 +1438,25 @@ describe("TransactionEditorScreen, split into parts", () => {
   })
 
   it("calls no category gone while the categories are not read yet", async () => {
-    await mountSplit([part(coffee.id, 600), part(travel.id, 400)], { categories: [] })
-    expect(saveOf().disabled).toBe(true)
+    const saves = await mountSaving([part(coffee.id, 600), part(travel.id, 400)], {}, {
+      categories: [],
+    })
     expect(rowText(0)).not.toContain(gone)
+    expect(rowText(1)).not.toContain(gone)
+    await submit()
+    expect(saves()).toBe(0)
+    expect(rowText(0)).toContain(required)
     expect(rowText(1)).not.toContain(gone)
   })
 
-  it("lists an income split's archived expense part under refunds and leaves Save on", async () => {
-    await mountSplit([part(salary.id, 600), part(oldHobby.id, 400)], {}, {
+  it("lists an income split's archived expense part under refunds and saves it", async () => {
+    const saves = await mountSaving([part(salary.id, 600), part(oldHobby.id, 400)], {
       kind: TransactionKind.INCOME,
       categoryId: salary.id,
     })
     expect(partSelect(1).querySelector(`optgroup option[value=${oldHobby.id}]`)).not.toBe(null)
-    expect(saveOf().disabled).toBe(false)
+    await submit()
+    expect(saves()).toBe(1)
   })
 
   describe("moves focus when the pressed button leaves the page", () => {
@@ -1424,6 +1513,15 @@ describe("TransactionEditorScreen, split into parts", () => {
       await press("[data-e2e=transaction-part-remove-2]")
       expect(document.querySelectorAll("[data-e2e=transaction-part]").length).toBe(2)
       expect(focused()).toBe("transaction-part-remove-1")
+    })
+
+    it("starts a new part without errors after a refused Save", async () => {
+      await mount(<Held parts={[part(coffee.id, 600), part(travel.id, 300)]} />)
+      await submit()
+      await press("[data-e2e=transaction-part-add]")
+      expect(rowText(2)).not.toContain(required)
+      expect(rowText(2)).not.toContain(noAmount)
+      expect(focused()).toBe("transaction-part-category-2")
     })
 
     it("goes to the new row's category select on Add a part", async () => {
