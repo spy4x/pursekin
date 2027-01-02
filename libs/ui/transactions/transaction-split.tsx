@@ -19,9 +19,9 @@ type Groups = ReturnType<typeof categoryGroups>
 /** A part with nothing chosen yet. */
 export const NEW_PART = { categoryId: null, amount: null }
 
-/** The ring of a message that takes the focus after a refused save. */
+/** The ring of a message that takes the focus after a refused save, pressed with a mouse or not. */
 const FOCUS_RING =
-  `rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus`
+  `rounded-lg focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-focus`
 
 /** The ids of a part's two fields; the first part's category is the entry's own field. */
 const categoryField = (at: number) =>
@@ -117,13 +117,17 @@ export function useSplit(
     if (!invalid) return true
     setRefusals((count) => count + 1)
     // Without a total there is nothing to add up to: the save itself refuses and names that field.
-    if (!value.amount || value.currency === null) return true
+    const total = value.currency === null
+      ? `transaction-currency`
+      : value.amount
+      ? null
+      : `transaction-amount`
     const lacking = value.parts.flatMap((part, at) => [
       ...(!offered(at) || duplicate(at) ? [categoryField(at)] : []),
       ...(part.amount ? [] : [amountField(at)]),
     ])
-    focusAfter.current = `#${lacking[0] ?? `transaction-parts-left`}`
-    return false
+    focusAfter.current = `#${total ?? lacking[0] ?? `transaction-parts-left`}`
+    return total !== null
   }
   const open = () => {
     setRefusals(0)
@@ -283,7 +287,7 @@ export function SplitParts(props: {
         // Focused by a refused save when only the total is wrong.
         id="transaction-parts-left"
         tabIndex={-1}
-        class={`text-sm ${FOCUS_RING} ${
+        class={`-mx-1 px-1 text-sm ${FOCUS_RING} ${
           left !== null && (left < 0 || (left > 0 && split.refused)) ? `text-danger` : `text-muted`
         }`}
         aria-live="polite"

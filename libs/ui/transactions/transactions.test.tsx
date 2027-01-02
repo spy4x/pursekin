@@ -1410,11 +1410,21 @@ describe("TransactionEditorScreen, split into parts", () => {
   })
 
   it("leaves a missing entry amount or currency to the save, which says so", async () => {
-    for (const over of [{ amount: null }, { amount: 0 }, { currency: null }]) {
+    for (
+      const [over, field] of [
+        [{ amount: null }, "amount"],
+        [{ amount: 0 }, "amount"],
+        [{ currency: null }, "currency"],
+      ] as const
+    ) {
       const saves = await mountSaving([part(coffee.id, 600), part(null, null)], over)
-      await submit()
-      expect(saves()).toBe(1)
-      expect(rowText(1)).toContain(required)
+      for (const press of [1, 2]) {
+        await act(() => saveOf().focus())
+        await submit()
+        expect(saves()).toBe(press)
+        expect(rowText(1)).toContain(required)
+        expect(document.activeElement?.id).toBe(`transaction-${field}`)
+      }
       await act(() => render(null, root!))
     }
   })
@@ -1522,6 +1532,15 @@ describe("TransactionEditorScreen, split into parts", () => {
       expect(rowText(2)).not.toContain(required)
       expect(rowText(2)).not.toContain(noAmount)
       expect(focused()).toBe("transaction-part-category-2")
+    })
+
+    it("shows the remaining parts without errors when one is removed after a refused Save", async () => {
+      await mount(<Held parts={[part(coffee.id, 600), part(travel.id, null), part(null, 100)]} />)
+      await submit()
+      expect(rowText(1)).toContain(noAmount)
+      await press("[data-e2e=transaction-part-remove-0]")
+      expect(rowText(0)).not.toContain(noAmount)
+      expect(rowText(1)).not.toContain(required)
     })
 
     it("goes to the new row's category select on Add a part", async () => {
