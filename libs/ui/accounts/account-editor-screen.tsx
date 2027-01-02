@@ -148,15 +148,22 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
   const { group, account, value, onChange, errors, saving, navigate } = props
   const t = useAppText()
   const canWrite = group.canWrite
-  const name = useRef<HTMLInputElement>(null)
+  // A refused save focuses the first field with an error, in the page's order. `attempt` makes the
+  // same refusal focus again; the errors object is new on every render, so it cannot say that.
+  const [attempt, setAttempt] = useState(0)
+  const fields = useRef<HTMLFieldSetElement>(null)
+  const refused = errors.name
+    ? "account-name"
+    : errors.aliases
+    ? "account-aliases"
+    : errors.currency
+    ? "account-currency"
+    : errors.startingBalance
+    ? "account-starting-balance"
+    : null
   useEffect(() => {
-    if (errors.name) name.current?.focus()
-  }, [errors.name])
-  const startingRow = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!errors.startingBalance) return
-    startingRow.current?.querySelector<HTMLElement>(`#account-starting-balance`)?.focus()
-  }, [errors.startingBalance])
+    if (refused) fields.current?.querySelector<HTMLElement>(`#${refused}`)?.focus()
+  }, [attempt, refused])
   // A crypto account offers only the listed coins, every other kind only ISO currencies.
   const crypto = value.kind === AccountKind.CRYPTO
   // The saved kind decides, not the draft: a kind changed in the form is not saved yet.
@@ -321,11 +328,13 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (account === null || props.dirty) props.onSave?.()
+          if (account !== null && !props.dirty) return
+          props.onSave?.()
+          setAttempt((count) => count + 1)
         }}
       >
         <Stack class={FORM_WIDTH}>
-          <fieldset disabled={!canWrite} class="contents">
+          <fieldset ref={fields} disabled={!canWrite} class="contents">
             <Stack>
               <Field
                 id="account-name"
@@ -334,7 +343,6 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
                 required
               >
                 <Input
-                  ref={name}
                   data-e2e="account-name-input"
                   name="name"
                   autocomplete="off"
@@ -425,7 +433,7 @@ function Editor(props: AccountEditorScreenProps & { group: NotesGroup }): JSX.El
               </Field>
               {/* The test hook stays outside Field, which would wire a wrapper instead of the input. */}
               {startingField && (
-                <div data-e2e="account-starting-balance" ref={startingRow}>
+                <div data-e2e="account-starting-balance">
                   <Field
                     id="account-starting-balance"
                     label={startingLabel}

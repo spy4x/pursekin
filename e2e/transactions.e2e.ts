@@ -90,6 +90,20 @@ test.describe("transactions", () => {
       const amountField = page.locator("[data-e2e=transaction-amount-field]")
       await expect(chosen(page, "account")).toHaveText("\u2068Card\u2069 · \u2068USD\u2069")
       await expect(amountField).toContainText("Currency: US Dollar")
+      // A refused entry left untouched and cancelled opens again without its errors.
+      const cancel = page.locator("[data-e2e=transaction-cancel]")
+      await amount(page).press("Enter")
+      await expect(amount(page)).toHaveAttribute("aria-invalid", "true")
+      await cancel.click()
+      await expect(page).toHaveURL("/transactions")
+      await page.locator("[data-e2e=transaction-new-empty]").click()
+      await expect(amount(page)).toBeFocused()
+      await expect(amount(page)).not.toHaveAttribute("aria-invalid", "true")
+      // Cancel on an edited draft asks first, and Stay keeps the edit.
+      await amount(page).fill("4.50")
+      await cancel.click()
+      await page.getByRole("button", { name: "Keep editing" }).click()
+      await expect(amount(page)).toHaveValue("4.50")
       await page.locator("select[data-e2e=transaction-account]").selectOption({
         label: "\u2068Wallet\u2069 · \u2068EUR\u2069",
       })
