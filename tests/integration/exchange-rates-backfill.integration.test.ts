@@ -143,7 +143,7 @@ Deno.test("statement import queues backfill before oldest stored rate", async ()
     const requests = await openBackfillRequests(sql)
     expect(requests.map((r) => [r.fromDate, r.toDate])).toEqual([[`2023-05-10`, `2026-10-29`]])
 
-    // An import with no rows or newer dates adds no request.
+    // An import with no rows adds no request.
     const emptyId = await insertImportRow(sql, groupId, ownerId, statementImportKind.id)
     await sql.begin(async (tx) => {
       await statementImportKind.commit(tx, [], {
@@ -628,7 +628,10 @@ Deno.test("failed backfill request does not stop later request", async () => {
 
 Deno.test("daily job fills 3 missed working days after worker outage", async () => {
   await withSchema(async (sql) => {
-    await storeRates(sql, [rate(`USD`, `1.1000`, `2026-10-27`)])
+    await storeRates(sql, [
+      rate(`USD`, `1.1000`, `2026-10-27`),
+      rate(`VND`, `28650`, `2026-10-27`, RATE_SOURCES.blend),
+    ])
     const ecbDaily: string[] = []
     const ecbRanges: [string, string][] = []
     const blendDaily: string[] = []
@@ -678,7 +681,7 @@ Deno.test("daily job fills 3 missed working days after worker outage", async () 
     expect(blendRanges).toEqual([[`2026-10-28`, `2026-10-30`]])
     expect(ecbDaily).toEqual([])
     expect(blendDaily).toEqual([])
-    expect(await rowCount(sql)).toBe(7)
+    expect(await rowCount(sql)).toBe(8)
 
     // When latestEcb is today or yesterday (no gap), daily is called instead of timeSeries.
     const saturday = new Date(`2026-10-31T16:00:00Z`)
@@ -688,5 +691,97 @@ Deno.test("daily job fills 3 missed working days after worker outage", async () 
     expect(ecbRanges.length).toBe(1)
     expect(ecbDaily).toEqual([`2026-10-31`])
     expect(blendDaily).toEqual([`2026-10-31`])
+  })
+})
+
+Deno.test("daily job retry after blend failure still fills all missed blend days", async () => {
+  await withSchema(async (sql) => {
+    await storeRates(sql, [
+      rate(`USD`, `1.1000`, `2026-10-27`),
+      rate(`VND`, `28650`, `2026-10-27`, RATE_SOURCES.blend),
+    ])
+    const ecbDaily: string[] = []
+    const blendDaily: string[] = []
+    const blendRanges: [string, string][] = []
+    let failBlend = true
+
+    const setup: RatesSetup = {
+      ecb: {
+        id: RATE_SOURCES.ecb,
+        daily: (date) => {
+          ecbDaily.push(date)
+          return Promise.resolve(found([rate(`USD`, `1.1150`, date)]))
+        },
+        timeSeries: () =>
+          Promise.resolve(found([
+            rate(`USD`, `1.1050`, `2026-10-28`),
+            rate(`USD`, `1.1100`, `2026-10-29`),
+            rate(`USD`, `1.1150`, `2026-10-30`),
+          ])),
+      },
+      blend: {
+        id: RATE_SOURCES.blend,
+        daily: (date) => {
+          blendDaily.push(date)
+          return Promise.resolve(found([rate(`VND`, `28800`, date, RATE_SOURCES.blend)]))
+        },
+        timeSeries: (from, to) => {
+          blendRanges.push([from, to])
+          if (failBlend) {
+            failBlend = false
+            return Promise.resolve({
+              success: false,
+              output: null,
+              error: { source: RATE_SOURCES.blend, code: `unavailable`, message: `down` },
+            })
+          }
+          return Promise.resolve(found([
+            rate(`VND`, `28700`, `2026-10-28`, RATE_SOURCES.blend),
+            rate(`VND`, `28750`, `2026-10-29`, RATE_SOURCES.blend),
+            rate(`VND`, `28800`, `2026-10-30`, RATE_SOURCES.blend),
+          ]))
+        },
+      },
+      fallback: null,
+      coins: null,
+      securities: null,
+    }
+
+    const friday = new Date(`2026-10-30T16:00:00Z`)
+    await expect(
+      ratesFetchJob({ sql, setup, log: () => {}, now: () => friday })(
+        {} as Parameters<JobHandler>[0],
+      ),
+    ).rejects.toThrow(`frankfurter answered unavailable`)
+    // ECB rates stay committed when blend fails.
+    const ecbDates = await sql<{ date: string }[]>`
+      SELECT to_char(rate_date, 'YYYY-MM-DD') AS date FROM exchange_rates
+      WHERE source = ${RATE_SOURCES.ecb} ORDER BY rate_date
+    `
+    expect(ecbDates.map((r) => r.date)).toEqual([
+      `2026-10-27`,
+      `2026-10-28`,
+      `2026-10-29`,
+      `2026-10-30`,
+    ])
+
+    await ratesFetchJob({ sql, setup, log: () => {}, now: () => friday })(
+      {} as Parameters<JobHandler>[0],
+    )
+    expect(blendRanges).toEqual([
+      [`2026-10-28`, `2026-10-30`],
+      [`2026-10-28`, `2026-10-30`],
+    ])
+    expect(blendDaily).toEqual([])
+    const blendDates = await sql<{ date: string }[]>`
+      SELECT to_char(rate_date, 'YYYY-MM-DD') AS date FROM exchange_rates
+      WHERE source = ${RATE_SOURCES.blend} ORDER BY rate_date
+    `
+    expect(blendDates.map((r) => r.date)).toEqual([
+      `2026-10-27`,
+      `2026-10-28`,
+      `2026-10-29`,
+      `2026-10-30`,
+    ])
   })
 })

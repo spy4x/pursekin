@@ -221,18 +221,20 @@ export function ratesFetchJob(deps: RatesJobDeps): JobHandler {
     await storeCoinPrices(deps, setup, at)
     await storeSecurityPrices(deps, setup, at)
     const latestEcb = await rates.latestEcbDate()
-    const gapFrom = latestEcb ? shiftDate(latestEcb, 1) : null
+    const ecbGapFrom = latestEcb ? shiftDate(latestEcb, 1) : null
     const quotes = ecbQuotes()
-    const ecb = gapFrom !== null && gapFrom < today
-      ? await setup.ecb.timeSeries(gapFrom, today, ECB_BASE, quotes)
+    const ecb = ecbGapFrom !== null && ecbGapFrom < today
+      ? await setup.ecb.timeSeries(ecbGapFrom, today, ECB_BASE, quotes)
       : await setup.ecb.daily(today, ECB_BASE, quotes)
     if (!ecb.success) throw new RatesFetchError(ecb.error.source, ecb.error.code)
     await rates.insert(ecb.output.rates, at, refuse)
 
     const free = new Set(ecb.output.rates.map((rate) => rate.quote))
     const blendQuotes = quotes.filter((code) => !free.has(code))
-    const blend = gapFrom !== null && gapFrom < today
-      ? await setup.blend.timeSeries(gapFrom, today, ECB_BASE, blendQuotes)
+    const latestBlend = await rates.latestBlendDate()
+    const blendGapFrom = latestBlend ? shiftDate(latestBlend, 1) : null
+    const blend = blendGapFrom !== null && blendGapFrom < today
+      ? await setup.blend.timeSeries(blendGapFrom, today, ECB_BASE, blendQuotes)
       : await setup.blend.daily(today, ECB_BASE, blendQuotes)
     if (!blend.success) throw new RatesFetchError(blend.error.source, blend.error.code)
     await rates.insert(blend.output.rates, at, refuse)

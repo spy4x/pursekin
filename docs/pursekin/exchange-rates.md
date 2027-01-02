@@ -145,8 +145,8 @@ The admin accounts page counts positions with a stored price and without.
 A server stores rates from the day it first ran. Statement imports, app history imports, household
 imports, changing a household's main currency when it has live entries, and `NO_RATE` refusals on
 creating or updating an entry or transfer ask for the missing days (`tryRequestBackfillBefore` /
-`requestBackfillBefore`). Failure to queue a request never undoes an import, currency change, or
-masks a `NO_RATE` error. Requests that overlap become one, and nothing before 1999-01-04, the
+`requestBackfillBefore`). Failure to queue a request never undoes an import or currency change, and
+never masks a `NO_RATE` error. Requests that overlap become one, and nothing before 1999-01-04, the
 ECB's first day, is asked for. The requests wait in `rate_backfill_requests`.
 
 The worker's `rates.backfill` job (**Past exchange rates** in Jobs) runs every hour at minute 41.
