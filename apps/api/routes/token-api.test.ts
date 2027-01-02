@@ -510,14 +510,23 @@ describe("token API MCP endpoint", () => {
     expect(response.status).toBe(403)
   })
 
-  it("lists the notes' four tools, and none with the notes off and a resource without tools", async () => {
+  it("lists the notes' four tools next to the finance ones only while the notes are on", async () => {
     const names = async (response: Response) =>
       ((await response.json()) as { result: { tools: { name: string }[] } }).result.tools
         .map((tool) => tool.name)
+    const finance = [
+      "list_accounts",
+      "list_categories",
+      "list_entries",
+      "add_expense",
+      "add_income",
+      "list_transfers",
+      "add_transfer",
+    ]
     expect(await names(await mcp(buildApp().app, READER, LIST_TOOLS)))
-      .toEqual(["list_notes", "get_note", "create_note", "update_note"])
+      .toEqual([...finance, "list_notes", "get_note", "create_note", "update_note"])
     const off = buildApp(100, false, NOTES_OFF, [PING_RESOURCE]).app
-    expect(await names(await mcp(off, READER, LIST_TOOLS))).toEqual([])
+    expect(await names(await mcp(off, READER, LIST_TOOLS))).toEqual(finance)
   })
 
   it("runs a tool with the token's actor, group and request id", async () => {

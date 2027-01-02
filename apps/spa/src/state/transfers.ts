@@ -3,10 +3,11 @@ import { ConnectionLostError, describeError, RealtimeRequestError } from "@spy4x
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { type PlanRefusal, readPlanRefusal } from "@domain/billing"
-import { TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
+import { TRANSFER_DELETED_LIST_MAX, TRANSFER_MEMO_MAX_LENGTH } from "@domain/transfers"
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { sentVersion } from "./sent-version.ts"
+import { sameFields as sameEntryFields } from "./transaction-fields.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
 import type { TransactionForm, TransactionFormValue } from "./transactions.ts"
@@ -198,6 +199,8 @@ export function createTransfersStore(
   const loaded = signal(false)
   /** The deleted transfers while that view is shown, else `null`. */
   const deleted = signal<readonly TransferItem[] | null>(null)
+  /** The last read of `deleted` came back at the server's limit, so older ones may be left out. */
+  const deletedFull = signal(false)
   const loading = signal(false)
   const listError = signal<Message | null>(null)
   const listPlan = signal<PlanRefusal | null>(null)
@@ -207,9 +210,13 @@ export function createTransfersStore(
   const pendingId = signal<string | null>(null)
   const undo = signal<TransferUndoOffer | null>(null)
   const byId = computed(() => new Map(transfers.value.map((item) => [item.id, item])))
+  /** Also true while the entry set aside holds changes: this form may have no field for them. */
   const unsaved = computed(() => {
     const current = form.value
-    return current !== null && !sameFields(current, current.base)
+    if (current === null) return false
+    const { entry } = current
+    return !sameFields(current, current.base) ||
+      entry !== undefined && !sameEntryFields(entry, entry.base)
   })
   let reads = 0
   /** The id of the new transfer in the editor: every Save of that draft sends it. */
@@ -252,13 +259,19 @@ export function createTransfersStore(
 
   async function readDeleted(id: string): Promise<void> {
     const rows = await dependencies.fetchDeleted(id)
-    if (groupId.value === id && deleted.value !== null) deleted.value = rows
+    if (groupId.value !== id || deleted.value === null) return
+    deleted.value = rows
+    deletedFull.value = rows.length >= TRANSFER_DELETED_LIST_MAX
   }
 
   /** Shows or hides the deleted transfers; showing them reads them from the server. */
   async function showDeleted(show: boolean): Promise<void> {
     const id = groupId.value
-    if (!show || id === null) return void (deleted.value = null)
+    if (!show || id === null) {
+      deleted.value = null
+      deletedFull.value = false
+      return
+    }
     if (deleted.value === null) deleted.value = []
     listError.value = null
     try {
@@ -565,6 +578,7 @@ export function createTransfersStore(
     transfers.value = []
     loaded.value = false
     deleted.value = null
+    deletedFull.value = false
     loading.value = false
     listError.value = null
     listPlan.value = null
@@ -580,6 +594,7 @@ export function createTransfersStore(
     transfers,
     loaded,
     deleted,
+    deletedFull,
     byId,
     loading,
     listError,

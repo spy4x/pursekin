@@ -1094,6 +1094,19 @@ export default {
     "Movemos {notes} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Movemos {notes} e {tags} de “<value>{from}</value>” para o outro grupo. As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} categoria existia nos dois grupos e agora é uma só.",
+    "many": "{count} de categorias existiam nos dois grupos e agora há só uma de cada.",
+    "other": "{count} categorias existiam nos dois grupos e agora há só uma de cada.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Em {count} categoria, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "many":
+      "Em {count} de categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+    "other":
+      "Em {count} categorias, os dois grupos tinham um orçamento para o mesmo mês. Nesses meses, vale o do outro grupo.",
+  },
   "GroupMoveAll.keep": "Manter o grupo",
   "GroupMoveAll.delete": "Excluir “{name}”…",
   "GroupMoveAll.failed": "Não foi possível mover os dados",
@@ -3438,6 +3451,17 @@ export default {
   "Accounts.valueAsOf": "Valor em {date}",
   "Accounts.balanceAsOf": "Saldo em {date}",
   "Accounts.balanceTooLarge": "Grande demais",
+  "Accounts.savedCopyTitle": "Cópia salva das suas contas",
+  "Accounts.savedCopyBody":
+    "Não foi possível falar com o servidor. Mostrando os saldos e o patrimônio líquido salvos neste dispositivo: {time}. Alterações feitas desde então não aparecem.",
+  "Accounts.waiting": {
+    "one":
+      "{count} alteração nos seus lançamentos está aguardando envio e ainda não entrou nestes saldos.",
+    "many":
+      "{count} de alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+    "other":
+      "{count} alterações nos seus lançamentos estão aguardando envio e ainda não entraram nestes saldos.",
+  },
   "Accounts.updateValue": "Atualizar valor…",
   "Accounts.updateBalance": "Atualizar saldo…",
   "AccountEditor.valueSummary": "Valor {amount} · em {date}",
@@ -3915,8 +3939,6 @@ export default {
   "AssignDialog.categoryRequired": "Escolha uma categoria.",
   "AssignDialog.amount": "Atribuído em {month}",
   "AssignDialog.hint": "Só para {month}. O que sobrar passa para o mês seguinte.",
-  "AssignDialog.parentHint":
-    "Dinheiro para {name} que nenhuma subcategoria cobre. As subcategorias têm envelopes próprios.",
   "AssignDialog.amountRange": "Digite um valor de zero ou mais.",
   "AssignDialog.availableNow": "Disponível agora {amount}",
   "AssignDialog.ready": "Pronto para atribuir {amount}",
@@ -4281,6 +4303,8 @@ export default {
   "Transactions.deletedTitle": "Lançamentos excluídos",
   "Transactions.deletedHint":
     "Lançamentos excluídos são apagados definitivamente após {days} dias.",
+  "Transactions.deletedFull":
+    "Esta lista mostra só os últimos {transactions} lançamentos e as últimas {transfers} transferências. Para recuperar uma importação maior, importe o arquivo dela de novo.",
   "Transactions.deletedEmpty": "Nenhum lançamento excluído",
   "Transactions.back": "Voltar para lançamentos",
   "Transactions.deletedOn": "Excluído <date>{date}</date>",
@@ -4491,6 +4515,8 @@ export default {
   "RecurringEditor.loading": "Carregando o lançamento recorrente…",
   "RecurringEditor.notFound": "Lançamento recorrente não encontrado",
   "RecurringEditor.notFoundHint": "Talvez ele tenha sido excluído ou seja de outra casa.",
+  "RecurringEditor.splitDropped":
+    "A divisão não foi copiada, porque um lançamento recorrente não pode ser dividido. O valor inteiro vai para a categoria abaixo.",
   "RecurringEditor.accountAmountHint":
     "Deixe vazio para converter cada lançamento pela cotação da própria data.",
   "RecurringEditor.repeat": "Repetição",

@@ -587,6 +587,8 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
         {
           count: movedAll.count,
           tags: movedAll.tags,
+          categoriesMerged: movedAll.categoriesMerged,
+          limitsKept: movedAll.limitsKept,
           toName: movedTo?.name ?? null,
         }}
       moveAllRefusal={failure?.action === "moveAll" ? failure.plan ?? null : null}

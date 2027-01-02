@@ -917,7 +917,7 @@ export default {
     "No. A row is skipped as Saved before when the account already has an entry with its bank reference, or else with the same date, amount and memo.",
   "FeaturePageImport.undoQuestion": "Can I undo an import?",
   "FeaturePageImport.undoAnswer":
-    "Yes. Undo import moves every entry and transfer of that import to deleted transactions, where they can be restored for 30 days, and brings back any entry the import turned into a transfer.",
+    "Yes. Undo import moves every entry and transfer of that import to deleted transactions, where they can be restored for 30 days, and brings back any entry the import turned into a transfer. The list of deleted transactions shows only the latest 200 entries and 200 transfers, so after undoing a larger import, import its file again instead.",
   "FeaturePageImport.categoriesQuestion": "Does Pursekin guess the category of each row?",
   "FeaturePageImport.categoriesAnswer":
     "Yes. It remembers the category you chose for each payee and suggests it the next time that payee appears. You can change any row's category before you import.",

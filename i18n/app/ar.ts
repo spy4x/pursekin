@@ -1292,6 +1292,26 @@ export default {
     "نقلنا {notes} من «<value>{from}</value>» إلى المجموعة الأخرى. الملاحظات المحذوفة تبقى في هذه المجموعة، وتُحذف معها إن حذفتها.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "نقلنا {notes} و{tags} من «<value>{from}</value>» إلى المجموعة الأخرى. الملاحظات المحذوفة تبقى في هذه المجموعة، وتُحذف معها إن حذفتها.",
+  "GroupMoveAll.categoriesMerged": {
+    "zero": "لا توجد فئات مشتركة بين المجموعتين.",
+    "one": "فئة واحدة كانت في المجموعتين، ولم يعد لها سوى نسخة واحدة.",
+    "two": "فئتان كانتا في المجموعتين، ولم يعد لكل منهما سوى نسخة واحدة.",
+    "few": "{count} فئات كانت في المجموعتين، ولم يعد لكل منها سوى نسخة واحدة.",
+    "many": "{count} فئة كانت في المجموعتين، ولم يعد لكل منها سوى نسخة واحدة.",
+    "other": "{count} فئة كانت في المجموعتين، ولم يعد لكل منها سوى نسخة واحدة.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "zero": "لا توجد فئة لها ميزانية في المجموعتين للشهر نفسه.",
+    "one":
+      "في فئة واحدة كان للمجموعتين ميزانية للشهر نفسه. في تلك الأشهر تبقى ميزانية المجموعة الأخرى.",
+    "two": "في فئتين كان للمجموعتين ميزانية للشهر نفسه. في تلك الأشهر تبقى ميزانية المجموعة الأخرى.",
+    "few":
+      "في {count} فئات كان للمجموعتين ميزانية للشهر نفسه. في تلك الأشهر تبقى ميزانية المجموعة الأخرى.",
+    "many":
+      "في {count} فئة كان للمجموعتين ميزانية للشهر نفسه. في تلك الأشهر تبقى ميزانية المجموعة الأخرى.",
+    "other":
+      "في {count} فئة كان للمجموعتين ميزانية للشهر نفسه. في تلك الأشهر تبقى ميزانية المجموعة الأخرى.",
+  },
   "GroupMoveAll.keep": "الإبقاء على المجموعة",
   "GroupMoveAll.delete": "حذف «{name}»…",
   "GroupMoveAll.failed": "تعذّر نقل البيانات",
@@ -3711,6 +3731,17 @@ export default {
   "Accounts.valueAsOf": "القيمة في {date}",
   "Accounts.balanceAsOf": "الرصيد في {date}",
   "Accounts.balanceTooLarge": "أكبر من أن يُعرض",
+  "Accounts.savedCopyTitle": "نسخة محفوظة من حساباتك",
+  "Accounts.savedCopyBody":
+    "تعذّر الوصول إلى الخادم. نعرض الأرصدة وصافي الثروة المحفوظة على هذا الجهاز: {time}. التغييرات التي أُجريت منذ ذلك الحين غير موجودة.",
+  "Accounts.waiting": {
+    "zero": "لا تغييرات على معاملاتك في انتظار الإرسال.",
+    "one": "تغيير واحد على معاملاتك في انتظار الإرسال، لذا لا تشمله هذه الأرصدة بعد.",
+    "two": "تغييران على معاملاتك في انتظار الإرسال، لذا لا تشملهما هذه الأرصدة بعد.",
+    "few": "{count} تغييرات على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+    "many": "{count} تغييرًا على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+    "other": "{count} تغيير على معاملاتك في انتظار الإرسال، لذا لا تشملها هذه الأرصدة بعد.",
+  },
   "Accounts.updateValue": "تحديث القيمة…",
   "Accounts.updateBalance": "تحديث الرصيد…",
   "AccountEditor.valueSummary": "القيمة {amount} · في {date}",
@@ -4214,7 +4245,6 @@ export default {
   "AssignDialog.categoryRequired": "اختر فئة.",
   "AssignDialog.amount": "المُخصَّص في {month}",
   "AssignDialog.hint": "لـ {month} فقط. ما يتبقى ينتقل إلى الشهر التالي.",
-  "AssignDialog.parentHint": "مال لـ {name} لا تغطيه أي فئة فرعية. للفئات الفرعية ظروفها الخاصة.",
   "AssignDialog.amountRange": "اكتب مبلغًا يساوي صفرًا أو أكثر.",
   "AssignDialog.availableNow": "المتاح الآن {amount}",
   "AssignDialog.ready": "الجاهز للتخصيص {amount}",
@@ -4614,6 +4644,8 @@ export default {
   "Transactions.showDeleted": "عرض المعاملات المحذوفة",
   "Transactions.deletedTitle": "المعاملات المحذوفة",
   "Transactions.deletedHint": "تُزال المعاملات المحذوفة نهائيًا بعد {days} يومًا.",
+  "Transactions.deletedFull":
+    "تعرض هذه القائمة أحدث {transactions} معاملة وأحدث {transfers} تحويل فقط. لاستعادة استيراد أكبر، استورد ملفه مرة أخرى.",
   "Transactions.deletedEmpty": "لا معاملات محذوفة",
   "Transactions.back": "العودة إلى المعاملات",
   "Transactions.deletedOn": "حُذفت <date>{date}</date>",
@@ -4814,6 +4846,8 @@ export default {
   "RecurringEditor.loading": "جارٍ تحميل المعاملة المتكررة…",
   "RecurringEditor.notFound": "لم يُعثر على المعاملة المتكررة",
   "RecurringEditor.notFoundHint": "ربما حُذفت، أو أنها تتبع منزلًا آخر.",
+  "RecurringEditor.splitDropped":
+    "لم يُنسخ التقسيم لأن المعاملة المتكررة لا يمكن تقسيمها. سيُحتسب المبلغ كاملًا في الفئة أدناه.",
   "RecurringEditor.accountAmountHint": "اتركه فارغًا لتحويل كل معاملة بسعر صرف تاريخها.",
   "RecurringEditor.repeat": "التكرار",
   "RecurringEditor.every": "كل",

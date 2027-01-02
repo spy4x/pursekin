@@ -1177,6 +1177,22 @@ export default {
     "Перенесли {notes} из «<value>{from}</value>» в другую группу. Удалённые заметки остаются в этой группе и удалятся вместе с ней, если вы её удалите.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Перенесли {notes} и {tags} из «<value>{from}</value>» в другую группу. Удалённые заметки остаются в этой группе и удалятся вместе с ней, если вы её удалите.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} категория была в обеих группах, дубликаты мы объединили.",
+    "few": "{count} категории были в обеих группах, дубликаты мы объединили.",
+    "many": "{count} категорий были в обеих группах, дубликаты мы объединили.",
+    "other": "{count} категории были в обеих группах, дубликаты мы объединили.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "В {count} категории у обеих групп был бюджет на один и тот же месяц. На эти месяцы остаётся бюджет другой группы.",
+    "few":
+      "В {count} категориях у обеих групп был бюджет на один и тот же месяц. На эти месяцы остаётся бюджет другой группы.",
+    "many":
+      "В {count} категориях у обеих групп был бюджет на один и тот же месяц. На эти месяцы остаётся бюджет другой группы.",
+    "other":
+      "В {count} категории у обеих групп был бюджет на один и тот же месяц. На эти месяцы остаётся бюджет другой группы.",
+  },
   "GroupMoveAll.keep": "Оставить группу",
   "GroupMoveAll.delete": "Удалить «{name}»…",
   "GroupMoveAll.failed": "Не удалось перенести данные",
@@ -3603,6 +3619,15 @@ export default {
   "Accounts.valueAsOf": "Стоимость на {date}",
   "Accounts.balanceAsOf": "Остаток на {date}",
   "Accounts.balanceTooLarge": "Слишком большая сумма",
+  "Accounts.savedCopyTitle": "Сохранённая копия счетов",
+  "Accounts.savedCopyBody":
+    "Нет связи с сервером. Показаны балансы и чистые активы, сохранённые на этом устройстве: {time}. Изменений, сделанных с тех пор, здесь нет.",
+  "Accounts.waiting": {
+    "one": "{count} изменение в операциях ждёт отправки, поэтому в балансах его пока нет.",
+    "few": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "many": "{count} изменений в операциях ждут отправки, поэтому в балансах их пока нет.",
+    "other": "{count} изменения в операциях ждут отправки, поэтому в балансах их пока нет.",
+  },
   "Accounts.updateValue": "Обновить стоимость…",
   "Accounts.updateBalance": "Обновить остаток…",
   "AccountEditor.valueSummary": "Стоимость {amount} · на {date}",
@@ -4095,8 +4120,6 @@ export default {
   "AssignDialog.categoryRequired": "Выберите категорию.",
   "AssignDialog.amount": "Распределено на месяц {month}",
   "AssignDialog.hint": "Только на месяц {month}. Остаток перейдёт на следующий месяц.",
-  "AssignDialog.parentHint":
-    "Деньги для «{name}», которые не покрывает ни одна подкатегория. У подкатегорий свои конверты.",
   "AssignDialog.amountRange": "Введите сумму от нуля и больше.",
   "AssignDialog.availableNow": "Сейчас доступно {amount}",
   "AssignDialog.ready": "К распределению {amount}",
@@ -4483,6 +4506,8 @@ export default {
   "Transactions.showDeleted": "Показать удалённые операции",
   "Transactions.deletedTitle": "Удалённые операции",
   "Transactions.deletedHint": "Удалённые операции стираются навсегда через {days} дней.",
+  "Transactions.deletedFull":
+    "В этом списке только последние {transactions} операций и {transfers} переводов. Чтобы вернуть импорт побольше, импортируйте его файл ещё раз.",
   "Transactions.deletedEmpty": "Удалённых операций нет",
   "Transactions.back": "Назад к операциям",
   "Transactions.deletedOn": "Удалена <date>{date}</date>",
@@ -4692,6 +4717,8 @@ export default {
   "RecurringEditor.loading": "Загружаем регулярную операцию…",
   "RecurringEditor.notFound": "Регулярная операция не найдена",
   "RecurringEditor.notFoundHint": "Возможно, её удалили, или она относится к другой группе.",
+  "RecurringEditor.splitDropped":
+    "Разбивка не скопирована: регулярную операцию нельзя разбить. Вся сумма попадёт в категорию ниже.",
   "RecurringEditor.accountAmountHint":
     "Оставьте пустым, чтобы каждая операция пересчитывалась по курсу своей даты.",
   "RecurringEditor.repeat": "Повтор",

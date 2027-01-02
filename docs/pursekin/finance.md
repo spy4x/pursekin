@@ -142,6 +142,9 @@ Rules:
   converted at the rate of the entry's date, and an edit that changes none of amount, account,
   currency or date keeps the stored account amount:
   [`deriveAmounts`](../../libs/domain/transactions/+lib.ts).
+- In the editor of an entry or a repeating entry, a new amount or currency drops the saved manual
+  account amount unless the person typed another one:
+  [`entryChange`](../../libs/domain/transactions/+lib.ts).
 - An expense takes an expense category. An income takes an income category, or an expense one as a
   refund: [`categoryFitsKind`](../../libs/domain/transactions/+lib.ts).
 - The account and category must be the household's, archived ones allowed:
@@ -205,8 +208,8 @@ Rules:
   limit: [`assertBudgetCategory`](../../libs/domain/budgets/+lib.ts).
 - Under envelopes, money moves out of an archived category's envelope but never into one:
   [`BudgetRepository.move`](../../libs/domain/budgets/+lib.ts).
-- A move changes only the category's own envelope, so the move dialog shows a parent without its
-  subcategories, while its row on the page shows them together:
+- A move or an assignment changes only the category's own envelope, so both dialogs show a parent
+  without its subcategories, while its row on the page shows them together:
   [`ownFigures`](../../libs/domain/budgets/+lib.ts).
 - A subcategory's limit may not pass its parent's less its siblings', and a parent's own limit may
   not fall below its children's sum: [`assertBudgetFits`](../../libs/domain/budgets/+lib.ts) and

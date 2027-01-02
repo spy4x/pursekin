@@ -382,8 +382,41 @@ describe(`an entry form's change`, () => {
     expect(entryChange(converted, { currency: `EUR` }, references).accountAmount).toBe(null)
   })
 
-  it(`keeps the account amount when the currency stays another than the account's`, () => {
-    expect(entryChange(converted, { currency: `GBP` }, references).accountAmount).toBe(900)
+  for (const change of [{ amount: 5000 }, { currency: `GBP` }]) {
+    const field = change.amount ? `amount` : `currency`
+    it(`drops the saved account amount when the ${field} changes, and restores it on the way back`, () => {
+      const changed = entryChange(converted, change, references, converted)
+      expect(changed).toMatchObject({ ...change, accountAmount: null })
+      const back = { [field]: converted[field] }
+      expect(entryChange(changed, back, references, converted)).toEqual(converted)
+    })
+
+    it(`keeps an account amount typed since opening when the ${field} changes`, () => {
+      const typed = { ...converted, accountAmount: 450 }
+      expect(entryChange(typed, change, references, converted).accountAmount).toBe(450)
+      const together = { ...change, accountAmount: 900 }
+      expect(entryChange(converted, together, references, converted).accountAmount).toBe(900)
+    })
+
+    it(`keeps the account amount typed on a new entry when the ${field} changes`, () => {
+      expect(entryChange(converted, change, references).accountAmount).toBe(900)
+    })
+  }
+
+  it(`restores the saved account amount only on the saved account and currency`, () => {
+    const moved = { ...converted, amount: 5000, accountAmount: null }
+    for (const other of [{ accountId: `pounds` }, { currency: `GBP` }]) {
+      expect(
+        entryChange({ ...moved, ...other }, { amount: 10000 }, references, converted)
+          .accountAmount,
+      ).toBe(null)
+    }
+  })
+
+  it(`keeps the saved account amount, or its absence, when another field changes`, () => {
+    expect(entryChange(converted, { memo: `Bonus` }, references, converted).accountAmount).toBe(900)
+    const emptied = { ...converted, accountAmount: null }
+    expect(entryChange(emptied, { memo: `Bonus` }, references, converted).accountAmount).toBe(null)
   })
 
   it(`drops the account amount when the currency is cleared`, () => {
