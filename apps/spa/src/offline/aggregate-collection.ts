@@ -10,8 +10,8 @@ import type { AggregateCache } from "./aggregate-cache.ts"
 /**
  * What every offline-writable kind shares (ADR 003, level 3): the definition the library builds
  * its queue from, and the parts of the store wrapper that submit a write and read the overlay. A
- * kind (`notes-collection.ts`, `tags-collection.ts`) passes only its own commands, error codes,
- * fields and row.
+ * kind (`notes-collection.ts`, `tags-collection.ts`, `transactions-collection.ts`,
+ * `transfers-collection.ts`) passes only its own commands, error codes, fields and row.
  */
 
 /** What a row queued here has in common in every kind: the server has not seen it, so version 0. */

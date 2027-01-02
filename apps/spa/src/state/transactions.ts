@@ -13,6 +13,7 @@ import {
   TransactionKind,
 } from "@domain/transactions"
 import type { Message } from "@ui/shell/message.ts"
+import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
 import { clearUnfitParts, partLacksCategory, partsPayload } from "./transaction-parts.ts"
@@ -304,6 +305,7 @@ export function createTransactionsStore(
     return current !== null && !sameFields(current, current.base)
   })
   let reads = 0
+  let saves = 0
   /** Text from the search palette that the next new entry's form takes ({@link fillTyped}). */
   let typed: string | null = null
   /** The id of the new entry in the editor: every Save of that draft sends it, so a retry is the same create. */
@@ -416,7 +418,7 @@ export function createTransactionsStore(
   /**
    * Takes what the person changed, kept consistent by {@link entryChange}: the category, the
    * currency and the stated account amount follow the kind, the account and the amount. A new
-   * account, currency or date drops the rate prompt.
+   * account, currency or date drops the rate prompt, and a changed field drops its error.
    */
   function change(next: Partial<TransactionFormValue>): void {
     const current = form.value
@@ -426,6 +428,7 @@ export function createTransactionsStore(
       ...changed,
       parts: clearUnfitParts(changed.parts, changed.kind, references.categoryKind),
     }
+    formErrors.value = errorsAfterChange(formErrors.value, current, form.value)
     if (
       (next.accountId !== undefined && next.accountId !== current.accountId) ||
       (next.currency !== undefined && next.currency !== current.currency) ||
@@ -520,11 +523,14 @@ export function createTransactionsStore(
     if (!forGroup || !current || saving.value) return null
     const fields = validated(current)
     if (!fields) return null
+    const sentDraft = draftId
+    const run = ++saves
+    const sameForm = () => groupId.value === forGroup && form.value === current
     saving.value = true
     formErrors.value = NO_ERRORS
     try {
       const { transaction } = current.id === null
-        ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
+        ? await dependencies.create({ groupId: forGroup, id: sentDraft, ...fields })
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
@@ -537,33 +543,34 @@ export function createTransactionsStore(
           ...fields,
         })
       if (groupId.value === forGroup) keep(transaction)
-      if (current.id === null) draftId = dependencies.newId()
-      form.value = toForm(transaction)
+      if (current.id === null && draftId === sentDraft) draftId = dependencies.newId()
+      if (sameForm()) form.value = toForm(transaction)
       return transaction
     } catch (cause) {
-      formErrors.value = await refusal(cause, current)
+      if (!sameForm()) return null
+      const code = transactionCode(cause)
+      if (code === "VERSION_CONFLICT" || code === "TRANSACTION_NOT_FOUND") {
+        await refresh()
+        if (!sameForm()) return null
+        const latest = current.id === null ? undefined : byId.value.get(current.id)
+        const msg = latest && code === "VERSION_CONFLICT"
+          ? TRANSACTION_MESSAGES.conflict
+          : TRANSACTION_MESSAGES.gone
+        form.value = latest ? toForm(latest) : null
+        formErrors.value = { ...NO_ERRORS, form: msg }
+      } else {
+        if (code === "ID_ALREADY_EXISTS" && draftId === sentDraft) draftId = dependencies.newId()
+        formErrors.value = refusal(cause, current, code)
+      }
       return null
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
   /** What a refused or failed write says, each reason under its field. */
-  async function refusal(cause: unknown, current: TransactionForm): Promise<TransactionFormErrors> {
-    const code = transactionCode(cause)
+  function refusal(cause: unknown, current: TransactionForm, code: string | null) {
     switch (code) {
-      case "VERSION_CONFLICT":
-      case "TRANSACTION_NOT_FOUND": {
-        await refresh()
-        const latest = current.id === null ? undefined : byId.value.get(current.id)
-        form.value = latest ? toForm(latest) : null
-        return {
-          ...NO_ERRORS,
-          form: latest && code === "VERSION_CONFLICT"
-            ? TRANSACTION_MESSAGES.conflict
-            : TRANSACTION_MESSAGES.gone,
-        }
-      }
       case "NO_RATE":
         return {
           ...NO_ERRORS,
@@ -585,8 +592,6 @@ export function createTransactionsStore(
       case "ROLE_INSUFFICIENT":
         return { ...NO_ERRORS, form: TRANSACTION_MESSAGES.role }
       case "ID_ALREADY_EXISTS":
-        // The id was used for another entry: the next Save sends a new one.
-        draftId = dependencies.newId()
         return { ...NO_ERRORS, form: TRANSACTION_MESSAGES.create }
     }
     const plan = planRefusal(cause)
@@ -694,6 +699,7 @@ export function createTransactionsStore(
 
   function reset(): void {
     reads++
+    saves++
     groupId.value = null
     transactions.value = []
     loaded.value = false

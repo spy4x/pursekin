@@ -29,7 +29,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy: what is kept about your household`,
   description: `What Pursekin's cloud stores about your household's money, who sees it, which ` +
     `companies handle it, how long it stays and how to delete it.`,
-  updated: `2026-12-31`,
+  updated: `2027-01-02`,
 } as const
 
 /** A group's heading inside a section: `LegalPage` styles `h2` only. */
@@ -99,7 +99,7 @@ export default define.page(function Privacy({ state }) {
       <p>
         Your household's data is stored in Vietnam, on a server NeatSoft runs itself, so no hosting
         company holds it. Its encrypted backups are kept on NeatSoft's own machines, in Vietnam too.
-        Your requests reach that server through one that NeatSoft rents from Hetzner in Singapore,
+        Your requests reach that server through one that NeatSoft rents from Hetzner in Germany,
         which passes them on. Once Pursekin has more paying households, it moves to a dedicated
         server at Hetzner in the European Union, and this page changes before it does.
       </p>
@@ -172,6 +172,12 @@ export default define.page(function Privacy({ state }) {
       <h3 class={GROUP}>Always</h3>
       <ul>
         <li>
+          <strong>Hetzner</strong>{" "}
+          (Germany): requests to Pursekin pass through a server NeatSoft rents from Hetzner in
+          Germany on their way to NeatSoft's own server in Vietnam, so HTTPS ends there for a moment
+          before going on encrypted. No household data is stored there.
+        </li>
+        <li>
           <strong>Stripe</strong>{" "}
           (United States): takes payments, and its service Link acts as the merchant of record.
           Stripe and Link receive your email address, card and billing address, never your finances.
@@ -196,7 +202,7 @@ export default define.page(function Privacy({ state }) {
         </li>
         {state.analytics && (
           <li>
-            I use <strong>Umami</strong> on my own server for{" "}
+            I use <strong>Umami</strong>, which I host myself on that Hetzner server, for{" "}
             <a href="#website">website and app statistics</a>.
           </li>
         )}
@@ -390,9 +396,9 @@ export default define.page(function Privacy({ state }) {
         ? (
           <>
             <p>
-              This website counts visits with Umami, which I host myself, so the numbers reach no
-              other company. It sets no cookies and stores nothing that names you: no IP address, no
-              email address, and nothing that follows you to other sites.
+              This website counts visits with Umami, which I host myself on the Hetzner server, so
+              no analytics company receives them. It sets no cookies and stores nothing that names
+              you: no IP address, no email address, and nothing that follows you to other sites.
             </p>
             <p>
               For each page it records the address of the page, the site you came from, your
@@ -473,6 +479,11 @@ export default define.page(function Privacy({ state }) {
         <li>
           31 December 2026: the receipts you attach to a transaction, and that the operators see
           that transaction's memo next to the file.
+        </li>
+        <li>
+          2 January 2027: added Hetzner in Germany for passing requests on to NeatSoft's server and
+          for hosting website and app statistics, and corrected where that server sits from
+          Singapore to Germany.
         </li>
       </ul>
       <p>

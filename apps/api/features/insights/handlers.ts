@@ -1,4 +1,5 @@
 import type { QueryHandler } from "@spy4x/platform/cqrs"
+import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { type ChatClient, chatJson, type SpendGuard } from "@spy4x/integrations/llm"
 import { isoDateInTz } from "@spy4x/time/tz"
 import { endOfMonth, shiftMonth, startOfMonth } from "@spy4x/time/date"
@@ -37,6 +38,10 @@ export interface InsightsHandlerDependencies {
   ledgerMonths(groupId: string, currency: string, from: string, to: string): Promise<Ledger[]>
   /** The `budget.month` handler, so a month's bars are the Budgets screen's. */
   budgetMonth(query: BudgetMonthQuery): Promise<{ budgets: BudgetMonth }>
+  /** `TransactionRepository.firstDate`: the household's earliest entry date, or `null`. */
+  firstEntryDate(groupId: string): Promise<string | null>
+  /** Stored exchange rate from `base` to `quote` as of `date`, or `null` when missing. */
+  rate(base: string, quote: string, date: string): Promise<ExchangeRate | null>
   /** The household's time zone, the one its months are cut in. */
   timeZoneOf(groupId: string): Promise<string | null>
   /** The person's interface language from their preferences, `null` when it follows the device. */
@@ -83,7 +88,7 @@ export function createInsightsReviewHandler(
       { length: 6 },
       (_, index) => shiftMonth(lastMonthStart, index - 5).slice(0, 7),
     )
-    const [ledgers, budgets, categories, recurring] = await Promise.all([
+    const [ledgers, budgets, categories, recurring, firstEntryDate] = await Promise.all([
       dependencies.ledgerMonths(
         data.groupId,
         household.baseCurrency,
@@ -99,8 +104,35 @@ export function createInsightsReviewHandler(
       ),
       source.categories(data.groupId),
       source.recurringExpenses(data.groupId),
+      dependencies.firstEntryDate(data.groupId),
     ])
-    const facts = buildInsightFacts({ lastMonth, today, ledgers, budgets, categories, recurring })
+    const foreignCurrencies = [
+      ...new Set(
+        recurring
+          .map((rule) => rule.currency)
+          .filter((code) => code !== household.baseCurrency),
+      ),
+    ]
+    const rateEntries = await Promise.all(
+      foreignCurrencies.map(async (code) =>
+        [code, await dependencies.rate(code, household.baseCurrency, today)] as const
+      ),
+    )
+    const rates = new Map<string, ExchangeRate>()
+    for (const [code, value] of rateEntries) {
+      if (value !== null) rates.set(code, value)
+    }
+    const facts = buildInsightFacts({
+      lastMonth,
+      today,
+      ledgers,
+      budgets,
+      categories,
+      recurring,
+      firstEntryDate,
+      baseCurrency: household.baseCurrency,
+      rates,
+    })
     if (facts.length === 0) return { findings: [] }
 
     const language = (await dependencies.language(data.actor.userId)) ?? data.language ?? `en`

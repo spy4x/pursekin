@@ -925,6 +925,9 @@ export default {
   "ImportStatement.rowNoAmount": "Las salidas y las entradas están vacías.",
   "ImportStatement.rowBothAmounts":
     "Las salidas y las entradas tienen valor. Una fila solo puede tener una de las dos.",
+  "ImportStatement.chooseDateOrder": "Elegir el orden de fecha",
+  "ImportStatement.dateOrderAmbiguous": "Elige qué lectura corresponde a {value}.",
+  "ImportStatement.rowBadCurrency": "«{value}» no es un código de moneda de 3 letras, como EUR.",
   "ImportHistory.title": "Importar desde otra app",
   "ImportHistory.apps": "Sube el archivo de exportación de una de estas apps:",
   "ImportHistory.exportFirefly": "su exportación de movimientos en CSV",
@@ -1082,29 +1085,18 @@ export default {
   "GroupMembers.removeFailed": "No se pudo quitar al miembro",
   "GroupMembers.leaveFailed": "No se pudo salir del grupo",
   "GroupMoveAll.explanation":
-    "Todas las notas y etiquetas de «<value>{name}</value>» pasan al grupo que elijas, y los miembros de este grupo dejan de verlas. Los miembros del otro grupo las verán al instante. Cada nota conserva su historial de cambios. Si algo falla, no se mueve nada.",
+    "Todo lo que hay en «<value>{name}</value>» pasa al grupo que elijas, incluidas cuentas, movimientos, transferencias, presupuestos, metas, movimientos recurrentes, categorías y etiquetas. Los miembros de este grupo dejan de verlo y los del otro grupo lo ven al instante. Los movimientos y las transferencias eliminados también pasan, y allí aún se pueden restaurar. Si los dos grupos tienen un presupuesto para la misma categoría y el mismo mes, solo se queda el del otro grupo. Si algo falla, no se mueve nada.",
   "GroupMoveAll.to": "Mover todo a",
   "GroupMoveAll.cancel": "Cancelar",
   "GroupMoveAll.moving": "Moviendo…",
   "GroupMoveAll.submit": "Mover todo",
-  "GroupMoveAll.notes": {
-    "one": "{count} nota",
-    "many": "{count} notas",
-    "other": "{count} notas",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} etiqueta",
-    "many": "{count} etiquetas",
-    "other": "{count} etiquetas",
-  },
-  "GroupMoveAll.done":
-    "Se movieron {notes} de «<value>{from}</value>» a «<value>{to}</value>». Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
-  "GroupMoveAll.doneWithTags":
-    "Se movieron {notes} y {tags} de «<value>{from}</value>» a «<value>{to}</value>». Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
-  "GroupMoveAll.doneUnnamed":
-    "Se movieron {notes} de «<value>{from}</value>» al otro grupo. Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "Se movieron {notes} y {tags} de «<value>{from}</value>» al otro grupo. Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
+  "GroupMoveAll.done": "Se movió todo de «<value>{from}</value>» a «<value>{to}</value>».",
+  "GroupMoveAll.doneUnnamed": "Se movió todo de «<value>{from}</value>» al otro grupo.",
+  "GroupMoveAll.includes": "Esto incluye {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Los movimientos y las transferencias eliminados también se movieron y están incluidos en el recuento.",
+  "GroupMoveAll.deletedNotes":
+    "Las notas eliminadas se quedan en este grupo y se irán con él si lo eliminas.",
   "GroupMoveAll.categoriesMerged": {
     "one": "{count} categoría estaba en los dos grupos y ahora es una sola.",
     "many": "{count} categorías estaban en los dos grupos y ahora hay una sola de cada una.",
@@ -3100,11 +3092,11 @@ export default {
   "AccountDelete.checking": "Revisando tu cuenta de usuario…",
   "AccountDelete.explain": {
     "one":
-      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} día. Inicia sesión antes para restaurar tu cuenta de usuario. Las notas que escribiste en grupos de otras personas se quedan allí, firmadas como «Usuario eliminado».",
+      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} día. Inicia sesión antes para restaurar tu cuenta de usuario. Lo que añadiste en grupos de otras personas se queda allí, incluidos movimientos, transferencias, presupuestos y notas, a nombre de «Usuario eliminado».",
     "many":
-      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} días. Inicia sesión antes para restaurar tu cuenta de usuario. Las notas que escribiste en grupos de otras personas se quedan allí, firmadas como «Usuario eliminado».",
+      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} días. Inicia sesión antes para restaurar tu cuenta de usuario. Lo que añadiste en grupos de otras personas se queda allí, incluidos movimientos, transferencias, presupuestos y notas, a nombre de «Usuario eliminado».",
     "other":
-      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} días. Inicia sesión antes para restaurar tu cuenta de usuario. Las notas que escribiste en grupos de otras personas se quedan allí, firmadas como «Usuario eliminado».",
+      "Se cerrará tu sesión en todos los dispositivos al instante. Tu cuenta de usuario y los grupos que solo usas tú se eliminarán para siempre en {count} días. Inicia sesión antes para restaurar tu cuenta de usuario. Lo que añadiste en grupos de otras personas se queda allí, incluidos movimientos, transferencias, presupuestos y notas, a nombre de «Usuario eliminado».",
   },
   "AccountDelete.deleting": "Eliminando…",
   "AccountDelete.blocked":

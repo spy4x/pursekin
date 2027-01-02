@@ -694,6 +694,9 @@ export default {
   "ImportStatement.rowBadAmount": "“{value}”不是数字。请检查数字格式。",
   "ImportStatement.rowNoAmount": "支出和收入都为空。",
   "ImportStatement.rowBothAmounts": "支出和收入都已填写。每行只能有其中一个。",
+  "ImportStatement.chooseDateOrder": "选择日期顺序",
+  "ImportStatement.dateOrderAmbiguous": "请选择与 {value} 相符的解读方式。",
+  "ImportStatement.rowBadCurrency": "“{value}”不是类似 EUR 的 3 位货币代码。",
   "ImportHistory.title": "从其他应用导入",
   "ImportHistory.apps": "上传以下任一应用的导出文件：",
   "ImportHistory.exportFirefly": "交易的 CSV 导出文件",
@@ -828,25 +831,16 @@ export default {
   "GroupMembers.removeFailed": "无法移除成员",
   "GroupMembers.leaveFailed": "无法退出群组",
   "GroupMoveAll.explanation":
-    "“<value>{name}</value>”中的所有笔记和标签都会移到你选择的群组，本群组的成员将不再看到它们，另一个群组的成员会立即看到。每条笔记都会保留编辑历史。只要有一项失败，就什么都不会移动。",
+    "“<value>{name}</value>”中的所有内容都会移到你选择的群组，包括账户、交易、转账、预算、储蓄目标、定期交易、分类和标签。本群组的成员将不再看到它们，另一个群组的成员会立即看到。已删除的交易和转账也会一起移动，仍可在那里恢复。如果两个群组在同一分类、同一月份都有预算，只保留另一个群组的预算。只要有一项失败，就什么都不会移动。",
   "GroupMoveAll.to": "全部移到",
   "GroupMoveAll.cancel": "取消",
   "GroupMoveAll.moving": "正在移动…",
   "GroupMoveAll.submit": "全部移动",
-  "GroupMoveAll.notes": {
-    "other": "{count} 条笔记",
-  },
-  "GroupMoveAll.tags": {
-    "other": "{count} 个标签",
-  },
-  "GroupMoveAll.done":
-    "已将 {notes} 从“<value>{from}</value>”移到“<value>{to}</value>”。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneWithTags":
-    "已将 {notes} 和 {tags} 从“<value>{from}</value>”移到“<value>{to}</value>”。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneUnnamed":
-    "已将 {notes} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "已将 {notes} 和 {tags} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
+  "GroupMoveAll.done": "已将“<value>{from}</value>”中的所有内容移到“<value>{to}</value>”。",
+  "GroupMoveAll.doneUnnamed": "已将“<value>{from}</value>”中的所有内容移到另一个群组。",
+  "GroupMoveAll.includes": "其中包括 {items}。",
+  "GroupMoveAll.deletedEntries": "已删除的交易和转账也已移动，并计入以上数量。",
+  "GroupMoveAll.deletedNotes": "已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
   "GroupMoveAll.categoriesMerged": {
     "other": "有 {count} 个分类在两个群组中都存在，现已各自合并为一个。",
   },
@@ -2474,7 +2468,7 @@ export default {
   "AccountDelete.checking": "正在检查你的账号…",
   "AccountDelete.explain": {
     "other":
-      "你会立即在所有设备上退出登录。你的账号以及只有你在使用的群组将在 {count} 天后被永久删除。在此之前登录即可恢复你的账号。你在他人群组中写的笔记会保留，作者显示为“已删除的用户”。",
+      "你会立即在所有设备上退出登录。你的账号以及只有你在使用的群组将在 {count} 天后被永久删除。在此之前登录即可恢复你的账号。你在他人群组中添加的内容（包括交易、转账、预算和笔记）会保留，作者显示为“已删除的用户”。",
   },
   "AccountDelete.deleting": "正在删除…",
   "AccountDelete.blocked": "删除账号前，请先逐一处理以下事项。",

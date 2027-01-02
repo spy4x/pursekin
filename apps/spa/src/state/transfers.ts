@@ -219,6 +219,7 @@ export function createTransfersStore(
       entry !== undefined && !sameEntryFields(entry, entry.base)
   })
   let reads = 0
+  let saves = 0
   /** The id of the new transfer in the editor: every Save of that draft sends it. */
   let draftId = ""
   const currency = (id: string | null) => id === null ? undefined : references.accountCurrency(id)
@@ -410,11 +411,14 @@ export function createTransfersStore(
     if (!forGroup || !current || saving.value) return null
     const fields = validated(current)
     if (!fields) return null
+    const sentDraft = draftId
+    const run = ++saves
+    const sameForm = () => groupId.value === forGroup && form.value === current
     saving.value = true
     formErrors.value = NO_TRANSFER_ERRORS
     try {
       const { transfer } = current.id === null
-        ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
+        ? await dependencies.create({ groupId: forGroup, id: sentDraft, ...fields })
         : await dependencies.update({
           groupId: forGroup,
           id: current.id,
@@ -426,24 +430,32 @@ export function createTransfersStore(
           ...fields,
         })
       if (groupId.value === forGroup) keep(transfer)
-      if (current.id === null) draftId = dependencies.newId()
-      form.value = toForm(transfer)
+      if (current.id === null && draftId === sentDraft) draftId = dependencies.newId()
+      if (sameForm()) form.value = toForm(transfer)
       return transfer
     } catch (cause) {
-      formErrors.value = await refusal(cause, current)
+      if (!sameForm()) return null
+      const errors = await refusal(cause, current, forGroup, sentDraft)
+      if (errors !== null) formErrors.value = errors
       return null
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
   /** What a refused or failed write says, each reason under its field. */
-  async function refusal(cause: unknown, current: TransferForm): Promise<TransferFormErrors> {
+  async function refusal(
+    cause: unknown,
+    current: TransferForm,
+    forGroup: string,
+    sentDraft: string,
+  ): Promise<TransferFormErrors | null> {
     const code = refusalCode(cause)
     switch (code) {
       case "VERSION_CONFLICT":
       case "TRANSFER_NOT_FOUND": {
         await refresh()
+        if (groupId.value !== forGroup || form.value !== current) return null
         const latest = current.id === null ? undefined : byId.value.get(current.id)
         form.value = latest ? toForm(latest) : null
         return {
@@ -469,7 +481,7 @@ export function createTransfersStore(
         return { ...NO_TRANSFER_ERRORS, form: TRANSFER_MESSAGES.role }
       case "ID_ALREADY_EXISTS":
         // The id was used for another transfer: the next Save sends a new one.
-        draftId = dependencies.newId()
+        if (draftId === sentDraft) draftId = dependencies.newId()
         return { ...NO_TRANSFER_ERRORS, form: TRANSFER_MESSAGES.create }
     }
     const plan = planRefusal(cause)
@@ -574,6 +586,7 @@ export function createTransfersStore(
 
   function reset(): void {
     reads++
+    saves++
     groupId.value = null
     transfers.value = []
     loaded.value = false
