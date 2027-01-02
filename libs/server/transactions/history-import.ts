@@ -56,7 +56,7 @@ import {
 import { err, ok, type Result } from "@spy4x/platform/universal/result"
 import { hasUnsafeTextCharacters } from "@spy4x/platform/universal/text"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { recordTombstones } from "@server/groups/group-changes.ts"
+import { CHANGES_PAGE_LIMIT, recordTombstones } from "@server/groups/group-changes.ts"
 import { cellOf, importKind, type ImportRow } from "@server/imports/import-kind.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
 import { countPlanTransactions } from "./plan-count.ts"
@@ -126,6 +126,26 @@ export const historyReads = new AsyncMutex()
 
 /** Rows one write inserts: well under Postgres's 65,535 parameters at sixteen columns a row. */
 const WRITE_BATCH = 1_000
+
+/**
+ * Advances the group's change sequence past `lastSequence` when a batch spans more than one
+ * sequence, so later writes receive strictly higher sequences. Runs inside the caller's
+ * transaction while the group row is locked.
+ */
+async function advanceGroupSequence(
+  tx: postgres.TransactionSql,
+  groupId: string,
+  lastSequence: bigint,
+): Promise<void> {
+  await tx`
+    UPDATE groups
+    SET next_change_sequence = GREATEST(
+      next_change_sequence,
+      ${(lastSequence + 1n).toString()}::bigint
+    )
+    WHERE id = ${groupId}
+  `
+}
 
 /** The category of an entry the export files under none. */
 export const UNCATEGORIZED = `Uncategorized`
@@ -270,6 +290,12 @@ export const historyImportKind = importKind<HistoryValue>({
           `most ${CATEGORY_MAX_STORED}, archived ones included`,
       )
     }
+    const first = BigInt(context.changeSequence)
+    let written = 0
+    // Accounts and categories are stamped first (at most 200 total, well below one page), so a
+    // device stopping after page 1 already has every account and category later pages reference.
+    const nextSequence = () =>
+      (first + BigInt(Math.floor(written++ / CHANGES_PAGE_LIMIT))).toString()
     const accountIds: string[] = []
     for (const account of plan.accounts) {
       const id = uuidV7()
@@ -281,7 +307,7 @@ export const historyImportKind = importKind<HistoryValue>({
         ) VALUES (
           ${id}, ${context.groupId}, ${account.name}, ${account.kind}, ${account.currency}, 0,
           ${account.iban === null ? [] : [account.iban]}::text[],
-          ${context.changeSequence}::bigint, ${context.actorId}, ${context.actorId}
+          ${nextSequence()}::bigint, ${context.actorId}, ${context.actorId}
         )
       `
     }
@@ -295,7 +321,7 @@ export const historyImportKind = importKind<HistoryValue>({
           updated_by_user_id
         ) VALUES (
           ${id}, ${context.groupId}, ${category.name}, ${category.kind}, ${DEFAULT_CATEGORY_ICON},
-          ${NEW_CATEGORY_COLOR}, ${context.changeSequence}::bigint, ${context.actorId},
+          ${NEW_CATEGORY_COLOR}, ${nextSequence()}::bigint, ${context.actorId},
           ${context.actorId}
         )
       `
@@ -304,9 +330,10 @@ export const historyImportKind = importKind<HistoryValue>({
       await tx`
         UPDATE categories
         SET archived_at = NULL, version = version + 1, updated_by_user_id = ${context.actorId},
-            updated_at = CURRENT_TIMESTAMP, change_sequence = ${context.changeSequence}::bigint
+            updated_at = CURRENT_TIMESTAMP, change_sequence = ${first.toString()}::bigint
         WHERE group_id = ${context.groupId} AND id IN ${tx(revivedIds)}
       `
+      written += revivedIds.length
     }
     // A household whose plan lapsed has no room: it keeps reading, but adds nothing.
     const { maxAccounts, maxCategories, maxTransactions } = context.allowances
@@ -327,7 +354,7 @@ export const historyImportKind = importKind<HistoryValue>({
         group_id: context.groupId,
         memo: value.memo,
         date: value.date,
-        change_sequence: context.changeSequence,
+        change_sequence: nextSequence(),
         created_by_user_id: context.actorId,
         updated_by_user_id: context.actorId,
         converted: false,
@@ -360,6 +387,10 @@ export const historyImportKind = importKind<HistoryValue>({
     for (let start = 0; start < transfers.length; start += WRITE_BATCH) {
       await tx`INSERT INTO transfers ${tx(transfers.slice(start, start + WRITE_BATCH))}`
     }
+    const last = written > 0
+      ? first + BigInt(Math.floor((written - 1) / CHANGES_PAGE_LIMIT))
+      : first
+    if (last > first) await advanceGroupSequence(tx, context.groupId, last)
     if (maxTransactions !== null && values.length > 0) {
       const used = await countPlanTransactions(tx, context.groupId) - 1
       assertRoomFor(`maxTransactions`, maxTransactions, used, context.role)
@@ -375,14 +406,18 @@ export const historyImportKind = importKind<HistoryValue>({
   },
   async undo(tx, ids, context) {
     // As the entry's and the transfer's delete do, for many at once: each live one of this batch
-    // goes to the deleted list with its version grown by one and its tombstone.
-    for (let start = 0; start < ids.length; start += WRITE_BATCH) {
-      const batch = ids.slice(start, start + WRITE_BATCH)
+    // goes to the deleted list with its version grown by one and its tombstone. Chunked by
+    // CHANGES_PAGE_LIMIT so each page of tombstones stays within one sync page.
+    let seq = BigInt(context.changeSequence)
+    let lastSeq = seq
+    for (let start = 0; start < ids.length; start += CHANGES_PAGE_LIMIT) {
+      const batch = ids.slice(start, start + CHANGES_PAGE_LIMIT)
+      const sequence = seq.toString()
       const entries = await tx<{ id: string }[]>`
         UPDATE transactions
         SET deleted_at = CURRENT_TIMESTAMP, version = version + 1,
             updated_by_user_id = ${context.actorId}, updated_at = CURRENT_TIMESTAMP,
-            change_sequence = ${context.changeSequence}::bigint
+            change_sequence = ${sequence}::bigint
         WHERE group_id = ${context.groupId} AND import_batch_id = ${context.importId}
           AND deleted_at IS NULL AND id IN ${tx(batch)}
         RETURNING id
@@ -392,13 +427,13 @@ export const historyImportKind = importKind<HistoryValue>({
         context.groupId,
         `transactions`,
         entries.map((row) => row.id),
-        context.changeSequence,
+        sequence,
       )
       const transfers = await tx<{ id: string }[]>`
         UPDATE transfers
         SET deleted_at = CURRENT_TIMESTAMP, version = version + 1,
             updated_by_user_id = ${context.actorId}, updated_at = CURRENT_TIMESTAMP,
-            change_sequence = ${context.changeSequence}::bigint
+            change_sequence = ${sequence}::bigint
         WHERE group_id = ${context.groupId} AND deleted_at IS NULL AND id IN ${tx(batch)}
         RETURNING id
       `
@@ -407,8 +442,12 @@ export const historyImportKind = importKind<HistoryValue>({
         context.groupId,
         `transfers`,
         transfers.map((row) => row.id),
-        context.changeSequence,
+        sequence,
       )
+      if (entries.length > 0 || transfers.length > 0) {
+        lastSeq = seq
+        seq += 1n
+      }
     }
     // Then the accounts and categories the batch created, except one that anything outside the
     // batch names now, live or deleted: as the account's own delete refuses, and as a category in
@@ -416,13 +455,14 @@ export const historyImportKind = importKind<HistoryValue>({
     // default since, which would otherwise leave the household without one. A deleted entry of
     // another undone import does not hold a category: that import's undo had archived it too. A
     // split entry holds the category of each of its parts, its own being the first part's.
+    const accountSequence = seq.toString()
     for (let start = 0; start < ids.length; start += WRITE_BATCH) {
       const batch = ids.slice(start, start + WRITE_BATCH)
-      await tx`
+      const accounts = await tx`
         UPDATE accounts
         SET deleted_at = CURRENT_TIMESTAMP, version = version + 1,
             updated_by_user_id = ${context.actorId}, updated_at = CURRENT_TIMESTAMP,
-            change_sequence = ${context.changeSequence}::bigint
+            change_sequence = ${accountSequence}::bigint
         WHERE group_id = ${context.groupId} AND deleted_at IS NULL AND id IN ${tx(batch)}
           AND NOT is_default
           AND NOT EXISTS (
@@ -442,12 +482,13 @@ export const historyImportKind = importKind<HistoryValue>({
             WHERE recurring_rules.group_id = accounts.group_id
               AND recurring_rules.account_id = accounts.id
           )
+        RETURNING 1
       `
-      await tx`
+      const categories = await tx`
         UPDATE categories
         SET archived_at = CURRENT_TIMESTAMP, version = version + 1,
             updated_by_user_id = ${context.actorId}, updated_at = CURRENT_TIMESTAMP,
-            change_sequence = ${context.changeSequence}::bigint
+            change_sequence = ${accountSequence}::bigint
         WHERE group_id = ${context.groupId} AND archived_at IS NULL AND id IN ${tx(batch)}
           AND NOT EXISTS (
             SELECT 1 FROM transactions
@@ -480,7 +521,12 @@ export const historyImportKind = importKind<HistoryValue>({
             WHERE recurring_rules.group_id = categories.group_id
               AND recurring_rules.category_id = categories.id
           )
+        RETURNING 1
       `
+      if (accounts.length > 0 || categories.length > 0) lastSeq = seq
+    }
+    if (lastSeq > BigInt(context.changeSequence)) {
+      await advanceGroupSequence(tx, context.groupId, lastSeq)
     }
   },
 })
