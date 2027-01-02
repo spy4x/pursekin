@@ -3951,6 +3951,8 @@ export default {
   "Transactions.showDeleted": "Show deleted transactions",
   "Transactions.deletedTitle": "Deleted transactions",
   "Transactions.deletedHint": "Deleted transactions are removed for good after {days} days.",
+  "Transactions.deletedFull":
+    "This list shows only the latest {transactions} transactions and {transfers} transfers. To bring back a larger import, import its file again.",
   "Transactions.deletedEmpty": "No deleted transactions",
   "Transactions.back": "Back to transactions",
   "Transactions.deletedOn": "Deleted <date>{date}</date>",

@@ -4290,6 +4290,8 @@ export default {
   "Transactions.deletedTitle": "Lançamentos excluídos",
   "Transactions.deletedHint":
     "Lançamentos excluídos são apagados definitivamente após {days} dias.",
+  "Transactions.deletedFull":
+    "Esta lista mostra só os últimos {transactions} lançamentos e as últimas {transfers} transferências. Para recuperar uma importação maior, importe o arquivo dela de novo.",
   "Transactions.deletedEmpty": "Nenhum lançamento excluído",
   "Transactions.back": "Voltar para lançamentos",
   "Transactions.deletedOn": "Excluído <date>{date}</date>",

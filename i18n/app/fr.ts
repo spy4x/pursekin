@@ -4439,6 +4439,8 @@ export default {
   "Transactions.deletedTitle": "Opérations supprimées",
   "Transactions.deletedHint":
     "Les opérations supprimées sont effacées définitivement après {days} jours.",
+  "Transactions.deletedFull":
+    "Cette liste n’affiche que les {transactions} dernières opérations et les {transfers} derniers virements. Pour récupérer un import plus volumineux, importez à nouveau son fichier.",
   "Transactions.deletedEmpty": "Aucune opération supprimée",
   "Transactions.back": "Retour aux opérations",
   "Transactions.deletedOn": "Supprimée <date>{date}</date>",

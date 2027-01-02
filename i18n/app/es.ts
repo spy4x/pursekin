@@ -4322,6 +4322,8 @@ export default {
   "Transactions.deletedTitle": "Movimientos eliminados",
   "Transactions.deletedHint":
     "Los movimientos eliminados se borran definitivamente a los {days} días.",
+  "Transactions.deletedFull":
+    "Esta lista muestra solo los últimos {transactions} movimientos y las últimas {transfers} transferencias. Para recuperar una importación más grande, vuelve a importar su archivo.",
   "Transactions.deletedEmpty": "No hay movimientos eliminados",
   "Transactions.back": "Volver a movimientos",
   "Transactions.deletedOn": "Eliminado <date>{date}</date>",

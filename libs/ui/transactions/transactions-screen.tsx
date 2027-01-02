@@ -21,7 +21,12 @@ import type { Translator } from "@spy4x/platform/universal/i18n"
 import type { PlanRefusal } from "@domain/billing"
 import { CategoryKind } from "@domain/categories"
 import { amountDecimals } from "@domain/money"
-import { TRANSACTION_RESTORE_DAYS, TransactionKind } from "@domain/transactions"
+import {
+  TRANSACTION_DELETED_LIST_MAX,
+  TRANSACTION_RESTORE_DAYS,
+  TransactionKind,
+} from "@domain/transactions"
+import { TRANSFER_DELETED_LIST_MAX } from "@domain/transfers"
 import { ListCard, ListEmpty, NoGroup, type NotesGroup } from "../notes/notes-screen.tsx"
 import {
   byDay,
@@ -63,6 +68,8 @@ export interface TransactionsScreenProps {
   rows: readonly ListRow[]
   /** The deleted entries and transfers while that view is shown, else `null`. */
   deleted: readonly ListRow[] | null
+  /** The server cut the deleted entries or transfers off at its limit, so the list says so. */
+  deletedFull?: boolean
   accounts: readonly TransactionAccount[]
   categories: readonly TransactionCategory[]
   /** The household's tags: a row shows its own, and the filter bar offers them. Left out, none. */
@@ -755,9 +762,19 @@ function Trash(
   const rows = props.rows.filter((row) => !isTransfer(row) || row.fromCurrency !== ``)
   return (
     <>
-      <p class="text-sm text-muted" data-e2e="transactions-deleted-hint">
-        {t.t(`Transactions.deletedHint`, { days: TRANSACTION_RESTORE_DAYS })}
-      </p>
+      <div class="flex flex-col gap-2 text-sm text-muted">
+        <p data-e2e="transactions-deleted-hint">
+          {t.t(`Transactions.deletedHint`, { days: TRANSACTION_RESTORE_DAYS })}
+        </p>
+        {props.deletedFull && (
+          <p data-e2e="transactions-deleted-full">
+            {t.t(`Transactions.deletedFull`, {
+              transactions: TRANSACTION_DELETED_LIST_MAX,
+              transfers: TRANSFER_DELETED_LIST_MAX,
+            })}
+          </p>
+        )}
+      </div>
       {rows.length === 0
         ? (
           <ListEmpty

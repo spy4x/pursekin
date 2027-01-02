@@ -4181,6 +4181,8 @@ export default {
   "Transactions.showDeleted": "Gelöschte Buchungen anzeigen",
   "Transactions.deletedTitle": "Gelöschte Buchungen",
   "Transactions.deletedHint": "Gelöschte Buchungen werden nach {days} Tagen endgültig entfernt.",
+  "Transactions.deletedFull":
+    "Diese Liste zeigt nur die letzten {transactions} Buchungen und {transfers} Umbuchungen. Um einen größeren Import zurückzuholen, importiere seine Datei erneut.",
   "Transactions.deletedEmpty": "Keine gelöschten Buchungen",
   "Transactions.back": "Zurück zu den Buchungen",
   "Transactions.deletedOn": "Gelöscht <date>{date}</date>",

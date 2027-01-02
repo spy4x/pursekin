@@ -4624,6 +4624,8 @@ export default {
   "Transactions.showDeleted": "عرض المعاملات المحذوفة",
   "Transactions.deletedTitle": "المعاملات المحذوفة",
   "Transactions.deletedHint": "تُزال المعاملات المحذوفة نهائيًا بعد {days} يومًا.",
+  "Transactions.deletedFull":
+    "تعرض هذه القائمة أحدث {transactions} معاملة وأحدث {transfers} تحويل فقط. لاستعادة استيراد أكبر، استورد ملفه مرة أخرى.",
   "Transactions.deletedEmpty": "لا معاملات محذوفة",
   "Transactions.back": "العودة إلى المعاملات",
   "Transactions.deletedOn": "حُذفت <date>{date}</date>",

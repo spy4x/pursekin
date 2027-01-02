@@ -4490,6 +4490,8 @@ export default {
   "Transactions.showDeleted": "Показать удалённые операции",
   "Transactions.deletedTitle": "Удалённые операции",
   "Transactions.deletedHint": "Удалённые операции стираются навсегда через {days} дней.",
+  "Transactions.deletedFull":
+    "В этом списке только последние {transactions} операций и {transfers} переводов. Чтобы вернуть импорт побольше, импортируйте его файл ещё раз.",
   "Transactions.deletedEmpty": "Удалённых операций нет",
   "Transactions.back": "Назад к операциям",
   "Transactions.deletedOn": "Удалена <date>{date}</date>",
