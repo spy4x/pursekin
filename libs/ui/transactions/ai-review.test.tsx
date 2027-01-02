@@ -69,6 +69,7 @@ function view(aiReview: boolean, aiAvailable: boolean): HouseholdSettingsView {
       version: 1,
       chosen: true,
       aiReview,
+      aiAsk: false,
       updatedAt: new Date(`2026-11-06T16:02:00.000Z`),
     },
     rates: [],

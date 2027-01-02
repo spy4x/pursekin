@@ -52,6 +52,7 @@ COPY libs/domain/positions/deno.json ./libs/domain/positions/deno.json
 COPY libs/domain/recurring/deno.json ./libs/domain/recurring/deno.json
 COPY libs/domain/money/deno.json ./libs/domain/money/deno.json
 COPY libs/domain/insights/deno.json ./libs/domain/insights/deno.json
+COPY libs/domain/ask/deno.json ./libs/domain/ask/deno.json
 COPY libs/domain/notifications/deno.json ./libs/domain/notifications/deno.json
 COPY libs/domain/search-insights/deno.json ./libs/domain/search-insights/deno.json
 COPY libs/domain/subscribers/deno.json ./libs/domain/subscribers/deno.json
