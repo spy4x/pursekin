@@ -1,4 +1,4 @@
-# Every browser test of the product (`e2e/*.e2e.ts`), split into four Playwright shards that run at
+# Every browser test of the product (`e2e/*.e2e.ts`), split into eight Playwright shards that run at
 # the same time, each in a workflow of its own with its own checkout and services. Only the nightly
 # run on `main` runs it, so it never stands between a pull request and its merge, nor between a
 # tag and its images (release.yml waits for ci.yml and ci-browser.yml only), and no push cancels
@@ -29,16 +29,20 @@ depends_on:
 # One workflow per shard. Woodpecker puts each value in for `${SHARD}` before it reads the file.
 matrix:
   SHARD:
-    - 1/4
-    - 2/4
-    - 3/4
-    - 4/4
+    - 1/8
+    - 2/8
+    - 3/8
+    - 4/8
+    - 5/8
+    - 6/8
+    - 7/8
+    - 8/8
 
 steps:
   e2e-full:
     # Every argument that is not a spec goes to both passes of `e2e:local`
-    # (infra/scripts/e2e-local-plan.ts), so a shard runs its quarter of the specs on the dev server
-    # and its quarter of the offline specs on the built SPA. Those need the built SPA behind nginx; a
+    # (infra/scripts/e2e-local-plan.ts), so a shard runs its eighth of the specs on the dev server
+    # and its eighth of the offline specs on the built SPA. Those need the built SPA behind nginx; a
     # step has no container tool, so `E2E_BUILT=nginx` installs the build into this container's own
     # nginx, as e2e/spa/run.sh does.
     image: antonshubin/template-ci:3@sha256:c4d20a24d925f57ef3c28a407722321310e63ce98c64a116014375ab66016250
@@ -53,14 +57,13 @@ steps:
       KV_PASSWORD: ci-throwaway
       E2E_SERVICES: environment
       E2E_BUILT: nginx
-      # The deadline of one Playwright pass, in seconds. In the dev pass, a test's first try took
-      # 13 s on average on a quiet night (2026-12-21, 03:00 UTC), 13 to 20 s on 2026-12-22, and
-      # 44 s on the slow night of 2026-12-21 (22:00 UTC, likely shared CPU), too slow for two
-      # shards. With four, a shard's dev pass has at most 57 tests, 42 minutes at 44 s each:
-      # inside 3000 s (50 minutes). The built pass has at most 16; shard 2/4 has no offline spec
-      # today and passes it with 0 tests. The repository's Woodpecker timeout, set on the CI server
-      # rather than in this file, is 90 minutes and counts from this workflow's own start,
-      # not the pipeline's.
+      # The deadline of the dev pass, in seconds. Most agents finish a dev-pass test every 10 to
+      # 25 s. Of four shards, one got 46 results in 3000 s (65 s each) on an agent that ran a second
+      # shard beside it (2026-12-27), and one missed the deadline alone on a slow agent
+      # (2026-12-29). With eight, a shard's dev pass has at most 38 tests (2027-01-02): 42 minutes
+      # at 65 s each, inside 3000 s (50 minutes). A shard with no offline spec passes the built
+      # pass with 0 tests. The repository's Woodpecker timeout, set on the CI server rather than in
+      # this file, is 90 minutes and counts from this workflow's own start, not the pipeline's.
       E2E_LOCAL_TIMEOUT: "3000"
     commands:
       - deno --version

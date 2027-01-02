@@ -40,6 +40,7 @@ import {
   TransactionEditorScreen,
   type TransactionEditorValue,
 } from "@ui/transactions/transaction-editor-screen.tsx"
+import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { clearUnfitParts } from "../../../spa/src/state/transaction-parts.ts"
 import { type AiState, ApiFailure, type Connection, failureMessage, tokenApi } from "../api.ts"
 import { allowServer, closePopup, forget, forgetServer, keep, kept, pageText } from "../browser.ts"
@@ -609,6 +610,7 @@ export function ClipperView({ queuePorts }: { queuePorts?: QueuePorts }): JSX.El
                     : next,
                   references,
                 )
+                setErrors(errorsAfterChange(errors, value!, changed))
                 setValue(
                   next.kind === undefined ? changed : {
                     ...changed,

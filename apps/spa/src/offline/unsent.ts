@@ -54,15 +54,23 @@ export function queuedWrites(
   )
 }
 
+/**
+ * Whether the choice about a refused write is made on the transactions list, not on the sync strip:
+ * an entry whose account or category was deleted, or a transfer whose account was.
+ */
+export function isListChoice(
+  { collection, entry }: { collection: string; entry: unknown },
+): boolean {
+  return (collection === TRANSACTIONS_COLLECTION &&
+    goneReference(entry as TransactionEntry) !== null) ||
+    (collection === TRANSFERS_COLLECTION && goneAccount(entry as TransferEntry))
+}
+
 /** Counts the layer's queued writes as {@link UnsentCounts}. */
 export function countUnsent(layer: OfflineLayer): UnsentCounts {
   const writes = layer.queued.value
   const stuck = writes.filter((write) => write.conflict)
-  const onStrip = stuck.find((write) =>
-    !(write.collection === TRANSACTIONS_COLLECTION &&
-      goneReference(write.entry as TransactionEntry) !== null) &&
-    !(write.collection === TRANSFERS_COLLECTION && goneAccount(write.entry as TransferEntry))
-  )
+  const onStrip = stuck.find((write) => !isListChoice(write))
   return {
     unsent: writes.length,
     conflicts: stuck.length,

@@ -9,6 +9,7 @@ import { Link } from "@spy4x/preact-ui/link"
 import { Stack } from "@spy4x/preact-ui/layout"
 import { MoneyDisplay } from "@spy4x/preact-ui/money-display"
 import { PageAction, PageHeader } from "@spy4x/preact-ui/page-header"
+import { SavedCopyNotice } from "@spy4x/preact-system/saved-copy-notice"
 import { IconEllipsisVertical, IconPlus } from "@spy4x/preact-icons"
 import {
   ACCOUNT_KINDS,
@@ -73,6 +74,10 @@ export interface AccountsScreenProps {
    * (its read failed with nothing to show). A household with no accounts never shows the card.
    */
   total?: HouseholdTotal | null
+  /** When the device's copy of the figures was saved; `null` while they are the server's. */
+  savedAt?: number | null
+  /** How many changes to entries and transfers wait on the device, so no balance counts them. */
+  waiting?: number
   showArchived: boolean
   onShowArchived?: (show: boolean) => void
   onShowDeleted?: (show: boolean) => void
@@ -110,6 +115,7 @@ export function AccountsScreen(props: AccountsScreenProps): JSX.Element {
   }
   const canWrite = group.canWrite
   const trash = props.deleted !== null
+  const waiting = trash ? 0 : props.waiting ?? 0
   return (
     <Page>
       <PageHeader
@@ -169,6 +175,18 @@ export function AccountsScreen(props: AccountsScreenProps): JSX.Element {
             />
           )
           : <ErrorState message={messageText(t, props.listError)} />}
+        <SavedCopyNotice
+          savedAt={trash ? null : props.savedAt}
+          labels={{
+            title: t.t(`Accounts.savedCopyTitle`),
+            body: (time) => t.t(`Accounts.savedCopyBody`, { time }),
+          }}
+          data-e2e="accounts-saved-copy"
+        />
+        {/* Always in the page, so a screen reader announces the line when it appears. */}
+        <p role="status" class={waiting > 0 ? "text-sm" : "sr-only"} data-e2e="accounts-waiting">
+          {waiting > 0 && t.t(`Accounts.waiting`, { count: waiting })}
+        </p>
         {!trash && props.total !== undefined && (props.accounts.length > 0 || props.loading) && (
           <AccountsTotal total={props.total} />
         )}

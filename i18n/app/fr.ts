@@ -943,6 +943,9 @@ export default {
   "ImportStatement.rowNoAmount": "Les sorties et les entrées sont toutes deux vides.",
   "ImportStatement.rowBothAmounts":
     "Les sorties et les entrées sont toutes deux remplies. Une ligne ne peut en avoir qu’une.",
+  "ImportStatement.chooseDateOrder": "Choisir l’ordre des dates",
+  "ImportStatement.dateOrderAmbiguous": "Choisissez la lecture qui correspond à {value}.",
+  "ImportStatement.rowBadCurrency": "« {value} » n’est pas un code devise à 3 lettres, comme EUR.",
   "ImportHistory.title": "Importer depuis une autre application",
   "ImportHistory.apps": "Importez le fichier d'export de l'une de ces applications :",
   "ImportHistory.exportFirefly": "son export des opérations en CSV",
@@ -1103,29 +1106,35 @@ export default {
   "GroupMembers.removeFailed": "Impossible de retirer le membre",
   "GroupMembers.leaveFailed": "Impossible de quitter le groupe",
   "GroupMoveAll.explanation":
-    "Toutes les notes et étiquettes de « <value>{name}</value> » sont déplacées vers le groupe choisi, et les membres de ce groupe-ci ne les voient plus. Les membres de l’autre groupe les voient immédiatement. Chaque note conserve son historique de modifications. En cas d’échec, rien n’est déplacé.",
+    "Tout le contenu de « <value>{name}</value> » est déplacé vers le groupe choisi, y compris les comptes, opérations, virements, budgets, objectifs, opérations récurrentes, catégories et étiquettes. Les membres de ce groupe-ci ne le voient plus, ceux de l’autre groupe le voient immédiatement. Les opérations et virements supprimés sont aussi déplacés et peuvent encore y être restaurés. Si les deux groupes ont un budget pour la même catégorie et le même mois, seul celui de l’autre groupe est conservé. En cas d’échec, rien n’est déplacé.",
   "GroupMoveAll.to": "Tout déplacer vers",
   "GroupMoveAll.cancel": "Annuler",
   "GroupMoveAll.moving": "Déplacement…",
   "GroupMoveAll.submit": "Tout déplacer",
-  "GroupMoveAll.notes": {
-    "one": "{count} note",
-    "many": "{count} notes",
-    "other": "{count} notes",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} étiquette",
-    "many": "{count} étiquettes",
-    "other": "{count} étiquettes",
-  },
   "GroupMoveAll.done":
-    "Vous avez déplacé {notes} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
-  "GroupMoveAll.doneWithTags":
-    "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers « <value>{to}</value> ». Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+    "Vous avez tout déplacé de « <value>{from}</value> » vers « <value>{to}</value> ».",
   "GroupMoveAll.doneUnnamed":
-    "Vous avez déplacé {notes} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+    "Vous avez tout déplacé de « <value>{from}</value> » vers l’autre groupe.",
+  "GroupMoveAll.includes": "Cela comprend {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Les opérations et virements supprimés ont aussi été déplacés et sont compris dans ce décompte.",
+  "GroupMoveAll.deletedNotes":
+    "Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} catégorie existait dans les deux groupes : il n’en reste qu’une.",
+    "many":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+    "other":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Pour {count} catégorie, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "many":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "other":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+  },
   "GroupMoveAll.keep": "Garder le groupe",
   "GroupMoveAll.delete": "Supprimer « {name} »…",
   "GroupMoveAll.failed": "Impossible de déplacer les données",
@@ -3167,11 +3176,11 @@ export default {
   "AccountDelete.checking": "Vérification de votre compte utilisateur…",
   "AccountDelete.explain": {
     "one":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jour. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jour. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
     "many":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
     "other":
-      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Les notes que vous avez écrites dans les groupes d’autres personnes y restent, attribuées à « Utilisateur supprimé ».",
+      "Vous serez déconnecté immédiatement sur tous vos appareils. Votre compte utilisateur et les groupes que vous êtes seul à utiliser seront supprimés définitivement dans {count} jours. Connectez-vous avant pour restaurer votre compte utilisateur. Ce que vous avez ajouté dans les groupes d’autres personnes y reste, y compris les opérations, virements, budgets et notes, et sera attribué à « Utilisateur supprimé ».",
   },
   "AccountDelete.deleting": "Suppression…",
   "AccountDelete.blocked":
@@ -3557,6 +3566,17 @@ export default {
   "Accounts.valueAsOf": "Valeur au {date}",
   "Accounts.balanceAsOf": "Solde au {date}",
   "Accounts.balanceTooLarge": "Trop élevé",
+  "Accounts.savedCopyTitle": "Copie enregistrée de vos comptes",
+  "Accounts.savedCopyBody":
+    "Impossible de joindre le serveur. Voici les soldes et le patrimoine net enregistrés sur cet appareil : {time}. Les modifications faites depuis n’y figurent pas.",
+  "Accounts.waiting": {
+    "one":
+      "{count} modification de vos opérations est en attente d’envoi et ne figure pas encore dans ces soldes.",
+    "many":
+      "{count} de modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+    "other":
+      "{count} modifications de vos opérations sont en attente d’envoi et ne figurent pas encore dans ces soldes.",
+  },
   "Accounts.updateValue": "Mettre à jour la valeur…",
   "Accounts.updateBalance": "Mettre à jour le solde…",
   "AccountEditor.valueSummary": "Valeur {amount} · au {date}",
@@ -4057,8 +4077,6 @@ export default {
   "AssignDialog.categoryRequired": "Choisissez une catégorie.",
   "AssignDialog.amount": "Affecté en {month}",
   "AssignDialog.hint": "Pour {month} seulement. Ce qui reste est reporté au mois suivant.",
-  "AssignDialog.parentHint":
-    "L’argent pour {name} qu’aucune sous-catégorie ne couvre. Les sous-catégories ont leurs propres enveloppes.",
   "AssignDialog.amountRange": "Saisissez un montant de zéro ou plus.",
   "AssignDialog.availableNow": "Disponible maintenant {amount}",
   "AssignDialog.ready": "À affecter {amount}",
@@ -4431,6 +4449,8 @@ export default {
   "Transactions.deletedTitle": "Opérations supprimées",
   "Transactions.deletedHint":
     "Les opérations supprimées sont effacées définitivement après {days} jours.",
+  "Transactions.deletedFull":
+    "Cette liste n’affiche que les {transactions} dernières opérations et les {transfers} derniers virements. Pour récupérer un import plus volumineux, importez à nouveau son fichier.",
   "Transactions.deletedEmpty": "Aucune opération supprimée",
   "Transactions.back": "Retour aux opérations",
   "Transactions.deletedOn": "Supprimée <date>{date}</date>",
@@ -4646,6 +4666,8 @@ export default {
   "RecurringEditor.notFound": "Opération récurrente introuvable",
   "RecurringEditor.notFoundHint":
     "Elle a peut-être été supprimée, ou elle appartient à un autre foyer.",
+  "RecurringEditor.splitDropped":
+    "La répartition n'a pas été copiée, car une opération récurrente ne peut pas être répartie. Le montant entier va dans la catégorie ci-dessous.",
   "RecurringEditor.accountAmountHint":
     "Laissez vide pour convertir chaque opération au taux de sa propre date.",
   "RecurringEditor.repeat": "Répétition",

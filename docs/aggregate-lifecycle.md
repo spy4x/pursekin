@@ -91,6 +91,11 @@ status), so a saved import's Undo works in the target.
 4. Add a case to `tests/integration/group-move-all.integration.test.ts`: the rows moved, and a
    failure after yours leaves nothing moved.
 
+Categories show how to join rows the target has too, instead of refusing the move. A category with
+the same name, kind and parent stays the target's, and every row that named the source's names it
+(`libs/server/categories/category-merge.ts`). Where both had a budget limit for the same month, the
+target's stays (`libs/server/budgets/budget-merge.ts`).
+
 The mover has already locked both groups, checked edit rights in both and recorded both changes.
 The entitlement gate hands every cap of the target group's plan to the mover as
 `context.allowances`, the product's own limit keys included. A capped aggregate reads its own,

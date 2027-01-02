@@ -64,6 +64,10 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
     if (form?.id === null) return
     store.startCreate(prefillTransfer(accountsStore.accounts.value, today))
   }, [transferId, membership?.id, accountsReady])
+  // Left untouched, it is dropped, so the next one opens with that day's date.
+  useEffect(() => () => {
+    if (store.form.value?.id === null && !store.unsaved.value) store.closeForm()
+  }, [])
   useEffect(() => {
     if (transferId !== null && transfer) store.startEdit(transfer.id)
   }, [transferId, transfer, form === null])
@@ -112,11 +116,20 @@ export function TransferEditorView({ transferId = null }: { transferId?: string 
         dirty={store.unsaved.value}
         onSave={async () => {
           const created = transferId === null
+          const before = store.form.value
           const saved = await store.save()
           if (!saved) return
+          const same = store.groupId.value === groupId &&
+            store.form.value !== null &&
+            store.form.value !== before &&
+            store.form.value.id === saved.id &&
+            !store.unsaved.value
+          if (same) {
+            store.closeForm()
+            navigate(TRANSACTION_PATHS.list, { replace: created })
+          }
+          if (store.groupId.value !== groupId) return
           const what = transferWhat(t, transferRow(saved, context), locale)
-          store.closeForm()
-          navigate(TRANSACTION_PATHS.list, { replace: created })
           if (created) {
             toasts.success({
               title: t.t(`TransferToasts.addedTitle`),

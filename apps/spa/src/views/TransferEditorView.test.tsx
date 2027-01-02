@@ -1,10 +1,12 @@
 /**
  * The kind control's round trip through the two create pages: an entry moved to Transfer and back
- * keeps what the transfer page has no field for, and takes what the person changed there.
+ * keeps what the transfer page has no field for, and takes what the person changed there. And what
+ * a create page shows when it is opened again on a later day.
  */
 import "@preact/signals"
 import { expect } from "@std/expect"
 import { afterAll, afterEach, beforeEach, describe, it } from "@std/testing/bdd"
+import { FakeTime } from "@std/testing/time"
 import { Window } from "happy-dom"
 import { render, type VNode } from "preact"
 import { act } from "preact/test-utils"
@@ -18,7 +20,7 @@ import { groupsStore } from "../state/groups.ts"
 import { membersStore } from "../state/members.ts"
 import { selectionStore } from "../state/selection.ts"
 import { tagsStore } from "../state/tags.ts"
-import { transactionsStore } from "../state/transactions.ts"
+import { type TransactionFormValue, transactionsStore } from "../state/transactions.ts"
 import { transfersStore } from "../state/transfers.ts"
 import { TransactionEditorView } from "./TransactionEditorView.tsx"
 import { TransferEditorView } from "./TransferEditorView.tsx"
@@ -197,9 +199,10 @@ describe("Expense, Transfer and back", () => {
       parts: split.parts,
       tagIds: ["trip"],
     })
-    // The parts add up to 10.00, so Save waits for the 2.00 left to assign.
+    // The parts add up to 10.00: the page says what is left, and Save is there to say it too.
+    expect(root.querySelector("[data-e2e=transaction-parts-left]")!.textContent).toContain("2.00")
     expect(root.querySelector<HTMLButtonElement>("[data-e2e=transaction-save]")!.disabled)
-      .toBe(true)
+      .toBe(false)
   })
 
   it("keeps a foreign entry's account, currency, amount and parts when untouched", async () => {
@@ -268,5 +271,118 @@ describe("Expense, Transfer and back", () => {
     await show(<TransferEditorView />)
     await kind("Expense")
     expect(transactionsStore.form.value).toMatchObject({ tagIds: [], parts: [], memo: "" })
+  })
+})
+
+describe("A create page opened again the next day", () => {
+  /** Runs `test` at noon UTC on 30 November; `nextDay` moves its clock to 1 December. */
+  async function overnight(test: (nextDay: () => void) => Promise<void>) {
+    using time = new FakeTime("2026-11-30T12:00:00Z")
+    await test(() => time.tick(24 * 60 * 60 * 1000))
+  }
+  const leave = () => act(() => render(null, root))
+
+  it("dates an untouched new transfer today", () =>
+    overnight(async (nextDay) => {
+      await show(<TransferEditorView />)
+      expect(transfersStore.form.value?.date).toBe("2026-11-30")
+      await leave()
+      nextDay()
+      await show(<TransferEditorView />)
+      expect(transfersStore.form.value?.date).toBe("2026-12-01")
+    }))
+
+  it("dates an untouched new transaction today", () =>
+    overnight(async (nextDay) => {
+      await show(<TransactionEditorView />)
+      expect(transactionsStore.form.value?.date).toBe("2026-11-30")
+      await leave()
+      nextDay()
+      await show(<TransactionEditorView />)
+      expect(transactionsStore.form.value?.date).toBe("2026-12-01")
+    }))
+
+  it("dates a new transfer today after the kind control carried an untouched entry to it", () =>
+    overnight(async (nextDay) => {
+      await toTransfer()
+      await leave()
+      nextDay()
+      await show(<TransferEditorView />)
+      expect(transfersStore.form.value?.date).toBe("2026-12-01")
+    }))
+
+  for (
+    const [what, typed] of [
+      ["an amount in another currency", { currency: "USD", amount: 1000 }],
+      ["a category and tags", { categoryId: "fun", tagIds: ["trip"] }],
+    ] as [string, Partial<TransactionFormValue>][]
+  ) {
+    it(`keeps ${what} carried from an entry, which the transfer page does not show`, () =>
+      overnight(async (nextDay) => {
+        await toTransfer(typed)
+        expect(transfersStore.unsaved.value).toBe(true)
+        await leave()
+        nextDay()
+        await show(<TransferEditorView />)
+        expect(await back()).toMatchObject(typed)
+      }))
+  }
+
+  it("keeps a new transfer and a new transaction with unsaved changes", () =>
+    overnight(async (nextDay) => {
+      await show(<TransferEditorView />)
+      await act(() => transfersStore.change({ sentAmount: 1200 }))
+      await show(<TransactionEditorView />)
+      await act(() => transactionsStore.change({ amount: 500 }))
+      await leave()
+      nextDay()
+      await show(<TransferEditorView />)
+      expect(transfersStore.form.value).toMatchObject({ sentAmount: 1200, date: "2026-11-30" })
+      await show(<TransactionEditorView />)
+      expect(transactionsStore.form.value).toMatchObject({ amount: 500, date: "2026-11-30" })
+    }))
+
+  it("does not close the form or navigate when the user edits while save is in flight", async () => {
+    const originalSave = transfersStore.save
+    const answer = Promise.withResolvers<Awaited<ReturnType<typeof originalSave>>>()
+    transfersStore.save = () => answer.promise
+    try {
+      await show(<TransferEditorView />)
+      await act(() =>
+        transfersStore.change({ toAccountId: "bank", sentAmount: 100, memo: "First" })
+      )
+      history.replaceState(null, "", "/transfers/new")
+      const form = root.querySelector("form")!
+      await act(() => {
+        form.dispatchEvent(
+          new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+        )
+      })
+      await act(() => transfersStore.change({ memo: "Second" }))
+      answer.resolve({
+        id: "saved-1",
+        groupId,
+        fromAccountId: "wallet",
+        toAccountId: "bank",
+        sentAmount: 100,
+        receivedAmount: 100,
+        converted: false,
+        memo: "First",
+        date: "2026-11-01",
+        version: 1,
+        changeSequence: "1",
+        createdByUserId: 1,
+        updatedByUserId: 1,
+        createdAt: updatedAt,
+        updatedAt,
+        deletedAt: null,
+      })
+      await act(() => Promise.resolve())
+      await act(() => Promise.resolve())
+      expect(transfersStore.form.value?.memo).toBe("Second")
+      expect(location.pathname).toBe("/transfers/new")
+    } finally {
+      transfersStore.save = originalSave
+    }
   })
 })

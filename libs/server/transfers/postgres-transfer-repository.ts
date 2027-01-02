@@ -32,6 +32,7 @@ import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
+import { tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import { countPlanTransactions } from "@server/transactions/plan-count.ts"
 import { asPool } from "../db/as-pool.ts"
 
@@ -178,87 +179,101 @@ export class PostgresTransferRepository implements TransferRepository {
   }
 
   async create(input: TransferCreateInput, actorId: number): Promise<TransferWriteResult> {
-    return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction)
-      const role = await assertWriterNow(transaction, input.groupId, actorId)
-      const existing = await repository.find(input.groupId, input.id)
-      if (existing) {
-        if (
-          existing.deletedAt === null && existing.createdByUserId === actorId &&
-          sameTransfer(existing, input)
-        ) {
-          return { transfer: existing, created: false }
+    try {
+      return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
+        const repository = new PostgresTransferRepository(transaction)
+        const role = await assertWriterNow(transaction, input.groupId, actorId)
+        const existing = await repository.find(input.groupId, input.id)
+        if (existing) {
+          if (
+            existing.deletedAt === null && existing.createdByUserId === actorId &&
+            sameTransfer(existing, input)
+          ) {
+            return { transfer: existing, created: false }
+          }
+          throw new TransferError("ID_ALREADY_EXISTS", "Transfer id is already in use")
         }
-        throw new TransferError("ID_ALREADY_EXISTS", "Transfer id is already in use")
+        const references = await repository.references(input)
+        assertTransferReferences(input, references)
+        const amounts = await deriveTransferAmounts(
+          input,
+          references.from.currency,
+          references.to.currency,
+          null,
+          repository.rate,
+          input.convert ?? true,
+        )
+        // The id is the primary key: another household's transfer under it inserts nothing.
+        const inserted = (
+          await transaction<{ id: string }[]>`
+            INSERT INTO transfers (
+              id, group_id, from_account_id, to_account_id, sent_amount, received_amount, converted,
+              memo, date, change_sequence, created_by_user_id, updated_by_user_id
+            ) VALUES (
+              ${input.id}, ${input.groupId}, ${input.fromAccountId}, ${input.toAccountId},
+              ${amounts.sentAmount}, ${amounts.receivedAmount}, ${amounts.converted}, ${input.memo},
+              ${input.date}::date, 1, ${actorId}, ${actorId}
+            )
+            ON CONFLICT (id) DO NOTHING
+            RETURNING id
+          `
+        )[0]
+        if (!inserted) throw new TransferError("ID_ALREADY_EXISTS", "Transfer id is already in use")
+        await repository.assertRoom(input.groupId, input.allowance, role)
+        const created = await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.created)
+        return { transfer: created, created: true }
+      })
+    } catch (error) {
+      if (error instanceof TransferError && error.code === "NO_RATE") {
+        await tryRequestBackfillBefore(this.sql, input.date)
       }
-      const references = await repository.references(input)
-      assertTransferReferences(input, references)
-      const amounts = await deriveTransferAmounts(
-        input,
-        references.from.currency,
-        references.to.currency,
-        null,
-        repository.rate,
-        input.convert ?? true,
-      )
-      // The id is the primary key: another household's transfer under it inserts nothing.
-      const inserted = (
-        await transaction<{ id: string }[]>`
-          INSERT INTO transfers (
-            id, group_id, from_account_id, to_account_id, sent_amount, received_amount, converted,
-            memo, date, change_sequence, created_by_user_id, updated_by_user_id
-          ) VALUES (
-            ${input.id}, ${input.groupId}, ${input.fromAccountId}, ${input.toAccountId},
-            ${amounts.sentAmount}, ${amounts.receivedAmount}, ${amounts.converted}, ${input.memo},
-            ${input.date}::date, 1, ${actorId}, ${actorId}
-          )
-          ON CONFLICT (id) DO NOTHING
-          RETURNING id
-        `
-      )[0]
-      if (!inserted) throw new TransferError("ID_ALREADY_EXISTS", "Transfer id is already in use")
-      await repository.assertRoom(input.groupId, input.allowance, role)
-      const created = await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.created)
-      return { transfer: created, created: true }
-    })
+      throw error
+    }
   }
 
   async update(input: TransferUpdateInput, actorId: number): Promise<Transfer> {
-    return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransferRepository(transaction)
-      await assertWriterNow(transaction, input.groupId, actorId)
-      const current = (
-        await transaction<TransferRow[]>`
-          SELECT ${repository.columns()} FROM transfers
-          WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
-          FOR UPDATE
+    try {
+      return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
+        const repository = new PostgresTransferRepository(transaction)
+        await assertWriterNow(transaction, input.groupId, actorId)
+        const current = (
+          await transaction<TransferRow[]>`
+            SELECT ${repository.columns()} FROM transfers
+            WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
+            FOR UPDATE
+          `
+        )[0]
+        if (!current) throw new TransferError("TRANSFER_NOT_FOUND", "Transfer not found")
+        if (current.version !== input.expectedVersion) {
+          throw new TransferVersionConflictError(current.version)
+        }
+        const references = await repository.references(input)
+        assertTransferReferences(input, references)
+        const amounts = await deriveTransferAmounts(
+          input,
+          references.from.currency,
+          references.to.currency,
+          toTransfer(current),
+          repository.rate,
+          input.convert ?? true,
+        )
+        await transaction`
+          UPDATE transfers
+          SET from_account_id = ${input.fromAccountId}, to_account_id = ${input.toAccountId},
+              sent_amount = ${amounts.sentAmount}, received_amount = ${amounts.receivedAmount},
+              converted = ${amounts.converted}, memo = ${input.memo}, date = ${input.date}::date,
+              version = version + 1, updated_by_user_id = ${actorId},
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${input.id} AND group_id = ${input.groupId}
         `
-      )[0]
-      if (!current) throw new TransferError("TRANSFER_NOT_FOUND", "Transfer not found")
-      if (current.version !== input.expectedVersion) {
-        throw new TransferVersionConflictError(current.version)
+        return await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.updated)
+      })
+    } catch (error) {
+      if (error instanceof TransferError && error.code === "NO_RATE") {
+        await tryRequestBackfillBefore(this.sql, input.date)
       }
-      const references = await repository.references(input)
-      assertTransferReferences(input, references)
-      const amounts = await deriveTransferAmounts(
-        input,
-        references.from.currency,
-        references.to.currency,
-        toTransfer(current),
-        repository.rate,
-        input.convert ?? true,
-      )
-      await transaction`
-        UPDATE transfers
-        SET from_account_id = ${input.fromAccountId}, to_account_id = ${input.toAccountId},
-            sent_amount = ${amounts.sentAmount}, received_amount = ${amounts.receivedAmount},
-            converted = ${amounts.converted}, memo = ${input.memo}, date = ${input.date}::date,
-            version = version + 1, updated_by_user_id = ${actorId},
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = ${input.id} AND group_id = ${input.groupId}
-      `
-      return await repository.stamp(transaction, input, actorId, TRANSFER_EVENTS.updated)
-    })
+      throw error
+    }
   }
 
   async delete(input: TransferDeleteInput, actorId: number): Promise<Transfer> {

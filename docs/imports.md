@@ -388,24 +388,33 @@ from the bytes, never the file name.
   An account or category of another household is "not found"; an expense category that is not an
   expense category, an income category that is not an income category, or a crypto account is
   refused.
-- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it. Any
-  other CSV is read through the person's answer when it names the file's header key, else through
-  the household's saved format for that header, when there is one. Otherwise the import asks with
-  reason `map-columns` and the payload `{ headerKey, headerLine, header, rows, guess }`
-  (`columnQuestionSchema` in `libs/domain/transactions`): the header key is the SHA-256, in hex, of
-  the header cells after `foldHeader` and the delimiter; the header is the line the library's guess
-  names, or line 1 when it has none, and `headerLine` is that line, counted from 1, so a page can
-  name each row's line in the file; `rows` are as many of the first rows as keep the payload within
-  16 KiB; `guess` is the library's guess as an answer, or `null`. `aiProvider`, the server's AI
-  provider's name, is there only when `AI_PROVIDER` is set, so the page offers the AI read below;
-  the worker builds the question, so it gets that name and nothing else of the AI settings. A header
-  too long to fit the payload alone fails the import in words. A saved format whose read has rows it
-  cannot read or balances that do not add up asks again, with the saved format as `guess` and a
-  `problem` field holding the refusal's words.
+- **CSV columns.** A CSV whose header matches a built-in bank layout in full is read through it,
+  when that layout reads every line. Any other CSV is read through the person's answer when it names
+  the file's header key, else through the household's saved format for that header, when there is
+  one. Otherwise the import asks with reason `map-columns` and the payload `{ headerKey, headerLine,
+  header, rows, guess, datePatterns? }` (`columnQuestionSchema` in `libs/domain/transactions`): the
+  header key is the SHA-256, in hex, of the header cells after `foldHeader` and the delimiter; the
+  header is the line the library's guess names, or line 1 when it has none, and `headerLine` is that
+  line, counted
+  from 1, so a page can name each row's line in the file; `rows` are as many of the first rows as
+  keep the payload within 16 KiB; `guess` is the library's guess as an answer, else the built-in
+  layout whose header the file has, or `null`. The header, the rows and the guess come from the
+  file's first 65,536 characters, cut at the end of a whole row, and the encoding from the whole
+  file. An answer for a built-in layout's header keeps that layout's currency unless the answer
+  names a currency column, so a row in another currency than the account's is refused.
+  `datePatterns` is set when two or more date orders fit the sample's dates with different
+  readings; `guess` then omits `datePattern` so the person must pick one. `aiProvider`, the
+  server's AI provider's name,
+  is there only when `AI_PROVIDER` is set, so the page offers the AI read below; the worker builds
+  the question, so it gets that name and nothing else of the AI settings. A header too long to fit
+  the payload alone fails the import in words. A saved format whose read has rows it cannot read or
+  balances that do not add up asks again, with the saved format as `guess` and a `problem` field
+  holding the refusal's words.
 - **Answering the columns.** The answer adds these options to the three above, as strings:
   `headerKey`, `dateColumn`, `datePattern` (a `DATE_PATTERNS` value of `@spy4x/time`), either
-  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `payeeColumn`, `memoColumn`,
-  `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit grouping: empty for none, `,`,
+  `amountColumn` or `debitColumn` and `creditColumn`, and optionally `currencyColumn`,
+  `payeeColumn`, `memoColumn`, `balanceColumn`, `decimalMark` (`.` or `,`), `group` (the digit
+  grouping: empty for none, `,`,
   `.`, a space or `'`; never the decimal mark, which is refused with 400), `delimiter` (`,`, `;`, a
   tab or `|`), `headerLine` and `learnedBy` (`ai`, which the AI read below sets; sent by hand, it
   only labels the household's own format). The AI read sets `delimiter` and `group` to the
@@ -428,10 +437,13 @@ from the bytes, never the file name.
   as the server will read them, with a sentence for each row that would not read. It starts on the
   guess, without its `headerLine`, since it answers on the asked line, and always carries the
   upload's account and categories, since the answer replaces the stored options. "Read again" stays
-  off until the date and the amount columns are chosen, each column once.
+  off until the date and the amount columns are chosen, each column once, and until an ambiguous
+  date order is chosen.
 - **Saved formats.** Saving an import read through an answer stores its profile in
   `statement_formats`, one row per household and header key; a later save of the same header
-  replaces it and makes its saver the format's author. A saved format reads the header on the line
+  replaces it and makes its saver the format's author. A format saved with `currencyColumn` keeps
+  checking each row's currency rather than using the account's currency. A saved format reads the
+  header on the line
   where this file has the key's header, unless its answer named another line; then it keeps that
   line. Only the household's own formats are read. They go into a household's export file
   (`statementFormats`, each imported with a new id and the importer as author), move with "move all
@@ -441,6 +453,14 @@ from the bytes, never the file name.
   (below) is saved with `learned_by_ai` true and `masked_sample`, the masked sample that was sent,
   made again from the stored file by the function that made the request; no row's text is stored.
   Both are in both exports too (`learnedByAi`, `maskedSample`).
+- **Lines that cannot be read.** A CSV read through the person's answer keeps the lines it cannot
+  read, such as a total at the end, as refused rows: "Rows with a problem" names each one by its
+  line in the file, and the save, which the person presses after seeing them, leaves them out and
+  counts them. A built-in layout or a saved format never leaves a line out: it asks for the columns.
+  Balances must add up within the rows between two such lines, since an unread line may have moved
+  the balance. The file is refused when no line reads, when an unread line has a broken quote, which
+  may hide the lines after it, and when its date or amount reads in another format, which says the
+  answer is wrong. Any other file format with an unread entry is refused.
 - **Refused files.** A PDF, a file in no known format, a statement whose balances do not add up,
   and one without entries are refused in words. A refusal names line numbers only, never a cell,
   because the admin panel shows it.
@@ -493,8 +513,8 @@ A CSV that asks `map-columns` can be read by the server's AI provider instead (d
 
 | Request              | Answer                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------ |
-| `statement.aiSample` | `{ provider, prompt }`: the exact text the send would send, or `prompt: null` for none. `provider` is the custom `AI_BASE_URL` host when set, else the preset name. |
-| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. Takes optional `provider` from the sample and refuses with `PROVIDER_CHANGED` if the server's AI provider or host changed. |
+| `statement.aiSample` | `{ provider, target, prompt }`: the exact text the send would send, or `prompt: null` for none. `provider` is the custom `AI_BASE_URL` host when set, else the preset name. `target` names the preset and any custom origin. |
+| `statement.aiSend`   | `{ status: "read", import }`, or `{ status: "refused", failure, guess }`, saving nothing. Takes optional `target` and `provider` from the sample and refuses with `PROVIDER_CHANGED` if the server's AI provider or origin changed. |
 
 - **What leaves the server.** Only `inferProfile`'s prompt from `@spy4x/bank-statements/infer`:
   at most 20 lines from a few lines above the header, every letter an x and every digit a 9 except
@@ -608,9 +628,9 @@ account list, or from the palette's "Import from another app".
   with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
   an expense category is a refund); else one is created per name and kind. An entry without a
   category goes to "Uncategorized". A matched category that an import's undo archived becomes active
-  again with the save, and counts towards the caps as a new one does; one that a person archived
-  stays archived. The review suggests each row's `accountId`, `toAccountId` and
-  `categoryId`, or `new`.
+  again with the save, and counts towards the caps as a new one does; one that a person archived,
+  or edited since the undo, stays archived. The review suggests each row's `accountId`,
+  `toAccountId` and `categoryId`, or `new`.
 - **Review.** A row is skipped as "Saved before" when a live entry or transfer has its accounts,
   date, amounts and memo, each stored one matching one row. A row in another currency than its
   account is skipped with that reason, and so is a transfer whose sides are one account.
@@ -621,13 +641,13 @@ account list, or from the palette's "Import from another app".
   are not imported. The import's `savedCount` is its rows saved, entries and transfers, as every
   kind's is: the new accounts and categories go into `import_records` for the undo, but are not
   counted, so "3 entries imported" follows "Import 3 entries".
-- **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones,
-  then deletes the accounts and archives the categories the import created. An account or category
-  that the household used since (an entry or transfer outside the batch, a budget, a recurring
-  rule, a subcategory) is kept. The line after an undo gives no total, since no stored number
-  matches what it removed: it says the entries were removed and the accounts and categories used
-  since stay. Restoring a removed entry or transfer also restores the accounts it names, within the
-  plan's account cap.
+- **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones, then
+  deletes the accounts and archives the categories the import created. An account or category that
+  the household used since (an entry, a part of a split one or a transfer outside the batch, a
+  budget, a recurring rule, a subcategory) is kept. The line after an undo gives no total, since no
+  stored number matches what it removed: it says the entries were removed and the accounts and
+  categories used since stay. Restoring a removed entry or transfer also restores the accounts it
+  names, within the plan's account cap.
 
 An export leaves both new columns out; a move between households keeps them.
 

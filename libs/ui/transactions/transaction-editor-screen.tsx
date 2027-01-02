@@ -357,7 +357,6 @@ function Editor(props: Shown): JSX.Element {
         type="submit"
         class={saveClass}
         data-e2e="transaction-save"
-        disabled={split.invalid}
         busy={saving}
         busyLabel={transaction ? t.t(`TransactionEditor.saving`) : t.t(`TransactionEditor.adding`)}
       >
@@ -408,7 +407,7 @@ function Editor(props: Shown): JSX.Element {
       <ScreenForm
         pending={saving}
         onSubmit={() => {
-          if (!split.invalid && (transaction === null || props.dirty)) props.onSave?.()
+          if ((transaction === null || props.dirty) && split.ready()) props.onSave?.()
         }}
       >
         <Stack class={FORM_WIDTH}>

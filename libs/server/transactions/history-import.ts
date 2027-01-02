@@ -59,6 +59,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { recordTombstones } from "@server/groups/group-changes.ts"
 import { cellOf, importKind, type ImportRow } from "@server/imports/import-kind.ts"
 import { PostgresHouseholdSettingsRepository } from "@server/money/postgres-household-settings-repository.ts"
+import { oldestDateOf, tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import { countPlanTransactions } from "./plan-count.ts"
 import { Counter, isCalendarDate, oneLine, SKIP_SAVED_BEFORE } from "./statement-import.ts"
 
@@ -364,6 +365,8 @@ export const historyImportKind = importKind<HistoryValue>({
       const used = await countPlanTransactions(tx, context.groupId) - 1
       assertRoomFor(`maxTransactions`, maxTransactions, used, context.role)
     }
+    const oldest = oldestDateOf(values.map((value) => value.date))
+    if (oldest !== null) await tryRequestBackfillBefore(tx, oldest)
     return [
       ...entries.map((row) => row.id as string),
       ...transfers.map((row) => row.id as string),
@@ -414,7 +417,8 @@ export const historyImportKind = importKind<HistoryValue>({
     // batch names now, live or deleted: as the account's own delete refuses, and as a category in
     // use stays live. Such a record is kept as it is, and so is an account made the household's
     // default since, which would otherwise leave the household without one. A deleted entry of
-    // another undone import does not hold a category: that import's undo had archived it too.
+    // another undone import does not hold a category: that import's undo had archived it too. A
+    // split entry holds the category of each of its parts, its own being the first part's.
     for (let start = 0; start < ids.length; start += WRITE_BATCH) {
       const batch = ids.slice(start, start + WRITE_BATCH)
       await tx`
@@ -450,8 +454,9 @@ export const historyImportKind = importKind<HistoryValue>({
         WHERE group_id = ${context.groupId} AND archived_at IS NULL AND id IN ${tx(batch)}
           AND NOT EXISTS (
             SELECT 1 FROM transactions
+            LEFT JOIN transaction_parts ON transaction_parts.transaction_id = transactions.id
             WHERE transactions.group_id = categories.group_id
-              AND transactions.category_id = categories.id
+              AND COALESCE(transaction_parts.category_id, transactions.category_id) = categories.id
               AND transactions.import_batch_id IS DISTINCT FROM ${context.importId}::uuid
               AND (transactions.deleted_at IS NULL OR NOT EXISTS (
                 SELECT 1 FROM imports
@@ -1033,8 +1038,9 @@ async function storedRecords(tx: postgres.TransactionSql, groupId: string) {
  * The categories `plan` puts entries in that an import's undo archived, so the save brings them
  * back. A category a person archived is not among them and stays archived: an undo archives in the
  * transaction that stamps `undone_at`, so only its own categories carry that exact time, and one a
- * person brought back and archived since carries a later one. A category whose parent is archived
- * cannot be live, so it stays archived too.
+ * person brought back and archived since carries a later one. One a person edited since stays
+ * archived too: its last change is later than the undo. So does one whose parent is archived, since
+ * it cannot be live.
  */
 async function archivedByUndo(
   tx: postgres.TransactionSql,
@@ -1053,6 +1059,7 @@ async function archivedByUndo(
         SELECT 1 FROM imports JOIN import_records ON import_records.import_id = imports.id
         WHERE imports.group_id = categories.group_id
           AND imports.undone_at = categories.archived_at
+          AND categories.updated_at = categories.archived_at
           AND import_records.record_id = categories.id
       )
       AND NOT EXISTS (

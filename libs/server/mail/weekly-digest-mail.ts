@@ -13,6 +13,16 @@ import {
 export interface WeeklyDigestGroup {
   id: string
   name: string
+  /** Entries others added. Ones a repeating entry made by itself are not counted. */
+  entriesAdded: number
+  /** Entries others edited, other than the ones in `entriesAdded`. */
+  entriesEdited: number
+  /** Transfers others added. */
+  transfersAdded: number
+  /** Transfers others edited, other than the ones in `transfersAdded`. */
+  transfersEdited: number
+  /** Budgets others set or changed, money they moved between budgets, and methods they chose. */
+  budgetChanges: number
   /** Notes others created. */
   created: number
   /** Notes made before the window that others edited in it. */
@@ -34,8 +44,9 @@ export interface WeeklyDigestMailInput {
 }
 
 /**
- * The weekly digest: per group, how many notes others created and edited and how many people
- * joined, each count a plural of its own joined as a list in the reader's language, with a link to
+ * The weekly digest: per group, how many entries and transfers others added and edited, how many
+ * budget changes they made, how many notes they created and edited and how many people joined, each
+ * count a plural of its own joined as a list in the reader's language, with a link to
  * the group. It ends with the one-click unsubscribe, in the body and as `List-Unsubscribe`; a
  * plain-HTTP development address keeps it in the body only, since the header takes `https:`.
  */
@@ -48,6 +59,11 @@ export function weeklyDigestMail(
   const blocks: Block[] = [{ key: `WeeklyDigestMail.intro`, values: { host: hostOf(brand) } }]
   for (const group of groups) {
     const counts = [
+      [`WeeklyDigestMail.entriesAdded`, group.entriesAdded],
+      [`WeeklyDigestMail.entriesEdited`, group.entriesEdited],
+      [`WeeklyDigestMail.transfersAdded`, group.transfersAdded],
+      [`WeeklyDigestMail.transfersEdited`, group.transfersEdited],
+      [`WeeklyDigestMail.budgetChanges`, group.budgetChanges],
       [`WeeklyDigestMail.created`, group.created],
       [`WeeklyDigestMail.edited`, group.edited],
       [`WeeklyDigestMail.joined`, group.joined],

@@ -118,16 +118,19 @@ household and is in several picks one first, by button.
 2. It shows the summary, "Expense: $12.50 · Cash · Groceries · today", with Save, Account,
    Category and Cancel. A pick from a list returns to the summary. An account in another currency
    reads the typed amount again in that currency, and asks again when it does not fit.
-3. Save writes the entry; the summary loses its buttons and says "Saved."
+3. Save writes the entry; the summary loses its buttons and says "Saved." For the next 15 minutes,
+   any button of that talk leaves this confirmation on the message it was pressed on and writes
+   nothing. An account archived after the summary appeared is refused: the bot says so, writes
+   nothing, and the Account button picks another.
 
 `/expense 12.50` saves at once when the person's last expense gives the account and the category.
 Without one, it starts in the household's default account and asks for a category. The household
 dates the entry in its own time zone.
 
 The buses refuse a viewer, a removed member, another household's account or category and a full
-plan, and the bot says why in one line. A talk lives 15 minutes; a button of an older or finished
-talk says so and changes nothing. The entry's id is made when the talk starts, so a double tap on
-Save saves once.
+plan, and the bot says why in one line. A talk lives 15 minutes; a button of an older, expired or
+cancelled talk says so and changes nothing. The entry's id is made when the talk starts, so a double
+tap on Save saves once.
 
 ## Move money between accounts
 

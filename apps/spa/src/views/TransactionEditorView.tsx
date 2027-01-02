@@ -114,6 +114,10 @@ export function TransactionEditorView(
     accountId,
     categoryId,
   ])
+  // A new entry left untouched is dropped, so the next one opens with that day's date.
+  useEffect(() => () => {
+    if (store.form.value?.id === null && !store.unsaved.value) store.closeForm()
+  }, [])
   useEffect(() => {
     if (transactionId !== null && entry) store.startEdit(entry.id)
   }, [transactionId, entry, form === null])
@@ -171,11 +175,20 @@ export function TransactionEditorView(
         dirty={store.unsaved.value}
         onSave={async () => {
           const created = transactionId === null
+          const before = store.form.value
           const saved = await store.save()
           if (!saved) return
+          const same = store.groupId.value === groupId &&
+            store.form.value !== null &&
+            store.form.value !== before &&
+            store.form.value.id === saved.id &&
+            !store.unsaved.value
+          if (same) {
+            store.closeForm()
+            navigate(back, { replace: created })
+          }
+          if (store.groupId.value !== groupId) return
           const what = amountInCategory(t, transactionRow(saved, context), locale)
-          store.closeForm()
-          navigate(back, { replace: created })
           if (created) {
             toasts.success({
               title: t.t(`TransactionToasts.addedTitle`),

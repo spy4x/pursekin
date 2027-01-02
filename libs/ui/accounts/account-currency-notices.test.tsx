@@ -108,6 +108,8 @@ const NEW_FORM: AccountFormValue = {
   aliases: [],
 }
 
+const NO_ERRORS = { name: null, currency: null, form: null }
+
 /** The editor with its form value held in state, as the app's store holds it. */
 function Editor(
   props: Partial<AccountEditorScreenProps> & { start: AccountFormValue; seen: AccountFormValue[] },
@@ -119,7 +121,7 @@ function Editor(
       loading={false}
       notFound={false}
       account={null}
-      errors={{ name: null, currency: null, form: null }}
+      errors={NO_ERRORS}
       saving={false}
       dirty={false}
       {...props}
@@ -161,6 +163,99 @@ describe("AccountEditorScreen after a kind switch", () => {
     const text = document.getElementById("account-currency-error")?.textContent ?? null
     return text === null ? null : text.replace(/[⁨⁩]/g, "")
   }
+
+  const asset = account({
+    id: `a`,
+    name: `House`,
+    kind: AccountKind.ASSET,
+    currency: `EUR`,
+    startingBalance: 1234,
+    balance: 1234,
+  })
+  const start = { ...asset, aliases: [] }
+
+  it(`restores a saved asset's currency and value after switching to Crypto and back`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickKind(AccountKind.CRYPTO)
+    await pickKind(AccountKind.ASSET)
+
+    expect(seen.at(-1)).toMatchObject({ currency: `EUR`, startingBalance: 1234 })
+    expect(currencyNotice()).toBeNull()
+  })
+
+  it(`shows why yen cleared a saved asset's amount and lets the person replace it`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickCurrency(`JPY`)
+
+    expect(document.body.textContent).toContain(`does not fit JPY`)
+    await type(`[data-e2e=account-starting-balance] input[type=text]`, `12`)
+    expect(seen.at(-1)).toMatchObject({ currency: `JPY`, startingBalance: 12 })
+  })
+
+  it(`restores a saved asset's value when its saved currency is chosen again`, async () => {
+    const seen: AccountFormValue[] = []
+    await mount(<Editor account={asset} start={start} seen={seen} />)
+
+    await pickCurrency(`JPY`)
+    await pickCurrency(`EUR`)
+
+    expect(seen.at(-1)).toMatchObject({ currency: `EUR`, startingBalance: 1234 })
+    expect(document.querySelectorAll(`[data-e2e=account-starting-balance]`).length).toBe(0)
+  })
+
+  for (
+    const [kind, label] of [
+      [AccountKind.ASSET, `Value now`],
+      [AccountKind.LIABILITY, `Balance now`],
+    ] as const
+  ) {
+    it(`labels the amount of a saved ${AccountKind[kind]} in a new currency "${label}"`, async () => {
+      const saved = { ...asset, kind }
+      await mount(<Editor account={saved} start={{ ...start, kind }} seen={[]} />)
+
+      await pickCurrency(`JPY`)
+
+      const field = find(`[data-e2e=account-starting-balance]`)
+      expect(field.querySelector(`label`)?.textContent).toContain(label)
+      expect(field.textContent).not.toContain(`statement`)
+    })
+  }
+
+  it(`ties "Type an amount." to the amount field and moves the focus there`, async () => {
+    await mount(
+      <Editor
+        account={asset}
+        start={{ ...start, currency: `JPY`, startingBalance: null }}
+        seen={[]}
+        errors={{ ...NO_ERRORS, startingBalance: `TransactionMessages.amountRequired` }}
+      />,
+    )
+
+    const input = find<HTMLInputElement>(`#account-starting-balance`)
+    const described = (input.getAttribute(`aria-describedby`) ?? ``).split(` `)
+      .map((id) => document.getElementById(id)?.textContent).join(` `)
+    expect(described).toContain(`Type an amount.`)
+    expect(input.getAttribute(`aria-invalid`)).toBe(`true`)
+    expect(document.activeElement?.id).toBe(`account-starting-balance`)
+  })
+
+  it(`still says "Type an amount." when another device saved the draft's currency, which hides the field`, async () => {
+    await mount(
+      <Editor
+        account={asset}
+        start={{ ...start, startingBalance: null }}
+        seen={[]}
+        errors={{ ...NO_ERRORS, startingBalance: `TransactionMessages.amountRequired` }}
+      />,
+    )
+
+    expect(document.querySelectorAll(`[data-e2e=account-starting-balance]`).length).toBe(0)
+    expect(document.body.textContent).toContain(`Type an amount.`)
+  })
 
   it("says on the currency field that Crypto cleared the dollars and the 12.34 starting balance", async () => {
     const seen: AccountFormValue[] = []

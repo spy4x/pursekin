@@ -111,6 +111,11 @@ numbers in comments, boundaries, Compose and CI files), in about a minute. Run i
 on a loaded host too: these files read the whole repository, so a change anywhere can fail them.
 Every other task is in [docs/development.md](docs/development.md).
 
+**CI runs the full check.** Nobody runs `deno task check` or a `FULL_CHECK=1` push on a workstation
+here, a lead's check before review included: GitHub's `check` job runs every unit test a pull
+request can affect, and a red one blocks the merge. Run the tests of what you changed, the guards,
+format, lint and types.
+
 ## Licences
 
 Pursekin is AGPL-3.0 (`LICENSE`). The code that came from Seed keeps its MIT notice in

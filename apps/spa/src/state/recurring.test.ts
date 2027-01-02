@@ -19,10 +19,14 @@ function rule(id: string): RecurringRuleItem {
 /** A store over a fake server holding two rules; `restoreFails` makes the next restore throw. */
 function harness() {
   const server = [rule(`r-1`), rule(`r-2`)]
+  const sent: { name: string; input: unknown }[] = []
   const state = { restoreFails: null as Error | null }
   const store = createRecurringStore({
     fetchList: () => Promise.resolve([...server]),
-    create: () => Promise.reject(new Error(`unused`)),
+    create(input) {
+      sent.push({ name: `create`, input })
+      return Promise.resolve({ rule: rule(input.id), created: true })
+    },
     update: () => Promise.reject(new Error(`unused`)),
     delete: ({ id }) => Promise.resolve({ rule: { ...rule(id), deletedAt: `now` } }),
     restore({ id }) {
@@ -32,10 +36,31 @@ function harness() {
     skip: ({ id }) => Promise.resolve({ rule: rule(id) }),
     newId: () => `new`,
   })
-  return { store, state }
+  return { store, state, sent }
+}
+
+const createFields = {
+  accountId: `a-1`,
+  categoryId: `c-1`,
+  kind: 1 as const,
+  amount: 1000,
+  currency: `EUR`,
+  memo: `Rent`,
+  rrule: `FREQ=MONTHLY;BYMONTHDAY=1`,
+  startDate: `2026-12-01`,
 }
 
 describe(`the repeating rules store`, () => {
+  it(`forwards a provided id on create and generates one when omitted`, async () => {
+    const { store, sent } = harness()
+    await store.open(groupId)
+    await store.create({ ...createFields, groupId, id: `draft-1` })
+    await store.create({ ...createFields, groupId })
+    expect(sent).toEqual([
+      { name: `create`, input: { ...createFields, groupId, id: `draft-1` } },
+      { name: `create`, input: { ...createFields, groupId, id: `new` } },
+    ])
+  })
   it(`offers Undo after a delete, and Undo puts the rule back`, async () => {
     const { store } = harness()
     await store.open(groupId)

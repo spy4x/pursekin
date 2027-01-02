@@ -583,12 +583,7 @@ function ExistingGroup({ groupId, tab }: { groupId: string; tab: GroupTab }) {
       onMoveAll={(toGroupId) => void store.moveAll(groupId, toGroupId)}
       movingAll={working?.groupId === groupId && working.action === "moveAll"}
       moveAllError={failure?.action === "moveAll" ? failure.message : null}
-      moveAllResult={movedAll &&
-        {
-          count: movedAll.count,
-          tags: movedAll.tags,
-          toName: movedTo?.name ?? null,
-        }}
+      moveAllResult={movedAll && { counts: movedAll.counts, toName: movedTo?.name ?? null }}
       moveAllRefusal={failure?.action === "moveAll" ? failure.plan ?? null : null}
       onMoveAllTargetChange={() => store.forgetMoveAll()}
       onMoveAllClose={() => store.forgetMoveAll()}
