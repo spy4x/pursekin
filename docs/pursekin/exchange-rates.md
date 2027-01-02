@@ -126,12 +126,14 @@ The admin accounts page counts positions with a stored price and without.
   gets its account amount from the rate of its own date and is marked converted. A person who
   types both amounts sets a manual rate, and the entry is not marked. An edit that keeps the
   account, amount, currency and date keeps the stored account amount, so a later rate never
-  rewrites history. No rate for the date refuses the entry with `NO_RATE`.
+  rewrites history. Clearing a manual account amount (`null` on an update) drops it and converts
+  again at the entry's date. No rate for the date refuses the entry with `NO_RATE`.
 - **A transfer stores its received amount once, the same way.** Between two accounts in one
   currency the received amount is the sent amount. Across currencies the person states both, or
   the server fills the received amount at the rate of the transfer's date and marks it converted.
   An edit recomputes it when the sent amount, the date or an account changes and the edit does not
-  state it. No rate refuses the transfer with `NO_RATE`.
+  state it, or when the edit clears a manual received amount (`null` on an update). No rate
+  refuses the transfer with `NO_RATE`.
 - **A balance needs no rate.** It is the starting balance plus the account amounts of the live
   entries, minus the live transfers' sent amounts out of the account and plus their received
   amounts into it, dated on or before the day asked, all in the account's currency.

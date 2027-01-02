@@ -316,6 +316,92 @@ describe("transfer amounts", () => {
       ),
     ).toEqual({ sentAmount: 20000, receivedAmount: 29000, converted: false })
   })
+
+  it("convert at the transfer date's rate when receivedAmount is null on an unchanged manual-rate edit", async () => {
+    const { asked, lookup } = rates()
+    const previous = {
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+      date: "2026-11-05",
+      receivedAmount: 14800,
+      converted: false,
+    }
+    expect(
+      await deriveTransferAmounts(
+        fields({ receivedAmount: null }),
+        "USD",
+        "JPY",
+        previous,
+        lookup,
+      ),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 15000, converted: true })
+    expect(asked).toEqual(["USD:JPY:2026-11-05"])
+  })
+
+  it("keep the stored converted amount when receivedAmount is omitted on an unchanged edit", async () => {
+    const { asked, lookup } = rates()
+    const previous = {
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+      date: "2026-11-05",
+      receivedAmount: 14900,
+      converted: true,
+    }
+    expect(
+      await deriveTransferAmounts(fields({ memo: "edited" }), "USD", "JPY", previous, lookup),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 14900, converted: true })
+    expect(asked).toEqual([])
+  })
+
+  it("answer NO_RATE when receivedAmount is null and no rate exists for the date", async () => {
+    const previous = {
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+      date: "2026-11-05",
+      receivedAmount: 14800,
+      converted: false,
+    }
+    const error = await deriveTransferAmounts(
+      fields({ receivedAmount: null }),
+      "USD",
+      "JPY",
+      previous,
+      () => Promise.resolve(null),
+    ).catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(TransferError)
+    expect((error as TransferError).code).toBe("NO_RATE")
+    expect((error as TransferError).fields).toEqual({ receivedAmount: { code: "required" } })
+  })
+
+  it("accept null receivedAmount in one currency and use the sent amount", async () => {
+    expect(
+      await deriveTransferAmounts(
+        fields({ toAccountId: cash, receivedAmount: null }),
+        "USD",
+        "USD",
+        null,
+        rates().lookup,
+      ),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 10000, converted: false })
+  })
+
+  it("accept null receivedAmount on update schema and refuse it on create schema", () => {
+    const base = {
+      groupId: id,
+      id: card,
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+    }
+    const edit = { ...base, memo: "", date: "2026-11-05", version: 1, receivedAmount: null }
+    expect(parseTransferRequest(transferUpdatePayloadSchema, edit).receivedAmount).toBe(null)
+    expect(() =>
+      parseTransferRequest(transferCreatePayloadSchema, { ...base, receivedAmount: null })
+    ).toThrow("receivedAmount")
+  })
 })
 
 describe(`the amounts of a transfer the server may not convert (a token's)`, () => {
@@ -354,6 +440,53 @@ describe(`the amounts of a transfer the server may not convert (a token's)`, () 
     expect(
       await deriveTransferAmounts(fields({ toAccountId: cash }), `USD`, `USD`, null, lookup, false),
     ).toEqual({ sentAmount: 10000, receivedAmount: 10000, converted: false })
+    expect(asked).toEqual([])
+  })
+
+  it(`keeps the stored manual amount on a token's memo edit with receivedAmount omitted`, async () => {
+    const { asked, lookup } = rates()
+    const previous = {
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+      date: "2026-11-05",
+      receivedAmount: 14800,
+      converted: false,
+    }
+    expect(
+      await deriveTransferAmounts(
+        fields({ memo: "edited" }),
+        "USD",
+        "JPY",
+        previous,
+        lookup,
+        false,
+      ),
+    ).toEqual({ sentAmount: 10000, receivedAmount: 14800, converted: false })
+    expect(asked).toEqual([])
+  })
+
+  it(`refuses null receivedAmount when converting is off without asking a rate`, async () => {
+    const { asked, lookup } = rates()
+    const previous = {
+      fromAccountId: card,
+      toAccountId: yen,
+      sentAmount: 10000,
+      date: "2026-11-05",
+      receivedAmount: 14800,
+      converted: false,
+    }
+    const error = await deriveTransferAmounts(
+      fields({ receivedAmount: null }),
+      "USD",
+      "JPY",
+      previous,
+      lookup,
+      false,
+    ).catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(TransferError)
+    expect((error as TransferError).code).toBe("INVALID_REQUEST")
+    expect((error as TransferError).fields).toEqual({ receivedAmount: { code: "required" } })
     expect(asked).toEqual([])
   })
 })

@@ -348,6 +348,23 @@ for (const [via, open] of TRANSPORTS) {
       as.shutdown()
     })
 
+    it("clears a manual received amount when update sends null and converts at the transfer's date", async () => {
+      const s = stack()
+      const transfer = await existing(s, { toAccountId: jpy, receivedAmount: 14800 })
+      const as = open(s, EDITOR)
+
+      const answer = await as.command("transfer.update", {
+        ...move({ id: transfer.id, toAccountId: jpy, receivedAmount: null }),
+        memo: "",
+        version: 1,
+      })
+
+      expect(payloadOf(answer)).toMatchObject({
+        transfer: { sentAmount: 10000, receivedAmount: 15000, converted: true, version: 2 },
+      })
+      as.shutdown()
+    })
+
     it("answers NO_RATE when no rate covers the two currencies on that date", async () => {
       const s = stack()
       const as = open(s, EDITOR)

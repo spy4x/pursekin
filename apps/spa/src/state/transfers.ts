@@ -7,6 +7,7 @@ import { TRANSFER_DELETED_LIST_MAX, TRANSFER_MEMO_MAX_LENGTH } from "@domain/tra
 import type { Message } from "@ui/shell/message.ts"
 import { refusedField } from "../i18n.ts"
 import { sentVersion } from "./sent-version.ts"
+import { transferRateField } from "./manual-rate.ts"
 import { sameFields as sameEntryFields } from "./transaction-fields.ts"
 import { byDate } from "./transaction-order.ts"
 import { type AccountItem, accountsStore } from "./accounts.ts"
@@ -52,7 +53,7 @@ export interface TransferFields {
   fromAccountId: string
   toAccountId: string
   sentAmount: number
-  receivedAmount?: number
+  receivedAmount?: number | null
   memo: string
   date: string
 }
@@ -392,9 +393,7 @@ export function createTransfersStore(
       fromAccountId: current.fromAccountId!,
       toAccountId: current.toAccountId!,
       sentAmount: current.sentAmount!,
-      ...(across && current.receivedAmount !== null
-        ? { receivedAmount: current.receivedAmount }
-        : {}),
+      ...transferRateField(across, current, byId.value.get(current.id ?? "")),
       memo,
       date: current.date,
     }

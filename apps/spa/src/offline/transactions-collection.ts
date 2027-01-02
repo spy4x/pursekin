@@ -4,7 +4,7 @@ import {
   type CollectionDefinition,
 } from "@spy4x/realtime/collections"
 import type { OutboxStore, SendFailure } from "@spy4x/realtime/outbox"
-import { TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
+import { knownAmounts, TRANSACTION_TAG_MAX, TransactionKind } from "@domain/transactions"
 import type { TransactionItem, TransactionsDependencies } from "../state/transactions.ts"
 import {
   type TransactionEntry,
@@ -98,22 +98,17 @@ export function queuedAmounts(
   payload: TransactionPayload,
   previous?: TransactionItem,
 ): Pick<TransactionItem, "amount" | "accountAmount" | "converted"> {
+  const known = knownAmounts(
+    {
+      ...payload,
+      accountAmount: payload.clearAccountAmount ? null : payload.accountAmount ?? undefined,
+    },
+    payload.accountCurrency,
+    previous ?? null,
+  )
+  if (known !== null) return known
   const sign = payload.kind === TransactionKind.EXPENSE ? -1 : 1
-  const amount = sign * payload.amount
-  if (payload.currency === payload.accountCurrency) {
-    return { amount, accountAmount: amount, converted: false }
-  }
-  if (payload.accountAmount !== null) {
-    return { amount, accountAmount: sign * payload.accountAmount, converted: false }
-  }
-  const unchanged = previous && previous.accountId === payload.accountId &&
-    Math.abs(previous.amount) === payload.amount && previous.currency === payload.currency &&
-    previous.date === payload.date
-  return {
-    amount,
-    accountAmount: unchanged ? sign * Math.abs(previous.accountAmount) : 0,
-    converted: true,
-  }
+  return { amount: sign * payload.amount, accountAmount: 0, converted: true }
 }
 
 /**
@@ -150,18 +145,26 @@ export function transactionsCollection(
     database: transactionsQueueDatabase(userId),
     command: "transaction",
     // The account's currency is the device's own note; the server reads it from the account.
-    fields: (payload) => ({
-      accountId: payload.accountId,
-      categoryId: payload.categoryId,
-      kind: payload.kind,
-      amount: payload.amount,
-      currency: payload.currency,
-      ...(payload.accountAmount === null ? {} : { accountAmount: payload.accountAmount }),
-      memo: payload.memo,
-      date: payload.date,
-      ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
-      ...(payload.parts === undefined ? {} : { parts: payload.parts }),
-    }),
+    fields: (payload, kind) => {
+      let accountAmount: { accountAmount?: number | null } = {}
+      if (typeof payload.accountAmount === "number") {
+        accountAmount = { accountAmount: payload.accountAmount }
+      } else if (kind === "update" && payload.clearAccountAmount) {
+        accountAmount = { accountAmount: null }
+      }
+      return {
+        accountId: payload.accountId,
+        categoryId: payload.categoryId,
+        kind: payload.kind,
+        amount: payload.amount,
+        currency: payload.currency,
+        ...accountAmount,
+        memo: payload.memo,
+        date: payload.date,
+        ...(payload.tagIds === undefined ? {} : { tagIds: payload.tagIds }),
+        ...(payload.parts === undefined ? {} : { parts: payload.parts }),
+      }
+    },
     classify: classifyTransactionError,
     // Keys of the `app` catalog, shown by `OfflineStatus` in the person's language at that time. A
     // refusal that carries the server's own words (no rate for the date) keeps those instead of
@@ -242,7 +245,8 @@ export function offlineTransactions(
       kind: input.kind,
       amount: input.amount,
       currency: input.currency,
-      accountAmount: input.accountAmount ?? null,
+      accountAmount: typeof input.accountAmount === "number" ? input.accountAmount : null,
+      ...(input.accountAmount === null ? { clearAccountAmount: true as const } : {}),
       memo: input.memo,
       date: input.date,
       tagIds: input.tagIds,

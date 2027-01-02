@@ -188,6 +188,83 @@ describe("the amounts the server stores (R4, R5, R6)", () => {
     ).toEqual({ accountAmount: -3985, amount: -6000, converted: true })
     expect(lookup.calls).toEqual(["JPY:USD:2026-11-04", "JPY:USD:2026-11-05"])
   })
+
+  it("converts at the entry's date when accountAmount is null on an unchanged manual-rate edit", async () => {
+    const previous = {
+      accountId,
+      amount: -5000,
+      currency: "JPY",
+      date: "2026-11-05",
+      accountAmount: -3300,
+      converted: false,
+    }
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
+
+    expect(
+      await deriveAmounts(
+        fields({ currency: "JPY", amount: 5000, accountAmount: null }),
+        "USD",
+        previous,
+        lookup,
+      ),
+    ).toEqual({ accountAmount: -3321, amount: -5000, converted: true })
+    expect(lookup.calls).toEqual(["JPY:USD:2026-11-05"])
+  })
+
+  it("keeps the stored converted amount when accountAmount is omitted on an unchanged edit", async () => {
+    const previous = {
+      accountId,
+      amount: -5000,
+      currency: "JPY",
+      date: "2026-11-05",
+      accountAmount: -3321,
+      converted: true,
+    }
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.009" })
+
+    expect(
+      await deriveAmounts(
+        fields({ currency: "JPY", amount: 5000, memo: "edited" }),
+        "USD",
+        previous,
+        lookup,
+      ),
+    ).toEqual({ accountAmount: -3321, amount: -5000, converted: true })
+    expect(lookup.calls).toEqual([])
+  })
+
+  it("answers NO_RATE when accountAmount is null and no rate exists for the date", async () => {
+    const previous = {
+      accountId,
+      amount: -5000,
+      currency: "JPY",
+      date: "2026-11-05",
+      accountAmount: -3300,
+      converted: false,
+    }
+
+    const error = await deriveAmounts(
+      fields({ currency: "JPY", amount: 5000, accountAmount: null }),
+      "USD",
+      previous,
+      noRates,
+    ).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(TransactionError)
+    expect((error as TransactionError).code).toBe("NO_RATE")
+    expect((error as TransactionError).fields).toEqual({ accountAmount: { code: "required" } })
+  })
+
+  it("uses the own amount when accountAmount is null in the account's currency", async () => {
+    expect(
+      await deriveAmounts(
+        fields({ currency: "USD", amount: 1000, accountAmount: null }),
+        "USD",
+        null,
+        noRates,
+      ),
+    ).toEqual({ accountAmount: -1000, amount: -1000, converted: false })
+  })
 })
 
 describe(`the amounts of an entry the server may not convert (a token's)`, () => {
@@ -231,6 +308,54 @@ describe(`the amounts of an entry the server may not convert (a token's)`, () =>
     ).toEqual({ accountAmount: -3321, amount: -5000, converted: false })
     expect(await deriveAmounts(fields(), `USD`, null, lookup, false))
       .toEqual({ accountAmount: -1000, amount: -1000, converted: false })
+    expect(lookup.calls).toEqual([])
+  })
+
+  it(`keeps the stored manual amount on a token's memo edit with accountAmount omitted`, async () => {
+    const previous = {
+      accountId,
+      amount: -5000,
+      currency: "JPY",
+      date: "2026-11-05",
+      accountAmount: -3300,
+      converted: false,
+    }
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
+
+    expect(
+      await deriveAmounts(
+        fields({ currency: "JPY", amount: 5000, memo: "edited" }),
+        "USD",
+        previous,
+        lookup,
+        false,
+      ),
+    ).toEqual({ accountAmount: -3300, amount: -5000, converted: false })
+    expect(lookup.calls).toEqual([])
+  })
+
+  it(`refuses null accountAmount when converting is off without asking a rate`, async () => {
+    const previous = {
+      accountId,
+      amount: -5000,
+      currency: "JPY",
+      date: "2026-11-05",
+      accountAmount: -3300,
+      converted: false,
+    }
+    const lookup = lookupFrom({ "JPY:USD:2026-11-05": "0.0066423" })
+
+    const error = await deriveAmounts(
+      fields({ currency: "JPY", amount: 5000, accountAmount: null }),
+      "USD",
+      previous,
+      lookup,
+      false,
+    ).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(TransactionError)
+    expect((error as TransactionError).code).toBe("INVALID_REQUEST")
+    expect((error as TransactionError).fields).toEqual({ accountAmount: { code: "required" } })
     expect(lookup.calls).toEqual([])
   })
 })

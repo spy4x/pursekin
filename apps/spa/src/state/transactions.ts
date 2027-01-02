@@ -13,6 +13,7 @@ import {
   TransactionKind,
 } from "@domain/transactions"
 import type { Message } from "@ui/shell/message.ts"
+import { transactionRateField } from "./manual-rate.ts"
 import { errorsAfterChange } from "@ui/transactions/transaction-errors.ts"
 import { refusedField } from "../i18n.ts"
 import { byDate } from "./transaction-order.ts"
@@ -81,7 +82,7 @@ export interface TransactionFields {
   kind: TransactionKind
   amount: number
   currency: string
-  accountAmount?: number
+  accountAmount?: number | null
   memo: string
   date: string
   /** The whole set of the entry's tags: it replaces the one the server holds. */
@@ -499,9 +500,7 @@ export function createTransactionsStore(
       kind: current.kind,
       amount: current.amount!,
       currency: current.currency!,
-      ...(converted && current.accountAmount !== null
-        ? { accountAmount: current.accountAmount }
-        : {}),
+      ...transactionRateField(converted, current, byId.value.get(current.id ?? "")),
       memo,
       date: current.date,
       tagIds: [...current.tagIds],

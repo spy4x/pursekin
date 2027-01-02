@@ -57,7 +57,11 @@ function harness(overrides: Partial<TransfersDependencies> = {}, list = [transfe
     update(input) {
       calls.push({ name: "update", input: { ...input } })
       return Promise.resolve({
-        transfer: transfer(input.id, { ...input, version: input.version + 1 }),
+        transfer: transfer(input.id, {
+          ...input,
+          receivedAmount: input.receivedAmount ?? 1,
+          version: input.version + 1,
+        }),
       })
     },
     delete(input) {
@@ -249,6 +253,86 @@ describe("transfers store", () => {
           date: "2026-11-12",
         },
       }])
+    })
+
+    it("sends receivedAmount null when clearing a manual rate and reopens the form empty", async () => {
+      const { store, calls } = harness({
+        fetchList: () =>
+          Promise.resolve([transfer("x-1", { receivedAmount: 6500000, converted: false })]),
+        update(input) {
+          calls.push({ name: "update", input: { ...input } })
+          return Promise.resolve({
+            transfer: transfer(input.id, {
+              ...input,
+              receivedAmount: input.receivedAmount === null
+                ? 5500000
+                : (input.receivedAmount ?? 5500000),
+              converted: input.receivedAmount === null,
+              version: input.version + 1,
+            }),
+          })
+        },
+      })
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ receivedAmount: null })
+      await store.save()
+
+      expect(calls[0].input).toHaveProperty("receivedAmount", null)
+      expect(store.form.value?.receivedAmount).toBe(null)
+    })
+
+    it("sends the stated manual receivedAmount on a memo-only edit", async () => {
+      const { store, calls } = harness({
+        fetchList: () =>
+          Promise.resolve([transfer("x-1", { receivedAmount: 6500000, converted: false })]),
+      })
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ memo: "Updated memo" })
+      await store.save()
+
+      expect(calls[0].input).toHaveProperty("receivedAmount", 6500000)
+    })
+
+    it("omits receivedAmount on a memo-only edit of a converted transfer", async () => {
+      const { store, calls } = harness({
+        fetchList: () =>
+          Promise.resolve([transfer("x-1", { receivedAmount: 5500000, converted: true })]),
+      })
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ memo: "Updated memo" })
+      await store.save()
+
+      expect(calls[0].input).not.toHaveProperty("receivedAmount")
+    })
+
+    it("keeps sending receivedAmount null on a second memo edit while offline after clearing", async () => {
+      const { store, calls } = harness({
+        fetchList: () =>
+          Promise.resolve([transfer("x-1", { receivedAmount: 6500000, converted: false })]),
+        update(input) {
+          calls.push({ name: "update", input: { ...input } })
+          return Promise.resolve({
+            transfer: transfer(input.id, {
+              ...input,
+              receivedAmount: 0,
+              converted: true,
+              version: input.version,
+            }),
+          })
+        },
+      })
+      await store.open(groupId)
+      store.startEdit("x-1")
+      store.change({ receivedAmount: null })
+      await store.save()
+      expect(calls[0].input).toHaveProperty("receivedAmount", null)
+
+      store.change({ memo: "Edited again offline" })
+      await store.save()
+      expect(calls[1].input).toHaveProperty("receivedAmount", null)
     })
 
     it("sends a typed received amount across currencies", async () => {

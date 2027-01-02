@@ -14,8 +14,8 @@ export interface TransactionFields {
   /** What was paid, above zero; the server sets the sign (R5). */
   amount: number
   currency: string
-  /** What moved in the account, above zero, for a manual rate; left out, the server converts. */
-  accountAmount?: number
+  /** What moved in the account, above zero, for a manual rate; left out keeps it, `null` converts. */
+  accountAmount?: number | null
   memo: string
   date: string
   /**
@@ -238,17 +238,67 @@ export async function checkEntryParts(
 }
 
 /**
+ * The amounts known without looking up a rate: the own amount in the account's currency, a stated
+ * manual account amount, or the stored amount when `accountAmount` is omitted (`undefined`) and
+ * nothing that decides it changed. Returns `null` when conversion is needed (`null` explicitly
+ * clears a manual rate, or the money or date changed, or there is no `previous`).
+ */
+export function knownAmounts(
+  fields: Pick<
+    TransactionFields,
+    "accountId" | "kind" | "amount" | "currency" | "accountAmount" | "date"
+  >,
+  accountCurrency: string,
+  previous:
+    | Pick<
+      Transaction,
+      "accountId" | "amount" | "currency" | "date" | "accountAmount" | "converted"
+    >
+    | null,
+): DerivedAmounts | null {
+  const sign = fields.kind === TransactionKind.EXPENSE ? -1 : 1
+  const amount = sign * fields.amount
+  if (fields.currency === accountCurrency) {
+    if (typeof fields.accountAmount === "number" && fields.accountAmount !== fields.amount) {
+      throw new TransactionError(
+        "INVALID_REQUEST",
+        "In the account's own currency, the account amount is the amount",
+        { accountAmount: { code: "mismatch" } },
+      )
+    }
+    return { accountAmount: amount, amount, converted: false }
+  }
+  if (typeof fields.accountAmount === "number") {
+    return { accountAmount: sign * fields.accountAmount, amount, converted: false }
+  }
+  if (
+    fields.accountAmount === undefined && previous !== null &&
+    previous.accountId === fields.accountId && Math.abs(previous.amount) === fields.amount &&
+    previous.currency === fields.currency && previous.date === fields.date
+  ) {
+    return {
+      accountAmount: sign * Math.abs(previous.accountAmount),
+      amount,
+      converted: previous.converted,
+    }
+  }
+  return null
+}
+
+/**
  * The amounts the server stores (R4, R5, R18). The sign follows the kind, whatever was sent.
  *
  * - Both currencies the same: the account amount is the amount; a different stated account amount
  *   is refused.
  * - An account amount stated: a manual rate, stored as stated, not converted.
- * - None stated, and `previous` is the same entry with the same account, amount, currency and
- *   date: the stored account amount is kept, so an edit of the memo never reruns a rate (R4).
+ * - None stated (`undefined`), and `previous` is the same entry with the same account, amount,
+ *   currency and date: the stored account amount is kept, so an edit of the memo never reruns a
+ *   rate (R4).
+ * - `accountAmount: null` clears a manual rate and converts again at the entry's date.
  * - Otherwise the amount is converted with the rate of the entry's date (R6) and marked
  *   converted; no rate answers `NO_RATE`, so the form asks for the account amount.
- * - With `convert` off (an API token's write), no rate is looked up: a missing account amount is
- *   refused instead, so a token never learns a rate from what it stores.
+ * - With `convert` off (an API token's write), no rate is looked up: a missing or cleared account
+ *   amount is refused instead, so a token never learns a rate from what it stores.
  */
 export async function deriveAmounts(
   fields: TransactionFields,
@@ -262,32 +312,9 @@ export async function deriveAmounts(
   lookupRate: EntryRateLookup,
   convert = true,
 ): Promise<DerivedAmounts> {
+  const known = knownAmounts(fields, accountCurrency, previous)
+  if (known !== null) return known
   const sign = fields.kind === TransactionKind.EXPENSE ? -1 : 1
-  const amount = sign * fields.amount
-  if (fields.currency === accountCurrency) {
-    if (fields.accountAmount !== undefined && fields.accountAmount !== fields.amount) {
-      throw new TransactionError(
-        "INVALID_REQUEST",
-        "In the account's own currency, the account amount is the amount",
-        { accountAmount: { code: "mismatch" } },
-      )
-    }
-    return { accountAmount: amount, amount, converted: false }
-  }
-  if (fields.accountAmount !== undefined) {
-    return { accountAmount: sign * fields.accountAmount, amount, converted: false }
-  }
-  if (
-    previous !== null && previous.accountId === fields.accountId &&
-    Math.abs(previous.amount) === fields.amount && previous.currency === fields.currency &&
-    previous.date === fields.date
-  ) {
-    return {
-      accountAmount: sign * Math.abs(previous.accountAmount),
-      amount,
-      converted: previous.converted,
-    }
-  }
   if (!convert) {
     throw new TransactionError(
       `INVALID_REQUEST`,
@@ -314,7 +341,7 @@ export async function deriveAmounts(
       { accountAmount: { code: "required" } },
     )
   }
-  return { accountAmount: sign * result.value, amount, converted: true }
+  return { accountAmount: sign * result.value, amount: sign * fields.amount, converted: true }
 }
 // #endregion Server-derived fields
 
