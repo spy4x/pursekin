@@ -44,6 +44,7 @@ export function accountActions(
     async onDelete(id) {
       const account = await store.remove(id)
       if (!account) return
+      const forGroup = account.groupId
       toastList.info({
         id: `account-undo-${id}`,
         title: t.t(`AccountsView.deletedTitle`),
@@ -53,7 +54,16 @@ export function accountActions(
         action: {
           label: t.t(`AccountsView.undo`),
           dataE2E: "account-undo",
-          onAction: () => void actions.onRestore(id),
+          onAction: async () => {
+            const restored = await store.restore(id, forGroup)
+            if (!restored) {
+              const error = store.groupId.value === forGroup ? store.listError.value : null
+              toastList.error({
+                title: t.t(`AccountsView.undo`),
+                body: messageText(t, error) ?? t.t(`AccountMessages.change`),
+              })
+            }
+          },
         },
       })
     },

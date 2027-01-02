@@ -152,7 +152,7 @@ export function BudgetsView() {
         decimals: amountDecimals(form.currency),
       })
       const saved = await store.save()
-      if (saved) {
+      if (saved && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-saved`,
           title: t.t(`BudgetsView.savedTitle`),
@@ -170,7 +170,7 @@ export function BudgetsView() {
       const form = store.form.value
       const at = store.month.value
       const removed = await store.remove()
-      if (removed && form && at) {
+      if (removed && form && at && store.groupId.value === groupId && store.month.value === at) {
         toasts.success({
           id: `budget-removed`,
           title: t.t(`BudgetsView.removedTitle`),
@@ -189,8 +189,11 @@ export function BudgetsView() {
     onCancel: store.closeAssign,
     async onSave() {
       const categoryId = store.assignForm.value?.categoryId
+      const at = store.month.value
       const assigned = await store.assign()
-      const after = store.budgets.value
+      const after = store.groupId.value === groupId && store.month.value === at
+        ? store.budgets.value
+        : null
       if (assigned && categoryId && after) {
         // The category's own balance, as the dialog showed it.
         const available = ownFigures(after, "available").get(categoryId)
@@ -214,8 +217,11 @@ export function BudgetsView() {
     },
     async onAssignSame() {
       const last = store.budgets.value?.lastMonthAssignments?.[0]?.month
+      const at = store.month.value
       const count = await store.assignSame()
-      if (count === null || !last) return
+      if (count === null || !last || store.groupId.value !== groupId || store.month.value !== at) {
+        return
+      }
       if (count === 0) {
         toasts.info({
           id: `budget-assigned-same`,

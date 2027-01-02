@@ -543,3 +543,53 @@ describe("the kind control's carry-over", () => {
     expect(back).toEqual({ accountId: "a-eur", date: "2026-11-12", memo: "" })
   })
 })
+
+describe("stale save answers", () => {
+  it("keeps the user's edit made while creating, while keeping the saved transfer in the list", async () => {
+    const answer = Promise.withResolvers<{ transfer: TransferItem }>()
+    const { store } = harness({ create: () => answer.promise })
+    await store.open(groupId)
+    store.startCreate({ ...blank, toAccountId: "a-eur-2", sentAmount: 100, memo: "First" })
+
+    const saving = store.save()
+    store.change({ memo: "Second" })
+    answer.resolve({
+      transfer: transfer("new-1", {
+        fromAccountId: "a-eur",
+        toAccountId: "a-eur-2",
+        sentAmount: 100,
+        receivedAmount: 100,
+        memo: "First",
+      }),
+    })
+
+    expect(await saving).toMatchObject({ id: "new-1", memo: "First" })
+    expect(store.byId.value.get("new-1")?.memo).toBe("First")
+    expect(store.form.value?.memo).toBe("Second")
+    expect(store.unsaved.value).toBe(true)
+  })
+
+  it("ignores a save error once the household switched", async () => {
+    const answer = Promise.withResolvers<{ transfer: TransferItem }>()
+    let reads = 0
+    const { store } = harness({
+      create: () => answer.promise,
+      fetchList: () => {
+        reads++
+        return Promise.resolve([transfer("x-1")])
+      },
+    })
+    await store.open(groupId)
+    store.startCreate({ ...blank, toAccountId: "a-eur-2", sentAmount: 100 })
+
+    const saving = store.save()
+    await store.open("g-2")
+    const readsAfterSwitch = reads
+    answer.reject(refused("VERSION_CONFLICT"))
+
+    expect(await saving).toBe(null)
+    expect(reads).toBe(readsAfterSwitch)
+    expect(store.formErrors.value.form).toBe(null)
+    expect(store.groupId.value).toBe("g-2")
+  })
+})
