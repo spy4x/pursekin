@@ -29,7 +29,7 @@ import {
   SMTP_KEYS,
 } from "./mail.ts"
 import { billReminderMail } from "./bill-reminder-mail.ts"
-import { weeklyDigestMail } from "./weekly-digest-mail.ts"
+import { type WeeklyDigestGroup, weeklyDigestMail } from "./weekly-digest-mail.ts"
 import { appApprovedMail } from "./app-approved-mail.ts"
 import { appCredentialsMail } from "./app-credentials-mail.ts"
 
@@ -1049,12 +1049,25 @@ describe("mail and the catalog's own markup (#277)", () => {
 describe("weeklyDigestMail", () => {
   const brand = { webAppUrl: "https://app.example.com" }
   const link = "https://app.example.com/api/weekly-digest/unsubscribe?token=7.sig"
-  const group = (id: string, name: string, created: number, edited: number, joined: number) => ({
+  const group = (
+    id: string,
+    name: string,
+    created: number,
+    edited: number,
+    joined: number,
+    finance: Partial<WeeklyDigestGroup> = {},
+  ): WeeklyDigestGroup => ({
     id,
     name,
+    entriesAdded: 0,
+    entriesEdited: 0,
+    transfersAdded: 0,
+    transfersEdited: 0,
+    budgetChanges: 0,
     created,
     edited,
     joined,
+    ...finance,
   })
   const digest = (overrides: Partial<Parameters<typeof weeklyDigestMail>[1]> = {}) =>
     weeklyDigestMail(brand, {
@@ -1074,6 +1087,28 @@ describe("weeklyDigestMail", () => {
     expect(mail.text).not.toContain("0 ")
     expect(mail.html).toContain('href="https://app.example.com/groups/g-1"')
     expect(mail.html).toContain('href="https://app.example.com/groups/g-2"')
+  })
+
+  // https://github.com/spy4x/pursekin/issues/917
+  it("names entries, transfers and budget changes before the rest", () => {
+    const all = {
+      entriesAdded: 12,
+      entriesEdited: 1,
+      transfersAdded: 1,
+      transfersEdited: 2,
+      budgetChanges: 3,
+    }
+    const mail = digest({
+      groups: [
+        group("g-1", "Home", 0, 0, 1, all),
+        group("g-2", "Flat", 0, 0, 0, { entriesAdded: 1 }),
+      ],
+    })
+    expect(mail.text).toContain(
+      `${iso("Home")}: 12 new entries, 1 entry edited, 1 new transfer, 2 transfers edited, ` +
+        `3 budget changes, and 1 person joined.`,
+    )
+    expect(mail.text).toContain(`${iso("Flat")}: 1 new entry.`)
   })
 
   it("picks each count's plural form with the reader's language rules", () => {

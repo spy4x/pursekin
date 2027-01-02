@@ -1027,27 +1027,20 @@ export default {
   "GroupMembers.removeFailed": "Das Mitglied konnte nicht entfernt werden",
   "GroupMembers.leaveFailed": "Du konntest die Gruppe nicht verlassen",
   "GroupMoveAll.explanation":
-    "Alle Notizen und Tags aus „<value>{name}</value>“ wandern in die Gruppe, die du auswählst, und die Mitglieder dieser Gruppe sehen sie nicht mehr. Die Mitglieder der anderen Gruppe sehen sie sofort. Jede Notiz behält ihren Bearbeitungsverlauf. Geht etwas schief, wird nichts verschoben.",
+    "Alles aus „<value>{name}</value>“ wandert in die Gruppe, die du auswählst, auch Konten, Buchungen, Umbuchungen, Budgets, Sparziele, wiederkehrende Buchungen, Kategorien und Tags. Die Mitglieder dieser Gruppe sehen es dann nicht mehr, die Mitglieder der anderen Gruppe sehen es sofort. Gelöschte Buchungen und Umbuchungen wandern mit und lassen sich dort weiterhin wiederherstellen. Haben beide Gruppen ein Budget für dieselbe Kategorie und denselben Monat, bleibt nur das der anderen Gruppe. Geht etwas schief, wird nichts verschoben.",
   "GroupMoveAll.to": "Alles verschieben nach",
   "GroupMoveAll.cancel": "Abbrechen",
   "GroupMoveAll.moving": "Wird verschoben …",
   "GroupMoveAll.submit": "Alles verschieben",
-  "GroupMoveAll.notes": {
-    "one": "{count} Notiz",
-    "other": "{count} Notizen",
-  },
-  "GroupMoveAll.tags": {
-    "one": "{count} Tag",
-    "other": "{count} Tags",
-  },
   "GroupMoveAll.done":
-    "{notes} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
-  "GroupMoveAll.doneWithTags":
-    "{notes} und {tags} von „<value>{from}</value>“ nach „<value>{to}</value>“ verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+    "Alles aus „<value>{from}</value>“ wurde nach „<value>{to}</value>“ verschoben.",
   "GroupMoveAll.doneUnnamed":
-    "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
-  "GroupMoveAll.doneWithTagsUnnamed":
-    "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+    "Alles aus „<value>{from}</value>“ wurde in die andere Gruppe verschoben.",
+  "GroupMoveAll.includes": "Darunter: {items}.",
+  "GroupMoveAll.deletedEntries":
+    "Gelöschte Buchungen und Umbuchungen sind mit umgezogen und mitgezählt.",
+  "GroupMoveAll.deletedNotes":
+    "Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.categoriesMerged": {
     "one": "{count} Kategorie gab es in beiden Gruppen, es gibt sie jetzt nur noch einmal.",
     "other": "{count} Kategorien gab es in beiden Gruppen, jede gibt es jetzt nur noch einmal.",
@@ -3000,9 +2993,9 @@ export default {
   "AccountDelete.checking": "Dein Benutzerkonto wird geprüft …",
   "AccountDelete.explain": {
     "one":
-      "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tag endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Notizen, die du in Gruppen anderer geschrieben hast, bleiben dort und werden „Gelöschter Nutzer“ zugeordnet.",
+      "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tag endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Was du in Gruppen anderer hinzugefügt hast, bleibt dort, auch Buchungen, Umbuchungen, Budgets und Notizen, und wird „Gelöschter Nutzer“ zugeordnet.",
     "other":
-      "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tagen endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Notizen, die du in Gruppen anderer geschrieben hast, bleiben dort und werden „Gelöschter Nutzer“ zugeordnet.",
+      "Du wirst sofort auf allen Geräten abgemeldet. Dein Benutzerkonto und die Gruppen, die nur du nutzt, werden in {count} Tagen endgültig gelöscht. Melde dich vorher an, um dein Benutzerkonto wiederherzustellen. Was du in Gruppen anderer hinzugefügt hast, bleibt dort, auch Buchungen, Umbuchungen, Budgets und Notizen, und wird „Gelöschter Nutzer“ zugeordnet.",
   },
   "AccountDelete.deleting": "Wird gelöscht …",
   "AccountDelete.blocked": "Kläre die folgenden Punkte, bevor du dein Benutzerkonto löschst.",
