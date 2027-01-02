@@ -163,7 +163,7 @@ function financeCounts(sql: postgres.Sql, userId: number, from: Date, to: Date) 
       ) AS live
     ) AS entries, (
       SELECT count(*) FILTER (WHERE added)::int AS added,
-        count(*) FILTER (WHERE NOT added AND version > 1 AND ${changed})::int AS edited
+        count(*) FILTER (WHERE NOT added AND ${changed})::int AS edited
       FROM (
         SELECT *, ${made} AS added FROM transfers
         WHERE group_id = groups.id AND deleted_at IS NULL

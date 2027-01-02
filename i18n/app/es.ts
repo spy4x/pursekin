@@ -1082,7 +1082,7 @@ export default {
   "GroupMembers.removeFailed": "No se pudo quitar al miembro",
   "GroupMembers.leaveFailed": "No se pudo salir del grupo",
   "GroupMoveAll.explanation":
-    "Todo lo que hay en «<value>{name}</value>» pasa al grupo que elijas, incluidos cuentas, movimientos, transferencias, presupuestos, metas, movimientos recurrentes, categorías y etiquetas. Los miembros de este grupo dejan de verlo y los del otro grupo lo ven al instante. Los movimientos y las transferencias eliminados también pasan, y allí aún se pueden restaurar. Si algo falla, no se mueve nada.",
+    "Todo lo que hay en «<value>{name}</value>» pasa al grupo que elijas, incluidas cuentas, movimientos, transferencias, presupuestos, metas, movimientos recurrentes, categorías y etiquetas. Los miembros de este grupo dejan de verlo y los del otro grupo lo ven al instante. Los movimientos y las transferencias eliminados también pasan, y allí aún se pueden restaurar. Si algo falla, no se mueve nada.",
   "GroupMoveAll.to": "Mover todo a",
   "GroupMoveAll.cancel": "Cancelar",
   "GroupMoveAll.moving": "Moviendo…",

@@ -1080,7 +1080,7 @@ export default {
   "GroupMoveAll.doneUnnamed": "Movemos tudo de “<value>{from}</value>” para o outro grupo.",
   "GroupMoveAll.includes": "Isso inclui {items}.",
   "GroupMoveAll.deletedEntries":
-    "Os lançamentos e as transferências excluídos também foram e entram na contagem.",
+    "Os lançamentos e as transferências excluídos também foram movidos e entram na contagem.",
   "GroupMoveAll.deletedNotes":
     "As notas excluídas ficam neste grupo e vão junto com ele se você o excluir.",
   "GroupMoveAll.keep": "Manter o grupo",

@@ -917,7 +917,7 @@ export default {
     "「<value>{from}</value>」のすべてのデータを「<value>{to}</value>」に移動しました。",
   "GroupMoveAll.doneUnnamed":
     "「<value>{from}</value>」のすべてのデータを別のグループに移動しました。",
-  "GroupMoveAll.includes": "内訳：{items}など。",
+  "GroupMoveAll.includes": "{items}などが含まれます。",
   "GroupMoveAll.deletedEntries": "削除した取引と振替も移動し、件数に含まれています。",
   "GroupMoveAll.deletedNotes":
     "削除済みのメモはこのグループに残り、グループを削除すると一緒に削除されます。",
@@ -3294,7 +3294,7 @@ export default {
   "GroupActivity.accountRestored": "<who>{who}</who>が口座「<value>{name}</value>」を復元しました",
   "GroupActivity.accountUnarchived":
     "<who>{who}</who>が口座「<value>{name}</value>」のアーカイブを解除しました",
-  "GroupImport.accounts": { "other": "口座 {count} 件" },
+  "GroupImport.accounts": { "other": "口座{count}件" },
   "OnboardingCard.accountAction": "口座を追加",
   "OnboardingCard.accountText": "財布、銀行口座、カードを、それぞれの通貨で。",
   "OnboardingCard.accountTitle": "最初の口座を追加しましょう",
@@ -3687,9 +3687,9 @@ export default {
     "other":
       "<who>{who}</who>がカテゴリ「<value>{name}</value>」と{count}件のサブカテゴリのアーカイブを解除しました",
   },
-  "GroupImport.categories": { "other": "{count}件のカテゴリ" },
-  "GroupImport.transactions": { "other": "取引 {count} 件" },
-  "GroupImport.transfers": { "other": "振替 {count} 件" },
+  "GroupImport.categories": { "other": "カテゴリ{count}件" },
+  "GroupImport.transactions": { "other": "取引{count}件" },
+  "GroupImport.transfers": { "other": "振替{count}件" },
   "PlanRefusalNotice.categoriesTitle": "{group}はカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesTitleUnnamed": "このグループはカテゴリの上限に達しました",
   "PlanRefusalNotice.categoriesText": {

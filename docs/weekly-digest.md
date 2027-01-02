@@ -1,12 +1,13 @@
 # The weekly digest
 
-A person can turn on one e-mail a week that says what others changed in their groups: entries
-and transfers added or edited, budget changes, notes created or edited, and people who joined. It is
-off until they turn it on. A person sets it in the Notifications section of their profile
-(`libs/ui/profile/profile-weekly-digest.tsx`): a switch, then the weekday, the hour and the time zone. An operator sees it on the person's Notifications tab
-in the admin app (`libs/ui/admin/person-weekly-digest.tsx`) and can turn it off there after a
-confirm; that writes the audit event `WEEKLY_DIGEST_TURNED_OFF_BY_OPERATOR`, on the person with the
-identifier `operator:<id>`. The operator cannot turn it on or change it. This page is the server
+A person can turn on one e-mail a week that says what others changed in their groups: entries and
+transfers added or edited, budget changes, notes created or edited, and people who joined. It is off
+until they turn it on. A person sets it in the Notifications section of their profile
+(`libs/ui/profile/profile-weekly-digest.tsx`): a switch, then the weekday, the hour and the time
+zone. An operator sees it on the person's Notifications tab in the admin app
+(`libs/ui/admin/person-weekly-digest.tsx`) and can turn it off there after a confirm; that writes
+the audit event `WEEKLY_DIGEST_TURNED_OFF_BY_OPERATOR`, on the person with the identifier
+`operator:<id>`. The operator cannot turn it on or change it. This page is the server
 ([#210](https://github.com/spy4x/seed/issues/210)) and the unsubscribe page
 ([#1172](https://github.com/spy4x/seed/issues/1172)).
 
@@ -52,9 +53,9 @@ now and that are not deleted:
 - notes others created, and notes made before the window that others last edited in it;
 - people other than the person who joined.
 
-The person's own changes are left out, and so is every group they have left. It never
-reads the audit log. The 20 groups with the most changes are listed, each with a link; the rest are
-counted as "and N more".
+The person's own changes are left out, and so is every group they have left. It never reads the
+audit log. The 20 groups with the most changes are listed, each with a link; the rest are counted as
+"and N more".
 
 The window then starts at this run, whether a mail went out or not. Nothing is sent, and the
 window still moves, when nobody else changed anything, mail is off, the person has no proven

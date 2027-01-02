@@ -1112,7 +1112,7 @@ export default {
     "Vous avez tout déplacé de « <value>{from}</value> » vers « <value>{to}</value> ».",
   "GroupMoveAll.doneUnnamed":
     "Vous avez tout déplacé de « <value>{from}</value> » vers l’autre groupe.",
-  "GroupMoveAll.includes": "Dont : {items}.",
+  "GroupMoveAll.includes": "Cela comprend {items}.",
   "GroupMoveAll.deletedEntries":
     "Les opérations et virements supprimés ont aussi été déplacés et sont compris dans ce décompte.",
   "GroupMoveAll.deletedNotes":
