@@ -888,6 +888,9 @@ export default {
   "ImportStatement.rowNoAmount": "Money out and money in are both empty.",
   "ImportStatement.rowBothAmounts":
     "Money out and money in are both filled. A row can have only one.",
+  "ImportStatement.chooseDateOrder": "Choose date order",
+  "ImportStatement.dateOrderAmbiguous": "Choose which reading matches {value}.",
+  "ImportStatement.rowBadCurrency": "“{value}” isn't a 3-letter currency code, like EUR.",
   "ImportHistory.title": "Import from another app",
   "ImportHistory.apps": "Upload the export file of one of these apps:",
   "ImportHistory.exportFirefly": "its transactions CSV export",

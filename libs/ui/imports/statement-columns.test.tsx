@@ -109,7 +109,7 @@ function data(patch: Partial<StatementImportData> = {}): StatementImportData {
 }
 
 /** The column choice as the import page holds it: `initial`, then every change kept. */
-async function mapper(payload: unknown, statement = data()) {
+async function mapper(payload: unknown, statement = data(), locale = `en-GB`) {
   const input = statementImportView(statement).input!
   const values: ImportOptions[] = []
   function Host() {
@@ -117,7 +117,7 @@ async function mapper(payload: unknown, statement = data()) {
     values.push(value)
     return (
       <FormatContext.Provider
-        value={createFormatters({ locale: `en-GB`, timeZone: `UTC`, hourCycle: null })}
+        value={createFormatters({ locale, timeZone: `UTC`, hourCycle: null })}
       >
         {input.render({ reason: MAP_COLUMNS, payload, value, onChange: setValue, disabled: false })}
       </FormatContext.Provider>
@@ -193,6 +193,7 @@ describe(`when the column choice can be sent`, () => {
 
   it(`is not ready when one column is chosen for two fields`, () => {
     expect(columnsReady({ ...COMPLETE, payeeColumn: `3` })).toBe(false)
+    expect(columnsReady({ ...COMPLETE, currencyColumn: `3` })).toBe(false)
   })
 })
 
@@ -210,13 +211,21 @@ describe(`the column choice's first value`, () => {
   it(`starts a guess with one amount column in one-column mode`, async () => {
     await mapper(ONE)
     expect(find<HTMLSelectElement>(`#statement-columns-setting-amounts`).value).toBe(`one`)
-    expect(fieldLabels()).toEqual([`Date`, `Amount`, `Payee`, `Memo`, `Balance`])
+    expect(fieldLabels()).toEqual([`Date`, `Amount`, `Currency`, `Payee`, `Memo`, `Balance`])
   })
 
   it(`starts a guess with money out and money in apart in two-column mode`, async () => {
     const { value } = await mapper(TWO)
     expect(find<HTMLSelectElement>(`#statement-columns-setting-amounts`).value).toBe(`two`)
-    expect(fieldLabels()).toEqual([`Date`, `Money out`, `Money in`, `Payee`, `Memo`, `Balance`])
+    expect(fieldLabels()).toEqual([
+      `Date`,
+      `Money out`,
+      `Money in`,
+      `Currency`,
+      `Payee`,
+      `Memo`,
+      `Balance`,
+    ])
     expect(value().amountColumn).toBeUndefined()
   })
 
@@ -254,7 +263,15 @@ describe(`"Amounts are"`, () => {
   it(`swaps the amount for money out and money in, sending only the shown choice's columns`, async () => {
     const { value, ready } = await mapper(ONE)
     await change(`#statement-columns-setting-amounts`, `two`)
-    expect(fieldLabels()).toEqual([`Date`, `Money out`, `Money in`, `Payee`, `Memo`, `Balance`])
+    expect(fieldLabels()).toEqual([
+      `Date`,
+      `Money out`,
+      `Money in`,
+      `Currency`,
+      `Payee`,
+      `Memo`,
+      `Balance`,
+    ])
     expect(value().amountColumn).toBeUndefined()
     expect(ready()).toBe(false)
     expect(find(`[data-e2e=statement-columns]`).textContent)
@@ -359,5 +376,203 @@ describe(`the column question on the import page`, () => {
       disabled: false,
     })
     expect(node).toBeNull()
+  })
+})
+
+describe(`the currency column and ambiguous date order`, () => {
+  const AMBIGUOUS = {
+    headerKey: HEADER_KEY,
+    headerLine: 1,
+    header: [`Date`, `Payee`, `Amount`, `Currency`],
+    rows: [
+      [`03/05/2026`, `Shop`, `-12.40`, `USD`],
+      [`04/06/2026`, `Cafe`, `-5.00`, `XX`],
+    ],
+    datePatterns: [`DD/MM/YYYY`, `MM/DD/YYYY`],
+    guess: {
+      headerKey: HEADER_KEY,
+      dateColumn: `0`,
+      amountColumn: `2`,
+      payeeColumn: `1`,
+      currencyColumn: `3`,
+      decimalMark: `.`,
+    },
+  }
+
+  it(`keeps currencyColumn from the guess and validates currency rows even while datePattern is empty`, async () => {
+    const { value, ready } = await mapper(AMBIGUOUS)
+    expect(value().currencyColumn).toBe(`3`)
+    expect(value().datePattern).toBe(``)
+    expect(ready()).toBe(false)
+    const text = find(`[data-e2e=statement-columns]`).textContent!
+    expect(text).toContain(`The account is in ⁨EUR⁩, the row in ⁨USD⁩`)
+    expect(text).toContain(`“⁨XX⁩” isn't a 3-letter currency code, like EUR.`)
+    expect(text).not.toContain(`isn't a date in the chosen date order.`)
+  })
+
+  it(`shows localized rival readings with the distinguishing sample cell and clears the error once picked`, async () => {
+    const { value, ready } = await mapper(AMBIGUOUS)
+    const select = find<HTMLSelectElement>(`#statement-columns-setting-datePattern`)
+    expect(select.value).toBe(``)
+    const labels = [...select.options].map((option) => option.textContent!)
+    expect(labels[0]).toBe(`Choose date order`)
+    expect(labels[1]).toBe(`3 May 2026`)
+    expect(labels[2]).toBe(`5 March 2026`)
+    expect(find(`[data-e2e=statement-columns]`).textContent)
+      .toContain(`Choose which reading matches ⁨03/05/2026⁩.`)
+
+    await change(`#statement-columns-setting-datePattern`, `MM/DD/YYYY`)
+    expect(value().datePattern).toBe(`MM/DD/YYYY`)
+    expect(ready()).toBe(true)
+    expect([...select.options].some((option) => option.value === ``)).toBe(false)
+    expect(find(`[data-e2e=statement-columns]`).textContent)
+      .not.toContain(`Choose which reading matches`)
+    expect(previewText()[0]).toContain(`5 Mar 2026`)
+  })
+
+  it(`clears datePattern when choosing an ambiguous dateColumn and picks the only order when unambiguous`, async () => {
+    const both = {
+      headerKey: HEADER_KEY,
+      header: [`Ambiguous`, `Unambiguous`, `Amount`],
+      rows: [
+        [`03/05/2026`, `13/05/2026`, `-10.00`],
+        [`04/06/2026`, `14/06/2026`, `-5.00`],
+      ],
+      guess: null,
+    }
+    const { value } = await mapper(both)
+    await change(`#statement-columns-dateColumn`, `0`)
+    expect(value().datePattern).toBe(``)
+    await change(`#statement-columns-dateColumn`, `1`)
+    expect(value().datePattern).toBe(`DD/MM/YYYY`)
+  })
+
+  it(`names the month in ambiguous date order options in Arabic`, async () => {
+    await mapper(AMBIGUOUS, data(), `ar`)
+    const select = find<HTMLSelectElement>(`#statement-columns-setting-datePattern`)
+    const labels = [...select.options].map((option) => option.textContent!)
+    expect(labels[1]).toContain(`مايو`)
+    expect(labels[2]).toContain(`مارس`)
+    expect(labels[1]).not.toBe(labels[2])
+  })
+
+  it(`restores datePattern when switching an ambiguous dateColumn to a non-date column or clearing it`, async () => {
+    const { value } = await mapper(AMBIGUOUS)
+    expect(value().datePattern).toBe(``)
+    await change(`#statement-columns-dateColumn`, `1`)
+    expect(value().datePattern).toBe(DATE_PATTERNS[0])
+    expect(find<HTMLSelectElement>(`#statement-columns-setting-datePattern`).value)
+      .toBe(DATE_PATTERNS[0])
+
+    await change(`#statement-columns-dateColumn`, `0`)
+    expect(value().datePattern).toBe(``)
+    await change(`#statement-columns-dateColumn`, ``)
+    expect(value().datePattern).toBe(DATE_PATTERNS[0])
+    expect(find<HTMLSelectElement>(`#statement-columns-setting-datePattern`).value)
+      .toBe(DATE_PATTERNS[0])
+  })
+
+  it(`drops stale rival datePatterns when an AI refused guess chooses another dateColumn with a datePattern`, async () => {
+    const payload = {
+      headerKey: HEADER_KEY,
+      headerLine: 1,
+      header: [`OldDate`, `IsoDate`, `Amount`],
+      rows: [
+        [`03/05/2026`, `2026-05-03`, `-10.00`],
+        [`04/06/2026`, `2026-06-04`, `-5.00`],
+      ],
+      datePatterns: [`DD/MM/YYYY`, `MM/DD/YYYY`],
+      aiProvider: `deepseek`,
+      guess: {
+        headerKey: HEADER_KEY,
+        dateColumn: `0`,
+        amountColumn: `2`,
+        decimalMark: `.`,
+      },
+    }
+    const ai = {
+      sample: () => Promise.resolve({ provider: `deepseek`, prompt: `x` }),
+      send: () =>
+        Promise.resolve({
+          status: `refused` as const,
+          failure: `failed` as const,
+          guess: {
+            headerKey: HEADER_KEY,
+            dateColumn: `1`,
+            datePattern: `YYYY-MM-DD`,
+            amountColumn: `2`,
+            decimalMark: `.`,
+          },
+        }),
+    }
+    const { value, ready } = await mapper(payload, data({ ai }))
+    expect(value().datePattern).toBe(``)
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-offer]`).click()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-send]`).click()
+      await Promise.resolve()
+    })
+    expect(value().datePattern).toBe(`YYYY-MM-DD`)
+    expect(find<HTMLSelectElement>(`#statement-columns-setting-datePattern`).value)
+      .toBe(`YYYY-MM-DD`)
+    expect(ready()).toBe(true)
+  })
+
+  it(`passes updated question to ColumnsForm when an AI refused guess keeps dateColumn and supplies a datePattern outside datePatterns`, async () => {
+    const payload = {
+      ...AMBIGUOUS,
+      aiProvider: `deepseek`,
+    }
+    const ai = {
+      sample: () => Promise.resolve({ provider: `deepseek`, prompt: `x` }),
+      send: () =>
+        Promise.resolve({
+          status: `refused` as const,
+          failure: `failed` as const,
+          guess: {
+            headerKey: HEADER_KEY,
+            dateColumn: `0`,
+            datePattern: `DD.MM.YYYY`,
+            amountColumn: `2`,
+            decimalMark: `.`,
+          },
+        }),
+    }
+    const { value, ready } = await mapper(payload, data({ ai }))
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-offer]`).click()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-send]`).click()
+      await Promise.resolve()
+    })
+    const select = find<HTMLSelectElement>(`#statement-columns-setting-datePattern`)
+    expect(value().datePattern).toBe(`DD.MM.YYYY`)
+    expect(select.value).toBe(`DD.MM.YYYY`)
+    expect([...select.options].map((option) => option.value)).toEqual([...DATE_PATTERNS])
+    expect(ready()).toBe(true)
+  })
+
+  it(`falls back to datePatternLabel and chooseDateOrder when no row distinguishes rival date orders`, async () => {
+    const noDistinguishing = {
+      ...AMBIGUOUS,
+      rows: [[`01/01/2026`, `Shop`, `-12.40`, `EUR`]],
+    }
+    await mapper(noDistinguishing)
+    const select = find<HTMLSelectElement>(`#statement-columns-setting-datePattern`)
+    const labels = [...select.options].map((option) => option.textContent!)
+    expect(labels).toEqual([
+      `Choose date order`,
+      datePatternLabel(`DD/MM/YYYY`),
+      datePatternLabel(`MM/DD/YYYY`),
+    ])
+    const text = find(`[data-e2e=statement-columns]`).textContent!
+    expect(text).not.toContain(`⁨⁩`)
+    expect(text).toContain(`Choose date order`)
+    expect(text).not.toContain(`Choose which reading matches`)
   })
 })

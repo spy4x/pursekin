@@ -3,6 +3,7 @@ import { type Command, type Query } from "@spy4x/platform/cqrs"
 import { type ImportSummary } from "@domain/imports"
 import { type Actor } from "@domain/identity"
 import { UUID_PATTERN } from "@spy4x/platform/universal/uuid"
+import { DATE_PATTERNS } from "@spy4x/time/date"
 import { type FieldErrors, fieldErrors } from "@spy4x/validation"
 
 /** The reason a bank statement's read asks which column of a CSV holds what (`docs/imports.md`). */
@@ -21,6 +22,7 @@ export const columnQuestionSchema = type({
   header: `string[]`,
   rows: `string[][]`,
   guess: type({ "[string]": `string` }).or(`null`),
+  "datePatterns?": type.enumerated(...DATE_PATTERNS).array(),
   "problem?": `string`,
   "aiProvider?": `string`,
 })

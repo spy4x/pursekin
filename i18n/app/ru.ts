@@ -983,6 +983,9 @@ export default {
   "ImportStatement.rowNoAmount": "И расход, и приход пусты.",
   "ImportStatement.rowBothAmounts":
     "Заполнены и расход, и приход. В строке может быть только что-то одно.",
+  "ImportStatement.chooseDateOrder": "Выберите порядок даты",
+  "ImportStatement.dateOrderAmbiguous": "Выберите, как читать {value}.",
+  "ImportStatement.rowBadCurrency": "«{value}» — не трёхбуквенный код валюты, например EUR.",
   "ImportHistory.title": "Импорт из другого приложения",
   "ImportHistory.apps": "Загрузите файл экспорта одного из этих приложений:",
   "ImportHistory.exportFirefly": "экспорт операций в CSV",
