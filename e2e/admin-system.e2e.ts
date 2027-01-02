@@ -125,6 +125,11 @@ test.describe("the admin System page", () => {
       expect(await ops.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         390,
       )
+      const daily = ops.locator("[data-e2e=admin-system-integrations] dl > div", {
+        hasText: "Daily rates (Frankfurter)",
+      })
+      await expect(daily.locator("dd").first()).toHaveText("On")
+
       const openJobs = ops.locator("[data-e2e=admin-system-open-jobs]")
       await openJobs.scrollIntoViewIfNeeded()
       const linkBox = await openJobs.boundingBox()
@@ -132,6 +137,10 @@ test.describe("the admin System page", () => {
       expect(linkBox).not.toBeNull()
       expect(tabbarBox).not.toBeNull()
       expect(linkBox!.y + linkBox!.height).toBeLessThan(tabbarBox!.y)
+
+      await ops.locator("[data-e2e=admin-system-open-rates]").click()
+      await expect(ops).toHaveURL(/\/rates$/)
+      await expect(ops.getByRole("heading", { level: 1 })).toHaveText("Exchange rates")
     } finally {
       await admin?.close()
       await cleanup(request, operatorEmail)
