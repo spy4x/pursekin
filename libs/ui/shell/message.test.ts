@@ -169,6 +169,7 @@ const REASONS: Record<ErrorReason, true> = {
   PROVIDER_PROOF_REQUIRED: true,
   provider_refused: true,
   RECORD_FULL: true,
+  REPLACED_BY_TRANSFER: true,
   REQUEST_ORIGIN_INVALID: true,
   result_unknown: true,
   REVISION_NOT_FOUND: true,

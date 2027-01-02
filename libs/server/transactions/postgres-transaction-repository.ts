@@ -452,7 +452,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP,
-            replaced_by_import_id = NULL
+            replaced_by_import_id = NULL,
+            replaced_by_transfer_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
           AND version = ${input.expectedVersion}
         RETURNING id
@@ -479,6 +480,61 @@ export class PostgresTransactionRepository implements TransactionRepository {
     return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
       const repository = new PostgresTransactionRepository(transaction)
       const role = await assertWriterNow(transaction, input.groupId, actorId)
+      const [existing] = await transaction<{
+        id: string
+        accountId: string
+        accountAmount: string
+        replacedByImportId: string | null
+        replacedByTransferId: string | null
+      }[]>`
+        SELECT id::text, account_id::text AS "accountId", account_amount::text AS "accountAmount",
+          replaced_by_import_id::text AS "replacedByImportId",
+          replaced_by_transfer_id::text AS "replacedByTransferId"
+        FROM transactions
+        WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
+        FOR UPDATE
+      `
+      if (!existing) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
+      if (existing.replacedByTransferId !== null) {
+        const [liveTransfer] = await transaction<{ id: string }[]>`
+          SELECT id FROM transfers
+          WHERE id = ${existing.replacedByTransferId} AND group_id = ${input.groupId}
+            AND deleted_at IS NULL
+        `
+        if (liveTransfer) {
+          throw new TransactionError(
+            "REPLACED_BY_TRANSFER",
+            "This entry was replaced by a transfer; delete the transfer or undo the import first",
+          )
+        }
+      } else if (existing.replacedByImportId !== null) {
+        const amount = BigInt(existing.accountAmount)
+        const [legacyTransfer] = amount < 0n
+          ? await transaction<{ id: string }[]>`
+            SELECT id FROM transfers
+            WHERE group_id = ${input.groupId}
+              AND import_batch_id = ${existing.replacedByImportId}
+              AND deleted_at IS NULL
+              AND from_account_id = ${existing.accountId}
+              AND sent_amount = ${(-amount).toString()}::bigint
+            LIMIT 1
+          `
+          : await transaction<{ id: string }[]>`
+            SELECT id FROM transfers
+            WHERE group_id = ${input.groupId}
+              AND import_batch_id = ${existing.replacedByImportId}
+              AND deleted_at IS NULL
+              AND to_account_id = ${existing.accountId}
+              AND received_amount = ${amount.toString()}::bigint
+            LIMIT 1
+          `
+        if (legacyTransfer) {
+          throw new TransactionError(
+            "REPLACED_BY_TRANSFER",
+            "This entry was replaced by a transfer; delete the transfer or undo the import first",
+          )
+        }
+      }
       // Restored by hand, the entry no longer waits on the import that replaced it, so a later
       // delete by hand is not undone by that import's Undo.
       const [row] = await transaction<{ accountId: string }[]>`
@@ -487,7 +543,8 @@ export class PostgresTransactionRepository implements TransactionRepository {
             version = version + 1,
             updated_by_user_id = ${actorId},
             updated_at = CURRENT_TIMESTAMP,
-            replaced_by_import_id = NULL
+            replaced_by_import_id = NULL,
+            replaced_by_transfer_id = NULL
         WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NOT NULL
         RETURNING account_id AS "accountId"
       `

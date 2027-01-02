@@ -20,7 +20,7 @@ import {
   ImportUndoCommand,
   importUpload,
 } from "@domain/imports"
-import { TransactionKind } from "@domain/transactions"
+import { TransactionError, TransactionKind } from "@domain/transactions"
 import { PostgresAccountRepository } from "@server/accounts/postgres-account-repository.ts"
 import { PostgresCategoryRepository } from "@server/categories/postgres-category-repository.ts"
 import { PostgresGroupDataMover } from "@server/groups/postgres-group-data-mover.ts"
@@ -41,6 +41,7 @@ import {
   statementImportKind,
 } from "@server/transactions/statement-import.ts"
 import { PostgresTransactionRepository } from "@server/transactions/postgres-transaction-repository.ts"
+import { purgeDeletedTransactions } from "@server/transactions/purge-deleted-transactions.ts"
 import { PostgresTransferRepository } from "@server/transfers/postgres-transfer-repository.ts"
 import {
   createImportCheckHandler,
@@ -1799,18 +1800,36 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
   await withSchema(async (sql) => {
     const h = await household(sql)
     const entriesRepository = new PostgresTransactionRepository(sql)
+    const transfersRepository = new PostgresTransferRepository(sql)
     const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
     const read = await proposed(sql, h, TO_SAVINGS)
     await confirm(sql, h, read.id)
+    const [{ id: transferId }] = await sql<{ id: string }[]>`
+      SELECT id::text FROM transfers WHERE import_batch_id = ${read.id}
+    `
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
 
+    // A manual restore is only allowed once the replacing transfer has been deleted.
+    await transfersRepository.delete(
+      { groupId: h.groupId, id: transferId, expectedVersion: 1 },
+      h.owner,
+    )
     await entriesRepository.restore({
       groupId: h.groupId,
       id: other,
       allowance: null,
       accountAllowance: null,
     }, h.owner)
+    const [restoredLink] = await sql<{
+      replacedByImportId: string | null
+      replacedByTransferId: string | null
+    }[]>`
+      SELECT replaced_by_import_id::text AS "replacedByImportId",
+        replaced_by_transfer_id::text AS "replacedByTransferId"
+      FROM transactions WHERE id = ${other}
+    `
     expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
+    expect(restoredLink).toEqual({ replacedByImportId: null, replacedByTransferId: null })
     // An entry restored by hand before the restore cleared the mark still carries it.
     await sql`UPDATE transactions SET replaced_by_import_id = ${read.id} WHERE id = ${other}`
     const { version } = await entryRow(sql, other)
@@ -1822,6 +1841,159 @@ Deno.test("statement transfers: an entry restored by hand and deleted again stay
     await undone(sql, h, read.id)
     expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: null })
     expect(await transfers(sql, h.groupId)).toEqual([])
+  })
+})
+
+Deno.test("statement transfers: restoring a replaced entry while its replacing transfer is live is refused", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const entriesRepository = new PostgresTransactionRepository(sql)
+    const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    const read = await proposed(sql, h, TO_SAVINGS)
+    await confirm(sql, h, read.id)
+
+    let code: string | null = null
+    try {
+      await entriesRepository.restore({
+        groupId: h.groupId,
+        id: other,
+        allowance: null,
+        accountAllowance: null,
+      }, h.owner)
+    } catch (error) {
+      if (error instanceof TransactionError) code = error.code
+      else throw error
+    }
+    expect(code).toBe(`REPLACED_BY_TRANSFER`)
+    expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
+    expect((await transfers(sql, h.groupId)).length).toBe(1)
+  })
+})
+
+Deno.test("statement transfers: restoring a legacy replaced entry with no transfer link is refused while its transfer is live", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const entriesRepository = new PostgresTransactionRepository(sql)
+    const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    const read = await proposed(sql, h, TO_SAVINGS)
+    await confirm(sql, h, read.id)
+    await sql`UPDATE transactions SET replaced_by_transfer_id = NULL WHERE id = ${other}`
+
+    let code: string | null = null
+    try {
+      await entriesRepository.restore({
+        groupId: h.groupId,
+        id: other,
+        allowance: null,
+        accountAllowance: null,
+      }, h.owner)
+    } catch (error) {
+      if (error instanceof TransactionError) code = error.code
+      else throw error
+    }
+    expect(code).toBe(`REPLACED_BY_TRANSFER`)
+    expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
+  })
+})
+
+Deno.test("statement transfers: nightly cleanup keeps a replaced entry while its import is committed and transfer is live", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    const read = await proposed(sql, h, TO_SAVINGS)
+    await confirm(sql, h, read.id)
+    const later = new Date(Date.now() + 31 * 86_400_000)
+
+    await purgeDeletedTransactions(sql, later)
+    expect(await entryRow(sql, other)).toMatchObject({ live: false, replaced: read.id })
+
+    await undone(sql, h, read.id)
+    expect(await entryRow(sql, other)).toMatchObject({ live: true, replaced: null })
+    expect(await transfers(sql, h.groupId)).toEqual([])
+    expect(await h.balances()).toEqual({ Bank: 0, Savings: 25_000 })
+  })
+})
+
+Deno.test("statement transfers: nightly cleanup purges a replaced entry after its transfer is deleted or its import is undone", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const transfersRepository = new PostgresTransferRepository(sql)
+    const first = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    const firstRead = await proposed(sql, h, statement([[`2026-01-10`, `First`, -25_000]]))
+    await confirm(sql, h, firstRead.id)
+    const [{ id: firstTransferId }] = await sql<{ id: string }[]>`
+      SELECT id::text FROM transfers WHERE import_batch_id = ${firstRead.id}
+    `
+    await transfersRepository.delete(
+      { groupId: h.groupId, id: firstTransferId, expectedVersion: 1 },
+      h.owner,
+    )
+
+    const second = await typed(sql, h, h.savings, 10_000, `2026-01-12`)
+    const secondRead = await proposed(sql, h, statement([[`2026-01-12`, `Second`, -10_000]]))
+    await confirm(sql, h, secondRead.id)
+    await sql`UPDATE imports SET status = ${ImportStatus.UNDONE} WHERE id = ${secondRead.id}`
+
+    const later = new Date(Date.now() + 31 * 86_400_000)
+    await purgeDeletedTransactions(sql, later)
+
+    expect(await entryRow(sql, first)).toBeUndefined()
+    expect(await entryRow(sql, second)).toBeUndefined()
+  })
+})
+
+Deno.test("statement transfers: Undo refuses without changes when a live transfer's original entry is missing", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await typed(sql, h, h.savings, 25_000, `2026-01-11`)
+    const read = await proposed(sql, h, TO_SAVINGS)
+    await confirm(sql, h, read.id)
+    await sql`DELETE FROM transactions WHERE id = ${other}`
+
+    expect(await codeOf(() => undone(sql, h, read.id))).toBe(`IMPORT_REFUSED`)
+    expect((await transfers(sql, h.groupId)).length).toBe(1)
+    const [imp] = await sql<{ status: ImportStatus }[]>`
+      SELECT status FROM imports WHERE id = ${read.id}
+    `
+    expect(imp.status).toBe(ImportStatus.COMMITTED)
+    const [{ count }] = await sql<{ count: string }[]>`
+      SELECT count(*)::text FROM transactions
+      WHERE import_batch_id = ${read.id} AND deleted_at IS NULL
+    `
+    expect(Number(count)).toBe(1)
+  })
+})
+
+Deno.test("statement transfers: Undo restores a replaced entry whose own import was undone before replacement", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const entriesRepository = new PostgresTransactionRepository(sql)
+    const intoSavings = await uploaded(
+      sql,
+      h,
+      statement([[`2026-01-11`, `From bank`, 25_000]]),
+      { ...h.options, accountId: h.savings },
+    )
+    await confirm(sql, h, intoSavings.id)
+    const [{ id: saved }] = await sql<{ id: string }[]>`
+      SELECT id::text FROM transactions WHERE import_batch_id = ${intoSavings.id}
+    `
+    await undone(sql, h, intoSavings.id)
+    await entriesRepository.restore({
+      groupId: h.groupId,
+      id: saved,
+      allowance: null,
+      accountAllowance: null,
+    }, h.owner)
+
+    const read = await proposed(sql, h, statement([[`2026-01-10`, `To savings`, -25_000]]))
+    expect(read.transfers).toEqual([saved])
+    await confirm(sql, h, read.id)
+    await undone(sql, h, read.id)
+
+    expect(await entryRow(sql, saved)).toMatchObject({ live: true, replaced: null })
+    expect(await transfers(sql, h.groupId)).toEqual([])
+    expect(await h.balances()).toEqual({ Bank: 0, Savings: 25_000 })
   })
 })
 

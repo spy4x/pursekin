@@ -362,6 +362,8 @@ export default {
     "Eine Ausgabe braucht eine Ausgabenkategorie. Wähle eine andere.",
   "Reason.NO_RATE":
     "Für dieses Datum gibt es noch keinen Wechselkurs. Gib den Betrag auch in der Währung des Kontos ein.",
+  "Reason.REPLACED_BY_TRANSFER":
+    "Dieser Eintrag wurde durch eine Überweisung ersetzt. Lösche die Überweisung oder mache den Import zuerst rückgängig.",
   "Reason.CURRENCY_LOCKED":
     "Buchungen oder wiederkehrende Buchungen nutzen dieses Konto schon, deshalb lässt sich seine Währung nicht mehr ändern.",
   "Reason.KIND_LOCKED":

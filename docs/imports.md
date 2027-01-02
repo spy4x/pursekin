@@ -503,7 +503,10 @@ from the bytes, never the file name.
   plan included, saves none, and the import waits with its refusal ("Plan limits" above).
 - **Undo.** Moves exactly this batch's live entries and transfers to the deleted list, with their
   tombstones, and brings back every entry the batch replaced, stamped with the undo's change so
-  devices put it back. An entry purged since, or saved by an import undone since, stays gone.
+  devices put it back. Nightly cleanup keeps a replaced entry while its import is committed and its
+  replacing transfer is live. If a replaced original row is no longer present, Undo refuses with
+  `IMPORT_REFUSED` without changing anything. An entry whose own import was undone after the
+  replacement stays deleted; one whose import was undone before the replacement is restored.
 
 ### Reading an unknown format with AI
 

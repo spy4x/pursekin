@@ -280,6 +280,7 @@ export default {
   "Reason.TRANSFER_SAME_ACCOUNT": "转账需要两个不同的账户，请选择另一个。",
   "Reason.CATEGORY_KIND_MISMATCH": "支出需要选择支出分类，请选择其他分类。",
   "Reason.NO_RATE": "这个日期还没有汇率，请同时填写账户货币的金额。",
+  "Reason.REPLACED_BY_TRANSFER": "此记录已被转账替换，请先删除该转账或撤销导入。",
   "Reason.CURRENCY_LOCKED": "已有交易或定期交易使用这个账户，无法再更改货币。",
   "Reason.KIND_LOCKED": "已有交易或定期交易使用这个分类，无法在支出和收入之间切换。",
   "Reason.ACCOUNT_HAS_TRANSACTIONS": "这个账户有交易，无法删除。请改为归档。",

@@ -324,6 +324,8 @@ export default {
   "Reason.CATEGORY_KIND_MISMATCH": "An expense needs an expense category. Pick another one.",
   "Reason.NO_RATE":
     "There's no exchange rate for this date yet. Enter the amount in the account's currency too.",
+  "Reason.REPLACED_BY_TRANSFER":
+    "This entry was replaced by a transfer. Delete the transfer or undo the import first.",
   "Reason.CURRENCY_LOCKED":
     "Transactions or repeating entries already use this account, so its currency can't change.",
   "Reason.KIND_LOCKED":

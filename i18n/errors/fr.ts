@@ -365,6 +365,8 @@ export default {
     "Une dépense a besoin d’une catégorie de dépenses. Choisissez-en une autre.",
   "Reason.NO_RATE":
     "Il n’y a pas encore de taux de change pour cette date. Indiquez aussi le montant dans la devise du compte.",
+  "Reason.REPLACED_BY_TRANSFER":
+    "Cette opération a été remplacée par un virement. Supprimez le virement ou annulez l’importation d’abord.",
   "Reason.CURRENCY_LOCKED":
     "Des opérations ou des opérations récurrentes utilisent déjà ce compte : sa devise ne peut plus changer.",
   "Reason.KIND_LOCKED":

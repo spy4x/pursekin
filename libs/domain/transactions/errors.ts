@@ -9,6 +9,7 @@ export type TransactionErrorCode =
   | "INVALID_CURSOR"
   | "INVALID_REQUEST"
   | "NO_RATE"
+  | "REPLACED_BY_TRANSFER"
   | "ROLE_INSUFFICIENT"
   | "TRANSACTION_NOT_FOUND"
   | "VERSION_CONFLICT"

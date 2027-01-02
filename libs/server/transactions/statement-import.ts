@@ -253,6 +253,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       // payee wins. Every category is checked below, before anything is written.
       const remembered = new Map<string, string>()
       const transfers: Record<string, unknown>[] = []
+      const replaced: { transactionId: string; transferId: string }[] = []
       const ids: string[] = []
       const rows = values.flatMap((value, index) => {
         const other = others[index]
@@ -261,6 +262,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
           const sides = transferSides(value, other, options.accountId)
           const id = uuidV7()
           ids.push(id)
+          replaced.push({ transactionId: other.id, transferId: id })
           transfers.push({
             id,
             group_id: context.groupId,
@@ -275,6 +277,7 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
             created_by_user_id: context.actorId,
             updated_by_user_id: context.actorId,
             import_batch_id: context.importId,
+            replaced_transaction_id: other.id,
           })
           return []
         }
@@ -319,19 +322,23 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       }
       // As the entry's delete does, for many at once: each entry a transfer replaced goes to the
       // deleted list with its version grown by one and its tombstone, marked so the undo restores it.
-      const replaced = others.flatMap((other) => other === null ? [] : [other.id])
       for (let start = 0; start < replaced.length; start += WRITE_BATCH) {
+        const pairs = replaced
+          .slice(start, start + WRITE_BATCH)
+          .map((pair) => [pair.transactionId, pair.transferId])
         const gone = await tx<{ id: string }[]>`
-        UPDATE transactions
+        UPDATE transactions AS t
         SET deleted_at = CURRENT_TIMESTAMP,
-            version = version + 1,
+            version = t.version + 1,
             updated_by_user_id = ${context.actorId},
             updated_at = CURRENT_TIMESTAMP,
             change_sequence = ${context.changeSequence}::bigint,
-            replaced_by_import_id = ${context.importId}
-        WHERE group_id = ${context.groupId} AND deleted_at IS NULL
-          AND id IN ${tx(replaced.slice(start, start + WRITE_BATCH))}
-        RETURNING id
+            replaced_by_import_id = ${context.importId},
+            replaced_by_transfer_id = v.transfer_id::uuid
+        FROM (VALUES ${tx(pairs)}) AS v(id, transfer_id)
+        WHERE t.group_id = ${context.groupId} AND t.deleted_at IS NULL
+          AND t.id = v.id::uuid
+        RETURNING t.id
       `
         await recordTombstones(
           tx,
@@ -354,6 +361,32 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       return ids
     },
     async undo(tx, ids, context) {
+      // Refuse before deleting anything if a live transfer of this batch points to an original
+      // entry that no longer exists, so the household never loses the original side silently.
+      for (let start = 0; start < ids.length; start += WRITE_BATCH) {
+        const batch = ids.slice(start, start + WRITE_BATCH)
+        const [missing] = await tx<{ id: string }[]>`
+          SELECT transfers.id::text AS id
+          FROM transfers
+          WHERE transfers.group_id = ${context.groupId}
+            AND transfers.import_batch_id = ${context.importId}
+            AND transfers.deleted_at IS NULL
+            AND transfers.id IN ${tx(batch)}
+            AND transfers.replaced_transaction_id IS NOT NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM transactions
+              WHERE transactions.group_id = ${context.groupId}
+                AND transactions.id = transfers.replaced_transaction_id
+            )
+          LIMIT 1
+        `
+        if (missing) {
+          throw new ImportError(
+            `IMPORT_REFUSED`,
+            `Cannot undo this import because an original entry replaced by a transfer is no longer available to restore`,
+          )
+        }
+      }
       // As the entry's delete does, for many at once: each live entry of this batch goes to the
       // deleted list with its version grown by one and its tombstone, stamped with the undo's change.
       for (let start = 0; start < ids.length; start += WRITE_BATCH) {
@@ -397,7 +430,8 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
       }
       // As the entry's restore does: each entry a transfer of this batch replaced comes back from the
       // deleted list, stamped with the undo's change so devices put it back over its tombstone. One
-      // purged since is gone for good, and one saved by an import undone since stays deleted.
+      // saved by an import undone after the replacement stays deleted; one whose import was undone
+      // before the replacement (then restored and replaced) comes back.
       await tx`
       UPDATE transactions
       SET deleted_at = NULL,
@@ -405,12 +439,15 @@ export const createStatementImportKind = (aiProvider: string | null = null) =>
           updated_by_user_id = ${context.actorId},
           updated_at = CURRENT_TIMESTAMP,
           change_sequence = ${context.changeSequence}::bigint,
-          replaced_by_import_id = NULL
+          replaced_by_import_id = NULL,
+          replaced_by_transfer_id = NULL
       WHERE group_id = ${context.groupId} AND replaced_by_import_id = ${context.importId}
         AND deleted_at IS NOT NULL
         AND NOT EXISTS (
           SELECT 1 FROM imports
-          WHERE imports.id = transactions.import_batch_id AND imports.status = ${ImportStatus.UNDONE}
+          WHERE imports.id = transactions.import_batch_id
+            AND imports.status = ${ImportStatus.UNDONE}
+            AND imports.undone_at > transactions.deleted_at
         )
     `
     },
