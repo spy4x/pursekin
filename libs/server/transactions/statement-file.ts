@@ -235,10 +235,10 @@ export interface CsvLayout {
 /**
  * The layout of a CSV file, read from its first {@link SAMPLE_CHARACTERS}: the delimiter and header
  * line `guessProfile` finds, else those of the built-in profile with its header, or the sniffed
- * delimiter and line 1 when there is neither, and that guess; the header on `line` instead when given, and the given `delimiter` over both.
- * Without a profile the delimiter is sniffed from the header line on, so the lines above it (a
- * title, an account block) never outvote the table. `null` when the sample is no CSV `parseCsv`
- * reads, or has no `line`.
+ * delimiter and line 1 when there is neither, and that guess; the header on `line` instead when
+ * given, and the given `delimiter` over both. Without a profile the delimiter is sniffed from the
+ * header line on, so the lines above it (a title, an account block) never outvote the table. `null`
+ * when the sample is no CSV `parseCsv` reads, or has no `line`.
  */
 function csvLayout(
   bytes: Uint8Array,
@@ -285,7 +285,7 @@ async function headerKeyOf(layout: CsvLayout): Promise<string> {
 }
 
 /**
- * The profile a CSV that no built-in profile reads goes through: the person's answer when it names this
+ * The profile for a CSV that no built-in profile reads whole: the person's answer when it names this
  * header, else the household's saved format for its header, else the question {@link MAP_COLUMNS}.
  * A saved format reads in the import account's currency, since it was made for an account's, and
  * comes with `askAgain`, the question with it as the guess, for a read it fails. Only the import's
