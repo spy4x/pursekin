@@ -694,7 +694,7 @@ Deno.test(`weekly digest`, async (t) => {
     await t.step(
       `a retry after a crash that follows a delivered mail sends one mail in total`,
       async () => {
-        const { who, row } = await queuedDigest(`rita@example.com`, START)
+        const { who, row } = await queuedDigest(`uma@example.com`, START)
         // The mail goes out, then the window update after it is lost, as a crash would lose it.
         const lostUpdate = {
           async send(message: EmailMessage) {
@@ -711,14 +711,14 @@ Deno.test(`weekly digest`, async (t) => {
         await send(row.id, START, { sender: lostUpdate })
         await send(row.id, START, { sender: lostUpdate })
 
-        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`rita@example.com`])
+        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`uma@example.com`])
       },
     )
 
     await t.step(
       `a sender that throws restores the window and the retry sends one mail`,
       async () => {
-        const { who, row } = await queuedDigest(`saul@example.com`, START)
+        const { who, row } = await queuedDigest(`vic@example.com`, START)
         const before = sender.sent.length
         const throwing = {
           send: () => Promise.reject(new Error(`network down`)),
@@ -730,7 +730,7 @@ Deno.test(`weekly digest`, async (t) => {
         expect([restored.windowFrom, restored.lastSentAt]).toEqual([row.windowFrom, null])
         expect(sender.sent.length).toBe(before)
         await send(row.id, START)
-        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`saul@example.com`])
+        expect(sender.sent.slice(before).map((mail) => mail.to)).toEqual([`vic@example.com`])
       },
     )
 
