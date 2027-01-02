@@ -199,9 +199,10 @@ describe("Expense, Transfer and back", () => {
       parts: split.parts,
       tagIds: ["trip"],
     })
-    // The parts add up to 10.00, so Save waits for the 2.00 left to assign.
+    // The parts add up to 10.00: the page says what is left, and Save is there to say it too.
+    expect(root.querySelector("[data-e2e=transaction-parts-left]")!.textContent).toContain("2.00")
     expect(root.querySelector<HTMLButtonElement>("[data-e2e=transaction-save]")!.disabled)
-      .toBe(true)
+      .toBe(false)
   })
 
   it("keeps a foreign entry's account, currency, amount and parts when untouched", async () => {
@@ -340,4 +341,48 @@ describe("A create page opened again the next day", () => {
       await show(<TransactionEditorView />)
       expect(transactionsStore.form.value).toMatchObject({ amount: 500, date: "2026-11-30" })
     }))
+
+  it("does not close the form or navigate when the user edits while save is in flight", async () => {
+    const originalSave = transfersStore.save
+    const answer = Promise.withResolvers<Awaited<ReturnType<typeof originalSave>>>()
+    transfersStore.save = () => answer.promise
+    try {
+      await show(<TransferEditorView />)
+      await act(() =>
+        transfersStore.change({ toAccountId: "bank", sentAmount: 100, memo: "First" })
+      )
+      history.replaceState(null, "", "/transfers/new")
+      const form = root.querySelector("form")!
+      await act(() => {
+        form.dispatchEvent(
+          new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event,
+        )
+      })
+      await act(() => transfersStore.change({ memo: "Second" }))
+      answer.resolve({
+        id: "saved-1",
+        groupId,
+        fromAccountId: "wallet",
+        toAccountId: "bank",
+        sentAmount: 100,
+        receivedAmount: 100,
+        converted: false,
+        memo: "First",
+        date: "2026-11-01",
+        version: 1,
+        changeSequence: "1",
+        createdByUserId: 1,
+        updatedByUserId: 1,
+        createdAt: updatedAt,
+        updatedAt,
+        deletedAt: null,
+      })
+      await act(() => Promise.resolve())
+      await act(() => Promise.resolve())
+      expect(transfersStore.form.value?.memo).toBe("Second")
+      expect(location.pathname).toBe("/transfers/new")
+    } finally {
+      transfersStore.save = originalSave
+    }
+  })
 })

@@ -83,6 +83,15 @@ describe(`the positions store`, () => {
     expect(store.positions.value.map((item) => item.id)).toEqual([`p-1`, `p-2`, `p-3`])
   })
 
+  it(`forwards a provided id on create so retries reuse the same id`, async () => {
+    const { store, sent } = harness()
+    await store.open(groupId, accountId)
+    await store.create({ ...fields, groupId, accountId, id: `draft-1` })
+    expect(sent).toEqual([
+      { name: `create`, input: { ...fields, groupId, accountId, id: `draft-1` } },
+    ])
+  })
+
   it(`sends the version it read with an update, and shows the saved position`, async () => {
     const { store, sent } = harness()
     await store.open(groupId, accountId)

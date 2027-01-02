@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { type } from "arktype"
+import type { ExchangeRate } from "@spy4x/platform/universal/money"
 import { shiftMonth } from "@spy4x/time/date"
 import {
   type ArchivedEnvelope,
@@ -52,6 +53,7 @@ function ledger(
   income: number,
   spending: number,
   categories: Record<string, number> = {},
+  leftOut: Partial<Pick<Ledger, `leftOut` | `incomeLeftOut` | `spendingLeftOut`>> = {},
 ): Ledger {
   const month = monthBack(back)
   return {
@@ -67,9 +69,9 @@ function ledger(
       converted: false,
     })),
     incomeCategories: [],
-    leftOut: [],
-    incomeLeftOut: [],
-    spendingLeftOut: [],
+    leftOut: leftOut.leftOut ?? [],
+    incomeLeftOut: leftOut.incomeLeftOut ?? [],
+    spendingLeftOut: leftOut.spendingLeftOut ?? [],
     rateDate: null,
     incomeRateDate: null,
     spendingRateDate: null,
@@ -172,6 +174,9 @@ const EMPTY: InsightFactsInput = {
   budgets: [],
   categories: CATEGORIES,
   recurring: [],
+  firstEntryDate: "2020-01-01",
+  baseCurrency: "EUR",
+  rates: new Map(),
 }
 
 describe("the facts of a review", () => {
@@ -334,6 +339,171 @@ describe("the facts of a review", () => {
       ["f3", InsightFactKind.RECURRING_CHARGE],
       ["f4", InsightFactKind.SAVINGS_RATE],
     ])
+  })
+
+  it("drops category growth when last month has unrated spending", () => {
+    const months = ledgers(() => 0, () => 0, {
+      3: { [FOOD]: 30_000 },
+      2: { [FOOD]: 30_000 },
+      1: { [FOOD]: 30_000 },
+      0: { [FOOD]: 45_000 },
+    })
+    months[23] = { ...months[23], leftOut: ["USD"], spendingLeftOut: ["USD"] }
+    expect(buildInsightFacts({ ...EMPTY, ledgers: months })).toEqual([])
+  })
+
+  it("drops category growth when one of the three prior months has unrated spending", () => {
+    const months = ledgers(() => 0, () => 0, {
+      3: { [FOOD]: 30_000 },
+      2: { [FOOD]: 30_000 },
+      1: { [FOOD]: 30_000 },
+      0: { [FOOD]: 45_000 },
+    })
+    months[21] = { ...months[21], leftOut: ["USD"], spendingLeftOut: ["USD"] }
+    expect(buildInsightFacts({ ...EMPTY, ledgers: months })).toEqual([])
+  })
+
+  it("keeps category growth when only income is unrated or an older month has unrated spending", () => {
+    const months = ledgers(() => 0, () => 0, {
+      3: { [FOOD]: 30_000 },
+      2: { [FOOD]: 30_000 },
+      1: { [FOOD]: 30_000 },
+      0: { [FOOD]: 45_000 },
+    })
+    months[23] = { ...months[23], leftOut: ["USD"], incomeLeftOut: ["USD"] }
+    months[19] = { ...months[19], leftOut: ["GBP"], spendingLeftOut: ["GBP"] }
+    const facts = buildInsightFacts({ ...EMPTY, ledgers: months })
+    expect(facts.map((fact) => fact.kind)).toEqual([InsightFactKind.CATEGORY_GROWTH])
+  })
+
+  it("drops savings rate when any of the last 12 months has left-out entries", () => {
+    for (const field of ["leftOut", "incomeLeftOut", "spendingLeftOut"] as const) {
+      const months = ledgers(() => 100_000, (back) => back < 12 ? 90_000 : 70_000)
+      months[15] = { ...months[15], [field]: ["USD"] }
+      expect(buildInsightFacts({ ...EMPTY, ledgers: months })).toEqual([])
+    }
+  })
+
+  it("sets previous savings period to null when only the prior 12 months are incomplete", () => {
+    const months = ledgers(() => 100_000, (back) => back < 12 ? 90_000 : 70_000)
+    months[5] = { ...months[5], leftOut: ["USD"] }
+    const facts = buildInsightFacts({ ...EMPTY, ledgers: months })
+    expect(facts).toEqual([{
+      id: "f1",
+      kind: InsightFactKind.SAVINGS_RATE,
+      currency: "EUR",
+      income: 1_200_000,
+      spending: 1_080_000,
+      rateBasisPoints: 1_000,
+      previous: null,
+      filter: { categoryId: null, from: monthBack(11), to: LAST_MONTH },
+    }])
+  })
+
+  it("drops category growth when firstEntryDate is null or after the start of the comparison window", () => {
+    const months = ledgers(() => 0, () => 0, {
+      3: { [FOOD]: 30_000 },
+      2: { [FOOD]: 30_000 },
+      1: { [FOOD]: 30_000 },
+      0: { [FOOD]: 45_000 },
+    })
+    for (const firstEntryDate of [null, "2026-07-02", "2026-10-15"]) {
+      expect(buildInsightFacts({ ...EMPTY, ledgers: months, firstEntryDate })).toEqual([])
+    }
+  })
+
+  it("keeps category growth when firstEntryDate equals the first day of the comparison window", () => {
+    const months = ledgers(() => 0, () => 0, {
+      3: { [FOOD]: 30_000 },
+      2: { [FOOD]: 30_000 },
+      1: { [FOOD]: 30_000 },
+      0: { [FOOD]: 45_000 },
+    })
+    const facts = buildInsightFacts({ ...EMPTY, ledgers: months, firstEntryDate: "2026-07-01" })
+    expect(facts.map((fact) => fact.kind)).toEqual([InsightFactKind.CATEGORY_GROWTH])
+  })
+
+  it("ranks repeating charges in the base currency while keeping each charge's own currency", () => {
+    const jpyToEur: ExchangeRate = {
+      base: "JPY",
+      quote: "EUR",
+      rate: "0.00625",
+      date: "2026-11-15",
+      source: "test",
+    }
+    const facts = buildInsightFacts({
+      ...EMPTY,
+      baseCurrency: "EUR",
+      rates: new Map([["JPY", jpyToEur]]),
+      recurring: [
+        rule({ categoryId: FUN, currency: "JPY", amount: 1_000 }),
+        rule({ categoryId: RENT, currency: "EUR", amount: 833 }),
+      ],
+    })
+    // 12,000 JPY * 0.00625 = 75 EUR (7,500 cents) < 9,996 EUR cents.
+    expect(facts).toHaveLength(2)
+    expect(facts[0]).toMatchObject({ currency: "EUR", yearly: 9_996 })
+    expect(facts[1]).toMatchObject({ currency: "JPY", yearly: 12_000 })
+  })
+
+  it("keeps the top 10 repeating charges by main-currency value across mixed currencies", () => {
+    const jpyToEur: ExchangeRate = {
+      base: "JPY",
+      quote: "EUR",
+      rate: "0.00625",
+      date: "2026-11-15",
+      source: "test",
+    }
+    // Case 1: 10 EUR (1,000 cents/mo = 120 EUR/yr) + 1 JPY (1,000 JPY/mo = 75 EUR/yr, raw 12,000).
+    const tenEurPlusCheapJpy = buildInsightFacts({
+      ...EMPTY,
+      baseCurrency: "EUR",
+      rates: new Map([["JPY", jpyToEur]]),
+      recurring: [
+        rule({ categoryId: FUN, currency: "JPY", amount: 1_000 }),
+        ...Array.from(
+          { length: 10 },
+          () => rule({ categoryId: RENT, currency: "EUR", amount: 1_000 }),
+        ),
+      ],
+    })
+    expect(tenEurPlusCheapJpy).toHaveLength(10)
+    expect(
+      tenEurPlusCheapJpy.every((fact) =>
+        fact.kind === InsightFactKind.RECURRING_CHARGE && fact.currency === "EUR"
+      ),
+    ).toBe(true)
+
+    // Case 2: 10 cheap JPY (1,000 JPY/mo = 75 EUR/yr) + 1 expensive EUR (1,000 cents/mo = 120 EUR/yr).
+    const tenCheapJpyPlusEur = buildInsightFacts({
+      ...EMPTY,
+      baseCurrency: "EUR",
+      rates: new Map([["JPY", jpyToEur]]),
+      recurring: [
+        ...Array.from(
+          { length: 10 },
+          () => rule({ categoryId: FUN, currency: "JPY", amount: 1_000 }),
+        ),
+        rule({ categoryId: RENT, currency: "EUR", amount: 1_000 }),
+      ],
+    })
+    expect(tenCheapJpyPlusEur).toHaveLength(10)
+    expect(tenCheapJpyPlusEur[0]).toMatchObject({ currency: "EUR", yearly: 12_000 })
+  })
+
+  it("sorts repeating charges with no exchange rate after converted charges without throwing", () => {
+    const facts = buildInsightFacts({
+      ...EMPTY,
+      baseCurrency: "EUR",
+      rates: new Map(),
+      recurring: [
+        rule({ categoryId: FUN, currency: "USD", amount: 50_000 }),
+        rule({ categoryId: RENT, currency: "EUR", amount: 1_000 }),
+      ],
+    })
+    expect(facts).toHaveLength(2)
+    expect(facts[0]).toMatchObject({ currency: "EUR", yearly: 12_000 })
+    expect(facts[1]).toMatchObject({ currency: "USD", yearly: 600_000 })
   })
 })
 

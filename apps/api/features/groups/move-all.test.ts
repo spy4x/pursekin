@@ -13,6 +13,7 @@ import {
 import { FREE_PLAN_ID, type Plan, PlanError, PRO_PLAN_ID, UNLIMITED } from "@domain/billing"
 import { TagError } from "@domain/tags"
 import { AccountError } from "@domain/accounts"
+import { GoalError } from "@domain/goals"
 import { createSessionGate } from "../../cqrs/session-gate.ts"
 import { createEntitlementGate } from "../../cqrs/entitlement-gate.ts"
 import { ENTITLEMENT_NEEDS } from "../../cqrs/entitlement-needs.ts"
@@ -294,6 +295,21 @@ describe("moving all of a group's data over REST", () => {
     expect(await apiError(response)).toMatchObject({
       reason: "ACCOUNT_LIMIT_REACHED",
       message: "The other group has no room for this group's accounts",
+    })
+  })
+
+  // https://github.com/spy4x/pursekin/issues/917
+  it("answers 409 when the group's goals do not fit the target group", async () => {
+    const { buses } = stack({ [FROM]: PRO_PLAN_ID, [TO]: PRO_PLAN_ID })
+    buses.moveAll = () =>
+      Promise.reject(new GoalError("GOAL_LIMIT_REACHED", "The other group has no room"))
+
+    const response = await rest(buses, EDITOR)(`/${FROM}/move-all`, { toGroupId: TO })
+
+    expect(response.status).toBe(409)
+    expect(await apiError(response)).toMatchObject({
+      reason: "GOAL_LIMIT_REACHED",
+      message: "The other group has no room for this group's goals",
     })
   })
 

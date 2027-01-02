@@ -142,6 +142,7 @@ export function createBudgetsStore(
   /** The version of each month's row this page wrote, by `group:category:month`. */
   const versions = new Map<string, number>()
   let reads = 0
+  let saves = 0
 
   const versionKey = (group: string, categoryId: string, at: string) =>
     `${group}:${categoryId}:${at}`
@@ -215,6 +216,7 @@ export function createBudgetsStore(
       groupId.value = nextGroupId
     }
     if (month.value !== nextMonth) {
+      saves++
       month.value = nextMonth
       budgets.value = null
       savedAt.value = null
@@ -320,8 +322,12 @@ export function createBudgetsStore(
         ...(amount !== null && { currency: shown.baseCurrency }),
         expectedVersion,
       })
+    const run = ++saves
+    const sameScope = () => groupId.value === forGroup && month.value === forMonth
+    const sent = { ...current, categoryError: null, error: null, plan: null }
+    const sameDialog = () => sameScope() && assignForm.value === sent
     saving.value = true
-    assignForm.value = { ...current, categoryError: null, error: null, plan: null }
+    assignForm.value = sent
     try {
       let answer
       try {
@@ -329,28 +335,33 @@ export function createBudgetsStore(
       } catch (cause) {
         const { code, currentVersion } = refusal(cause)
         if (code !== "VERSION_CONFLICT") throw cause
+        if (!sameScope()) return false
         if (!await reread()) {
-          assignForm.value = { ...current, error: BUDGET_MESSAGES.assign }
+          if (sameDialog()) assignForm.value = { ...current, error: BUDGET_MESSAGES.assign }
           return false
         }
+        if (!sameScope()) return false
         if (currentVersion !== null) versions.set(key, currentVersion)
         else versions.delete(key)
         const latest = assignedOwn(categoryId)
         if (latest !== current.base) {
-          assignForm.value = { ...assignOn(categoryId), conflict: true }
+          if (sameDialog()) assignForm.value = { ...assignOn(categoryId), conflict: true }
           return false
         }
+        if (!sameDialog()) return false
         answer = await send(currentVersion)
       }
       versions.set(key, answer.budget.version)
-      assignForm.value = null
-      await refresh()
+      if (sameDialog()) assignForm.value = null
+      if (sameScope()) await refresh()
       return true
     } catch (cause) {
+      if (!sameScope()) return false
       const { code } = refusal(cause)
       const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
       const gone = code === "CATEGORY_NOT_FOUND" || code === "CATEGORY_ARCHIVED"
       if (gone) await refresh()
+      if (!sameDialog()) return false
       assignForm.value = {
         ...current,
         plan,
@@ -362,7 +373,7 @@ export function createBudgetsStore(
       }
       return false
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
@@ -410,11 +421,11 @@ export function createBudgetsStore(
   }
 
   /** The message for a move the server refused or that failed: an envelope gone reads again. */
-  async function moveRefusal(cause: unknown, failed: string) {
+  async function moveRefusal(cause: unknown, failed: string, sameScope: () => boolean) {
     const { code } = refusal(cause)
     const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
     const gone = code === "CATEGORY_NOT_FOUND" || code === "CATEGORY_ARCHIVED"
-    if (gone) await refresh()
+    if (gone && sameScope()) await refresh()
     const error = plan ? null : gone ? BUDGET_MESSAGES.moveGone : describeError(cause, failed)
     return { plan, error }
   }
@@ -440,18 +451,24 @@ export function createBudgetsStore(
       return null
     }
     const moved = { groupId: forGroup, month: forMonth, fromCategoryId, toCategoryId, amount }
+    const run = ++saves
+    const sameScope = () => groupId.value === forGroup && month.value === forMonth
+    const sent = { ...current, error: null, plan: null }
+    const sameDialog = () => sameScope() && moveForm.value === sent
     saving.value = true
-    moveForm.value = { ...current, error: null, plan: null }
+    moveForm.value = sent
     try {
       await dependencies.move({ id: current.id, ...moved })
-      moveForm.value = null
-      await refresh()
+      if (sameDialog()) moveForm.value = null
+      if (sameScope()) await refresh()
       return moved
     } catch (cause) {
-      moveForm.value = { ...current, ...await moveRefusal(cause, BUDGET_MESSAGES.move) }
+      if (!sameScope()) return null
+      const next = await moveRefusal(cause, BUDGET_MESSAGES.move, sameScope)
+      if (sameDialog()) moveForm.value = { ...current, ...next }
       return null
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
@@ -460,6 +477,7 @@ export function createBudgetsStore(
    * its own with a new id. Resolves `null` once the server took it, else what went wrong.
    */
   async function moveBack(moved: BudgetMoved): Promise<Message | null> {
+    const sameScope = () => groupId.value === moved.groupId && month.value === moved.month
     try {
       await dependencies.move({
         ...moved,
@@ -467,11 +485,11 @@ export function createBudgetsStore(
         fromCategoryId: moved.toCategoryId,
         toCategoryId: moved.fromCategoryId,
       })
-      await refresh()
+      if (sameScope()) await refresh()
       return null
     } catch (cause) {
       // A toast has no room for the plan's notice: the plan's refusal reads as its own message.
-      const { error } = await moveRefusal(cause, BUDGET_MESSAGES.moveBack)
+      const { error } = await moveRefusal(cause, BUDGET_MESSAGES.moveBack, sameScope)
       return error ?? describeError(cause, BUDGET_MESSAGES.moveBack)
     }
   }
@@ -487,6 +505,8 @@ export function createBudgetsStore(
     const forGroup = groupId.value
     const forMonth = month.value
     if (!forGroup || !forMonth || saving.value) return null
+    const run = ++saves
+    const sameScope = () => groupId.value === forGroup && month.value === forMonth
     saving.value = true
     sameFailure.value = null
     try {
@@ -497,9 +517,10 @@ export function createBudgetsStore(
       for (const row of written) {
         versions.set(versionKey(forGroup, row.categoryId, row.month), row.version)
       }
-      await refresh()
+      if (sameScope()) await refresh()
       return written.length
     } catch (cause) {
+      if (!sameScope()) return null
       const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
       sameFailure.value = {
         plan,
@@ -507,7 +528,7 @@ export function createBudgetsStore(
       }
       return null
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
@@ -534,8 +555,12 @@ export function createBudgetsStore(
         ...(!removal && { currency: current.currency }),
         expectedVersion,
       })
+    const run = ++saves
+    const sameScope = () => groupId.value === forGroup && month.value === forMonth
+    const sent = { ...current, amountError: null, bound: null, error: null, plan: null }
+    const sameDialog = () => sameScope() && form.value === sent
     saving.value = true
-    form.value = { ...current, amountError: null, bound: null, error: null, plan: null }
+    form.value = sent
     try {
       let answer
       try {
@@ -543,39 +568,48 @@ export function createBudgetsStore(
       } catch (cause) {
         const { code, currentVersion } = refusal(cause)
         if (code !== "VERSION_CONFLICT") throw cause
+        if (!sameScope()) return false
         // Unread, the partner's limit is unknown: the version stays as it was, so a retry is
         // refused again and reads again instead of overwriting them.
         if (!await reread()) {
-          form.value = { ...current, amountError: null, error: BUDGET_MESSAGES.save, plan: null }
+          if (sameDialog()) {
+            form.value = { ...current, amountError: null, error: BUDGET_MESSAGES.save, plan: null }
+          }
           return false
         }
+        if (!sameScope()) return false
         if (currentVersion !== null) versions.set(key, currentVersion)
         else versions.delete(key)
         const latest = ownLimit(current.categoryId)
         if (!sameLimit(latest, current.base)) {
-          form.value = {
-            ...current,
-            amount: latest?.amount ?? null,
-            currency: latest?.currency ?? budgets.value?.baseCurrency ?? current.currency,
-            base: latest,
-            conflict: true,
-            error: null,
+          if (sameDialog()) {
+            form.value = {
+              ...current,
+              amount: latest?.amount ?? null,
+              currency: latest?.currency ?? budgets.value?.baseCurrency ?? current.currency,
+              base: latest,
+              conflict: true,
+              error: null,
+            }
           }
           return false
         }
+        if (!sameDialog()) return false
         answer = await send(currentVersion)
       }
       versions.set(key, answer.budget.version)
-      form.value = null
-      await refresh()
+      if (sameDialog()) form.value = null
+      if (sameScope()) await refresh()
       return true
     } catch (cause) {
+      if (!sameScope()) return false
       const { code } = refusal(cause)
       const plan = cause instanceof RealtimeRequestError ? readPlanRefusal(cause.details) : null
       const gone = code === "CATEGORY_NOT_FOUND" || code === "CATEGORY_ARCHIVED"
       const bound = boundRefusal(cause)
       // A bound refusal means another limit in the family moved: read the month's again.
       if (gone || bound) await refresh()
+      if (!sameDialog()) return false
       if (bound) {
         form.value = { ...current, bound }
         return false
@@ -590,12 +624,13 @@ export function createBudgetsStore(
       }
       return false
     } finally {
-      saving.value = false
+      if (saves === run) saving.value = false
     }
   }
 
   function reset(): void {
     reads++
+    saves++
     groupId.value = null
     month.value = null
     budgets.value = null

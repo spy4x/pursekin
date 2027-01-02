@@ -40,6 +40,7 @@ import { recordTombstones } from "@server/groups/group-changes.ts"
 import { amountOf } from "@server/accounts/postgres-account-repository.ts"
 import { restoreNamedAccounts } from "@server/accounts/restore-named-accounts.ts"
 import { PostgresRateRepository } from "@server/money/postgres-rate-repository.ts"
+import { tryRequestBackfillBefore } from "@server/money/rate-backfill.ts"
 import type { GroupRole } from "@domain/groups"
 import { assertRoomFor } from "@domain/billing"
 import { countPlanTransactions } from "./plan-count.ts"
@@ -304,25 +305,32 @@ export class PostgresTransactionRepository implements TransactionRepository {
   }
 
   async create(input: TransactionCreateInput, actorId: number): Promise<TransactionWriteResult> {
-    return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction)
-      const role = await assertWriterNow(transaction, input.groupId, actorId)
-      const existing = await repository.find(input.groupId, input.id)
-      if (existing) {
-        if (
-          existing.deletedAt === null && existing.createdByUserId === actorId &&
-          sameEntry(existing, input)
-        ) {
-          return { transaction: existing, created: false }
+    try {
+      return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
+        const repository = new PostgresTransactionRepository(transaction)
+        const role = await assertWriterNow(transaction, input.groupId, actorId)
+        const existing = await repository.find(input.groupId, input.id)
+        if (existing) {
+          if (
+            existing.deletedAt === null && existing.createdByUserId === actorId &&
+            sameEntry(existing, input)
+          ) {
+            return { transaction: existing, created: false }
+          }
+          throw new TransactionError("ID_ALREADY_EXISTS", "Transaction id is already in use")
         }
-        throw new TransactionError("ID_ALREADY_EXISTS", "Transaction id is already in use")
+        const created = await repository.writeNew(input, actorId, role, null)
+        if (!created) {
+          throw new TransactionError("ID_ALREADY_EXISTS", "Transaction id is already in use")
+        }
+        return { transaction: created, created: true }
+      })
+    } catch (error) {
+      if (error instanceof TransactionError && error.code === "NO_RATE") {
+        await tryRequestBackfillBefore(this.sql, input.date)
       }
-      const created = await repository.writeNew(input, actorId, role, null)
-      if (!created) {
-        throw new TransactionError("ID_ALREADY_EXISTS", "Transaction id is already in use")
-      }
-      return { transaction: created, created: true }
-    })
+      throw error
+    }
   }
 
   /**
@@ -379,51 +387,58 @@ export class PostgresTransactionRepository implements TransactionRepository {
   }
 
   async update(input: TransactionUpdateInput, actorId: number): Promise<Transaction> {
-    return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
-      const repository = new PostgresTransactionRepository(transaction)
-      await assertWriterNow(transaction, input.groupId, actorId)
-      const current = (
-        await transaction<TransactionRow[]>`
-          SELECT ${repository.columns()} FROM transactions
-          WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
-          FOR UPDATE
+    try {
+      return await this.sql.begin(async (transaction: postgres.TransactionSql) => {
+        const repository = new PostgresTransactionRepository(transaction)
+        await assertWriterNow(transaction, input.groupId, actorId)
+        const current = (
+          await transaction<TransactionRow[]>`
+            SELECT ${repository.columns()} FROM transactions
+            WHERE id = ${input.id} AND group_id = ${input.groupId} AND deleted_at IS NULL
+            FOR UPDATE
+          `
+        )[0]
+        if (!current) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
+        if (current.version !== input.expectedVersion) {
+          throw new TransactionVersionConflictError(current.version)
+        }
+        const references = await repository.references(input)
+        assertEntryReferences(input.kind, references)
+        const stored = toTransaction(current)
+        const amounts = await deriveAmounts(
+          input,
+          references.account.currency,
+          stored,
+          repository.rate,
+          input.convert ?? true,
+        )
+        const parts = await repository.checkedParts(input, stored.parts)
+        await transaction`
+          UPDATE transactions
+          SET account_id = ${input.accountId}, category_id = ${input.categoryId},
+              kind = ${input.kind}, account_amount = ${amounts.accountAmount},
+              amount = ${amounts.amount}, currency = ${input.currency},
+              converted = ${amounts.converted}, memo = ${input.memo}, date = ${input.date}::date,
+              version = version + 1, updated_by_user_id = ${actorId},
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${input.id} AND group_id = ${input.groupId}
         `
-      )[0]
-      if (!current) throw new TransactionError("TRANSACTION_NOT_FOUND", "Transaction not found")
-      if (current.version !== input.expectedVersion) {
-        throw new TransactionVersionConflictError(current.version)
+        // Left out, the tags stay as they are; given, they replace the whole set.
+        if (input.tagIds !== undefined) {
+          await setTransactionTags(transaction, input.groupId, input.id, input.tagIds)
+        }
+        // A split is written again on every update: the account amount it shares may have changed.
+        if (parts.length || stored.parts.length) {
+          await setTransactionParts(transaction, input, parts, amounts)
+        }
+        return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.updated)
+      })
+    } catch (error) {
+      if (error instanceof TransactionError && error.code === "NO_RATE") {
+        await tryRequestBackfillBefore(this.sql, input.date)
       }
-      const references = await repository.references(input)
-      assertEntryReferences(input.kind, references)
-      const stored = toTransaction(current)
-      const amounts = await deriveAmounts(
-        input,
-        references.account.currency,
-        stored,
-        repository.rate,
-        input.convert ?? true,
-      )
-      const parts = await repository.checkedParts(input, stored.parts)
-      await transaction`
-        UPDATE transactions
-        SET account_id = ${input.accountId}, category_id = ${input.categoryId},
-            kind = ${input.kind}, account_amount = ${amounts.accountAmount},
-            amount = ${amounts.amount}, currency = ${input.currency},
-            converted = ${amounts.converted}, memo = ${input.memo}, date = ${input.date}::date,
-            version = version + 1, updated_by_user_id = ${actorId},
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = ${input.id} AND group_id = ${input.groupId}
-      `
-      // Left out, the tags stay as they are; given, they replace the whole set.
-      if (input.tagIds !== undefined) {
-        await setTransactionTags(transaction, input.groupId, input.id, input.tagIds)
-      }
-      // A split is written again on every update: the account amount it shares may have changed.
-      if (parts.length || stored.parts.length) {
-        await setTransactionParts(transaction, input, parts, amounts)
-      }
-      return await repository.stamp(transaction, input, actorId, TRANSACTION_EVENTS.updated)
-    })
+      throw error
+    }
   }
 
   async delete(input: TransactionDeleteInput, actorId: number): Promise<Transaction> {
