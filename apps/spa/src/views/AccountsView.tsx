@@ -5,6 +5,7 @@ import { canWrite } from "@domain/groups"
 import { AccountsScreen } from "@ui/accounts/accounts-screen.tsx"
 import type { AccountRow } from "@ui/accounts/account-parts.tsx"
 import { useAppText } from "@ui/shell/i18n.ts"
+import { waitingEntryCount } from "../modules.ts"
 import { type AccountItem, accountsStore } from "../state/accounts.ts"
 import { siteOrigin } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
@@ -53,6 +54,9 @@ export function AccountsView() {
     : undefined
   const writable = membership ? canWrite(membership.role) : false
   const total = householdTotalStore.total.value
+  // The page shows one time for both reads: the older copy's, so neither looks newer than it is.
+  const copies = [store.savedAt.value, householdTotalStore.savedAt.value]
+    .filter((savedAt) => savedAt !== null)
   const [valueFor, setValueFor] = useState<string | null>(null)
   useEffect(() => network.watch(), [])
   return (
@@ -62,6 +66,8 @@ export function AccountsView() {
         accounts={store.accounts.value.map(accountRow)}
         deleted={store.deleted.value?.map(accountRow) ?? null}
         total={total === null && householdTotalStore.failed.value ? undefined : total}
+        savedAt={copies.length > 0 ? Math.min(...copies) : null}
+        waiting={groupId ? waitingEntryCount(groupId) : 0}
         showArchived={store.showArchived.value}
         onShowArchived={(show) => void (store.showArchived.value = show)}
         onShowDeleted={(show) => void store.showDeleted(show)}

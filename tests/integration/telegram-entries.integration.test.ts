@@ -273,7 +273,7 @@ Deno.test("Telegram entries against Postgres", async (t) => {
         const markup = telegram.calls.filter((call) => call.params.reply_markup).at(-1)?.params
           .reply_markup as { inline_keyboard: { text: string; callback_data: string }[][] }
         const save = markup.inline_keyboard.flat().find((one) => one.text === "Save")!
-        // A second press that read the draft before the first Save dropped it.
+        // A second press that read the draft before the first Save finished it.
         const draft = new Map(values)
         await bot.handleUpdate(callbackUpdate(save.callback_data, { from: TELEGRAM_USER_ID }))
         for (const [key, value] of draft) values.set(key, value)

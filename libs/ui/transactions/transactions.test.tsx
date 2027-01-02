@@ -701,6 +701,21 @@ describe("TransactionsScreen", () => {
     expect(restored).toEqual([latte.id])
   })
 
+  it("says a full deleted list leaves older ones out, and how to bring back a large import", async () => {
+    const deleted = [{ ...latte, deletedAt: "2026-11-13T09:00:00.000Z" }]
+    await mount(<TransactionsScreen {...listDefaults} deleted={deleted} deletedFull />)
+    const note = text(document.querySelector("[data-e2e=transactions-deleted-full]"))
+    expect(note).toContain("latest 200 transactions and 200 transfers")
+    expect(note).toContain("import its file again")
+  })
+
+  it("says nothing about a limit while the deleted list is not full", async () => {
+    const deleted = [{ ...latte, deletedAt: "2026-11-13T09:00:00.000Z" }]
+    await mount(<TransactionsScreen {...listDefaults} deleted={deleted} />)
+    expect(has("[data-e2e=transactions-deleted-hint]")).toBe(true)
+    expect(has("[data-e2e=transactions-deleted-full]")).toBe(false)
+  })
+
   it("says there are no deleted entries when the deleted view is empty", async () => {
     await mount(<TransactionsScreen {...listDefaults} deleted={[]} />)
     expect(text(document.querySelector("[data-e2e=transactions-filter-bar]"))).toBe("")

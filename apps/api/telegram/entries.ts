@@ -90,6 +90,15 @@ const draftSchema = type({
 })
 type Draft = typeof draftSchema.infer
 
+/** A saved talk: the confirmation its buttons leave on the message until the draft expires. */
+const finishedSchema = type({
+  talk: `'entry'`,
+  id: UUID_PATTERN,
+  confirmation: `string > 0`,
+})
+type Finished = typeof finishedSchema.infer
+const storedSchema = draftSchema.or(finishedSchema)
+
 /** What a button does; a pick carries the id it picks. */
 const ACTIONS = [`save`, `acc`, `cat`, `back`, `cancel`, `a`, `c`, `g`] as const
 type Action = typeof ACTIONS[number]
@@ -265,7 +274,10 @@ export function createEntryCommands(
 ): TelegramProduct {
   const keyOf = talkKey
 
-  async function load(ctx: TelegramContext, account: TelegramAccount): Promise<Draft | null> {
+  async function load(
+    ctx: TelegramContext,
+    account: TelegramAccount,
+  ): Promise<Draft | Finished | null> {
     const raw = await store.get(keyOf(ctx, account))
     if (raw === null) return null
     let parsed: unknown
@@ -274,11 +286,11 @@ export function createEntryCommands(
     } catch {
       return null
     }
-    const draft = draftSchema(parsed)
-    return draft instanceof type.errors ? null : draft
+    const found = storedSchema(parsed)
+    return found instanceof type.errors ? null : found
   }
 
-  async function keep(ctx: TelegramContext, account: TelegramAccount, draft: Draft) {
+  async function keep(ctx: TelegramContext, account: TelegramAccount, draft: Draft | Finished) {
     await store.set(keyOf(ctx, account), JSON.stringify(draft), ENTRY_DRAFT_SECONDS)
   }
 
@@ -288,7 +300,7 @@ export function createEntryCommands(
 
   const bus = <T>(ctx: TelegramContext, call: () => Promise<T>) => refusing(ctx, textOf(ctx), call)
 
-  const tagOf = (draft: Draft) => draft.id.slice(-8)
+  const tagOf = (draft: Draft | Finished) => draft.id.slice(-8)
   const button = (draft: Draft, text: string, action: Action, id?: string) => ({
     text,
     callback_data: `${ENTRY_CALLBACK}:${action}:${tagOf(draft)}${id ? `:${id}` : ``}`,
@@ -324,7 +336,7 @@ export function createEntryCommands(
       [button(draft, words.account, `acc`), button(draft, words.category, `cat`)],
       [button(draft, words.cancel, `cancel`)],
     ]
-    return { text, rows, currency: into.currency }
+    return { text, rows, into }
   }
 
   /** Asks for the amount in the draft's account, and waits for the answer. */
@@ -345,10 +357,17 @@ export function createEntryCommands(
 
   /**
    * Stores the entry: no date, so the server takes today in the household's zone, and the
-   * draft's id, so a second Save of the same talk answers with the entry the first one stored.
+   * draft's id, so two presses that both read the draft before either finished store one entry.
+   * The finished draft kept here answers every later press, which never reaches the command bus.
+   * An account archived since the summary is refused here, because the buses would accept it.
    */
   async function save(ctx: TelegramContext, account: TelegramAccount, draft: Draft) {
-    const { text, currency } = await summary(ctx, account, draft)
+    const { text, into } = await summary(ctx, account, draft)
+    const words = textOf(ctx)
+    if (into.archivedAt !== null) {
+      await ctx.reply(words.unavailable)
+      throw new Refused()
+    }
     try {
       await bus(ctx, () =>
         commandBus.execute(
@@ -361,7 +380,7 @@ export function createEntryCommands(
             accountId: draft.accountId!,
             categoryId: draft.categoryId!,
             amount: draft.amount!,
-            currency,
+            currency: into.currency,
           }),
         ))
     } catch (error) {
@@ -373,8 +392,9 @@ export function createEntryCommands(
       draft.id,
       draft.kind === TransactionKind.INCOME ? BotEntryKind.INCOME : BotEntryKind.EXPENSE,
     )
-    await drop(ctx, account)
-    return `${text}\n${textOf(ctx).saved}`
+    const confirmation = `${text}\n${words.saved}`
+    await keep(ctx, account, { talk: `entry`, id: draft.id, confirmation })
+    return confirmation
   }
 
   /**
@@ -458,7 +478,7 @@ export function createEntryCommands(
     if (ctx.text === undefined) return
     const words = textOf(ctx)
     const draft = await load(ctx, account)
-    if (!draft?.groupId || !draft.accountId) {
+    if (!draft || `confirmation` in draft || !draft.groupId || !draft.accountId) {
       await ctx.reply(words.stale)
       return { done: true } as const
     }
@@ -492,7 +512,10 @@ export function createEntryCommands(
     told(async () => {
       const words = textOf(ctx)
       const match = BUTTON.exec(ctx.args)
-      const draft = await load(ctx, account)
+      const found = await load(ctx, account)
+      const finished = found !== null && `confirmation` in found
+      if (finished && tagOf(found) === match?.[2]) return await edit(ctx, found.confirmation)
+      const draft = finished ? null : found
       const action = match?.[1] as Action | undefined
       const id = match?.[3]
       const picks = action === `a` || action === `c` || action === `g`

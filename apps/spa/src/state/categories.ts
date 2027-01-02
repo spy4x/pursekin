@@ -174,6 +174,8 @@ export function createCategoriesStore(
     return current !== null && !sameFields(current, current.base)
   })
   let reads = 0
+  /** What the last failed read left in `listError`: a later read clears that, never a refusal. */
+  let readError: Message | null = null
   /** The id of the new category in the editor: every Save of that draft sends it. */
   let draftId = ""
 
@@ -195,10 +197,10 @@ export function createCategoriesStore(
       )
       if (read !== reads || groupId.value !== id) return
       categories.value = value
-      listError.value = null
+      if (listError.value === readError) listError.value = null
     } catch (cause) {
       if (read !== reads || groupId.value !== id) return
-      listError.value = describeError(cause, CATEGORY_MESSAGES.load)
+      listError.value = readError = describeError(cause, CATEGORY_MESSAGES.load)
     } finally {
       if (read === reads) loading.value = false
     }
@@ -210,6 +212,7 @@ export function createCategoriesStore(
       reset()
       groupId.value = nextGroupId
     }
+    listError.value = null
     return refresh()
   }
 
@@ -323,6 +326,7 @@ export function createCategoriesStore(
     }
     saving.value = true
     formErrors.value = NO_ERRORS
+    listError.value = null
     try {
       const { category } = current.id === null
         ? await dependencies.create({ groupId: forGroup, id: draftId, ...fields })
@@ -408,6 +412,8 @@ export function createCategoriesStore(
     } catch (cause) {
       const code = categoryCode(cause)
       const plan = planRefusal(cause)
+      if (code === "VERSION_CONFLICT" || code === "CATEGORY_NOT_FOUND") await refresh()
+      if (groupId.value !== forGroup) return null
       listError.value = code === "VERSION_CONFLICT"
         ? CATEGORY_MESSAGES.conflict
         : code === "CATEGORY_NOT_FOUND"
@@ -420,10 +426,10 @@ export function createCategoriesStore(
         ? null
         : describeError(cause, CATEGORY_MESSAGES.change)
       listPlan.value = plan
-      if (code === "VERSION_CONFLICT" || code === "CATEGORY_NOT_FOUND") await refresh()
       return null
     } finally {
-      pendingId.value = null
+      // After a switch the pending change, if any, is the next household's.
+      if (groupId.value === forGroup) pendingId.value = null
     }
   }
 

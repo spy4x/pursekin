@@ -34,9 +34,13 @@ afterAll(async () => {
 
 let root: HTMLElement | null = null
 
+/** What each pressed "Review changes" asked for: the household, and where its choice is made. */
+let reviewed: [string, string][] = []
+
 afterEach(async () => {
   if (root) await act(() => render(null, root!))
   root = null
+  reviewed = []
   conflictsToReview.value = null
   await stopOffline()
 })
@@ -56,9 +60,9 @@ async function mountStrip(storage: ReturnType<typeof createMemoryStorage>) {
     render(
       <OfflineStatus
         groupId="g-1"
-        groups={[{ id: "g-1", name: "Here" }]}
+        groups={[{ id: "g-1", name: "Here" }, { id: "g-2", name: "Beta" }]}
         onResolved={() => {}}
-        onReview={() => {}}
+        onReview={(groupId, reviewAt) => reviewed.push([groupId, reviewAt])}
       />,
       root!,
     )
@@ -143,6 +147,72 @@ function refusedTransfer(id: string, memo: string, message: string) {
     queuedAt: "2026-11-12T08:00:00.000Z",
   }
 }
+
+/** `entry`, queued in household g-2 while the strip shows g-1. */
+function inBeta<T extends { payload: { groupId: string } }>(entry: T): T {
+  return { ...entry, payload: { ...entry.payload, groupId: "g-2" } }
+}
+
+describe("OfflineStatus, another household's entries and transfers", () => {
+  const version = `TransactionSync.version`
+  const cases = [
+    {
+      name: "a refused expense",
+      transactions: [refusedEntry("t-1", "Coffee", version)],
+      line: "1 change in ⁨Beta⁩ needs your choice.",
+      reviewAt: "strip",
+    },
+    {
+      name: "a refused transfer",
+      transfers: [refusedTransfer("x-1", "Savings", `TransferSync.version`)],
+      line: "1 change in ⁨Beta⁩ needs your choice.",
+      reviewAt: "strip",
+    },
+    {
+      name: "an expense whose account was deleted",
+      transactions: [refusedEntry("t-1", "Coffee", REFERENCE_GONE.account)],
+      line: "1 change in ⁨Beta⁩ needs your choice.",
+      reviewAt: "transactions",
+    },
+    {
+      name: "an expense whose category was deleted",
+      transactions: [refusedEntry("t-1", "Coffee", REFERENCE_GONE.category)],
+      line: "1 change in ⁨Beta⁩ needs your choice.",
+      reviewAt: "transactions",
+    },
+    {
+      name: "a transfer whose account was deleted",
+      transfers: [refusedTransfer("x-1", "Savings", TRANSFER_ACCOUNT_GONE)],
+      line: "1 change in ⁨Beta⁩ needs your choice.",
+      reviewAt: "transactions",
+    },
+    {
+      // Only the transactions list shows both: the strip, and the row of the deleted account.
+      name: "a refused expense next to one whose account was deleted",
+      transactions: [
+        refusedEntry("t-1", "Coffee", REFERENCE_GONE.account),
+        refusedEntry("t-2", "Flowers", version),
+      ],
+      line: "2 changes in ⁨Beta⁩ need your choice.",
+      reviewAt: "transactions",
+    },
+  ]
+  for (const { name, transactions = [], transfers = [], line, reviewAt } of cases) {
+    it(`names ${name}, and its Review changes leads to the ${reviewAt}`, async () => {
+      const storage = createMemoryStorage()
+      const device = storage.of(7)
+      for (const entry of transactions) await device.transactionsQueue.putEntry(inBeta(entry))
+      for (const entry of transfers) await device.transfersQueue.putEntry(inBeta(entry))
+
+      await mountStrip(storage)
+      const review = await shown("[data-e2e=sync-other-group] button")
+      await act(() => review.click())
+
+      expect(root!.querySelector("[data-e2e=sync-other-group] p")?.textContent).toBe(line)
+      expect(reviewed).toEqual([["g-2", reviewAt]])
+    })
+  }
+})
 
 describe("OfflineStatus, a household's entries and transfers", () => {
   it("shows a transfer changed by someone else with the transfers' own words, leaving out one whose account was deleted", async () => {

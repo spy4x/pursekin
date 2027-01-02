@@ -2,43 +2,22 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { RealtimeRequestError } from "@spy4x/realtime"
 import type { CallPort } from "@spy4x/realtime/calls"
+import { ReadRefused } from "@spy4x/realtime/read-cache"
 import errors from "@i18n/errors/en.ts"
 import { ACCOUNT_MAX_PER_GROUP, AccountKind } from "@domain/accounts"
 import {
-  ACCOUNT_MESSAGES,
-  type AccountItem,
-  type AccountsDependencies,
-  createAccountsStore,
-} from "./accounts.ts"
+  groupId,
+  harness,
+  item,
+  NO_PLAN,
+  planRefused,
+  refused,
+  settle,
+  type Store,
+} from "./account-fixtures.ts"
+import { ACCOUNT_MESSAGES, type AccountItem, type AccountsDependencies } from "./accounts.ts"
 import { memoryReads } from "./memory-reads.ts"
 import { withTranslatedErrors } from "./realtime-call.ts"
-import type { LocalReads } from "../modules.ts"
-
-const groupId = "g-1"
-
-function item(id: string, over: Partial<AccountItem> = {}): AccountItem {
-  return {
-    id,
-    groupId,
-    name: id,
-    kind: AccountKind.BANK,
-    currency: "USD",
-    startingBalance: 0,
-    balance: 0,
-    archivedAt: null,
-    isDefault: false,
-    version: 1,
-    changeSequence: "1",
-    createdAt: "2026-11-06T00:00:00.000Z",
-    updatedAt: "2026-11-06T00:00:00.000Z",
-    deletedAt: null,
-    ...over,
-  }
-}
-
-function refused(code: string) {
-  return new RealtimeRequestError("conflict", "Refused", { code })
-}
 
 /** A call answered with `error`, as the app's calls port hands it to the store: worded already. */
 function throughCallPort(error: RealtimeRequestError): Promise<never> {
@@ -46,111 +25,6 @@ function throughCallPort(error: RealtimeRequestError): Promise<never> {
   const port = withTranslatedErrors({ command: refuse, query: refuse } as unknown as CallPort)
   return port.command("account.update", {}) as Promise<never>
 }
-
-/** The refusal a household without a paid plan gets for a new account. */
-const NO_PLAN = {
-  code: "PLAN_LIMIT_REACHED",
-  entitlement: "maxAccounts",
-  limit: 0,
-  canUpgrade: true,
-}
-
-function planRefused() {
-  return new RealtimeRequestError("forbidden", "No plan", NO_PLAN)
-}
-
-/** A store over fake calls that records each one; `live` and `trash` are what the server holds. */
-function harness(overrides: Partial<AccountsDependencies> = {}, device?: LocalReads) {
-  const calls: { name: string; input: unknown }[] = []
-  let live = [item("a", { name: "Cash", balance: 700, startingBalance: 500 }), item("b")]
-  let trash: AccountItem[] = []
-  /** The write's answer: the account as saved, with no balance, as the server sends it. */
-  const saved = (account: AccountItem) => ({ account: { ...account, balance: undefined } })
-  /** Writes `over` at the version the caller saw; a stale one is refused, as the server does. */
-  function write(input: { id: string; version: number }, over: Partial<AccountItem>) {
-    const account = live.find((one) => one.id === input.id)!
-    if (account.version !== input.version) return Promise.reject(refused("VERSION_CONFLICT"))
-    const next = { ...account, ...over, version: account.version + 1 }
-    live = live.map((one) => one.id === input.id ? next : one)
-    return Promise.resolve(saved(next))
-  }
-  const dependencies: AccountsDependencies = {
-    fetchList: (_, deleted) => Promise.resolve(deleted ? trash : live),
-    create(input) {
-      calls.push({ name: "create", input })
-      return Promise.resolve(saved(item(input.id, input)))
-    },
-    update(input) {
-      calls.push({ name: "update", input })
-      const { groupId: _, id, version, ...fields } = input
-      return write({ id, version }, fields)
-    },
-    archive(input) {
-      calls.push({ name: "archive", input })
-      return write(input, { archivedAt: "2026-11-06T01:00:00.000Z" })
-    },
-    setDefault(input) {
-      calls.push({ name: "setDefault", input })
-      live = live.map((account) => ({ ...account, isDefault: false }))
-      return write(input, { isDefault: input.isDefault })
-    },
-    delete(input) {
-      calls.push({ name: "delete", input })
-      const gone = live.find((account) => account.id === input.id)!
-      live = live.filter((account) => account.id !== input.id)
-      trash = [{ ...gone, deletedAt: "2026-11-06T01:00:00.000Z" }]
-      return Promise.resolve(saved(trash[0]))
-    },
-    restore(input) {
-      calls.push({ name: "restore", input })
-      const back = { ...trash[0], deletedAt: null }
-      trash = []
-      live = [...live, back]
-      return Promise.resolve(saved(back))
-    },
-    async setValue(input) {
-      calls.push({ name: "setValue", input })
-      const account = live.find((one) => one.id === input.id)!
-      const moved = account.startingBalance + input.value - (account.balance ?? 0)
-      await write(input, { startingBalance: moved, balance: input.value, valueSetOn: "2026-11-06" })
-      return { account: live.find((one) => one.id === input.id)! }
-    },
-    newId: () => "new-1",
-    ...overrides,
-  }
-  const store = createAccountsStore(dependencies, device)
-  /** What another member does to an account on the server; this store hears nothing of it. */
-  const others = {
-    rename(id: string, name: string) {
-      live = live.map((one) => one.id === id ? { ...one, name, version: one.version + 1 } : one)
-    },
-    /** An entry moves the balance only, neither the version nor the starting balance. */
-    addEntry(id: string, amount: number) {
-      live = live.map((one) => one.id === id ? { ...one, balance: one.balance! + amount } : one)
-    },
-    setValue(id: string, value: number) {
-      live = live.map((one) =>
-        one.id === id
-          ? {
-            ...one,
-            startingBalance: one.startingBalance + value - one.balance!,
-            balance: value,
-            version: one.version + 1,
-          }
-          : one
-      )
-    },
-    overflow(id: string) {
-      live = live.map((one) => one.id === id ? { ...one, balance: null } : one)
-    },
-    remove(id: string) {
-      live = live.filter((one) => one.id !== id)
-    },
-  }
-  return { store, calls, others, dependencies }
-}
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe("accounts store", () => {
   it("lists the household's accounts with the balances the server derived", async () => {
@@ -281,6 +155,53 @@ describe("accounts store", () => {
     expect(calls).toEqual([])
     expect(store.formErrors.value.name).toBe(ACCOUNT_MESSAGES.nameRequired)
     expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
+  })
+
+  for (const kind of [AccountKind.ASSET, AccountKind.LIABILITY, AccountKind.BANK]) {
+    it(`refuses a cleared starting balance on a saved ${AccountKind[kind]}`, async () => {
+      const { store, calls } = harness({
+        fetchList: () => Promise.resolve([item(`a`, { kind, startingBalance: 1234 })]),
+      })
+      await store.open(groupId)
+      store.startEdit(`a`)
+      store.change({ ...store.form.value!, startingBalance: null })
+
+      expect(await store.save()).toBeNull()
+      expect(calls).toEqual([])
+      expect(store.formErrors.value).toMatchObject({
+        startingBalance: ACCOUNT_MESSAGES.amountRequired,
+        form: null,
+      })
+    })
+  }
+
+  it(`drops the missing amount's message once the amount is filled, not before`, async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startEdit(`a`)
+    store.change({ ...store.form.value!, startingBalance: null })
+    await store.save()
+
+    store.change({ ...store.form.value!, name: `House` })
+    expect(store.formErrors.value.startingBalance).toBe(ACCOUNT_MESSAGES.amountRequired)
+
+    store.change({ ...store.form.value!, startingBalance: 600 })
+    expect(store.formErrors.value.startingBalance).toBeNull()
+  })
+
+  it(`drops the currency's message once another currency is set, not on other edits`, async () => {
+    const { store } = harness()
+    await store.open(groupId)
+    store.startEdit(`a`)
+    const saved = store.form.value!
+    store.change({ ...saved, kind: AccountKind.CRYPTO, currency: null, startingBalance: null })
+    await store.save()
+
+    store.change({ ...store.form.value!, name: `House` })
+    expect(store.formErrors.value.currency).toBe(ACCOUNT_MESSAGES.currencyRequired)
+
+    store.change(saved)
+    expect(store.formErrors.value.currency).toBeNull()
   })
 
   it("moves the balance with a changed starting balance, since the balance is derived from it", async () => {
@@ -496,7 +417,6 @@ const CHANGES = {
   "an archive": (store: Store) => store.archive("a", true),
   "setting the default": (store: Store) => store.setDefault("a", true),
 }
-type Store = ReturnType<typeof createAccountsStore>
 
 /** The editor of "a" with an unsaved name; with `renamed`, another member renamed it since. */
 async function editing(renamed: boolean) {
@@ -692,5 +612,47 @@ describe("accounts store, undoing a value update", () => {
     expect(await undone).toBe(null)
     expect(calls).toEqual([])
     expect(store.accounts.value).toEqual([])
+  })
+})
+
+describe("the time of the device's copy of the accounts", () => {
+  it("is kept while the copy shows, and cleared once the server answers or the store resets", async () => {
+    let online = true
+    const { store } = harness({
+      fetchList: () =>
+        online ? Promise.resolve([item("a")]) : Promise.reject(new TypeError("Failed to fetch")),
+    }, memoryReads(() => 1_000))
+    await store.open(groupId)
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    expect(store.savedAt.value).toBe(1_000)
+
+    online = true
+    await store.refresh()
+    expect(store.savedAt.value).toBeNull()
+
+    online = false
+    await store.refresh()
+    store.reset()
+    expect(store.savedAt.value).toBeNull()
+  })
+
+  it("shows with the copy painted before the server answers, and goes when the server refuses", async () => {
+    const device = memoryReads(() => 1_000)
+    await harness({}, device).store.open(groupId)
+    const answer = Promise.withResolvers<AccountItem[]>()
+    const { store } = harness({ fetchList: () => answer.promise }, device)
+
+    const opened = store.open(groupId)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(store.accounts.value.length).toBe(2)
+    expect(store.savedAt.value).toBe(1_000)
+
+    answer.reject(new ReadRefused("No access", 403))
+    await opened
+    expect(store.accounts.value).toEqual([])
+    expect(store.savedAt.value).toBeNull()
   })
 })
