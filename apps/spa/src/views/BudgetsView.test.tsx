@@ -144,4 +144,57 @@ describe("the message after assigning money", () => {
   it("names the whole balance of a category without subcategories", async () => {
     expect(await messageAfterAssigning("rent")).toBe("€40.00 available, €200.00 left to assign.")
   })
+
+  it("skips the move toast when the household changed while moving", async () => {
+    const moveDone = Promise.withResolvers<
+      {
+        groupId: string
+        month: string
+        fromCategoryId: string
+        toCategoryId: string
+        amount: number
+      } | null
+    >()
+    const prevMove = budgetsStore.move
+    budgetsStore.move = () => moveDone.promise
+    try {
+      groupsStore.groups.value = [{
+        id: groupId,
+        name: "Home",
+        role: GroupRole.OWNER,
+        authorizationRevision: "1",
+        changeSequence: "1",
+        updatedAt: "2026-10-01T00:00:00.000Z",
+      }]
+      groupsStore.loading.value = false
+      selectionStore.groupId.value = groupId
+      budgetsStore.groupId.value = groupId
+      budgetsStore.month.value = thisMonth
+      budgetsStore.budgets.value = assigned
+      budgetsStore.startMove("rent")
+      budgetsStore.changeMove({ fromCategoryId: "food", amount: 1_000 })
+      root = window.document.createElement("div") as unknown as HTMLElement
+      window.document.body.appendChild(root as never)
+      await act(() => render(<BudgetsView />, root!))
+      const save = document.querySelector("[data-e2e=move-save]")
+      if (!save) throw new Error("the move dialog is not open")
+      await act(async () => {
+        save.dispatchEvent(
+          new window.MouseEvent("click", { bubbles: true, cancelable: true }) as unknown as Event,
+        )
+        budgetsStore.groupId.value = "other"
+        moveDone.resolve({
+          groupId,
+          month: thisMonth,
+          fromCategoryId: "food",
+          toCategoryId: "rent",
+          amount: 1_000,
+        })
+        await Promise.resolve()
+      })
+      expect(toasts.list.value.some((toast) => toast.dataE2E === "budget-moved")).toBe(false)
+    } finally {
+      budgetsStore.move = prevMove
+    }
+  })
 })
