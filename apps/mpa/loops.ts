@@ -1,7 +1,7 @@
 /**
  * The website's feature loops: short silent clips of Pursekin's real app, recorded by
  * `deno task loops` (`screenshots/loops.ts`). The home page's loop is recorded in both themes and
- * follows the page's; the others are recorded in the light theme only, and shown in both. The
+ * follows the page's; the others are recorded in the dark theme only, and shown in both. The
  * clips are in `media/video/` (served by `routes/video/[file].ts` through `video-files.ts`), the
  * posters in `static/video/`.
  */
@@ -11,9 +11,9 @@ export const LOOP_NAMES = [`realtime`, `offline`, `shortcuts`] as const
 export type LoopName = typeof LOOP_NAMES[number]
 export type LoopTheme = `light` | `dark`
 
-/** The themes a loop is recorded in: both for the home page's, light for the rest. */
+/** The themes a loop is recorded in: both for the home page's, dark for the rest. */
 export function loopThemes(name: LoopName): readonly LoopTheme[] {
-  return name === `realtime` ? [`light`, `dark`] : [`light`]
+  return name === `realtime` ? [`light`, `dark`] : [`dark`]
 }
 
 /** The CSS size each loop is drawn and recorded at; the files are twice as wide and tall. */
@@ -34,7 +34,7 @@ const MP4 = `video/mp4; codecs="avc1.640028"`
 /** A loop's clip files in one theme, the preferred one first. */
 export function loopSources(
   name: LoopName,
-  theme: LoopTheme = `light`,
+  theme: LoopTheme = loopThemes(name)[0],
 ): { src: string; type: string }[] {
   return [
     { src: `/video/${name}-loop-${theme}.webm`, type: WEBM },
@@ -43,7 +43,10 @@ export function loopSources(
 }
 
 /** A loop's poster files at 1× and 2× in one theme, for a `srcset`. */
-export function loopPosterSrcset(name: LoopName, theme: LoopTheme = `light`): string {
+export function loopPosterSrcset(
+  name: LoopName,
+  theme: LoopTheme = loopThemes(name)[0],
+): string {
   return [LOOP_SIZE.width, LOOP_SIZE.width * 2]
     .map((width) => `/video/${name}-loop-${theme}-${width}.webp ${width}w`).join(`, `)
 }

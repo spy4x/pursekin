@@ -130,11 +130,11 @@ for (const path of [`/compare`, `/admin`, `/mvp`, `/features/admin`, `/de/compar
 
 test(`the video route answers a byte range of every loop and of the demo video`, async ({ request }) => {
   const files = [
+    `realtime-loop-light.webm`,
+    `realtime-loop-light.mp4`,
     ...[`realtime`, `offline`, `shortcuts`].flatMap((loop) =>
-      [`webm`, `mp4`].map((ext) => `${loop}-loop-light.${ext}`)
+      [`webm`, `mp4`].map((ext) => `${loop}-loop-dark.${ext}`)
     ),
-    `realtime-loop-dark.webm`,
-    `realtime-loop-dark.mp4`,
     `demo.webm`,
     `demo.mp4`,
   ]
@@ -142,6 +142,22 @@ test(`the video route answers a byte range of every loop and of the demo video`,
     const response = await request.get(`/video/${name}`, { headers: { Range: `bytes=0-99` } })
     expect(response.status(), name).toBe(206)
     expect((await response.body()).byteLength, name).toBe(100)
+  }
+  for (const removed of [`offline-loop-light.webm`, `shortcuts-loop-light.webm`]) {
+    const response = await request.get(`/video/${removed}`)
+    expect(response.status(), removed).toBe(404)
+  }
+})
+
+test(`a dark features page plays a dark clip for every loop`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: `dark` })
+  await page.goto(`/features`)
+  for (const loop of [`realtime`, `offline`, `shortcuts`] as const) {
+    const clip = page.locator(`[data-e2e=loop-${loop}] video`)
+    await clip.scrollIntoViewIfNeeded()
+
+    await expect.poll(() => clip.evaluate((video: HTMLVideoElement) => video.currentSrc))
+      .toContain(`/video/${loop}-loop-dark.`)
   }
 })
 

@@ -13,6 +13,7 @@
  * deleted again whether or not the run succeeded.
  */
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright"
+import postgres from "postgres"
 import { gotoApp } from "../../../e2e/fixtures/app.ts"
 import { clickLike, moveLike, type Point } from "../../../media/demo/recipe/human-mouse.ts"
 import { concatList, Recorder } from "../../../docs/screenshots/screencast.ts"
@@ -31,6 +32,7 @@ import {
   storeSampleRates,
 } from "./capture.ts"
 import { withPeople } from "./capture-run.ts"
+import { shotsDbOptions } from "./rates-db.ts"
 import { SAMPLE_NOW } from "./sample.ts"
 import { LOOP_NAMES, LOOP_SIZE, type LoopName, type LoopTheme, loopThemes } from "../loops.ts"
 
@@ -314,6 +316,19 @@ async function offline(
   await slowReconnect(page)
   const status = page.locator(`[data-e2e=shell-ws-status]`)
   const add = page.locator(`[data-e2e=transaction-new]`)
+  // The browser clock is fixed at SAMPLE_NOW while the server stamps seeded rows with today's real
+  // clock, so an entry queued offline would sort below them and out of the virtual list.
+  const dbUrl = Deno.env.get(`SHOTS_DB_URL`)
+  if (!dbUrl) {
+    throw new Error(`SHOTS_DB_URL is not set: screenshots/README.md says what to put in it`)
+  }
+  const sql = postgres({ ...shotsDbOptions(dbUrl), onnotice: () => {} })
+  try {
+    await sql`UPDATE transactions SET created_at = ${new Date(SAMPLE_NOW.getTime() - 60_000)}
+      WHERE group_id = ${seeded.household.householdId}`
+  } finally {
+    await sql.end()
+  }
   await gotoApp(page, `/transactions`, rowOf(page, `THB 320.00`))
   await online(page)
   // The editor's code loads now: with no network it could not load later.
