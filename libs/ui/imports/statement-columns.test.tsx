@@ -523,6 +523,42 @@ describe(`the currency column and ambiguous date order`, () => {
     expect(ready()).toBe(true)
   })
 
+  it(`passes updated question to ColumnsForm when an AI refused guess keeps dateColumn and supplies a datePattern outside datePatterns`, async () => {
+    const payload = {
+      ...AMBIGUOUS,
+      aiProvider: `deepseek`,
+    }
+    const ai = {
+      sample: () => Promise.resolve({ provider: `deepseek`, prompt: `x` }),
+      send: () =>
+        Promise.resolve({
+          status: `refused` as const,
+          failure: `failed` as const,
+          guess: {
+            headerKey: HEADER_KEY,
+            dateColumn: `0`,
+            datePattern: `DD.MM.YYYY`,
+            amountColumn: `2`,
+            decimalMark: `.`,
+          },
+        }),
+    }
+    const { value, ready } = await mapper(payload, data({ ai }))
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-offer]`).click()
+      await Promise.resolve()
+    })
+    await act(async () => {
+      find<HTMLButtonElement>(`[data-e2e=statement-ai-send]`).click()
+      await Promise.resolve()
+    })
+    const select = find<HTMLSelectElement>(`#statement-columns-setting-datePattern`)
+    expect(value().datePattern).toBe(`DD.MM.YYYY`)
+    expect(select.value).toBe(`DD.MM.YYYY`)
+    expect([...select.options].map((option) => option.value)).toEqual([...DATE_PATTERNS])
+    expect(ready()).toBe(true)
+  })
+
   it(`falls back to datePatternLabel and chooseDateOrder when no row distinguishes rival date orders`, async () => {
     const noDistinguishing = {
       ...AMBIGUOUS,

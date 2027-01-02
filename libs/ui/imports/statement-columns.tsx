@@ -282,9 +282,10 @@ function distinguishingDateCell(
   rivals: readonly DatePattern[],
 ): string | null {
   const cells = rows.map((row) => (row[column] ?? ``).trim()).filter((cell) => cell !== ``)
-  return cells.find((cell) =>
-    new Set(rivals.map((pattern) => parseDateWithPattern(cell, pattern))).size > 1
-  ) ?? null
+  return cells.find((cell) => {
+    const parsed = rivals.map((pattern) => parseDateWithPattern(cell, pattern))
+    return parsed.every((day) => day !== null) && new Set(parsed).size > 1
+  }) ?? null
 }
 
 /** The currency of the import's account: the account's own, else the one the server stored. */
@@ -357,7 +358,8 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
         value.dateColumn === question.guess?.dateColumn
     ? question.datePatterns
     : rivalDatePatterns(question.rows, Number(value.dateColumn))
-  const ambiguous = dateRivals.length > 1 && value.dateColumn !== undefined
+  const ambiguous = dateRivals.length > 1 && value.dateColumn !== undefined &&
+    (!value.datePattern || dateRivals.includes(value.datePattern as DatePattern))
   const sampleCell = ambiguous
     ? distinguishingDateCell(question.rows, Number(value.dateColumn), dateRivals)
     : null
@@ -485,11 +487,16 @@ function ColumnsForm({ data, question, value, onChange, disabled }: ColumnsFormP
 function ColumnsStep(props: ColumnsFormProps): JSX.Element {
   const { data, question, onChange, disabled } = props
   const [drawn, setDrawn] = useState(0)
+  const [override, setOverride] = useState<{ base: ColumnQuestion; active: ColumnQuestion } | null>(
+    null,
+  )
+  const activeQuestion = override?.base === question ? override.active : question
   const guess = (guess: Record<string, string>) => {
     const nextQuestion = { ...question, guess }
     if (guess.dateColumn !== question.guess?.dateColumn || guess.datePattern !== undefined) {
       delete nextQuestion.datePatterns
     }
+    setOverride({ base: question, active: nextQuestion })
     onChange(columnsInitial(data.saved, MAP_COLUMNS, nextQuestion))
     setDrawn((count) => count + 1)
   }
@@ -503,7 +510,7 @@ function ColumnsStep(props: ColumnsFormProps): JSX.Element {
           onGuess={guess}
         />
       )}
-      <ColumnsForm key={drawn} {...props} />
+      <ColumnsForm key={drawn} {...props} question={activeQuestion} />
     </>
   )
 }
