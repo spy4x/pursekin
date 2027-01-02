@@ -701,6 +701,7 @@ export default {
   "Import.noValidFixed":
     "Todas las filas tienen un problema. Corrige el archivo y vuelve a subirlo.",
   "ImportReason.savedBefore": "Ya guardada",
+  "ImportReason.deletedBefore": "Ya eliminada",
   "ImportReason.matchesTransfer": "Coincide con una transferencia",
   "ImportReason.noteTitleTaken": "Ya existe una nota con este título",
   "ImportReason.positionHeld": "Ya está en esta cuenta",

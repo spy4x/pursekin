@@ -139,6 +139,26 @@ const UNREADABLE = `unreadable`
 /** What a review suggests for a record the save creates instead of matching. */
 export const NEW_RECORD = `new`
 
+/** Why a review leaves out a row that a past import saved and someone later deleted. */
+export const SKIP_DELETED_BEFORE: ImportReason = { code: `deletedBefore` }
+
+/** The stable key stored on an imported entry so edits and deletions still match later exports. */
+function entryHistoryKey(accountId: string, date: string, amount: number, memo: string): string {
+  return `${accountId}|${date}|${amount}|${memo}`
+}
+
+/** The stable key stored on an imported transfer so edits and deletions still match later exports. */
+function transferHistoryKey(
+  fromAccountId: string,
+  toAccountId: string,
+  date: string,
+  sentAmount: number,
+  receivedAmount: number,
+  memo: string,
+): string {
+  return `${fromAccountId}|${toAccountId}|${date}|${sentAmount}|${receivedAmount}|${memo}`
+}
+
 const optionsSchema = type({ "currency?": /^[A-Z]{3}$/, "+": `reject` })
 
 /** What `readOptions` stores: the currency of an export that names none. */
@@ -230,11 +250,16 @@ export const historyImportKind = importKind<HistoryValue>({
   async review(tx, values, context) {
     const stored = await storedRecords(tx, context.groupId)
     const plan = planHistory(values, stored.accounts, stored.categories)
-    const saved = await savedBefore(tx, context.groupId, values, plan)
-    return plan.rows.map((row, index) => ({
-      skip: row.problem ?? (saved[index] ? SKIP_SAVED_BEFORE : null),
-      suggestions: suggestionsOf(row),
-    }))
+    const prior = await savedBefore(tx, context.groupId, values, plan)
+    return plan.rows.map((row, index) => {
+      const suggestions = suggestionsOf(row)
+      if (row.problem !== null) return { skip: row.problem, suggestions }
+      if (prior[index] === `saved`) return { skip: SKIP_SAVED_BEFORE, suggestions }
+      if (prior[index] === `deleted`) {
+        return { skip: SKIP_DELETED_BEFORE, overridable: true, suggestions }
+      }
+      return { skip: null, suggestions }
+    })
   },
   async commit(tx, values, context) {
     const stored = await storedRecords(tx, context.groupId)
@@ -274,13 +299,18 @@ export const historyImportKind = importKind<HistoryValue>({
     for (const account of plan.accounts) {
       const id = uuidV7()
       accountIds.push(id)
+      const aliases = account.iban === null
+        ? [account.name]
+        : fold(account.iban) === fold(account.name)
+        ? [account.iban]
+        : [account.iban, account.name]
       await tx`
         INSERT INTO accounts (
           id, group_id, name, kind, currency, starting_balance, aliases, change_sequence,
           created_by_user_id, updated_by_user_id
         ) VALUES (
           ${id}, ${context.groupId}, ${account.name}, ${account.kind}, ${account.currency}, 0,
-          ${account.iban === null ? [] : [account.iban]}::text[],
+          ${aliases}::text[],
           ${context.changeSequence}::bigint, ${context.actorId}, ${context.actorId}
         )
       `
@@ -333,18 +363,31 @@ export const historyImportKind = importKind<HistoryValue>({
         converted: false,
       }
       if (value.kind === `transfer`) {
+        const fromAccountId = idOf(row.account, accountIds)
+        const toAccountId = idOf(row.to!, accountIds)
+        const receivedAmount = value.foreignAmount ?? value.amount
         transfers.push({
           ...common,
-          from_account_id: idOf(row.account, accountIds),
-          to_account_id: idOf(row.to!, accountIds),
+          from_account_id: fromAccountId,
+          to_account_id: toAccountId,
           sent_amount: value.amount,
-          received_amount: value.foreignAmount ?? value.amount,
+          received_amount: receivedAmount,
+          import_batch_id: context.importId,
+          history_import_key: transferHistoryKey(
+            fromAccountId,
+            toAccountId,
+            value.date,
+            value.amount,
+            receivedAmount,
+            value.memo,
+          ),
         })
         return
       }
+      const accountId = idOf(row.account, accountIds)
       entries.push({
         ...common,
-        account_id: idOf(row.account, accountIds),
+        account_id: accountId,
         category_id: idOf(row.category!, categoryIds),
         kind: value.amount < 0 ? TransactionKind.EXPENSE : TransactionKind.INCOME,
         account_amount: value.amount,
@@ -352,6 +395,7 @@ export const historyImportKind = importKind<HistoryValue>({
         currency: value.foreignCurrency ?? value.currency,
         bank_reference: null,
         import_batch_id: context.importId,
+        history_import_key: entryHistoryKey(accountId, value.date, value.amount, value.memo),
       })
     })
     for (let start = 0; start < entries.length; start += WRITE_BATCH) {
@@ -902,11 +946,12 @@ export interface HistoryPlan {
 
 /**
  * Where each value goes, in order. An account the export names is the stored one whose alias is
- * its IBAN, else the stored one of its name in any letter case, else a new one, in the currency of
- * the first row that names it; each name is decided once. A category is the stored one of its name
- * and kind, else one of its name that the entry fits (an expense category takes a refund), else a
- * new one of the entry's kind; an entry without one goes to {@link UNCATEGORIZED}. A row whose
- * account holds another currency, or a transfer between one account, has a problem.
+ * its IBAN, else the stored one of its name in any letter case, else the stored one whose non-IBAN
+ * alias matches its name in any letter case, else a new one, in the currency of the first row that
+ * names it; each name is decided once. A category is the stored one of its name and kind, else one
+ * of its name that the entry fits (an expense category takes a refund), else a new one of the
+ * entry's kind; an entry without one goes to {@link UNCATEGORIZED}. A row whose account holds
+ * another currency, or a transfer between one account, has a problem.
  */
 export function planHistory(
   values: readonly HistoryValue[],
@@ -915,10 +960,16 @@ export function planHistory(
 ): HistoryPlan {
   const byIban = new Map<string, StoredAccount>()
   const byName = new Map<string, StoredAccount>()
+  const byAlias = new Map<string, StoredAccount>()
   for (const account of accounts) {
     for (const alias of account.aliases) {
       const iban = alias.replace(/\s+/g, ``).toUpperCase()
-      if (IBAN.test(iban) && !byIban.has(iban)) byIban.set(iban, account)
+      if (IBAN.test(iban)) {
+        if (!byIban.has(iban)) byIban.set(iban, account)
+      } else {
+        const folded = fold(alias)
+        if (!byAlias.has(folded)) byAlias.set(folded, account)
+      }
     }
     if (!byName.has(fold(account.name))) byName.set(fold(account.name), account)
   }
@@ -937,7 +988,9 @@ export function planHistory(
     const key = fold(ref.name)
     let target = accountOf.get(key)
     if (!target) {
-      const found = (ref.iban === null ? undefined : byIban.get(ref.iban)) ?? byName.get(key)
+      const found = (ref.iban === null ? undefined : byIban.get(ref.iban)) ??
+        byName.get(key) ??
+        byAlias.get(key)
       target = found ? { existing: found.id } : {
         created: newAccounts.push({
           name: ref.name,
@@ -1068,19 +1121,20 @@ async function archivedByUndo(
 }
 
 /**
- * Which rows are saved before. An entry is when a live entry of its stored account has its date,
- * amount and memo; a transfer is when a live transfer between its two stored accounts has its date,
- * amounts and memo. Each stored record matches one row only, so two equal rows in one export (two
- * coffees on a day) are both saved the first time and both skipped the next. A row going to an
- * account the save creates, or with a problem, never is.
+ * Which rows were saved before or deleted after an earlier import. Matches live rows first (by
+ * their recorded `history_import_key`, or by current columns for rows saved before that column
+ * existed), then deleted imported rows not belonging to an undone import. Each stored record
+ * matches one row only, so two equal rows in one export (two coffees on a day) are both saved the
+ * first time, both skipped as saved the next, and if one is deleted the review marks one saved and
+ * one deleted. A row going to an account the save creates, or with a problem, never matches.
  */
 async function savedBefore(
   tx: postgres.TransactionSql,
   groupId: string,
   values: readonly HistoryValue[],
   plan: HistoryPlan,
-): Promise<boolean[]> {
-  const saved = values.map(() => false)
+): Promise<(`saved` | `deleted` | null)[]> {
+  const prior: (`saved` | `deleted` | null)[] = values.map(() => null)
   const entries: { index: number; key: string }[] = []
   const transfers: { index: number; key: string }[] = []
   values.forEach((value, index) => {
@@ -1089,14 +1143,20 @@ async function savedBefore(
     if (value.kind === `entry`) {
       entries.push({
         index,
-        key: `${account.existing}|${value.date}|${value.amount}|${value.memo}`,
+        key: entryHistoryKey(account.existing, value.date, value.amount, value.memo),
       })
     } else if (to && `existing` in to) {
       const received = value.foreignAmount ?? value.amount
       transfers.push({
         index,
-        key: `${account.existing}|${to.existing}|${value.date}|${value.amount}|${received}|` +
+        key: transferHistoryKey(
+          account.existing,
+          to.existing,
+          value.date,
+          value.amount,
+          received,
           value.memo,
+        ),
       })
     }
   })
@@ -1104,6 +1164,7 @@ async function savedBefore(
   const from = dates[0]
   const until = dates[dates.length - 1]
   if (entries.length > 0) {
+    const keys = [...new Set(entries.map(({ key }) => key))]
     const ids = [
       ...new Set(entries.map(({ index }) =>
         (plan.rows[index].account as {
@@ -1111,18 +1172,70 @@ async function savedBefore(
         }).existing
       )),
     ]
-    const stored = await tx<{ key: string }[]>`
-      SELECT account_id::text || '|' || to_char(date, 'YYYY-MM-DD') || '|' ||
-        account_amount::text || '|' || memo AS key
+    const stored = await tx<{ key: string; deleted: boolean }[]>`
+      SELECT
+        COALESCE(
+          history_import_key,
+          account_id::text || '|' || to_char(date, 'YYYY-MM-DD') || '|' ||
+            account_amount::text || '|' || memo
+        ) AS key,
+        deleted_at IS NOT NULL AS deleted
       FROM transactions
-      WHERE group_id = ${groupId} AND deleted_at IS NULL AND account_id = ANY(${ids}::uuid[])
-        AND date BETWEEN ${from}::date AND ${until}::date
+      WHERE group_id = ${groupId}
+        AND (
+          (
+            deleted_at IS NULL
+            AND (
+              history_import_key = ANY(${keys}::text[])
+              OR (
+                history_import_key IS NULL
+                AND account_id = ANY(${ids}::uuid[])
+                AND date BETWEEN ${from}::date AND ${until}::date
+              )
+            )
+          )
+          OR (
+            deleted_at IS NOT NULL
+            AND (
+              (
+                history_import_key = ANY(${keys}::text[])
+                AND (
+                  import_batch_id IS NULL
+                  OR NOT EXISTS (
+                    SELECT 1 FROM imports
+                    WHERE imports.id = transactions.import_batch_id
+                      AND imports.status = ${ImportStatus.UNDONE}
+                  )
+                )
+              )
+              OR (
+                history_import_key IS NULL
+                AND import_batch_id IS NOT NULL
+                AND account_id = ANY(${ids}::uuid[])
+                AND date BETWEEN ${from}::date AND ${until}::date
+                AND EXISTS (
+                  SELECT 1 FROM imports
+                  WHERE imports.id = transactions.import_batch_id
+                    AND imports.kind = ${APP_HISTORY_IMPORT_KIND.id}
+                    AND imports.status <> ${ImportStatus.UNDONE}
+                )
+              )
+            )
+          )
+        )
     `
-    const left = new Counter()
-    for (const row of stored) left.add(row.key)
-    for (const { index, key } of entries) saved[index] = left.take(key)
+    const live = new Counter()
+    const deleted = new Counter()
+    for (const row of stored) (row.deleted ? deleted : live).add(row.key)
+    for (const { index, key } of entries) {
+      if (live.take(key)) prior[index] = `saved`
+    }
+    for (const { index, key } of entries) {
+      if (prior[index] === null && deleted.take(key)) prior[index] = `deleted`
+    }
   }
   if (transfers.length > 0) {
+    const keys = [...new Set(transfers.map(({ key }) => key))]
     const ids = [
       ...new Set(transfers.map(({ index }) =>
         (plan.rows[index].account as {
@@ -1130,17 +1243,68 @@ async function savedBefore(
         }).existing
       )),
     ]
-    const stored = await tx<{ key: string }[]>`
-      SELECT from_account_id::text || '|' || to_account_id::text || '|' ||
-        to_char(date, 'YYYY-MM-DD') || '|' || sent_amount::text || '|' ||
-        received_amount::text || '|' || memo AS key
+    const stored = await tx<{ key: string; deleted: boolean }[]>`
+      SELECT
+        COALESCE(
+          history_import_key,
+          from_account_id::text || '|' || to_account_id::text || '|' ||
+            to_char(date, 'YYYY-MM-DD') || '|' || sent_amount::text || '|' ||
+            received_amount::text || '|' || memo
+        ) AS key,
+        deleted_at IS NOT NULL AS deleted
       FROM transfers
-      WHERE group_id = ${groupId} AND deleted_at IS NULL AND from_account_id = ANY(${ids}::uuid[])
-        AND date BETWEEN ${from}::date AND ${until}::date
+      WHERE group_id = ${groupId}
+        AND (
+          (
+            deleted_at IS NULL
+            AND (
+              history_import_key = ANY(${keys}::text[])
+              OR (
+                history_import_key IS NULL
+                AND from_account_id = ANY(${ids}::uuid[])
+                AND date BETWEEN ${from}::date AND ${until}::date
+              )
+            )
+          )
+          OR (
+            deleted_at IS NOT NULL
+            AND (
+              (
+                history_import_key = ANY(${keys}::text[])
+                AND (
+                  import_batch_id IS NULL
+                  OR NOT EXISTS (
+                    SELECT 1 FROM imports
+                    WHERE imports.id = transfers.import_batch_id
+                      AND imports.status = ${ImportStatus.UNDONE}
+                  )
+                )
+              )
+              OR (
+                history_import_key IS NULL
+                AND import_batch_id IS NOT NULL
+                AND from_account_id = ANY(${ids}::uuid[])
+                AND date BETWEEN ${from}::date AND ${until}::date
+                AND EXISTS (
+                  SELECT 1 FROM imports
+                  WHERE imports.id = transfers.import_batch_id
+                    AND imports.kind = ${APP_HISTORY_IMPORT_KIND.id}
+                    AND imports.status <> ${ImportStatus.UNDONE}
+                )
+              )
+            )
+          )
+        )
     `
-    const left = new Counter()
-    for (const row of stored) left.add(row.key)
-    for (const { index, key } of transfers) saved[index] = left.take(key)
+    const live = new Counter()
+    const deleted = new Counter()
+    for (const row of stored) (row.deleted ? deleted : live).add(row.key)
+    for (const { index, key } of transfers) {
+      if (live.take(key)) prior[index] = `saved`
+    }
+    for (const { index, key } of transfers) {
+      if (prior[index] === null && deleted.take(key)) prior[index] = `deleted`
+    }
   }
-  return saved
+  return prior
 }

@@ -604,23 +604,31 @@ account list, or from the palette's "Import from another app".
   expense for the rest on the sending account; where more arrived, the extra is an income on the
   receiving account.
 - **Accounts and categories.** An account matches a live one by IBAN (kept in its aliases), then
-  by name in any case; else one account is created per name, in the currency of its first row,
-  with its IBAN as an alias. A category matches by name and a kind that fits the row (an income in
-  an expense category is a refund); else one is created per name and kind. An entry without a
-  category goes to "Uncategorized". A matched category that an import's undo archived becomes active
-  again with the save, and counts towards the caps as a new one does; one that a person archived,
-  or edited since the undo, stays archived. The review suggests each row's `accountId`,
-  `toAccountId` and `categoryId`, or `new`.
-- **Review.** A row is skipped as "Saved before" when a live entry or transfer has its accounts,
-  date, amounts and memo, each stored one matching one row. A row in another currency than its
-  account is skipped with that reason, and so is a transfer whose sides are one account.
-- **Save.** New accounts and categories first, then the entries (with the import's id in
-  `transactions.import_batch_id`) and transfers. The household's own caps (100 accounts, 100
-  categories) and its plan's are checked, and past one nothing is saved. Past its own cap the
-  import fails in words; past the plan's it waits with its refusal ("Plan limits" above). Tags
-  are not imported. The import's `savedCount` is its rows saved, entries and transfers, as every
-  kind's is: the new accounts and categories go into `import_records` for the undo, but are not
-  counted, so "3 entries imported" follows "Import 3 entries".
+  by current name in any case, then by any non-IBAN alias in any case; else one account is created
+  per name, in the currency of its first row, storing its IBAN (if any) and export name in
+  `aliases` (without duplicating when they match). Renaming an imported account therefore still
+  matches later exports. A category matches by name and a kind that fits the row (an income in an
+  expense category is a refund); else one is created per name and kind. An entry without a category
+  goes to "Uncategorized". A matched category that an import's undo archived becomes active again
+  with the save, and counts towards the caps as a new one does; one that a person archived, or
+  edited since the undo, stays archived. The review suggests each row's `accountId`, `toAccountId`
+  and `categoryId`, or `new`.
+- **Review.** Imported entries and transfers record their original import key
+  (`history_import_key`). A row is skipped as "Saved before" when a live entry or transfer matches
+  that key (or, for rows saved before that column existed, its accounts, date, amounts and memo),
+  so editing an entry's memo, date, amount or account still recognises it. A row is skipped as
+  "Deleted before" with "Import anyway" (`overridable: true`) when a deleted imported entry or
+  transfer (still inside the restore window and not from an undone import) matches; live matches
+  always win over deleted ones. Each stored record matches one row. An undone import can be
+  imported again. A row in another currency than its account is skipped with that reason, and so is
+  a transfer whose sides are one account.
+- **Save.** New accounts and categories first, then the entries and transfers (both with the
+  import's id in `import_batch_id` and their key in `history_import_key`). The household's own caps
+  (100 accounts, 100 categories) and its plan's are checked, and past one nothing is saved. Past
+  its own cap the import fails in words; past the plan's it waits with its refusal ("Plan limits"
+  above). Tags are not imported. The import's `savedCount` is its rows saved, entries and
+  transfers, as every kind's is: the new accounts and categories go into `import_records` for the
+  undo, but are not counted, so "3 entries imported" follows "Import 3 entries".
 - **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones, then
   deletes the accounts and archives the categories the import created. An account or category that
   the household used since (an entry, a part of a split one or a transfer outside the batch, a
@@ -629,7 +637,8 @@ account list, or from the palette's "Import from another app".
   categories used since stay. Restoring a removed entry or transfer also restores the accounts it
   names, within the plan's account cap.
 
-An export leaves both new columns out; a move between households keeps them.
+A household export leaves `history_import_key` (and the bank import columns) out; a move between
+households keeps them.
 
 ### Payee memory
 

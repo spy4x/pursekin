@@ -9,6 +9,7 @@ import type { FieldErrors } from "@spy4x/validation"
 export const IMPORT_REASON_CODES = [
   // A review leaves a valid row out.
   "savedBefore",
+  "deletedBefore",
   "matchesTransfer",
   "noteTitleTaken",
   "positionHeld",

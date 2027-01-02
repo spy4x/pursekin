@@ -689,6 +689,7 @@ export default {
   "Import.outdated": "This preview is out of date. Upload the file again.",
   "Import.noValidFixed": "Every row has a problem. Fix the file and upload it again.",
   "ImportReason.savedBefore": "Saved before",
+  "ImportReason.deletedBefore": "Deleted before",
   "ImportReason.matchesTransfer": "Matches a transfer",
   "ImportReason.noteTitleTaken": "A note with this title exists",
   "ImportReason.positionHeld": "Already in this account",

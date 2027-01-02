@@ -792,6 +792,7 @@ export default {
   "Import.outdated": "هذه المعاينة قديمة. ارفع الملف مرة أخرى.",
   "Import.noValidFixed": "في كل صف مشكلة. أصلِح الملف وارفعه مرة أخرى.",
   "ImportReason.savedBefore": "محفوظ من قبل",
+  "ImportReason.deletedBefore": "محذوف من قبل",
   "ImportReason.matchesTransfer": "يطابق تحويلًا",
   "ImportReason.noteTitleTaken": "توجد ملاحظة بهذا العنوان",
   "ImportReason.positionHeld": "موجود بالفعل في هذا الحساب",

@@ -530,6 +530,7 @@ export default {
   "Import.outdated": "此预览已过期。请重新上传文件。",
   "Import.noValidFixed": "每一行都有问题。请修改文件后重新上传。",
   "ImportReason.savedBefore": "之前已保存",
+  "ImportReason.deletedBefore": "之前已删除",
   "ImportReason.matchesTransfer": "与一笔转账匹配",
   "ImportReason.noteTitleTaken": "已有同名笔记",
   "ImportReason.positionHeld": "此账户中已有",

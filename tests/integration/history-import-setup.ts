@@ -127,10 +127,21 @@ export async function preview(sql: postgres.Sql, h: Household, importId: string)
 }
 
 /** Confirms the import and runs the save job: the import, after it. */
-export async function confirm(sql: postgres.Sql, h: Household, importId: string) {
+export async function confirm(
+  sql: postgres.Sql,
+  h: Household,
+  importId: string,
+  keep?: number[],
+) {
   const api = handlers(sql)
   await api.commit(
-    new ImportCommitCommand({ actor: h.actor, groupId: h.groupId, importId, mapping: MAPPING }),
+    new ImportCommitCommand({
+      actor: h.actor,
+      groupId: h.groupId,
+      importId,
+      mapping: MAPPING,
+      ...(keep === undefined ? {} : { keep }),
+    }),
   )
   await importCommitJob(sql, NO_BILLING)(job(importId))
   return await api.get(new ImportGetQuery({ actor: h.actor, groupId: h.groupId, importId }))

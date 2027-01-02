@@ -675,6 +675,7 @@ export default {
   "Import.noValidFixed":
     "Jede Zeile hat ein Problem. Korrigiere die Datei und lade sie noch einmal hoch.",
   "ImportReason.savedBefore": "Bereits gespeichert",
+  "ImportReason.deletedBefore": "Bereits gelöscht",
   "ImportReason.matchesTransfer": "Passt zu einer Umbuchung",
   "ImportReason.noteTitleTaken": "Es gibt schon eine Notiz mit diesem Titel",
   "ImportReason.positionHeld": "Schon in diesem Konto",

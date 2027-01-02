@@ -396,6 +396,27 @@ describe("a row that is left out", () => {
     expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 2 transactions`)
     expect(cell(`Status`, 1)).toBe(`Matches a transfer Import anyway`)
   })
+
+  it("shows Import anyway for a history row deleted before", async () => {
+    const rows = [
+      {
+        cells: EXPENSE,
+        rest: { skip: { code: `deletedBefore` } as unknown as ImportReason, overridable: true },
+      },
+    ]
+    function Page() {
+      const [keep, setKeep] = useState<number[]>([])
+      return history(rows, {}, { keep, onKeep: (row, on) => setKeep(on ? [row] : []) })
+    }
+    await mount(<Page />)
+    expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 0 entries`)
+    const box = find(`[data-e2e="import-keep"]`)
+    await act(() => {
+      box.click()
+    })
+    expect(find(`[data-e2e="import-submit"]`).textContent).toBe(`Import 1 entry`)
+    expect(cell(`Status`, 0)).toBe(`Deleted before Import anyway`)
+  })
 })
 
 describe("a row of a bank statement", () => {

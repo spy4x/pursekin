@@ -718,6 +718,7 @@ export default {
   "Import.noValidFixed":
     "Chaque ligne a un problème. Corrigez le fichier et importez-le de nouveau.",
   "ImportReason.savedBefore": "Déjà enregistrée",
+  "ImportReason.deletedBefore": "Déjà supprimée",
   "ImportReason.matchesTransfer": "Correspond à un virement",
   "ImportReason.noteTitleTaken": "Une note porte déjà ce titre",
   "ImportReason.positionHeld": "Déjà dans ce compte",
