@@ -632,7 +632,9 @@ account list, or from the palette's "Import from another app".
   import fails in words; past the plan's it waits with its refusal ("Plan limits" above). Tags
   are not imported. The import's `savedCount` is its rows saved, entries and transfers, as every
   kind's is: the new accounts and categories go into `import_records` for the undo, but are not
-  counted, so "3 entries imported" follows "Import 3 entries".
+  counted, so "3 entries imported" follows "Import 3 entries". Large imports and their undos span
+  consecutive change sequences of up to 500 rows each, with new accounts and categories on the
+  first sequence, so devices download them page by page.
 - **Undo.** Moves the batch's entries and transfers to the deleted list, with their tombstones, then
   deletes the accounts and archives the categories the import created. An account or category that
   the household used since (an entry, a part of a split one or a transfer outside the batch, a
