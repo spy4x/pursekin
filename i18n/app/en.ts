@@ -1056,6 +1056,16 @@ export default {
     'Moved {notes} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
   "GroupMoveAll.doneWithTagsUnnamed":
     'Moved {notes} and {tags} from "<value>{from}</value>" to the other group. Deleted notes stay in this group and go with it if you delete it.',
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} category was in both groups, and is now one.",
+    "other": "{count} categories were in both groups, and each is now one.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "In {count} category, both groups had a budget for the same month. The other group's budget stays for those months.",
+    "other":
+      "In {count} categories, both groups had a budget for the same month. The other group's budget stays for those months.",
+  },
   "GroupMoveAll.keep": "Keep the group",
   "GroupMoveAll.delete": 'Delete "{name}"…',
   "GroupMoveAll.failed": "Could not move the data",

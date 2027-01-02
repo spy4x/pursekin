@@ -1126,6 +1126,21 @@ export default {
     "Vous avez déplacé {notes} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "Vous avez déplacé {notes} et {tags} de « <value>{from}</value> » vers l’autre groupe. Les notes supprimées restent dans ce groupe et disparaissent avec lui si vous le supprimez.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} catégorie existait dans les deux groupes : il n’en reste qu’une.",
+    "many":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+    "other":
+      "{count} catégories existaient dans les deux groupes : chacune n’existe plus qu’une fois.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Pour {count} catégorie, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "many":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+    "other":
+      "Pour {count} catégories, les deux groupes avaient un budget pour le même mois. Pour ces mois-là, celui de l’autre groupe est conservé.",
+  },
   "GroupMoveAll.keep": "Garder le groupe",
   "GroupMoveAll.delete": "Supprimer « {name} »…",
   "GroupMoveAll.failed": "Impossible de déplacer les données",

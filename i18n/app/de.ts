@@ -1048,6 +1048,16 @@ export default {
     "{notes} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
   "GroupMoveAll.doneWithTagsUnnamed":
     "{notes} und {tags} aus „<value>{from}</value>“ in die andere Gruppe verschoben. Gelöschte Notizen bleiben in dieser Gruppe und verschwinden mit ihr, wenn du sie löschst.",
+  "GroupMoveAll.categoriesMerged": {
+    "one": "{count} Kategorie gab es in beiden Gruppen, es gibt sie jetzt nur noch einmal.",
+    "other": "{count} Kategorien gab es in beiden Gruppen, jede gibt es jetzt nur noch einmal.",
+  },
+  "GroupMoveAll.limitsKept": {
+    "one":
+      "Bei {count} Kategorie hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+    "other":
+      "Bei {count} Kategorien hatten beide Gruppen ein Budget für denselben Monat. In diesen Monaten gilt das Budget der anderen Gruppe.",
+  },
   "GroupMoveAll.keep": "Gruppe behalten",
   "GroupMoveAll.delete": "„{name}“ löschen …",
   "GroupMoveAll.failed": "Die Daten konnten nicht verschoben werden",

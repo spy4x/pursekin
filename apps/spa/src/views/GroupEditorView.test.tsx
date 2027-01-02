@@ -821,7 +821,14 @@ describe("GroupEditorView move-all fallback", () => {
       (() => Promise.resolve(Response.json({ members: [], invitations: [] }))) as typeof fetch
     const other = { ...known, id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111002", name: "Archive" }
     groupsStore.groups.value = [known, other]
-    groupsStore.moved.value = { groupId: known.id, toGroupId: strangerId, count: 2, tags: 1 }
+    groupsStore.moved.value = {
+      groupId: known.id,
+      toGroupId: strangerId,
+      count: 2,
+      tags: 1,
+      categoriesMerged: 0,
+      limitsKept: 0,
+    }
 
     for (
       const [translator, expected] of [

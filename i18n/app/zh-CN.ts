@@ -847,6 +847,12 @@ export default {
     "已将 {notes} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
   "GroupMoveAll.doneWithTagsUnnamed":
     "已将 {notes} 和 {tags} 从“<value>{from}</value>”移到另一个群组。已删除的笔记会留在本群组，如果你删除本群组，它们也会一并删除。",
+  "GroupMoveAll.categoriesMerged": {
+    "other": "有 {count} 个分类在两个群组中都存在，现已各自合并为一个。",
+  },
+  "GroupMoveAll.limitsKept": {
+    "other": "有 {count} 个分类，两个群组都设置了同一个月的预算。这些月份保留另一个群组的预算。",
+  },
   "GroupMoveAll.keep": "保留群组",
   "GroupMoveAll.delete": "删除“{name}”…",
   "GroupMoveAll.failed": "无法移动数据",
