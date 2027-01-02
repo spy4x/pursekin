@@ -292,4 +292,61 @@ describe("the rules store over the device copy", () => {
     expect(store.error.value).toBeNull()
     expect(ids(store.rules.value)).toEqual([rule.id])
   })
+
+  it("keeps a confirmed create and skip when putRule fails, and restores the copy on refresh", async () => {
+    const shared = server()
+    const a = device(shared)
+    shared.hints.length = 0
+    await a.store.open(groupId)
+
+    const realPut = a.copy.recurringRules.putRule
+    const realWarn = console.warn
+    console.warn = () => {}
+    try {
+      a.copy.recurringRules.putRule = () => Promise.reject(new Error("cache write failed"))
+      const created = await a.store.create({ groupId, ...fields })
+      expect(ids(a.store.rules.value)).toEqual([created.id])
+      expect(await a.copy.recurringRules.readRules(groupId)).toEqual([])
+      expect(ids(await shared.online.fetchList(groupId))).toEqual([created.id])
+
+      const skipped = await a.store.skip({ groupId, id: created.id, date: "2027-01-01" })
+      expect(skipped.skippedDates).toEqual(["2027-01-01"])
+      expect(await a.copy.recurringRules.readRules(groupId)).toEqual([])
+
+      a.copy.recurringRules.putRule = realPut
+      await a.store.refresh()
+      const cached = await a.copy.recurringRules.readRules(groupId)
+      expect(ids(cached)).toEqual([created.id])
+      expect(cached[0].skippedDates).toEqual(["2027-01-01"])
+    } finally {
+      a.copy.recurringRules.putRule = realPut
+      console.warn = realWarn
+    }
+  })
+
+  it("keeps a confirmed delete when removeRule fails, and removes it from the copy on refresh", async () => {
+    const shared = server()
+    const a = device(shared)
+    shared.hints.length = 0
+    await a.store.open(groupId)
+    const rule = await a.store.create({ groupId, ...fields })
+    expect(ids(await a.copy.recurringRules.readRules(groupId))).toEqual([rule.id])
+
+    const realRemove = a.copy.recurringRules.removeRule
+    const realWarn = console.warn
+    console.warn = () => {}
+    try {
+      a.copy.recurringRules.removeRule = () => Promise.reject(new Error("cache remove failed"))
+      await a.store.delete({ groupId, id: rule.id, version: rule.version })
+      expect(a.store.rules.value).toEqual([])
+      expect(ids(await a.copy.recurringRules.readRules(groupId))).toEqual([rule.id])
+
+      a.copy.recurringRules.removeRule = realRemove
+      await a.store.refresh()
+      expect(await a.copy.recurringRules.readRules(groupId)).toEqual([])
+    } finally {
+      a.copy.recurringRules.removeRule = realRemove
+      console.warn = realWarn
+    }
+  })
 })
