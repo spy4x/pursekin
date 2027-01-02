@@ -655,8 +655,13 @@ export const JOBS: readonly JobDefinition[] = [
     kind: BUDGET_MESSAGES_JOB,
     label: `Daily budget messages`,
     repeat: { cron: `20 * * * *` },
-    handler: ({ sql, mail, budgets }) =>
-      budgetMessagesJob({ sql, log: mail.log, budgets: budgets ?? null }),
+    handler: ({ sql, mail, budgets, provider, graceDays, plans }) =>
+      budgetMessagesJob({
+        sql,
+        log: mail.log,
+        budgets: budgets ?? null,
+        billing: { billingEnabled: provider !== null, graceDays, plans },
+      }),
   }),
   defineJob({
     kind: BILL_REMINDER_MAIL_JOB,

@@ -121,6 +121,8 @@ its reason, and a read-only or full household writes nothing that run; the misse
 once the cause is gone. If an editor saves a rule paused because its author cannot write, the
 editor becomes its author and reminders resume. The job skips missed dates through the day of
 the save in the household's time zone. A missing rate is logged and retried the next hour.
+When a run catches up on past dates, it sends one `recurring.caught_up` notification per live
+household member with the count and date range, linking to `/transactions`.
 Only an unexpected error fails the run. The bill reminders (`recurring.bill-reminders`,
 `libs/server/jobs/bill-reminders.ts`) run at `15 * * * *`: a member who chose a lead of 0, 1, 3 or 7
 days gets an inbox notification and a web push for each date, from the household's today through
@@ -148,7 +150,9 @@ what is left to spend this month, or how far over the budget the household is (`
 `libs/domain/budgets/+lib.ts`). Its link names the household (`?group=`), so it opens that
 household's budgets. When the month has no limit or envelope, a budget is left out of the
 total, or the figure is too large to be exact, the member gets nothing that day and no key is
-written, so a budget set later the same day still sends. A unique key on member, household and local
+written, so a budget set later the same day still sends. A household whose plan does not include
+budgets is skipped the same way without writing a key, so it starts again on the day they pay
+(gifted plans and billing-off servers are unaffected). A unique key on member, household and local
 date (`budget_messages_sent`) makes a rerun send nothing twice, and the nightly cleanup removes keys
 over 30 days old. The worker builds the budget reader (`apps/worker/budget-reader.ts`) and reads the
 month once per member each hour until the message is sent; without a reader the job logs `budget

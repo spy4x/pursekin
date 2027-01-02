@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks"
 import { useLocation } from "wouter-preact"
+import { createOnlineStatus } from "@spy4x/preact-signals/online"
 import { todayInTz } from "@spy4x/time/tz"
 import { canWrite, groupTimeZone } from "@domain/groups"
 import { RecurringScreen } from "@ui/recurring/recurring-screen.tsx"
@@ -12,9 +13,12 @@ import { recurringStore } from "../state/recurring.ts"
 import { RECURRING_MESSAGES, recurringPlan, recurringRefusal } from "../state/recurring-refusal.ts"
 import { toasts } from "../state/toasts.ts"
 import { useLinkedGroup } from "./linked-group.ts"
+import { useRecurringPlanStopped } from "./plan-refusals.ts"
 import { transactionAccounts, transactionCategories } from "./transaction-rows.ts"
 import { recurringScreenRows, recurringUndoText } from "./recurring-rows.ts"
 import { useUndoToast } from "./use-undo-toast.ts"
+
+const network = createOnlineStatus()
 
 /**
  * Wires the repeating entries page to the stores for `/recurring`: the rules of the person's
@@ -30,6 +34,7 @@ export function RecurringView() {
   // The Clipper and bill reminders name their household in the link (`?group=`), which may not be
   // the selected one.
   const groupId = useLinkedGroup()
+  const planStopped = useRecurringPlanStopped(groupId)
   const [skipping, setSkipping] = useState<string | null>(null)
   const [skipError, setSkipError] = useState<Message | null>(null)
   useEffect(() => {
@@ -64,6 +69,8 @@ export function RecurringView() {
         groupId === null}
       listError={listError}
       listPlan={undoError ? recurringPlan(undoError) : null}
+      planStopped={planStopped}
+      offline={!network.online.value}
       skipping={skipping}
       onSkip={writable && groupId
         ? async (id, date) => {

@@ -23,7 +23,11 @@ import {
 import { billingStore, createBillingStore, refusalsBillingStore } from "../state/billing.ts"
 import { groupsStore } from "../state/groups.ts"
 import { GroupBillingView } from "./BillingViews.tsx"
-import { type PlanRefusalSources, usePlanRefusals } from "./plan-refusals.ts"
+import {
+  type PlanRefusalSources,
+  usePlanRefusals,
+  useRecurringPlanStopped,
+} from "./plan-refusals.ts"
 
 const window = new Window({ url: "http://app.localhost/" })
 const own = {
@@ -256,5 +260,90 @@ describe("the Billing tab of a group other than the one the shell asks about", (
     await settle()
     expect(reads.filter((id) => id === WORK)).toHaveLength(2)
     expect(shown()[0]).toBe(`refused`)
+  })
+})
+
+describe("useRecurringPlanStopped", () => {
+  const TX_PLANS: Plan[] = [
+    {
+      ...TEST_FREE_PLAN,
+      entitlements: {
+        ...TEST_FREE_PLAN.entitlements,
+        limits: testLimits(null, { maxTransactions: 0 }),
+      },
+    },
+    TEST_PRO_PLAN,
+  ]
+
+  function StoppedPage({
+    groupId,
+    plans = TX_PLANS,
+    billing,
+  }: {
+    groupId: string | null
+    plans?: readonly Plan[]
+    billing: PlanRefusalSources["billing"]
+  }) {
+    const stopped = useRecurringPlanStopped(groupId, { plans, billing })
+    return <p>{stopped ? `stopped:${stopped.canUpgrade ? "owner" : "member"}` : `running`}</p>
+  }
+
+  function immediateBilling(
+    billingOverride: Partial<typeof BILLING> & { planId: string },
+  ) {
+    const reads: string[] = []
+    const billing = createBillingStore(<T,>(url: string) => {
+      reads.push(url.split(`/`)[3])
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        data: { billing: { ...BILLING, ...billingOverride } },
+      } as ApiResult<T>)
+    }, () => {})
+    return { billing, reads }
+  }
+
+  it("reports stopped with canUpgrade for free plan when billing is enabled", async () => {
+    setGroups()
+    const { billing, reads } = immediateBilling({ planId: TEST_FREE_PLAN.id, canManage: true })
+    root = window.document.createElement("div") as unknown as HTMLElement
+    await act(() => render(<StoppedPage groupId={HOME} billing={billing} />, root!))
+    await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(reads).toEqual([HOME])
+    expect(shown()).toEqual([`stopped:owner`])
+  })
+
+  it("reports canUpgrade false for a non-owner on the free plan", async () => {
+    setGroups()
+    const { billing } = immediateBilling({ planId: TEST_FREE_PLAN.id, canManage: false })
+    root = window.document.createElement("div") as unknown as HTMLElement
+    await act(() => render(<StoppedPage groupId={HOME} billing={billing} />, root!))
+    await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(shown()).toEqual([`stopped:member`])
+  })
+
+  it("reports running on a paid plan, when billing is disabled, or when the catalog has no 0 cap", async () => {
+    setGroups()
+    const paid = immediateBilling({ planId: TEST_PRO_PLAN.id })
+    root = window.document.createElement("div") as unknown as HTMLElement
+    await act(() => render(<StoppedPage groupId={HOME} billing={paid.billing} />, root!))
+    await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(shown()).toEqual([`running`])
+
+    const disabled = immediateBilling({ planId: TEST_FREE_PLAN.id, enabled: false })
+    await act(() => render(<StoppedPage groupId={HOME} billing={disabled.billing} />, root!))
+    await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(shown()).toEqual([`running`])
+
+    const unlimited = immediateBilling({ planId: TEST_FREE_PLAN.id })
+    await act(() =>
+      render(
+        <StoppedPage groupId={HOME} plans={[TEST_PRO_PLAN]} billing={unlimited.billing} />,
+        root!,
+      )
+    )
+    await act(() => new Promise((done) => setTimeout(done, 10)))
+    expect(unlimited.reads).toEqual([])
+    expect(shown()).toEqual([`running`])
   })
 })

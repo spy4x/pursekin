@@ -49,3 +49,61 @@ describe("notificationSentence for a bill reminder", () => {
     expect(sentence).not.toContain(`500,000`)
   })
 })
+
+describe("notificationSentence for recurring catch-up", () => {
+  const caughtUp = (
+    payload: { groupName: string; count: number; from: string; to: string },
+    language: string,
+    locale: string | null = null,
+  ) =>
+    notificationSentence({
+      kind: NotificationKind.RecurringCaughtUp,
+      payload,
+      language,
+      locale,
+      firstLocale: null,
+    }).text
+
+  it("writes a single date in UTC with singular and plural forms", () => {
+    expect(
+      caughtUp(
+        { groupName: `Family`, count: 1, from: `2027-01-01`, to: `2027-01-01` },
+        `en`,
+        `en-US`,
+      ),
+    ).toBe(`1 repeating entry was added for Jan 1, 2027 in “Family”.`)
+    expect(
+      caughtUp(
+        { groupName: `Family`, count: 2, from: `2027-01-01`, to: `2027-01-01` },
+        `en`,
+        `en-US`,
+      ),
+    ).toBe(`2 repeating entries were added for Jan 1, 2027 in “Family”.`)
+  })
+
+  it("writes a range of dates in UTC", () => {
+    expect(
+      caughtUp(
+        { groupName: `Family`, count: 3, from: `2027-01-01`, to: `2027-01-03` },
+        `en`,
+        `en-US`,
+      ),
+    ).toBe(`3 repeating entries were added from Jan 1, 2027 to Jan 3, 2027 in “Family”.`)
+  })
+
+  it("formats Russian without a full stop right after a date, and Arabic with plural forms", () => {
+    const ru = caughtUp(
+      { groupName: `Семья`, count: 2, from: `2027-01-01`, to: `2027-01-01` },
+      `ru`,
+      `ru-RU`,
+    )
+    expect(ru).toContain(`Семья`)
+    expect(ru).not.toMatch(/2027\s*г\.\./)
+    const ar = caughtUp(
+      { groupName: `الأسرة`, count: 2, from: `2027-01-01`, to: `2027-01-03` },
+      `ar`,
+      `ar`,
+    )
+    expect(ar).toContain(`الأسرة`)
+  })
+})

@@ -99,6 +99,24 @@ describe("notifications screen", () => {
     expect(page(-1200, "EUR")).toContain("“<bdi>Family</bdi>” is €12.00 over budget this month.")
   })
 
+  it("writes a recurring catch-up with bdi group and UTC dates for a day and a range", () => {
+    const page = (count: number, from: string, to: string) =>
+      renderToString(screen({
+        notifications: [row(1, {
+          kind: "recurring.caught_up",
+          payload: { groupName: "Family", count, from, to },
+          link: `/transactions?group=g-1&from=${from}&to=${to}`,
+        })],
+        unreadCount: 1,
+      }))
+    expect(page(1, "2027-01-01", "2027-01-01"))
+      .toContain("1 repeating entry was added for Jan 1, 2027 in “<bdi>Family</bdi>”.")
+    expect(page(3, "2027-01-01", "2027-01-03"))
+      .toContain(
+        "3 repeating entries were added from Jan 1, 2027 to Jan 3, 2027 in “<bdi>Family</bdi>”.",
+      )
+  })
+
   it("writes an unquoted sentence when a group notification lost its group name", () => {
     const page = renderToString(screen({
       notifications: [

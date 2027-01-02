@@ -46,6 +46,11 @@ export const NotificationKind = {
    * `currency`, the household's base currency.
    */
   BudgetDaily: "budget.daily",
+  /**
+   * Repeating entries caught up on past dates after being blocked or paused. Its payload carries
+   * `groupName`, `count`, and the ISO date bounds `from` and `to`.
+   */
+  RecurringCaughtUp: "recurring.caught_up",
 } as const
 
 /**
@@ -169,6 +174,15 @@ export function parseNotificationLimit(value: string | undefined): number {
   return limit
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** A calendar date in `YYYY-MM-DD`, rejecting impossible dates that `Date` would roll over. */
+function isoDate(value: unknown): string | null {
+  if (typeof value !== `string` || !ISO_DATE.test(value)) return null
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null
+}
+
 /** A payload field as text, or `null` when it is missing or blank. */
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null
@@ -213,6 +227,8 @@ export interface NotificationMessage {
   bill?: { title: string; amount: number; currency: string; days: number }
   /** What a budget message names as `{amount}`: how much is left, or how far over, never signed. */
   budget?: { amount: number; currency: string }
+  /** How many repeating entries were caught up, and the earliest and latest ISO date written. */
+  caughtUp?: { count: number; from: string; to: string }
 }
 
 /**
@@ -275,6 +291,22 @@ export function notificationMessage(
         key: amount >= 0 ? `NotificationsScreen.budgetLeft` : `NotificationsScreen.budgetOver`,
         group,
         budget: { amount: Math.abs(amount), currency },
+      }
+    }
+    case NotificationKind.RecurringCaughtUp: {
+      const { count } = payload
+      const from = isoDate(payload.from)
+      const to = isoDate(payload.to)
+      if (
+        !group || !from || !to || from > to ||
+        typeof count !== `number` || !Number.isSafeInteger(count) || count < 1
+      ) return { key: `NotificationsScreen.unknown` }
+      return {
+        key: from === to
+          ? `NotificationsScreen.recurringCaughtUpDay`
+          : `NotificationsScreen.recurringCaughtUpRange`,
+        group,
+        caughtUp: { count, from, to },
       }
     }
     default:

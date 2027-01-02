@@ -1470,6 +1470,21 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, vence hoy en «<group>{group}</group>».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "Se añadió {count} movimiento recurrente para el {date} en «<group>{group}</group>».",
+    "many":
+      "Se añadieron {count} movimientos recurrentes para el {date} en «<group>{group}</group>».",
+    "other":
+      "Se añadieron {count} movimientos recurrentes para el {date} en «<group>{group}</group>».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one":
+      "Se añadió {count} movimiento recurrente del {from} al {to} en «<group>{group}</group>».",
+    "many":
+      "Se añadieron {count} movimientos recurrentes del {from} al {to} en «<group>{group}</group>».",
+    "other":
+      "Se añadieron {count} movimientos recurrentes del {from} al {to} en «<group>{group}</group>».",
+  },
   "NotificationsScreen.budgetLeft":
     "Te quedan {amount} para gastar este mes en «<group>{group}</group>».",
   "NotificationsScreen.budgetOver":
@@ -4517,6 +4532,9 @@ export default {
     "Alquiler, sueldo, suscripciones: añádelos una vez y Pursekin añadirá el movimiento en cada fecha.",
   "Recurring.readOnly":
     "Puedes ver los movimientos recurrentes. Solo los editores pueden cambiarlos.",
+  "Recurring.planStoppedBody":
+    "Ahora mismo no se añaden movimientos recurrentes. Las fechas omitidas se añadirán cuando el grupo tenga un plan de pago.",
+  "Recurring.planStoppedEmptyBody": "Sin un plan de pago no se añaden movimientos recurrentes.",
   "Recurring.upcoming": "Próximos 30 días",
   "Recurring.upcomingEmpty": "No hay nada previsto en los próximos 30 días.",
   "Recurring.rules": "Todos los movimientos recurrentes",

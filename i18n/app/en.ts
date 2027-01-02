@@ -1394,6 +1394,15 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}, is due today in “<group>{group}</group>”.",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "{count} repeating entry was added for {date} in “<group>{group}</group>”.",
+    "other": "{count} repeating entries were added for {date} in “<group>{group}</group>”.",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one": "{count} repeating entry was added from {from} to {to} in “<group>{group}</group>”.",
+    "other":
+      "{count} repeating entries were added from {from} to {to} in “<group>{group}</group>”.",
+  },
   "NotificationsScreen.budgetLeft":
     "{amount} left to spend this month in “<group>{group}</group>”.",
   "NotificationsScreen.budgetOver": "“<group>{group}</group>” is {amount} over budget this month.",
@@ -4138,6 +4147,9 @@ export default {
   "Recurring.emptyHint":
     "Rent, salary, subscriptions: add one once, and Pursekin adds the transaction on each date.",
   "Recurring.readOnly": "You can view repeating entries. Only editors can change them.",
+  "Recurring.planStoppedBody":
+    "Repeating entries aren't being added right now. Missed dates will be added once the group has a paid plan.",
+  "Recurring.planStoppedEmptyBody": "Repeating entries aren't added without a paid plan.",
   "Recurring.upcoming": "Next 30 days",
   "Recurring.upcomingEmpty": "Nothing is due in the next 30 days.",
   "Recurring.rules": "All repeating entries",

@@ -1565,6 +1565,18 @@ export default {
   },
   "NotificationsScreen.billToday":
     "<title>{title}</title>, {amount}: срок платежа сегодня в «<group>{group}</group>».",
+  "NotificationsScreen.recurringCaughtUpDay": {
+    "one": "За {date} добавлена {count} регулярная операция в «<group>{group}</group>».",
+    "few": "За {date} добавлено {count} регулярные операции в «<group>{group}</group>».",
+    "many": "За {date} добавлено {count} регулярных операций в «<group>{group}</group>».",
+    "other": "За {date} добавлено {count} регулярной операции в «<group>{group}</group>».",
+  },
+  "NotificationsScreen.recurringCaughtUpRange": {
+    "one": "С {from} по {to} добавлена {count} регулярная операция в «<group>{group}</group>».",
+    "few": "С {from} по {to} добавлено {count} регулярные операции в «<group>{group}</group>».",
+    "many": "С {from} по {to} добавлено {count} регулярных операций в «<group>{group}</group>».",
+    "other": "С {from} по {to} добавлено {count} регулярной операции в «<group>{group}</group>».",
+  },
   "NotificationsScreen.budgetLeft":
     "В «<group>{group}</group>» на этот месяц осталось потратить {amount}.",
   "NotificationsScreen.budgetOver":
@@ -4686,6 +4698,9 @@ export default {
   "Recurring.emptyHint":
     "Аренда, зарплата, подписки: добавьте их один раз, и Pursekin сам будет добавлять операцию в каждую дату.",
   "Recurring.readOnly": "Вы можете смотреть регулярные операции. Менять их могут только редакторы.",
+  "Recurring.planStoppedBody":
+    "Регулярные операции сейчас не добавляются. Пропущенные даты будут добавлены, когда у группы появится платный тариф.",
+  "Recurring.planStoppedEmptyBody": "Без платного тарифа регулярные операции не добавляются.",
   "Recurring.upcoming": "Ближайшие 30 дней",
   "Recurring.upcomingEmpty": "В ближайшие 30 дней ничего не запланировано.",
   "Recurring.rules": "Все регулярные операции",

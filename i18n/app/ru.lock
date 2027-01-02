@@ -2229,6 +2229,8 @@ NotificationsScreen.ownedUnnamed	b17bb7976ef7d5b0
 NotificationsScreen.readAll	d7592650e1c90a85
 NotificationsScreen.readAllFailed	dbe4b5dca4071132
 NotificationsScreen.readFailed	f6689eb38490f0bc
+NotificationsScreen.recurringCaughtUpDay	09337d2d59f52aa5
+NotificationsScreen.recurringCaughtUpRange	c335ff15114860c8
 NotificationsScreen.reminderFirstNote	236c5921ecc7c5bb
 NotificationsScreen.reminderInvite	e4e111bfb0559e59
 NotificationsScreen.reminderKeep	886ba7eeb3d491f2
@@ -2743,6 +2745,8 @@ Recurring.ended	7cdc804e6996997d
 Recurring.loading	507058f77886fcd4
 Recurring.new	bf85f0afaef20731
 Recurring.next	96b1b2a8f1ed9164
+Recurring.planStoppedBody	035490a64aeb2151
+Recurring.planStoppedEmptyBody	c5f54f0cb89138f9
 Recurring.readOnly	af6aeefd8d6065cb
 Recurring.rules	9f0579ba49fbd6cd
 Recurring.skip	28d03596d24eeb4e
