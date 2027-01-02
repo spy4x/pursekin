@@ -1,6 +1,7 @@
 /**
  * "Repeat this" on an entry (`/recurring/new?from=`): a split entry's new rule says the split was
- * not copied, and an entry without a split says nothing.
+ * not copied, and an entry without a split says nothing. A saved rule (`/recurring/:ruleId`) drops
+ * its account amount when its amount changes.
  */
 import "@preact/signals"
 import { expect } from "@std/expect"
@@ -15,7 +16,7 @@ import { TransactionKind } from "@domain/transactions"
 import { accountsStore } from "../state/accounts.ts"
 import { categoriesStore } from "../state/categories.ts"
 import { groupsStore } from "../state/groups.ts"
-import { recurringStore } from "../state/recurring.ts"
+import { type RecurringRuleItem, recurringStore } from "../state/recurring.ts"
 import { selectionStore } from "../state/selection.ts"
 import { type TransactionItem, transactionsStore } from "../state/transactions.ts"
 import { RecurringEditorView } from "./RecurringEditorView.tsx"
@@ -143,5 +144,61 @@ describe("Repeat this", () => {
     expect(await repeat(shop)).toBe(null)
     await act(() => render(null, root))
     expect(await repeat({ ...shop, parts: [] })).toBe(null)
+  })
+})
+
+describe("a saved rule in another currency than its account's", () => {
+  const rule: RecurringRuleItem = {
+    ...common,
+    id: "rent",
+    accountId: "wallet",
+    categoryId: "food",
+    kind: TransactionKind.EXPENSE,
+    amount: 10000,
+    currency: "USD",
+    accountAmount: 9200,
+    memo: "Rent",
+    rrule: "FREQ=MONTHLY;BYMONTHDAY=1",
+    startDate: "2026-11-01",
+    endDate: null,
+    count: null,
+    madeThrough: null,
+    skippedDates: [],
+    pausedReason: null,
+    createdByUserId: null,
+    updatedByUserId: null,
+    deletedAt: null,
+  }
+  const input = (name: string) => root.querySelector<HTMLInputElement>(`#recurring-${name}`)!
+
+  async function type(name: string, text: string) {
+    await act(() => {
+      input(name).value = text
+      input(name).dispatchEvent(
+        new window.Event("input", { bubbles: true }) as unknown as Event,
+      )
+    })
+  }
+
+  beforeEach(async () => {
+    recurringStore.rules.value = [rule]
+    await act(() => render(<RecurringEditorView ruleId="rent" />, root))
+  })
+
+  it("empties the account amount when the amount changes, and brings it back with the amount", async () => {
+    expect(input("account-amount").value).toContain("92")
+
+    await type("amount", "50")
+    expect(input("account-amount").value).toBe("")
+
+    await type("amount", "100")
+    expect(input("account-amount").value).toContain("92")
+  })
+
+  it("keeps an account amount typed before the amount changes", async () => {
+    await type("account-amount", "46")
+    await type("amount", "50")
+
+    expect(input("account-amount").value).toContain("46")
   })
 })

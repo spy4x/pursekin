@@ -137,6 +137,9 @@ Rules:
   converted at the rate of the entry's date, and an edit that changes none of amount, account,
   currency or date keeps the stored account amount:
   [`deriveAmounts`](../../libs/domain/transactions/+lib.ts).
+- In the editor of an entry or a repeating entry, a new amount or currency drops the saved manual
+  account amount unless the person typed another one:
+  [`entryChange`](../../libs/domain/transactions/+lib.ts).
 - An expense takes an expense category. An income takes an income category, or an expense one as a
   refund: [`categoryFitsKind`](../../libs/domain/transactions/+lib.ts).
 - The account and category must be the household's, archived ones allowed:

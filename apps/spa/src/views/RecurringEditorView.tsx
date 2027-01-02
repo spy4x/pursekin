@@ -155,7 +155,9 @@ export function RecurringEditorView({ ruleId = null }: { ruleId?: string | null 
           : null}
         value={value ?? (rule ? recurringValueOf(rule) : newRecurringValue(EMPTY_ENTRY, today))}
         onChange={(next) =>
-          setValue((current) => current && entryChange(current, next, references))}
+          setValue((current) =>
+            current && entryChange(current, next, references, initial ?? undefined)
+          )}
         splitDropped={splitDropped}
         errors={errors}
         plan={plan}
