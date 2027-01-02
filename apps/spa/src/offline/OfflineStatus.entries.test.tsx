@@ -10,7 +10,12 @@ import { Window } from "happy-dom"
 import { render } from "preact"
 import { act } from "preact/test-utils"
 import type { CallPort } from "@spy4x/realtime/calls"
+import { createTranslator, type Translator } from "@spy4x/platform/universal/i18n"
+import { I18nContext } from "@spy4x/preact-ui/i18n"
+import app from "@i18n/app/en.ts"
+import appAr from "@i18n/app/ar.ts"
 import { TransactionKind } from "@domain/transactions"
+import { READ_KEYS } from "../state/read-keys.ts"
 import { conflictsToReview, OfflineStatus } from "./OfflineStatus.tsx"
 import { startOffline, stopOffline } from "./index.ts"
 import { createMemoryStorage } from "./memory-storage.ts"
@@ -51,19 +56,25 @@ async function settle(): Promise<void> {
 }
 
 /** A layer that may not send, on a device that holds `storage`, drawn as the strip of group g-1. */
-async function mountStrip(storage: ReturnType<typeof createMemoryStorage>) {
+async function mountStrip(
+  storage: ReturnType<typeof createMemoryStorage>,
+  translator?: Translator<string>,
+) {
   startOffline(7, { calls: {} as unknown as CallPort, canSend: () => false }, storage)
   await settle()
   root = window.document.createElement("div") as unknown as HTMLElement
   window.document.body.append(root as never)
+  const strip = (
+    <OfflineStatus
+      groupId="g-1"
+      groups={[{ id: "g-1", name: "Here" }, { id: "g-2", name: "Beta" }]}
+      onResolved={() => {}}
+      onReview={(groupId, reviewAt) => reviewed.push([groupId, reviewAt])}
+    />
+  )
   await act(() =>
     render(
-      <OfflineStatus
-        groupId="g-1"
-        groups={[{ id: "g-1", name: "Here" }, { id: "g-2", name: "Beta" }]}
-        onResolved={() => {}}
-        onReview={(groupId, reviewAt) => reviewed.push([groupId, reviewAt])}
-      />,
+      translator ? <I18nContext.Provider value={translator}>{strip}</I18nContext.Provider> : strip,
       root!,
     )
   )
@@ -339,5 +350,432 @@ describe("OfflineStatus, a household's entries and transfers", () => {
     await mountStrip(storage)
 
     expect(root!.innerHTML).toBe("")
+  })
+})
+
+describe("OfflineStatus conflict diffs and transfer currencies", () => {
+  const cachedAccounts = [
+    { id: "a-eur", name: "Checking EUR", currency: "EUR" },
+    { id: "a-usd", name: "Travel USD", currency: "USD" },
+    { id: "a-gbp", name: "Savings GBP", currency: "GBP" },
+  ]
+  const cachedCategories = [
+    { id: "c-food", name: "Groceries" },
+    { id: "c-home", name: "Household" },
+  ]
+
+  function serverTx(overrides: Record<string, unknown> = {}) {
+    return {
+      id: "t-9",
+      groupId: "g-1",
+      accountId: "a-eur",
+      categoryId: "c-food",
+      kind: TransactionKind.EXPENSE,
+      amount: -10000,
+      currency: "EUR",
+      accountAmount: -10000,
+      converted: false,
+      memo: "Weekly shop",
+      date: "2026-11-12",
+      tagIds: [],
+      parts: [],
+      version: 2,
+      changeSequence: "2",
+      createdByUserId: 7,
+      updatedByUserId: 8,
+      createdAt: "2026-11-12T08:00:00.000Z",
+      updatedAt: "2026-11-12T09:00:00.000Z",
+      ...overrides,
+    }
+  }
+
+  function queuedTx(payloadOverrides: Record<string, unknown> = {}, serverOverrides = {}) {
+    return {
+      ...refusedEntry("t-9", "Weekly shop", `TransactionSync.version`),
+      kind: "update" as const,
+      baseVersion: 1,
+      payload: {
+        ...refusedEntry("t-9", "Weekly shop", `TransactionSync.version`).payload,
+        accountId: "a-eur",
+        categoryId: "c-food",
+        kind: TransactionKind.EXPENSE,
+        amount: 10000,
+        currency: "EUR",
+        accountCurrency: "EUR",
+        tagIds: [],
+        parts: [],
+        ...payloadOverrides,
+      },
+      conflict: {
+        reason: "version" as const,
+        message: `TransactionSync.version`,
+        server: serverTx(serverOverrides),
+      },
+    }
+  }
+
+  it("shows differing transaction account, category, split, tags, and kind with cached names", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.reads.set(READ_KEYS.accounts("g-1"), { value: cachedAccounts, savedAt: 1 })
+    await device.reads.set(READ_KEYS.categories("g-1"), { value: cachedCategories, savedAt: 1 })
+    await device.tagsQueue.putEntry({
+      key: "tag-k1",
+      entityId: "tag-offline",
+      kind: "create",
+      payload: { groupId: "g-1", name: "OfflineTag", color: "#1d4ed8" },
+      baseVersion: 0,
+      attempted: false,
+      status: "pending",
+      queuedAt: "2026-11-12T08:00:00.000Z",
+    })
+    await device.transactionsQueue.putEntry(
+      queuedTx(
+        {
+          accountId: "a-eur",
+          categoryId: "c-food",
+          kind: TransactionKind.EXPENSE,
+          parts: [
+            { categoryId: "c-food", amount: 6000 },
+            { categoryId: "c-home", amount: 4000 },
+          ],
+          tagIds: ["tag-offline", "tag-unknown"],
+        },
+        {
+          accountId: "a-usd",
+          categoryId: "c-home",
+          kind: TransactionKind.INCOME,
+          parts: [{ categoryId: "c-food", amount: -10000, accountAmount: -10000 }],
+          tagIds: [],
+        },
+      ),
+    )
+
+    await mountStrip(storage)
+
+    await shown("[data-e2e=conflict-diffs]")
+    await eventually(() => {
+      const row = (field: string) => {
+        const el = root!.querySelector(`[data-e2e=conflict-diff-${field}]`)
+        return {
+          mine: el?.querySelector("[data-e2e=conflict-diff-mine]")?.textContent ?? "",
+          theirs: el?.querySelector("[data-e2e=conflict-diff-theirs]")?.textContent ?? "",
+        }
+      }
+      expect(row("account").mine).toContain("Checking EUR")
+      expect(row("account").theirs).toContain("Travel USD")
+      expect(row("category").mine).toContain("Groceries")
+      expect(row("category").theirs).toContain("Household")
+      expect(row("split").mine).toContain("Groceries")
+      expect(row("split").mine).toContain("60.00")
+      expect(row("split").mine).toContain("Household")
+      expect(row("split").mine).toContain("40.00")
+      expect(row("split").theirs).toContain("100.00")
+      expect(row("split").theirs).not.toContain("-")
+      expect(row("tags").mine).toContain("OfflineTag")
+      expect(row("tags").mine).toContain("1 unknown tag")
+      expect(row("tags").theirs).toContain("No tags")
+      expect(row("kind").mine).toContain("Expense")
+      expect(row("kind").theirs).toContain("Income")
+    })
+  })
+
+  it("hides conflict-diffs when only date, amount, or memo differs on a transaction", async () => {
+    const storage = createMemoryStorage()
+    await storage.of(7).transactionsQueue.putEntry(
+      queuedTx({ memo: "Mine memo", amount: 5000 }, { memo: "Theirs memo", amount: -7000 }),
+    )
+
+    await mountStrip(storage)
+
+    await shown("[data-e2e=conflict-mine]")
+    expect(root!.querySelector("[data-e2e=conflict-diffs]")).toBeNull()
+  })
+
+  it("formats the server's transfer amount in the server's own from-account currency", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.reads.set(READ_KEYS.accounts("g-1"), { value: cachedAccounts, savedAt: 1 })
+    await device.transfersQueue.putEntry({
+      ...refusedTransfer("x-9", "Move", `TransferSync.version`),
+      kind: "update",
+      baseVersion: 1,
+      payload: {
+        groupId: "g-1",
+        fromAccountId: "a-eur",
+        toAccountId: "a-gbp",
+        sentAmount: 5000,
+        receivedAmount: null,
+        memo: "Move",
+        date: "2026-11-12",
+        fromCurrency: "EUR",
+        toCurrency: "GBP",
+      },
+      conflict: {
+        reason: "version",
+        message: `TransferSync.version`,
+        server: {
+          id: "x-9",
+          groupId: "g-1",
+          fromAccountId: "a-usd",
+          toAccountId: "a-gbp",
+          sentAmount: 7000,
+          receivedAmount: 5500,
+          converted: true,
+          memo: "Move",
+          date: "2026-11-12",
+          version: 2,
+          changeSequence: "2",
+          createdByUserId: 7,
+          updatedByUserId: 8,
+          createdAt: "2026-11-12T08:00:00.000Z",
+          updatedAt: "2026-11-12T09:00:00.000Z",
+        },
+      },
+    })
+
+    await mountStrip(storage)
+
+    await shown("[data-e2e=conflict-diff-from]")
+    await eventually(() => {
+      expect(root!.querySelector("[data-e2e=conflict-theirs]")?.textContent).toContain("$70.00")
+      expect(root!.querySelector("[data-e2e=conflict-theirs]")?.textContent).not.toContain("€")
+      const from = root!.querySelector("[data-e2e=conflict-diff-from]")
+      expect(from?.querySelector("[data-e2e=conflict-diff-mine]")?.textContent).toContain(
+        "Checking EUR",
+      )
+      expect(from?.querySelector("[data-e2e=conflict-diff-theirs]")?.textContent).toContain(
+        "Travel USD",
+      )
+      const received = root!.querySelector("[data-e2e=conflict-diff-received]")
+      expect(received?.querySelector("[data-e2e=conflict-diff-mine]")?.textContent).toContain(
+        "Converted at the day's rate",
+      )
+      expect(received?.querySelector("[data-e2e=conflict-diff-theirs]")?.textContent).toContain(
+        "£55.00",
+      )
+    })
+  })
+
+  it("omits the server's transfer amount when the server's from account is not cached", async () => {
+    const storage = createMemoryStorage()
+    await storage.of(7).transfersQueue.putEntry({
+      ...refusedTransfer("x-10", "Move", `TransferSync.version`),
+      kind: "update",
+      baseVersion: 1,
+      payload: {
+        groupId: "g-1",
+        fromAccountId: "a-eur",
+        toAccountId: "a-gbp",
+        sentAmount: 5000,
+        receivedAmount: 4200,
+        memo: "Move",
+        date: "2026-11-12",
+        fromCurrency: "EUR",
+        toCurrency: "GBP",
+      },
+      conflict: {
+        reason: "version",
+        message: `TransferSync.version`,
+        server: {
+          id: "x-10",
+          groupId: "g-1",
+          fromAccountId: "a-mystery",
+          toAccountId: "a-mystery-2",
+          sentAmount: 7000,
+          receivedAmount: 5500,
+          converted: false,
+          memo: "Move",
+          date: "2026-11-12",
+          version: 2,
+          changeSequence: "2",
+          createdByUserId: 7,
+          updatedByUserId: 8,
+          createdAt: "2026-11-12T08:00:00.000Z",
+          updatedAt: "2026-11-12T09:00:00.000Z",
+        },
+      },
+    })
+
+    await mountStrip(storage)
+
+    await shown("[data-e2e=conflict-diff-from]")
+    expect(root!.querySelector("[data-e2e=conflict-theirs]")?.textContent).not.toContain("70")
+    expect(root!.querySelector("[data-e2e=conflict-theirs]")?.textContent).not.toContain("€")
+    expect(
+      root!.querySelector("[data-e2e=conflict-diff-from] [data-e2e=conflict-diff-theirs]")
+        ?.textContent,
+    ).toContain("Unknown account")
+    expect(
+      root!.querySelector("[data-e2e=conflict-diff-to] [data-e2e=conflict-diff-theirs]")
+        ?.textContent,
+    ).toContain("Unknown account")
+    expect(
+      root!.querySelector("[data-e2e=conflict-diff-received] [data-e2e=conflict-diff-theirs]")
+        ?.textContent,
+    ).toContain("Unknown currency")
+  })
+
+  it("copies unmarked plain text including differing fields on Copy my text", async () => {
+    let copiedText = ""
+    const origClipboard = Object.getOwnPropertyDescriptor(window.navigator, "clipboard")
+    Object.defineProperty(globalThis.navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: (value: string) => {
+          copiedText = value
+          return Promise.resolve()
+        },
+      },
+    })
+    try {
+      const storage = createMemoryStorage()
+      const device = storage.of(7)
+      await device.reads.set(READ_KEYS.accounts("g-1"), { value: cachedAccounts, savedAt: 1 })
+      await device.reads.set(READ_KEYS.categories("g-1"), { value: cachedCategories, savedAt: 1 })
+      await device.transactionsQueue.putEntry(
+        queuedTx(
+          { accountId: "a-eur", categoryId: "c-food" },
+          { accountId: "a-usd", categoryId: "c-home" },
+        ),
+      )
+
+      await mountStrip(storage)
+      await shown("[data-e2e=conflict-diff-account]")
+      const copy = await shown("[data-e2e=conflict-copy]")
+      await act(() => copy.click())
+
+      await eventually(() => expect(copiedText).not.toBe(""))
+      expect(copiedText).toContain("Account: Checking EUR")
+      expect(copiedText).toContain("Category: Groceries")
+      expect(copiedText).not.toMatch(/[\u2068\u2069\u200e\u200f]/)
+    } finally {
+      if (origClipboard) {
+        Object.defineProperty(globalThis.navigator, "clipboard", origClipboard)
+      }
+    }
+  })
+
+  it("renders user-supplied names in bdi with translate=no in Arabic RTL", async () => {
+    const ar = createTranslator({ language: `ar`, catalogs: [{ source: app, translation: appAr }] })
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.reads.set(READ_KEYS.accounts("g-1"), {
+      value: [
+        { id: "a-eur", name: "حساب EUR", currency: "EUR" },
+        { id: "a-usd", name: "سفر USD", currency: "USD" },
+      ],
+      savedAt: 1,
+    })
+    await device.transactionsQueue.putEntry(
+      queuedTx({ accountId: "a-eur" }, { accountId: "a-usd" }),
+    )
+
+    await mountStrip(storage, ar)
+    await shown("[data-e2e=conflict-diff-account]")
+    await eventually(() => {
+      const bdi = root!.querySelector(
+        "[data-e2e=conflict-diff-account] [data-e2e=conflict-diff-mine] bdi",
+      )
+      expect(bdi?.textContent).toBe("حساب EUR")
+      expect(bdi?.getAttribute("translate")).toBe("no")
+    })
+  })
+
+  it("keeps the server's transfer amount on a delete conflict using the server's from-account currency", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.reads.set(READ_KEYS.accounts("g-1"), { value: cachedAccounts, savedAt: 1 })
+    const deletedTransfer = (id: string, serverFromAccountId: string, memo: string) => ({
+      ...refusedTransfer(id, "Move", `TransferSync.version`),
+      kind: "delete" as const,
+      baseVersion: 1,
+      payload: {
+        groupId: "g-1",
+        fromAccountId: "a-eur",
+        toAccountId: "a-usd",
+        sentAmount: 5000,
+        receivedAmount: null,
+        memo: "Move",
+        date: "2026-11-12",
+        fromCurrency: "EUR",
+        toCurrency: "USD",
+      },
+      conflict: {
+        reason: "version" as const,
+        message: `TransferSync.version`,
+        server: {
+          id,
+          groupId: "g-1",
+          fromAccountId: serverFromAccountId,
+          toAccountId: "a-eur",
+          sentAmount: 7000,
+          receivedAmount: 6400,
+          converted: false,
+          memo,
+          date: "2026-11-12",
+          version: 2,
+          changeSequence: "2",
+          createdByUserId: 7,
+          updatedByUserId: 8,
+          createdAt: "2026-11-12T08:00:00.000Z",
+          updatedAt: "2026-11-12T09:00:00.000Z",
+        },
+      },
+    })
+    await device.transfersQueue.putEntry(deletedTransfer("x-del-same", "a-usd", "Edited on server"))
+    await device.transfersQueue.putEntry(
+      deletedTransfer("x-del-unknown", "a-missing", "Unknown account edit"),
+    )
+
+    await mountStrip(storage)
+    await eventually(() => {
+      const theirs = [...root!.querySelectorAll("[data-e2e=conflict-theirs]")]
+        .map((el) => el.textContent ?? "")
+      expect(theirs.some((line) => line.includes("$70.00") && line.includes("Edited on server")))
+        .toBe(true)
+      const unknownLine = theirs.find((line) => line.includes("Unknown account edit")) ?? ""
+      expect(unknownLine).toContain("2026-11-12")
+      expect(unknownLine).not.toContain("70")
+      expect(unknownLine).not.toContain("€")
+      expect(root!.querySelector("[data-e2e=conflict-diffs]")).toBeNull()
+    })
+  })
+
+  it("separates the side prefix from the value with a space and uses font-normal on muted fallbacks", async () => {
+    const storage = createMemoryStorage()
+    const device = storage.of(7)
+    await device.transactionsQueue.putEntry(
+      queuedTx(
+        { accountId: "a-missing-1", parts: [], tagIds: [] },
+        {
+          accountId: "a-missing-2",
+          parts: [{ categoryId: "c-missing", amount: -10000, accountAmount: -10000 }],
+          tagIds: ["tag-missing"],
+        },
+      ),
+    )
+
+    await mountStrip(storage)
+    await shown("[data-e2e=conflict-diff-account]")
+    await eventually(() => {
+      const mineAccount = root!.querySelector(
+        "[data-e2e=conflict-diff-account] [data-e2e=conflict-diff-mine]",
+      )
+      expect(mineAccount?.textContent).toBe("Your version: Unknown account")
+      const mutedFallback = mineAccount?.querySelector("span.text-muted:not(.sm\\:sr-only)")
+      expect(mutedFallback?.className).toContain("font-normal")
+
+      const splitPartCat = root!.querySelector(
+        "[data-e2e=conflict-diff-split] [data-e2e=conflict-diff-theirs] li span",
+      )
+      expect(splitPartCat?.className).toContain("font-normal")
+      expect(splitPartCat?.className).toContain("text-muted")
+
+      const unknownTag = root!.querySelector(
+        "[data-e2e=conflict-diff-tags] [data-e2e=conflict-diff-theirs] span.text-muted:not(.sm\\:sr-only)",
+      )
+      expect(unknownTag?.className).toContain("font-normal")
+    })
   })
 })

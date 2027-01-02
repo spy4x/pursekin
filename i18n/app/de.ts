@@ -2030,6 +2030,7 @@ export default {
   },
   "NoteWidgets.seriesLabel": "Notizen im Zeitverlauf. {summary}.",
   "NoteWidgets.seriesDay": "Tag",
+  "OfflineStatus.convertedAtRate": "Zum Tageskurs umgerechnet",
   "OfflineStatus.copied": "Kopiert.",
   "OfflineStatus.copy": "Meinen Text kopieren",
   "OfflineStatus.copyFailed":
@@ -2049,6 +2050,8 @@ export default {
       "{count} Notizen warten darauf, dass du unten über einen Tag entscheidest. Es geht nichts verloren.",
   },
   "OfflineStatus.mine": "Deine Version",
+  "OfflineStatus.noTags": "Keine Tags",
+  "OfflineStatus.notSplit": "Nicht aufgeteilt",
   "OfflineStatus.noteGone": "Die Notiz ist nicht mehr in dieser Gruppe.",
   "OfflineStatus.otherGroup": {
     "one": "1 Änderung in {group} wartet auf deine Entscheidung.",
@@ -2074,6 +2077,13 @@ export default {
   },
   "OfflineStatus.theirs": "Version auf dem Server",
   "OfflineStatus.theirsUnknown": "Gerade nicht verfügbar.",
+  "OfflineStatus.unknownAccount": "Unbekanntes Konto",
+  "OfflineStatus.unknownCategory": "Unbekannte Kategorie",
+  "OfflineStatus.unknownCurrency": "Unbekannte Währung",
+  "OfflineStatus.unknownTags": {
+    "one": "{count} unbekannter Tag",
+    "other": "{count} unbekannte Tags",
+  },
   "OfflineStatus.untitledNote": "Notiz ohne Titel",
   "OfflineStatus.useServers": "Server-Version nehmen",
   "OfflineStatus.youDeletedNote": "Du hast diese Notiz gelöscht.",
