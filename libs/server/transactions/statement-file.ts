@@ -685,9 +685,17 @@ export async function assertDateOrderAsked(
   groupId: string,
   datePattern: DatePattern,
 ): Promise<void> {
-  const candidate = JSON.stringify([{ pattern: datePattern }])
   const rows = await tx<{ offered: boolean }[]>`
-    SELECT (input_payload->'candidates' @> ${candidate}::jsonb) AS offered
+    SELECT EXISTS (
+      SELECT 1
+      FROM jsonb_array_elements(
+        CASE WHEN jsonb_typeof(input_payload->'candidates') = 'array'
+          THEN input_payload->'candidates'
+          ELSE '[]'::jsonb
+        END
+      ) AS candidate
+      WHERE candidate->>'pattern' = ${datePattern}
+    ) AS offered
     FROM imports
     WHERE group_id = ${groupId} AND kind = ${BANK_STATEMENT_IMPORT_KIND.id}
       AND status = ${ImportStatus.NEEDS_INPUT} AND input_reason = ${PICK_QIF_DATE_ORDER}

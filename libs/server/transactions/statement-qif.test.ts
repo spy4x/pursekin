@@ -55,7 +55,7 @@ Deno.test("statement read: a symmetric first QIF date is skipped in favor of an 
 })
 
 Deno.test("statement read: QIF question skips !Account blocks, handles apostrophe years and spaces", async () => {
-  const qif = `!Account\nNChecking\nD01/02/2026\n^\n!Type:Bank\nD 3/ 4'26\nT-10.00\nPCafe\n^\n`
+  const qif = `!Account\nNChecking\nD01/02'26\n^\n!Type:Bank\nD 3/ 4'26\nT-10.00\nPCafe\n^\n`
   const result = await answer(qif, EUR)
   expect(`needsInput` in result).toBe(true)
   if (!(`needsInput` in result)) return

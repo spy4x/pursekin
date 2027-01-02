@@ -2091,4 +2091,39 @@ Deno.test("QIF date order: a file with a day above 12 is read without asking", a
     expect(read.status).toBe(ImportStatus.READY)
   })
 })
+
+Deno.test("QIF date order: refuses an unoffered pattern and refuses when no import of the household asks", async () => {
+  await withSchema(async (sql) => {
+    const h = await household(sql)
+    const other = await household(sql)
+    const file = new TextEncoder().encode(`!Type:Bank\nD03/04/2026\nT-10.00\nPCafe\n^\n`)
+
+    const waiting = await uploaded(sql, h, file)
+    expect(waiting.status).toBe(ImportStatus.NEEDS_INPUT)
+
+    await expect(
+      handlers(sql).options(
+        new ImportOptionsCommand({
+          actor: actor(h.editor),
+          groupId: h.groupId,
+          importId: waiting.id,
+          options: { ...h.options, datePattern: `DD/MM/YY` },
+        }),
+      ),
+    ).rejects.toThrow(`Choose one of the date orders offered for this file`)
+
+    await expect(
+      handlers(sql).create(
+        new ImportCreateCommand({
+          actor: actor(other.editor),
+          groupId: other.groupId,
+          kind: `bank-statement`,
+          fileName: `statement.txt`,
+          file: await importUpload(file),
+          options: { ...other.options, datePattern: `DD/MM/YYYY` },
+        }),
+      ),
+    ).rejects.toThrow(`No statement of the household asks for a date order`)
+  })
+})
 // #endregion QIF date order
