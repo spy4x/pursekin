@@ -60,7 +60,7 @@ export const MAPPING = { date: 0, amount: 1, currency: 2, payee: 3, memo: 4, ref
 /** The date cell of a line the read could not read: the check refuses the row by its line. */
 const UNREADABLE = `unreadable`
 
-/** Rows one statement writes: well under Postgres's 65,535 parameters at sixteen columns a row. */
+/** Rows one statement writes: well under Postgres's 65,535 parameters at twenty columns a row. */
 const WRITE_BATCH = 1_000
 
 /** Why a review leaves a row out. */

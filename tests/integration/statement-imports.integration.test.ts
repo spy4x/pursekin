@@ -627,7 +627,32 @@ Deno.test("statement imports: migration 0017 backfills bank row columns idempote
       date: `2026-03-02`,
       allowance: null,
     }, h.owner)
-    // Simulate the pre-migration table state with an imported entry and a manual entry.
+    const historyImportId = uuidV7()
+    await sql`
+      INSERT INTO imports (
+        id, group_id, user_id, kind, status, file_name, file_size
+      ) VALUES (
+        ${historyImportId}, ${h.groupId}, ${h.owner}, 'app-history', ${ImportStatus.COMMITTED},
+        'history.csv', 10
+      )
+    `
+    await new PostgresTransactionRepository(sql).create({
+      groupId: h.groupId,
+      id: uuidV7(),
+      accountId: h.bank,
+      categoryId: h.groceries,
+      kind: TransactionKind.EXPENSE,
+      amount: 500,
+      currency: `EUR`,
+      memo: `History Import`,
+      date: `2026-03-03`,
+      allowance: null,
+    }, h.owner)
+    await sql`
+      UPDATE transactions SET import_batch_id = ${historyImportId}
+      WHERE group_id = ${h.groupId} AND memo = 'History Import'
+    `
+    // Simulate the pre-migration table state with a statement import, history import, and manual entry.
     await sql`
       ALTER TABLE transactions
         DROP COLUMN bank_account_id,
@@ -642,7 +667,11 @@ Deno.test("statement imports: migration 0017 backfills bank row columns idempote
       ),
     )
     await sql.unsafe(migration)
-    // Running the migration a second time leaves data and schema unchanged.
+    // Edit the backfilled statement entry before rerunning: the second run must keep original bank_memo.
+    await sql`
+      UPDATE transactions SET memo = 'Coffee Bar Renamed'
+      WHERE group_id = ${h.groupId} AND memo = 'Coffee Bar'
+    `
     await sql.unsafe(migration)
 
     const rows = await sql<{
@@ -662,12 +691,20 @@ Deno.test("statement imports: migration 0017 backfills bank row columns idempote
     `
     expect(rows).toEqual([
       {
-        memo: `Coffee Bar`,
+        memo: `Coffee Bar Renamed`,
         imported: true,
         bankAccountId: h.bank,
         bankDate: `2026-03-01`,
         bankAmount: `-300`,
         bankMemo: `Coffee Bar`,
+      },
+      {
+        memo: `History Import`,
+        imported: true,
+        bankAccountId: null,
+        bankDate: null,
+        bankAmount: null,
+        bankMemo: null,
       },
       {
         memo: `Manual Tea`,
@@ -682,7 +719,7 @@ Deno.test("statement imports: migration 0017 backfills bank row columns idempote
       sql`UPDATE transactions SET bank_account_id = ${h.bank} WHERE group_id = ${h.groupId} AND memo = 'Manual Tea'`,
     ).rejects.toThrow()
     await expect(
-      sql`UPDATE transactions SET bank_amount = 0 WHERE group_id = ${h.groupId} AND memo = 'Coffee Bar'`,
+      sql`UPDATE transactions SET bank_amount = 0 WHERE group_id = ${h.groupId} AND memo = 'Coffee Bar Renamed'`,
     ).rejects.toThrow()
   })
 })

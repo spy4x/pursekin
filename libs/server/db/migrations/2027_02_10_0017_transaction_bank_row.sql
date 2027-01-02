@@ -32,7 +32,12 @@ SET bank_account_id = account_id,
     bank_date = date,
     bank_amount = account_amount,
     bank_memo = memo
-WHERE import_batch_id IS NOT NULL AND bank_account_id IS NULL;
+WHERE import_batch_id IS NOT NULL
+  AND bank_account_id IS NULL
+  AND EXISTS (
+      SELECT 1 FROM imports
+      WHERE imports.id = transactions.import_batch_id AND imports.kind = 'bank-statement'
+  );
 
 CREATE INDEX IF NOT EXISTS idx_transactions_group_bank_reference
     ON transactions (group_id, bank_reference)
