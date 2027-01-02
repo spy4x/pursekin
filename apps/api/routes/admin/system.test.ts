@@ -137,6 +137,16 @@ describe("system routes", () => {
       websiteStats: { ...setup, app: setup },
       telegram: true,
       oauth: { google: { clientId: privateText, clientSecret: privateText }, github: {} },
+      ai: {
+        review: { perHousehold: 1, server: 1, client: privateText },
+        imports: { perHousehold: 1, server: 0, client: privateText },
+        clips: { perHousehold: 0, server: 1, client: privateText },
+        apiKey: privateText,
+      } as never,
+      rates: {
+        fallbackCap: 1,
+        keys: { fallback: true, coins: true, securities: false, key: privateText } as never,
+      },
     })
     Object.assign(settings, {
       extra: privateText,
@@ -152,6 +162,13 @@ describe("system routes", () => {
       webStats: `umami`,
       appStats: `umami`,
       catalogAi: `noAiKey`,
+      aiReview: `aiHousehold`,
+      aiImports: `zeroAiLimit`,
+      aiClips: `zeroAiLimit`,
+      frankfurter: `frankfurter`,
+      exchangeRateApi: `fallbackKey`,
+      coinGecko: `coinKey`,
+      twelveData: `noSecurityKey`,
       telegram: `telegram`,
       google: `oauth`,
     })
@@ -168,6 +185,8 @@ describe("system routes", () => {
       websiteStats: { ...stats, app: { setup: null, missing: [`site`] } },
       telegram: false,
       oauth: { google: { clientId: ` ` }, github: { clientSecret: `private` } },
+      ai: null,
+      rates: { fallbackCap: null, keys: { fallback: true, coins: false, securities: false } },
     }
     const body = await snapshot({ integrations: integrationSettings(config) })
     expect(body.health).toBe(AdminHealth.OK)
@@ -178,6 +197,13 @@ describe("system routes", () => {
       webStats: `noStats`,
       appStats: `partialStats`,
       catalogAi: `catalogOff`,
+      aiReview: `noAiProvider`,
+      aiImports: `noAiProvider`,
+      aiClips: `noAiProvider`,
+      frankfurter: `frankfurter`,
+      exchangeRateApi: `noFallbackCap`,
+      coinGecko: `noCoinKey`,
+      twelveData: `noSecurityKey`,
       telegram: `noTelegram`,
       google: `noOauth`,
       github: `partialOauth`,
@@ -200,6 +226,29 @@ describe("system routes", () => {
         },
       },
     })).toMatchObject({ mail: `noMail`, catalogAi: `ai` })
+  })
+
+  it(`keeps health out of the AI and rate rows, whatever their state`, async () => {
+    const readings = [
+      {},
+      { aiReview: `noAiProvider`, exchangeRateApi: `noFallbackCap`, coinGecko: `noCoinKey` },
+      {
+        aiReview: `aiHousehold`,
+        aiImports: `aiSample`,
+        aiClips: `aiHousehold`,
+        frankfurter: `frankfurter`,
+        exchangeRateApi: `fallbackKey`,
+        coinGecko: `coinKey`,
+        twelveData: `securityKey`,
+      },
+    ] as const
+    for (const integrations of readings) {
+      const healthy = await snapshot({ integrations })
+      expect(healthy.integrations).toEqual(integrations)
+      expect(healthy.health).toBe(AdminHealth.OK)
+      const broken = await snapshot({ integrations, databaseConnected: false })
+      expect(broken.health).toBe(AdminHealth.ERROR)
+    }
   })
 
   for (const [method, path] of [["GET", "/system"]]) {

@@ -2569,6 +2569,7 @@ export default {
     "other": "Warns when a job waits more than {count} minutes or a job has failed.",
   },
   "AdminSystem.openJobs": "Open Jobs",
+  "AdminSystem.openRates": "Open exchange rates",
   "AdminSystem.dueNow": "Due now",
   "AdminSystem.oldest": "· oldest <when></when>",
   "AdminSystem.running": "Running",
@@ -2611,6 +2612,13 @@ export default {
   "AdminSystem.integration.webStats": "Website reports",
   "AdminSystem.integration.appStats": "App reports",
   "AdminSystem.integration.catalogAi": "AI drafts for catalog posts",
+  "AdminSystem.integration.aiReview": "AI reviews",
+  "AdminSystem.integration.aiImports": "AI statement reading",
+  "AdminSystem.integration.aiClips": "AI purchase reading",
+  "AdminSystem.integration.frankfurter": "Daily rates (Frankfurter)",
+  "AdminSystem.integration.exchangeRateApi": "Fallback rates (ExchangeRate-API)",
+  "AdminSystem.integration.coinGecko": "Coin prices (CoinGecko)",
+  "AdminSystem.integration.twelveData": "Security prices (Twelve Data)",
   "AdminSystem.integration.telegram": "Telegram bot",
   "AdminSystem.integration.google": "Google sign-in",
   "AdminSystem.integration.github": "GitHub sign-in",
@@ -2629,8 +2637,30 @@ export default {
   "AdminSystem.reason.catalogOff": "The catalog is off.",
   "AdminSystem.reason.noAiKey": "No AI API key is set.",
   "AdminSystem.reason.ai": "An AI model and API key are configured.",
+  "AdminSystem.reason.aiHousehold":
+    "An AI provider is configured. Each household must also turn on AI in its settings.",
+  "AdminSystem.reason.aiSample":
+    "An AI provider is configured. People choose whether to send each file’s sample.",
+  "AdminSystem.reason.noAiProvider": "No AI provider is set.",
+  "AdminSystem.reason.zeroAiLimit": "Its monthly limit is 0, so no requests are sent.",
+  "AdminSystem.reason.frankfurter":
+    "No key is needed. If a fetch fails, the latest stored rates are used.",
+  "AdminSystem.reason.fallbackKey":
+    "A key and a monthly call limit are set. Used only for currencies the free rates lack.",
+  "AdminSystem.reason.noFallbackKey": "No key is set. The free daily rates still work.",
+  "AdminSystem.reason.zeroFallbackCap":
+    "The monthly call limit is 0, so no calls are made. The free daily rates still work.",
+  "AdminSystem.reason.noFallbackCap":
+    "A key is set without a monthly call limit. The worker won’t start until one is set.",
+  "AdminSystem.reason.coinKey": "A key is set for daily prices of the coins people hold.",
+  "AdminSystem.reason.noCoinKey":
+    "No key is set. People can still enter both amounts of a coin transfer.",
+  "AdminSystem.reason.securityKey":
+    "A key is set for closing prices of the securities people hold.",
+  "AdminSystem.reason.noSecurityKey":
+    "No key is set. Stored prices stay, but no new ones are fetched.",
   "AdminSystem.reason.telegram": "The bot token and username are set.",
-  "AdminSystem.reason.noTelegram": "No bot token is set.",
+  "AdminSystem.reason.noTelegram": "No bot token is set. People can still add entries in the app.",
   "AdminSystem.reason.oauth": "The client ID and secret are set.",
   "AdminSystem.reason.noOauth": "No sign-in credentials are set.",
   "AdminSystem.reason.partialOauth": "Sign-in needs both a client ID and a secret.",
